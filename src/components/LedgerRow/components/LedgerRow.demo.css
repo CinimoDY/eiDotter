@@ -1,0 +1,22 @@
+/* Stories only, loaded by LedgerRow.stories.tsx: show the keyboard focus
+   look without a keyboard, for the "Keyboard focus shown" story. Not part of
+   the component and not shipped. */
+.story-ledger-row-demo--focus .eidotter-ledger-row--interactive {
+  background-color: var(--color-semantic-background-brand);
+  box-shadow:
+    calc(-1 * var(--spacing-2, 8px)) 0 0 0 var(--color-semantic-background-brand),
+    var(--spacing-2, 8px) 0 0 0 var(--color-semantic-background-brand);
+  z-index: 2;
+}
+
+.story-ledger-row-demo--focus .eidotter-ledger-row--interactive::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--spacing-1, 4px)) calc(-1 * var(--spacing-3, 12px));
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  pointer-events: none;
+}
+
+.story-ledger-row-demo--focus .eidotter-ledger-row--interactive * {
+  color: var(--color-semantic-text-on-brand);
+}

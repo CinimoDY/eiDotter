@@ -1,0 +1,144 @@
+/* LedgerRow link and press modes.
+   Scoped to .eidotter-ledger-row--interactive, which only link and press rows
+   carry, and to .eidotter-ledger-row--reserve-cue, which only a static row
+   with `reserveCue` carries. A plain static row is the 0.47 row (Tailwind
+   classes only) and gets nothing from this file.
+
+   Structure: the target (<a> or <button>) wraps the label. Its ::after is
+   stretched over the whole row, so the row is one target. Other controls in
+   the row (copy button, trailing toggles) are raised above that ::after and
+   stay siblings: no button inside a link, no link inside a button. */
+
+.eidotter-ledger-row--interactive {
+  position: relative;
+  /* Room for the cue so the value column does not touch the row edge. */
+  padding-inline-end: var(--spacing-1, 4px);
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+/* The target looks like the label it wraps: no underline, no link colour. */
+.eidotter-ledger-row__target {
+  all: unset;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.eidotter-ledger-row__target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The row carries the focus ring, not the label. */
+.eidotter-ledger-row__target:focus-visible {
+  outline: none;
+}
+
+/* Inner controls sit above the stretched target and take their own clicks. */
+.eidotter-ledger-row--interactive :is(a, button, input, select, textarea, [role="button"], [role="switch"], [tabindex]):not(.eidotter-ledger-row__target) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Non-colour cue: a trailing chevron (↗ for external links). */
+.eidotter-ledger-row__cue {
+  margin-inline-start: var(--spacing-1, 4px);
+  color: var(--color-semantic-text-brand);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+  line-height: 1;
+}
+
+/* A static row in a list with link rows (`reserveCue`): the same end padding
+   and an invisible cue of the same width, so its value lines up with theirs. */
+.eidotter-ledger-row--reserve-cue {
+  padding-inline-end: var(--spacing-1, 4px);
+}
+
+.eidotter-ledger-row__cue--reserved {
+  visibility: hidden;
+}
+
+/* Hover and keyboard focus: DOS inverted colours, as InlineLink. Hover holds
+   while the pointer is anywhere on the row, the copy button and trailing
+   controls included, so the row never goes dark under the copy button. The
+   control under the pointer inverts against the row (below). */
+.eidotter-ledger-row--interactive:hover,
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:focus-visible),
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target[data-hovered]) {
+  --eidotter-ledger-row-fill: var(--color-semantic-background-brand);
+  background-color: var(--eidotter-ledger-row-fill);
+  /* The fill reaches 8px past the text on both sides without moving it, so
+     interactive and static rows keep one left edge in a mixed list. */
+  box-shadow:
+    calc(-1 * var(--spacing-2, 8px)) 0 0 0 var(--eidotter-ledger-row-fill),
+    var(--spacing-2, 8px) 0 0 0 var(--eidotter-ledger-row-fill);
+}
+
+.eidotter-ledger-row--interactive:hover *,
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:focus-visible) *,
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target[data-hovered]) * {
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* The copy button under the pointer on the inverted row: inverted again, the
+   row's ink as its fill and the row's fill as its text, so it stands out
+   from the row and stays readable. */
+.eidotter-ledger-row--interactive:hover .eidotter-copy-button:hover {
+  background-color: var(--color-semantic-text-on-brand);
+  color: var(--eidotter-ledger-row-fill, var(--color-semantic-background-brand));
+}
+.eidotter-ledger-row--interactive .eidotter-copy-button {
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+/* Pressed. */
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:active),
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target[data-pressed]) {
+  --eidotter-ledger-row-fill: var(--color-semantic-background-brand-bright);
+}
+
+/* Focus ring around the widened fill, above the neighbouring rows. Drawn by
+   the row's ::before so it can enclose the side extensions. */
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:focus-visible) {
+  z-index: 2;
+}
+
+.eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:focus-visible)::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--spacing-1, 4px)) calc(-1 * var(--spacing-3, 12px));
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  pointer-events: none;
+}
+
+/* Touch: at least 44px tall, and the copy button a 44px square. Desktop
+   density (py-2) is unchanged. A static row that reserves the cue gets the
+   same copy button width, so its value still lines up at phone width. */
+@media (pointer: coarse), (max-width: 640px) {
+  .eidotter-ledger-row--interactive {
+    min-height: 44px;
+  }
+  .eidotter-ledger-row--interactive .eidotter-copy-button,
+  .eidotter-ledger-row--reserve-cue .eidotter-copy-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-ledger-row--interactive,
+  .eidotter-ledger-row--interactive .eidotter-copy-button {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-ledger-row--interactive:has(.eidotter-ledger-row__target:focus-visible)::before {
+    border-width: 3px;
+  }
+}

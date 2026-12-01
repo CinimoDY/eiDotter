@@ -168,7 +168,13 @@ export type { EmptyStateProps } from './components/EmptyState';
 export type { ChecklistRowProps } from './components/ChecklistRow';
 export type { CopyButtonProps } from './components/CopyButton';
 export type { SelectProps, SelectOption } from './components/Select';
-export type { LedgerRowProps } from './components/LedgerRow';
+export type {
+  LedgerRowProps,
+  LedgerRowModeProps,
+  LedgerRowStaticProps,
+  LedgerRowLinkProps,
+  LedgerRowPressProps,
+} from './components/LedgerRow';
 export type { AmountProps, FormatAmountOptions } from './components/Amount';
 export type { PagerProps, PagerTarget, PagerEndName } from './components/Pager';
 export type { LabeledProgressProps } from './components/LabeledProgress';
