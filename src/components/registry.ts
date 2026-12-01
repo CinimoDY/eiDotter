@@ -964,6 +964,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     since: '0.17.0',
     originNote: 'Toast: five colour types, featured icon rings, layered amber glow, auto-dismiss. Purely presentational; consumers own positioning.',
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'action (one Button, runs once), persist (default true with an action; a timer is at least 15 s and pauses on hover and focus, never firing while the action has focus), dismissLabel, confirmation, and a minimal NotificationStack landmark; MIN_ACTION_TIMEOUT_MS and CONFIRMATION_TIMEOUT_MS exported. Without an action the markup and timer are unchanged' },
       { version: '0.41.0', type: 'changed', description: 'Close control is the shared IconButton (md 36x36, pixel X, outline at rest, hover invert); .eidotter-notification__close reduced to placement (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Square corners (4px radius removed from container and image; close button unchanged); enter/exit use the shared eidotter-pop-in/out keyframes (DMNC-1592)' },
     ],
