@@ -1,5 +1,6 @@
-/* Stories only, loaded by ButtonStates.tsx for the "Hover states" and
-   "Link mode" stories. Not part of the component and not shipped. */
+/* STORY HELPERS ONLY, loaded by ButtonStates.tsx for the Button "Hover
+   states" and "Link mode" stories. Not part of the component and not
+   shipped. */
 
 /* The keyboard focus ring without a keyboard: the same values as the
    Button's focus-visible utilities (2px solid border.focus, 2px out). */

@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { Button } from './Button';
-import type { ButtonModeProps } from './Button';
-import './Button.demo.css';
+import { Button } from '../components/Button/components/Button';
+import type { ButtonModeProps } from '../components/Button/components/Button';
+import './ButtonStates.css';
 
 /*
  * Story helper, not an export of the Button package. Shows
@@ -11,7 +11,7 @@ import './Button.demo.css';
  * it sets the same `data-hovered` / `data-pressed` attributes React Aria sets,
  * so the real rules apply and nothing is copied. Focus is the one copy: the
  * focus ring is a `:focus-visible` utility, which no attribute can switch on,
- * so `focused` draws the same 2px ring 2px out (Button.demo.css). Each copy
+ * so `focused` draws the same 2px ring 2px out (ButtonStates.css). Each copy
  * is `inert`, so a real pointer or keyboard cannot reset it or reach it; the
  * real, usable Buttons sit in their own column.
  */

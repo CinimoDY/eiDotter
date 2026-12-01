@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
-import { ForcedButton } from './ButtonStates';
+import { ForcedButton } from '../../../fixtures/ButtonStates';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
