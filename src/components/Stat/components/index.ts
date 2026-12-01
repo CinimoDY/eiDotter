@@ -1,2 +1,2 @@
-export { Stat } from './Stat';
-export type { StatProps } from './Stat';
+export { Stat, trendPhrase, trendVerdict } from './Stat';
+export type { StatProps, StatGoodDirection, StatTrendLabels, StatVerdict } from './Stat';

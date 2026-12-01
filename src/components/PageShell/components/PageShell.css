@@ -31,10 +31,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-10, 40px);
   /* Flush left (0.46, Dom): a DOS screen starts at the left edge, it is
-     not centred. The column starts at the gutter and runs to a cap; text
-     inside keeps the 80-column measure below, wide blocks (Bench panes,
-     tables, galleries) may use the full cap. The right side stays empty. */
-  max-width: var(--eidotter-page-shell-max, 1200px);
+     not centred. The column starts at the gutter and runs the whole width
+     (0.48: no 1200px cap any more); a `maxWidth` caps it on request. Text inside keeps the 80-column measure
+     below; wide blocks (Bench panes, tables, galleries) may use the width. */
+  max-width: var(--eidotter-page-shell-max, none);
   min-width: 0;
   margin-inline: 0;
 }
@@ -181,4 +181,61 @@ a.eidotter-page-shell__toc-link:focus-visible {
   a.eidotter-page-shell__toc-link {
     text-decoration: underline;
   }
+}
+
+/* chrome="none": no header or footer; the shell fills the viewport
+   and the content fills the shell. Placement inside (a centred panel, a
+   full-bleed stage) is the page's choice. */
+.eidotter-page-shell.eidotter-page-shell--bare {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: max(var(--spacing-4, 16px), env(safe-area-inset-top, 0px))
+    max(var(--spacing-4, 16px), env(safe-area-inset-bottom, 0px));
+}
+
+.eidotter-page-shell--bare > .eidotter-page-shell__column {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.eidotter-page-shell--bare .eidotter-page-shell__content {
+  min-height: 0;
+}
+
+/* chromeWidth="full": header and footer in full-width bands. */
+.eidotter-page-shell-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Below a header band the band already gives the top spacing. */
+.eidotter-page-shell.eidotter-page-shell--banded {
+  padding-block-start: var(--spacing-10, 40px);
+}
+
+/* A Header in the header band keeps the shell's gutter (two classes, so it
+   outranks the Header's px-4 utility in either load order) ... */
+.eidotter-page-shell__band--header .eidotter-header {
+  padding-inline: max(var(--spacing-4, 16px), env(safe-area-inset-left, 0px))
+    max(var(--spacing-4, 16px), env(safe-area-inset-right, 0px));
+}
+
+/* ... and, when the shell has a cap, stops at it: the end padding takes the
+   rest of the band, so the brand and the end slot line up with the column
+   without `contained`. A contained Header reads the cap from
+   --eidotter-header-max (set on the band) instead. */
+.eidotter-page-shell__band--capped .eidotter-header:not(.eidotter-header--contained) {
+  padding-inline-end: max(
+    var(--spacing-4, 16px),
+    env(safe-area-inset-right, 0px),
+    calc(100% - var(--eidotter-page-shell-max) - max(var(--spacing-4, 16px), env(safe-area-inset-left, 0px)))
+  );
+}
+
+/* The footer band: the shell's gutter; the Footer's own rule runs the full
+   width. */
+.eidotter-page-shell__band--footer {
+  padding-inline: max(var(--spacing-4, 16px), env(safe-area-inset-left, 0px))
+    max(var(--spacing-4, 16px), env(safe-area-inset-right, 0px));
 }

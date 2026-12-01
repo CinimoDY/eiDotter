@@ -75,6 +75,19 @@ export const PILOT_COMPONENTS: FigmaExtractTarget[] = [
   },
 ];
 
+/**
+ * Components with a code contract but no Figma component set yet: component → reason.
+ * They get no Figma contract and no parity diff (there is nothing to compare with), and
+ * the contract test checks that the snapshot really has no set of that name, so a set
+ * added in Figma later has to be wired in as a PILOT_COMPONENTS target. An explicit
+ * state, not a pin: an empty parity pin would claim a comparison that never ran.
+ */
+export const CODE_ONLY_COMPONENTS: Record<string, string> = {
+  Amount: 'new in 0.48; no Figma component set yet',
+  Pager: 'new in 0.48; no Figma component set yet',
+  LedgerRow: 'no Figma component set yet',
+};
+
 function findComponentSet(node: FigmaNode | undefined, name: string): FigmaNode | null {
   if (!node) return null;
   if (node.type === 'COMPONENT_SET' && node.name === name) return node;

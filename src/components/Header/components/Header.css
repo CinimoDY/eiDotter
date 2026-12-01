@@ -140,8 +140,9 @@
 }
 
 /* contained: the band keeps the full width; the inner column starts at the
-   left gutter and runs to the PageShell cap (1200px default, or the consumer
-   length passed through --eidotter-header-max), flush left like the page
+   left gutter and runs to a cap (1200px default, or the length passed through
+   --eidotter-header-max by the consumer or by a PageShell header band,
+   which passes none when the shell has no cap), flush left like the page
    (0.46), so the brand and the end slot line up with the page column. */
 .eidotter-header.eidotter-header--contained {
   padding-inline: max(var(--spacing-4, 16px), env(safe-area-inset-left, 0px))
@@ -158,6 +159,29 @@
 .eidotter-header--stacked .eidotter-header__nav-row .eidotter-nav__desktop-list {
   flex-wrap: wrap;
   row-gap: var(--spacing-2, 8px);
+}
+
+/* nav slot: a navigation node in place of the built-in Nav. Inline
+   layout: where the desktop nav sits; stacked: its own row under the brand,
+   at every width. The node brings its own narrow-screen behaviour. */
+.eidotter-header__nav-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.eidotter-header__nav-slot--row {
+  flex-wrap: wrap;
+}
+
+/* controls row: under the brand row at every width; wraps, never
+   clips, so portalled popovers and focus rings stay whole. */
+.eidotter-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 8px) var(--spacing-4, 16px);
+  min-width: 0;
 }
 
 /* Modern: subdued branding, no glow */

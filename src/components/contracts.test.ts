@@ -24,6 +24,7 @@ import {
   PILOT_COMPONENTS as CODE_COMPONENTS,
 } from '../../scripts/contracts/extract-code-contract';
 import {
+  CODE_ONLY_COMPONENTS,
   extractFigmaContract,
   PILOT_COMPONENTS as FIGMA_COMPONENTS,
 } from '../../scripts/contracts/extract-figma-contract';
@@ -67,7 +68,7 @@ const PINS: Record<string, Pins> = {
       'size: Code "size" defines extra value(s) [lg, small, medium] Figma doesn\'t model.',
       'size: Default mismatch for "size": Figma default is "sm", code default is "md".',
       'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
-      'variant: Code "variant" defines extra value(s) [outlined, filled] Figma doesn\'t model.',
+      'variant: Code "variant" defines extra value(s) [outlined, filled, bare] Figma doesn\'t model.',
       'variant: Default mismatch for "variant": Figma default is "primary", code default is "default".',
     ],
   },
@@ -166,15 +167,48 @@ function readJson(relativePath: string): unknown {
   return JSON.parse(readText(relativePath));
 }
 
+const CODE_ONLY = Object.keys(CODE_ONLY_COMPONENTS).sort();
+const PAIRED = CODE_COMPONENTS.filter((c) => !(c.component in CODE_ONLY_COMPONENTS));
+
 describe('contract registration', () => {
-  it('every code-contract component has a Figma target and a parity pin', () => {
+  it('every code-contract component has a Figma target and a parity pin, or is declared code-only', () => {
     const code = CODE_COMPONENTS.map((c) => c.component).sort();
-    expect(FIGMA_COMPONENTS.map((c) => c.component).sort()).toEqual(code);
-    expect(Object.keys(PINS).sort()).toEqual(code);
+    const paired = PAIRED.map((c) => c.component).sort();
+    expect([...paired, ...CODE_ONLY].sort()).toEqual(code);
+    expect(FIGMA_COMPONENTS.map((c) => c.component).sort()).toEqual(paired);
+    expect(Object.keys(PINS).sort()).toEqual(paired);
+  });
+
+  it('every code-only entry has a code contract and a reason', () => {
+    for (const name of CODE_ONLY) {
+      expect([name, CODE_COMPONENTS.some((c) => c.component === name)]).toEqual([name, true]);
+      expect([name, CODE_ONLY_COMPONENTS[name].trim().length > 0]).toEqual([name, true]);
+    }
   });
 });
 
-describe.each(CODE_COMPONENTS.map((c) => [c.component, c] as const))('%s contract', (name, codeConfig) => {
+describe.each(
+  CODE_COMPONENTS.filter((c) => c.component in CODE_ONLY_COMPONENTS).map((c) => [c.component, c] as const),
+)('%s code-only contract', (name, codeConfig) => {
+  it('code contract: regenerating twice produces byte-identical output', () => {
+    const first = stableStringify(extractCodeContract(codeConfig));
+    const second = stableStringify(extractCodeContract(codeConfig));
+    expect(second).toBe(first);
+  });
+
+  it(`code contract: matches the committed JSON (run \`npm run extract-code-contract\` if this fails)`, () => {
+    expect(stableStringify(extractCodeContract(codeConfig))).toBe(readText(codeConfig.outputPath));
+  });
+
+  it('the Figma snapshot has no component set of this name (if it does, add a Figma target and a pin)', () => {
+    const snapshot = readJson('figma-snapshots/web-ds.json');
+    expect(() =>
+      extractFigmaContract({ component: name, figmaNodeName: name, outputPath: 'unused' }, snapshot),
+    ).toThrow(/No COMPONENT_SET named/);
+  });
+});
+
+describe.each(PAIRED.map((c) => [c.component, c] as const))('%s contract', (name, codeConfig) => {
   const figmaTarget = FIGMA_COMPONENTS.find((c) => c.component === name)!;
 
   it('code contract: regenerating twice produces byte-identical output', () => {

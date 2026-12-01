@@ -5,3 +5,46 @@
     transition: none;
   }
 }
+
+/* Trend with a verdict word (goodDirection / trendLabels). Only rendered
+   when one of those props is set.
+   Colour comes from the existing text-dos-text-* role classes. */
+
+.eidotter-stat__trend {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* Arrow + value, then the word. The pair wraps as a unit, so in a narrow
+   column the word drops under the number instead of splitting it. */
+.eidotter-stat__trend-shown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5em;
+  row-gap: var(--spacing-1, 4px);
+}
+
+.eidotter-stat__trend-move {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-1, 4px);
+  white-space: nowrap;
+}
+
+.eidotter-stat__verdict {
+  white-space: nowrap;
+}
+
+.eidotter-stat__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

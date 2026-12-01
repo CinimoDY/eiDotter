@@ -24,11 +24,26 @@ const meta = {
       default: 'dos',
       values: [{ name: 'dos', value: '#000000' }],
     },
+    docs: {
+      description: {
+        component:
+          'A flat list of links: a desktop row and, below 768px, a MENU panel with a focus trap and Escape. ' +
+          'The current page is a filled, ' +
+          'inverted label, as a selected Tag (`activeCue="underline"` keeps the earlier underline where it is ' +
+          'wanted); hover inverts the same way, 100ms ease-out, no glow, and not animated under reduced motion; ' +
+          '`activeMatch="prefix"` keeps a section marked on its detail pages; an item with `onAction` instead of ' +
+          '`href` is a button with the same look (sign-out); items may carry `children` (type only, not ' +
+          'rendered: the flat fallback under a nested navigation). Without the new props the markup is unchanged. ' +
+          'Under forced colours the fill falls back to the underline.',
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
     variant: { control: 'select', options: ['retro', 'modern'] },
     activeHref: { control: 'text' },
+    activeMatch: { control: 'inline-radio', options: ['exact', 'prefix'] },
+    activeCue: { control: 'inline-radio', options: ['fill', 'underline'] },
   },
 } satisfies Meta<typeof Nav>;
 
@@ -139,5 +154,99 @@ export const FullNav: Story = {
     items: sampleItems,
     activeHref: '/projects',
     variant: 'retro',
+  },
+};
+
+// ─── Current page, prefix matching and action items ─────────────────────────
+
+const deeper = [
+  { label: 'work', href: '/work' },
+  { label: 'notes', href: '/notes' },
+  { label: 'tools', href: '/tools' },
+  { label: 'about', href: '/about' },
+];
+
+export const CurrentPageCues: Story = {
+  name: 'Current page: fill (default) and underline',
+  render: () => (
+    <div style={{ padding: '16px', display: 'grid', gap: '24px' }}>
+      <div>
+        <p style={{ margin: '0 0 8px' }}>activeCue="fill" (default)</p>
+        <DesktopNav items={deeper} activeHref="/notes" />
+      </div>
+      <div>
+        <p style={{ margin: '0 0 8px' }}>activeCue="underline"</p>
+        <DesktopNav items={deeper} activeHref="/notes" activeCue="underline" />
+      </div>
+      <div style={{ padding: '16px', backgroundColor: '#fff', color: '#000' }}>
+        <p style={{ margin: '0 0 8px' }}>modern, fill</p>
+        <DesktopNav items={deeper} activeHref="/notes" variant="modern" />
+      </div>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The current page is marked by a fill, not by colour alone, and carries `aria-current="page"`. Hover ' +
+          'any link: it inverts the same way. Desktop links are padded inside a negative margin, so the row does ' +
+          'not move when the fill moves.',
+      },
+    },
+  },
+};
+
+export const PrefixMatch: Story = {
+  name: 'activeMatch="prefix" on a detail page',
+  render: () => (
+    <div style={{ padding: '16px', display: 'grid', gap: '24px' }}>
+      <div>
+        <p style={{ margin: '0 0 8px' }}>activeHref="/notes/2026-11-30", exact (default): nothing marked</p>
+        <DesktopNav items={deeper} activeHref="/notes/2026-11-30" />
+      </div>
+      <div>
+        <p style={{ margin: '0 0 8px' }}>activeHref="/notes/2026-11-30", prefix: notes stays marked</p>
+        <DesktopNav items={deeper} activeHref="/notes/2026-11-30" activeMatch="prefix" />
+      </div>
+    </div>
+  ),
+};
+
+export const ActionItem: Story = {
+  name: 'Action item (sign out)',
+  render: () => (
+    <div style={{ padding: '16px' }}>
+      <DesktopNav
+        items={[
+          { label: 'patients', href: '/patients' },
+          { label: 'sign out', onAction: () => { /* demo */ } },
+        ]}
+        activeHref="/patients"
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An item with `onAction` renders a `<button type="button">` with the links\' look: a real control ' +
+          'in place of a link to `#`. In the MENU panel the panel closes first, then `onAction` runs.',
+      },
+    },
+  },
+};
+
+export const MobilePanelWithAction: Story = {
+  name: 'Mobile – panel with fill and an action',
+  render: () => (
+    <MobileNavOpen
+      items={[...deeper, { label: 'sign out', onAction: () => { /* demo */ } }]}
+      activeHref="/notes/today"
+      activeMatch="prefix"
+      variant="retro"
+    />
+  ),
+  parameters: {
+    viewport: { defaultViewport: 'phone375' },
   },
 };

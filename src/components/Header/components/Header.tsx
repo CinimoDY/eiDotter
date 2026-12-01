@@ -3,7 +3,7 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { DesktopNav, MobileNav } from '../../Nav';
 import { Logo, Mark } from '../../Brand';
-import type { NavItem, NavProps } from '../../Nav';
+import type { NavEntry, NavProps } from '../../Nav';
 import { HeaderContextRow } from './HeaderContextRow';
 import './Header.css';
 
@@ -36,10 +36,34 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   brandName?: string;
   /** Href for the brand link (default: "/") */
   brandHref?: string;
-  /** Navigation items passed through to Nav. An empty array renders no nav and no MENU trigger. */
-  items: NavItem[];
+  /**
+   * Navigation items passed through to Nav. An empty array renders no nav and no MENU trigger.
+   * Optional, may hold action items (`{ label, onAction }`, rendered as
+   * buttons, e.g. sign-out), and ignored when `nav` is passed.
+   */
+  items?: NavEntry[];
+  /**
+   * Navigation node rendered in place of the built-in Nav, both the desktop
+   * row and the MENU trigger. Inline layout: where the desktop nav
+   * sits. Stacked layout: its own row under the brand row, at every width.
+   * The node owns its own narrow-screen behaviour; Header adds none.
+   */
+  nav?: React.ReactNode;
+  /**
+   * A row under the brand row, at every width, for controls that belong to
+   * the chrome (a year, a filter). Wraps instead of clipping, so it
+   * suits what does not fit in `end` below desktop width.
+   */
+  controls?: React.ReactNode;
   /** Currently active href (highlights matching nav link) */
   activeHref?: string;
+  /**
+   * How `activeHref` matches the items: `'exact'` (default) or
+   * `'prefix'`, which keeps a section marked on its detail pages. See Nav.
+   */
+  activeMatch?: NavProps['activeMatch'];
+  /** How the current item is marked: `'fill'` (default) or `'underline'`. See Nav. */
+  activeCue?: NavProps['activeCue'];
   /** Visual variant applied to both header and nav */
   variant?: 'retro' | 'modern';
   /**
@@ -98,7 +122,8 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   /**
    * Put the header's content in a flush-left column with a cap, so the brand
    * and the end slot line up with a page column of the same width (e.g.
-   * `PageShell`). `true` uses 1200px (PageShell's default); a string is any CSS length
+   * `PageShell`). `true` uses 1200px, or the width a PageShell band passes
+   * down (`--eidotter-header-max`; none when the shell has no cap); a string is any CSS length
    * (`'72rem'`, `'960px'`). The header itself (background, sticky) still spans
    * the full width, and its inline padding follows the same
    * `max(16px, safe-area inset)` gutter as PageShell. Default off.
@@ -138,8 +163,12 @@ const variantClasses: Record<NonNullable<HeaderProps['variant']>, string> = {
 export const Header = forwardRef<HTMLElement, HeaderProps>(({
   brandName,
   brandHref = '/',
-  items,
+  items = [],
+  nav,
+  controls,
   activeHref,
+  activeMatch,
+  activeCue,
   variant = 'retro',
   sticky = true,
   linkComponent,
@@ -195,14 +224,23 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
   const hasEnd = end != null && end !== false && end !== '';
   // No items → no nav at all: no empty <nav> landmark on desktop and no MENU
   // trigger opening an empty panel on mobile (DMNC-1611).
-  const hasItems = Array.isArray(items) && items.length > 0;
+  // A `nav` node replaces the built-in Nav entirely.
+  const hasNavSlot = nav != null && nav !== false;
+  const hasItems = !hasNavSlot && Array.isArray(items) && items.length > 0;
+  const hasControls = controls != null && controls !== false && controls !== '';
   const ActionsGroup = hasEnd ? 'div' : React.Fragment;
   const actionsProps = hasEnd ? { className: 'eidotter-header__actions flex items-center gap-4' } : {};
+
+  const navSlot = hasNavSlot ? (
+    <div className={cn('eidotter-header__nav-slot', stacked && 'eidotter-header__nav-slot--row')}>{nav}</div>
+  ) : null;
 
   const desktopNav = hasItems ? (
     <DesktopNav
       items={items}
       activeHref={activeHref}
+      activeMatch={activeMatch}
+      activeCue={activeCue}
       variant={variant}
       linkComponent={linkComponent}
       className={stacked ? 'eidotter-header__nav-row' : undefined}
@@ -224,12 +262,17 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
 
       <ActionsGroup {...actionsProps}>
         {/* Stacked: the desktop nav moves to its own row below the brand row. */}
-        {!stacked && desktopNav}
+        {/* One child slot for the built-in nav and the nav node (only one
+            exists), so React's useId paths, and the ids in the markup, stay
+            as in 0.47.1. */}
+        {!stacked && (desktopNav ?? navSlot)}
         {hasEnd && <div className="eidotter-header__end flex items-center">{end}</div>}
         {hasItems && (
           <MobileNav
             items={items}
             activeHref={activeHref}
+            activeMatch={activeMatch}
+            activeCue={activeCue}
             variant={variant}
             linkComponent={linkComponent}
           />
@@ -237,6 +280,14 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
       </ActionsGroup>
     </>
   );
+
+  const contextRow = hasContext ? (
+    <HeaderContextRow
+      context={context!}
+      linkComponent={linkComponent}
+      activeHref={activeHref}
+    />
+  ) : false;
 
   const skipLink = safeSkipTarget ? (
     <a href={safeSkipTarget} className="eidotter-header__skip">
@@ -246,7 +297,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
 
   // Column layout whenever there is more than one row (context row, stacked nav
   // row). The single-row inline header keeps its pre-0.42 DOM: no wrappers.
-  const columnLayout = hasContext || stacked;
+  const columnLayout = hasContext || stacked || hasControls;
   const layoutClasses = columnLayout
     ? 'flex flex-col gap-2'
     : 'flex items-center justify-between';
@@ -256,14 +307,15 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
       <div className="eidotter-header__main flex w-full items-center justify-between">
         {main}
       </div>
-      {stacked && desktopNav}
-      {hasContext && (
-        <HeaderContextRow
-          context={context!}
-          linkComponent={linkComponent}
-          activeHref={activeHref}
-        />
-      )}
+      {stacked && (desktopNav ?? navSlot)}
+      {/* Controls share the context row's child slot, so without controls
+          the tree (and the useId values) is the 0.47.1 one. */}
+      {hasControls ? (
+        <>
+          <div className="eidotter-header__controls">{controls}</div>
+          {contextRow}
+        </>
+      ) : contextRow}
     </>
   ) : (
     main

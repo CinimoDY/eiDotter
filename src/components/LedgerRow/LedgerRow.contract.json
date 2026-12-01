@@ -1,0 +1,27 @@
+{
+  "component": "LedgerRow",
+  "props": [
+    {
+      "name": "copyValue",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "pending",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "reserveCue",
+      "required": false,
+      "type": "boolean"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

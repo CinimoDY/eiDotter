@@ -106,6 +106,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui:  { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'Action labels stay on one line (white-space: nowrap, no shrink); the action row wraps, so in a narrow alert a whole action moves to the next line' },
       { version: '0.41.0', type: 'changed', description: 'Dismiss control is the shared IconButton (md 36x36, pixel X, outline at rest, hover invert); hand-rolled .eidotter-alert__close styles reduced to placement (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Square corners (4px radius removed); enter/exit use the shared compositor-only eidotter-pop-in/out instead of filter-based alert-enter/exit (DMNC-1592)' },
       { version: '0.8.0', type: 'changed', description: 'Design-craft animation polish with phosphor enter effects' },
@@ -233,6 +234,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       spritekit: { status: 'token-only', note: 'A native consumer uses tokens only, no UIKit/SwiftUI button' },
     },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'Hover without glow, text glow or warm-up, 100ms ease-out: primary and destructive invert and thicken the border inward by --eidotter-btn-hover-ring (3px); secondary, ghost and tertiary keep their colours and thicken it by 2px; link gets a 2px underline. Fill and label of primary and destructive swap at once on press. Pressed and focus unchanged' },
+      { version: '0.48.0', type: 'added', description: 'Link mode: href, external and linkComponent render an anchor with the button classes; disabled or unsafe links render an aria-disabled span; no href = unchanged markup. ButtonLinkProps and ButtonModeProps exported' },
       { version: '0.41.0', type: 'changed', description: 'Loading indicator uses the shared stepped blink keyframe (blink-loading removed, DMNC-1592)' },
       { version: '0.11.0', type: 'changed', description: 'Convert font-size to rem tokens for WCAG SC 1.4.4' },
       { version: '0.8.0', type: 'changed', description: 'Design-craft animation polish across all variants' },
@@ -263,6 +266,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'Link mode: href, external and linkComponent make the whole card one link (one tab stop, focus ring on the link, interactive border on keyboard focus, no underline); unsafe hrefs render the plain card; no href = unchanged markup' },
       { version: '0.41.0', type: 'changed', description: 'Built on DosWindow: the title header becomes the window strip (dark, yellow xs uppercase title with ▸ marker, dim-amber rule; was a brand-dim bar with dark md text) and the footer the window footer (dim-amber rule, no secondary fill); elevated is the plain window frame (brand border + --shadow-drop) instead of the near-black border and 4px offset shadow; glow keeps its glow; props unchanged (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Enter animation uses the shared eidotter-fade-in keyframe (eidotter-card-enter removed, DMNC-1592)' },
       { version: '0.11.0', type: 'changed', description: 'Convert font-size to rem tokens for WCAG SC 1.4.4' },
@@ -503,6 +507,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'goodDirection (up | down | none) and trendLabels: the colour role plus a visible verdict word ("better" / "worse") show whether the change is good, and screen readers hear one phrase ("up 12%, worse"); trendPhrase, trendVerdict and the types StatGoodDirection, StatTrendLabels, StatVerdict exported. No new props = unchanged markup' },
       { version: '0.41.1', type: 'changed', description: 'The unit can drop under the value in a narrow card (a space before the unit is the break opportunity; was a 4px margin with no break) (DMNC-1610)' },
       { version: '0.41.2', type: 'changed', description: 'scramble: server HTML and first client render show the final value; scramble starts after mount (no hydration mismatch, DMNC-1609)' },
       { version: '0.40.0', type: 'changed', description: 'Add optional unit, note and target slots (additive; existing consumers unchanged)' },
@@ -569,6 +574,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'variant:default':  { description: 'Standard tag with subtle background', since: '0.7.0', usedBy: ['rizomorf'] },
       'variant:outlined': { description: 'Border-only tag', since: '0.7.0' },
       'variant:filled':   { description: 'Solid background tag', since: '0.7.0', usedBy: ['rizomorf'] },
+      'variant:bare':     { description: 'A coloured word with no border, background, padding or min-height', since: '0.48.0' },
       'size:sm':          { description: 'Compact tag for dense layouts' },
       'size:md':          { description: 'Standard tag size' },
       'size:lg':          { description: 'Large tag' },
@@ -580,6 +586,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'Link mode (href, linkComponent; a selected link sets aria-current="page"), dot, variant="bare"; never underlined, also under a page link rule. Without href, dot or bare the markup is unchanged' },
+      { version: '0.48.0', type: 'changed', description: 'selected is a fill (the inverted pair; double border in forced colours), on every selected tag; hover and keyboard focus on an interactive or link tag show the same fill with no glow in 100ms (none under reduced motion); a tag resting as a fill inverts the other way on hover; the close control is the right-hand segment of the tag (24px, full height, inverts on hover) instead of an overhanging 36px square. A static tag looks unchanged' },
       { version: '0.41.0', type: 'changed', description: 'Remove control is the shared IconButton (md 36px, bare, pixel X) instead of the [x] text button; accessible name Remove <label> and tab-order rules unchanged (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Enter/dismiss use the shared eidotter-pop-in/out keyframes (tag-enter/exit removed, DMNC-1592)' },
       { version: '0.11.0', type: 'changed', description: 'Convert font-size to rem tokens for WCAG SC 1.4.4' },
@@ -779,6 +787,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'brandCollapse:mark': { description: 'Below 480px of header width (container query) only the icon shows; the name stays the accessible name', since: '0.43.0' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: '`nav` slot (a navigation node in place of the built-in Nav, desktop row and MENU trigger both; stacked: its own row), `controls` row (under the brand row at every width, wraps), `activeMatch` and `activeCue` passed to Nav, action items in `items` (sign-out as a button); `items` optional. Router recipe (Next.js, react-router) in the Docs description. No new props = unchanged markup, including useId values' },
+      { version: '0.48.0', type: 'changed', description: 'The current page in the nav is a filled, inverted label and nav hover inverts (from Nav); brand link, context row and returnTo pill keep their hover' },
       { version: '0.46.0', type: 'changed', description: 'sticky={false} paints no ground (transparent, class eidotter-header--static), so the page ground shows through; sticky headers keep the opaque ground' },
       { version: '0.45.0', type: 'changed', description: 'Brand title never wraps or ellipsizes; on a tight row a lockup/mark brand drops its icon first (name first in the DOM, row-reverse wrap onto a clipped second row), then the end slot clips. Phone gaps (below 480px) 8px with an end slot (DMNC-1619)' },
       { version: '0.43.0', type: 'added', description: '`layout` (inline | stacked), `rule` (false drops the bottom line and its glow), `contained` (true = 1240px column, or a CSS length, with the PageShell gutter, so the brand lines up with a page column) and `brandCollapse` (none | mark) props; all default to the previous rendering' },
@@ -798,6 +808,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     consumers: [],
     originNote: 'DesktopNav + MobileNav (MENU trigger + slide-out panel) — retro/modern variants; composed by Header',
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'The current page is a filled, inverted label (brand ground, on-brand text), as a selected Tag, not an underline; activeCue="underline" keeps the underline; forced colours fall back to the underline. Hover on links, action items and the MENU trigger inverts the same way, 100ms ease-out, no glow, none under reduced motion. Desktop links padded inside an equal negative margin, so the row does not move. Markup unchanged' },
+      { version: '0.48.0', type: 'added', description: 'activeMatch ("exact" default | "prefix": a section stays marked on its detail pages, longest match only), action items ({ label, onAction } render a button with the link look), NavItem.children (type only), activeCue; NavEntry, NavActionItem and resolveActiveHref exported. items is typed NavEntry[]' },
       { version: '0.42.0', type: 'changed', description: 'linkComponent is typed NavLinkComponent (ComponentType or ExoticComponent of NavLinkProps), so next/link is accepted directly under @types/react 18 and 19; NavLinkProps and NavLinkComponent exported (DMNC-1612)' },
       { version: '0.41.0', type: 'changed', description: 'Retro variant: desktop links, mobile panel links and the MENU trigger in brand amber with bright-brand-amber hover (no glow on the trigger); desktop and panel link labels render uppercase DOS. Modern variant unchanged (DMNC-1584)' },
     ],
@@ -948,6 +960,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/PageShell', status: 'canonical' } },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'No width cap by default: the column runs the whole width (was 1200px); text keeps the 45rem measure. maxWidth caps it on request ("text" = 45rem, or any CSS length). Markup unchanged' },
+      { version: '0.48.0', type: 'added', description: 'chrome="none" (no header or footer, fills the viewport: sign-in, perform, error pages) and chromeWidth="full" (header and footer in full-width bands; a Header in the band follows the gutter and maxWidth without contained)' },
       { version: '0.43.0', type: 'added', description: 'Initial PageShell (header, intro, footer, maxWidth, contentAs, contentId) and PageSection (title, headingLevel, id); a Header in the header slot drops its inline padding so its brand sits on the column edge' },
     ],
   },
@@ -957,6 +971,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     since: '0.17.0',
     originNote: 'Toast: five colour types, featured icon rings, layered amber glow, auto-dismiss. Purely presentational; consumers own positioning.',
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'action (one Button, runs once), persist (default true with an action; a timer is at least 15 s and pauses on hover and focus, never firing while the action has focus), dismissLabel, confirmation, and a minimal NotificationStack landmark; MIN_ACTION_TIMEOUT_MS and CONFIRMATION_TIMEOUT_MS exported. Without an action the markup and timer are unchanged' },
       { version: '0.41.0', type: 'changed', description: 'Close control is the shared IconButton (md 36x36, pixel X, outline at rest, hover invert); .eidotter-notification__close reduced to placement (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Square corners (4px radius removed from container and image; close button unchanged); enter/exit use the shared eidotter-pop-in/out keyframes (DMNC-1592)' },
     ],
@@ -1272,6 +1287,41 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     changelog: [
       { version: '0.40.0', type: 'added', description: 'Initial VitalsStrip (health metabolism family)' },
       { version: '0.41.0', type: 'changed', description: 'No value overflow at phone width: two columns and a one-step-smaller value under 30rem, value never wraps or widens its tile, state words at body size; value keeps its accent colour (DMNC-1573)' },
+    ],
+  },
+  LedgerRow: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.36.0',
+    originNote: 'Value row: label and note on the left, a right-aligned pre-formatted value, optional copy button and trailing slot; link and press modes',
+    platforms: { react: { path: 'src/components/LedgerRow', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Link mode (href, external, linkComponent) and press mode (onPress): the whole row is one target, copy button and trailing stay outside it; reserveCue lines up static rows in a mixed list. LedgerRow is a client component. No new props = unchanged markup' },
+      { version: '0.36.0', type: 'added', description: 'Initial LedgerRow' },
+    ],
+  },
+  Amount: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Inline money amount in tabular figures with a true minus sign, plus formatAmount for text slots; app-level masking',
+    variants: {
+      'tone:none': { description: 'Text colour only; the sign carries the meaning', since: '0.48.0' },
+      'tone:sign': { description: 'Negatives in the error text role, positives in the success role (no colour on zero, magnitude or masked)', since: '0.48.0' },
+    },
+    platforms: { react: { path: 'src/components/Amount', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked; maskedLabel (on Amount, or once on AmountMaskProvider) names a masked amount, default "Amount hidden"' },
+    ],
+  },
+  Pager: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Previous / position / next (optional first and last) in a nav landmark; links or presses; a disabled end keeps its box and says why',
+    platforms: { react: { path: 'src/components/Pager', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
 };

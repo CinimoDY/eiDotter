@@ -39,6 +39,7 @@ node_modules/eidotter/migrations/0.44.0.md
 node_modules/eidotter/migrations/0.45.0.md
 node_modules/eidotter/migrations/0.46.0.md
 node_modules/eidotter/migrations/0.47.0.md
+node_modules/eidotter/migrations/0.48.0.md
 ```
 
 It is also exported, so tooling can resolve a guide by path:
@@ -54,3 +55,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.45.0](./0.45.0.md) | Header brand title never wraps (the icon drops first); `Switch` label colour follows the theme; adopt `DisplayMenu` as the one theme control |
 | [0.46.0](./0.46.0.md) | One body size (16px) in every component; flush-left page column; non-sticky Header shows the page ground; adopt `HeaderButton` and the display theme helpers |
 | [0.47.0](./0.47.0.md) | The default theme is `dos-86` (honest functional colours, body face for non-heading text, calmer CRT effects, `dos-86-light` for LIGHT); keep Pure Amber with `dosDark: 'pure-amber'` plus `data-theme="pure-amber"`; `amber-mono` is a deprecated alias of `pure-amber` |
+| [0.48.0](./0.48.0.md) | Breaking: PageShell without a width cap (`maxWidth="1200px"` keeps it) and `NavProps['items']` / `HeaderProps['items']` as `NavEntry`; Button hover without glow; Tag `selected` as a fill and close as the right-hand segment; Nav current page as a fill; adopt `Amount`, `Pager`, link modes, Stat verdict words, Notification Undo |

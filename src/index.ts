@@ -59,7 +59,7 @@ export { HeaderButton } from './components/HeaderButton';
 export { resolveDisplayTheme, displayMenuItems, syncThemeColor } from './utils/displayTheme';
 export { Modal } from './components/Modal';
 export { Lightbox } from './components/Lightbox';
-export { Stat } from './components/Stat';
+export { Stat, trendPhrase, trendVerdict } from './components/Stat';
 export { FilterBar } from './components/FilterBar';
 export { Tag, TagGroup } from './components/Tag';
 export { InlineExpand } from './components/InlineExpand';
@@ -70,14 +70,16 @@ export { ChecklistRow } from './components/ChecklistRow';
 export { CopyButton } from './components/CopyButton';
 export { Select } from './components/Select';
 export { LedgerRow } from './components/LedgerRow';
+export { Amount, AmountMaskProvider, useAmountMask, DEFAULT_MASKED_LABEL, formatAmount, formatAmountMasked } from './components/Amount';
+export { Pager } from './components/Pager';
 export { LabeledProgress } from './components/LabeledProgress';
 export { TextScramble } from './components/TextScramble';
-export { Nav, DesktopNav, MobileNav } from './components/Nav';
+export { Nav, DesktopNav, MobileNav, resolveActiveHref } from './components/Nav';
 export { ChatMessage, ChatHistory, ChatInput, ChatContainer } from './components/Chat';
 export { Footer, defaultLegalLinks } from './components/Footer';
 export { Header } from './components/Header';
 export { Connector } from './components/Connector';
-export { Notification } from './components/Notification';
+export { Notification, NotificationStack, MIN_ACTION_TIMEOUT_MS, CONFIRMATION_TIMEOUT_MS } from './components/Notification';
 export { InlineLink } from './components/InlineLink';
 export { DosFigure } from './components/DosFigure';
 export { CmdPalette } from './components/CmdPalette';
@@ -102,9 +104,9 @@ export {
 
 // Component Types
 export type { AlertProps, AlertAction, AlertColor } from './components/Alert';
-export type { NotificationProps, NotificationType } from './components/Notification';
+export type { NotificationProps, NotificationType, NotificationActionProp } from './components/Notification';
 export type { SectionProps, AccordionFillProps } from './components/Accordion';
-export type { ButtonProps } from './components/Button';
+export type { ButtonProps, ButtonLinkProps, ButtonModeProps } from './components/Button';
 export type { PressEvent } from 'react-aria-components';
 export type { CardProps } from './components/Card';
 export type { CheckboxProps } from './components/Checkbox';
@@ -156,7 +158,7 @@ export type { HeaderButtonProps } from './components/HeaderButton';
 export type { DisplayThemes, DisplayState, DisplayLabels } from './utils/displayTheme';
 export type { ModalProps } from './components/Modal';
 export type { LightboxProps } from './components/Lightbox';
-export type { StatProps } from './components/Stat';
+export type { StatProps, StatGoodDirection, StatTrendLabels, StatVerdict } from './components/Stat';
 export type { FilterBarProps, FilterBarItem } from './components/FilterBar';
 export type { TagProps, TagGroupProps } from './components/Tag';
 export type { InlineExpandProps, InlineExpandSource } from './components/InlineExpand';
@@ -166,10 +168,18 @@ export type { EmptyStateProps } from './components/EmptyState';
 export type { ChecklistRowProps } from './components/ChecklistRow';
 export type { CopyButtonProps } from './components/CopyButton';
 export type { SelectProps, SelectOption } from './components/Select';
-export type { LedgerRowProps } from './components/LedgerRow';
+export type {
+  LedgerRowProps,
+  LedgerRowModeProps,
+  LedgerRowStaticProps,
+  LedgerRowLinkProps,
+  LedgerRowPressProps,
+} from './components/LedgerRow';
+export type { AmountProps, FormatAmountOptions } from './components/Amount';
+export type { PagerProps, PagerTarget, PagerEndName } from './components/Pager';
 export type { LabeledProgressProps } from './components/LabeledProgress';
 export type { TextScrambleProps } from './components/TextScramble';
-export type { NavProps, NavItem, NavLinkProps, NavLinkComponent } from './components/Nav';
+export type { NavProps, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components/Nav';
 export type { ChatMessageProps, ChatHistoryProps, ChatMessageEntry, ChatInputProps, ChatContainerProps } from './components/Chat';
 export type { FooterProps, FooterLink } from './components/Footer';
 export type { HeaderProps, HeaderContext, HeaderCategory, HeaderReturnTo } from './components/Header';

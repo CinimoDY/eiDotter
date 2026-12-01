@@ -1,0 +1,13 @@
+/* Amount: inline, tabular figures, never wraps. The tone classes
+   (text-dos-text-error / -success) come from Tailwind utilities. */
+
+.eidotter-amount {
+  display: inline;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The bullets sit on the baseline like digits and keep the text colour. */
+.eidotter-amount--masked {
+  letter-spacing: 0.05em;
+}

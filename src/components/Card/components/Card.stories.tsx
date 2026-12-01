@@ -15,6 +15,15 @@ const meta = {
       ],
     },
     projectMeta: componentRegistry['Card'],
+    docs: {
+      description: {
+        component:
+          'Link mode: with `href` ' +
+          '(and `external` or a router `linkComponent`, as on Nav and Footer) the whole card is one link: one tab ' +
+          'stop, the focus ring on the link, the interactive hover border on keyboard focus too, no underline. ' +
+          'The children must not contain links or buttons. Without `href` the markup is unchanged.',
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -27,6 +36,15 @@ const meta = {
     },
     children: {
       control: 'text',
+    },
+    href: {
+      control: 'text',
+    },
+    external: {
+      control: 'boolean',
+    },
+    linkComponent: {
+      control: false,
     },
   },
 } satisfies Meta<typeof Card>;
@@ -110,6 +128,52 @@ export const AllVariants: Story = {
       <Card variant="interactive">Interactive variant</Card>
       <Card variant="minimal">Minimal variant</Card>
       <Card variant="callout">Callout variant</Card>
+    </div>
+  ),
+};
+
+const linkCards = [
+  { key: 'one', heading: 'Project one', text: 'Short sample description of about ten words in length.', href: '#one' },
+  { key: 'two', heading: 'Project two', text: 'Another sample description, kept to one or two lines.', href: '#two' },
+  { key: 'three', heading: 'Project three', text: 'A third sample, this one opens in a new tab.', href: 'https://example.com', external: true },
+];
+
+const linkCardHeading: React.CSSProperties = {
+  margin: '0 0 var(--spacing-2, 8px)',
+  fontFamily: 'var(--typography-font-family-heading)',
+  fontWeight: 400,
+  fontSize: 'var(--typography-font-size-text-lg, 1.25rem)',
+  color: 'var(--color-semantic-text-accent)',
+};
+
+export const LinkCards: Story = {
+  name: 'Three link cards',
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        story:
+          'Each card is one link (`href`; the third has `external`). Tab through them: one tab stop per card, the ' +
+          'ring on the link, and the interactive border on focus as on hover. The heading stays an `<h3>` inside ' +
+          'the link. `title` is a plain string in the window strip, so the heading lives in the body. The external ' +
+          'card carries a hidden "opens in a new tab" and no visible marker.',
+      },
+    },
+  },
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gap: 'var(--spacing-4, 16px)',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',
+      }}
+    >
+      {linkCards.map((c) => (
+        <Card key={c.key} variant="interactive" title="Sample" href={c.href} external={c.external}>
+          <h3 style={linkCardHeading}>{c.heading}</h3>
+          <p style={{ margin: 0 }}>{c.text}</p>
+        </Card>
+      ))}
     </div>
   ),
 };

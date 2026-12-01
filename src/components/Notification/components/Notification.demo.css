@@ -1,0 +1,8 @@
+/* Stories only, loaded by Notification.stories.tsx: render a stack in the
+   story flow instead of fixed to the viewport, so several stories can sit on
+   one page. Not part of the component and not shipped. */
+.eidotter-notification-stack.story-notification-stack--inline {
+  position: static;
+  width: auto;
+  max-width: 400px;
+}

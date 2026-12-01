@@ -58,6 +58,25 @@ describe('extractDestructuredDefaults', () => {
     expect(fn.props[0].default).toBe('md');
   });
 
+  it('reads defaults from a top-level body destructure of the props parameter', () => {
+    const contract = extract(
+      'BodyFx',
+      `
+      import React, { forwardRef } from 'react';
+      export interface BodyFxProps { size?: 'sm' | 'md'; dense?: boolean; href?: string }
+      export const BodyFx = forwardRef<HTMLDivElement, BodyFxProps>((props, ref) => {
+        if (props.href !== undefined) return null;
+        const inner = ({ size = 'sm' }: BodyFxProps) => size;
+        const { size = 'md', dense = true } = props;
+        return <div ref={ref}>{size}{String(dense)}{inner({})}</div>;
+      });
+      `,
+    );
+    const byName = Object.fromEntries(contract.props.map((p) => [p.name, p]));
+    expect(byName.size.default).toBe('md');
+    expect(byName.dense.default).toBe(true);
+  });
+
   it('throws when the component cannot be identified', () => {
     expect(() =>
       extract('Missing', `export interface MissingProps { a?: 'x' | 'y' }\nexport const Other = () => null;`),

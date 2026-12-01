@@ -9,7 +9,8 @@
       "values": [
         "default",
         "outlined",
-        "filled"
+        "filled",
+        "bare"
       ]
     },
     {
@@ -57,6 +58,17 @@
       "name": "aria-label",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "href",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": false,
+      "name": "dot",
+      "required": false,
+      "type": "boolean"
     }
   ],
   "source": "code",
@@ -83,7 +95,8 @@
       "values": [
         "default",
         "outlined",
-        "filled"
+        "filled",
+        "bare"
       ]
     }
   }

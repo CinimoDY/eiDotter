@@ -90,6 +90,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* A label never breaks inside itself (the arrow stays with its word);
+     in a narrow alert the whole action moves to the next line. */
+  white-space: nowrap;
+  flex: none;
   transition: text-shadow var(--duration-fast, 100ms) ease-out;
 }
 

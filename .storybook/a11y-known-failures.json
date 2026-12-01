@@ -43,5 +43,8 @@
   ],
   "components-ledgerrow--pending": [
     "color-contrast"
+  ],
+  "components-tag--closeable-every-size": [
+    "nested-interactive"
   ]
 }

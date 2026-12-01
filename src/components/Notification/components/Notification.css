@@ -158,3 +158,64 @@
     text-decoration: underline;
   }
 }
+
+/* ==========================================================================
+   Notification with an Undo that stays. Only notices with an `action`, and
+   NotificationStack,
+   use these classes; the glow rules above are unchanged.
+   ========================================================================== */
+
+/* The action and Dismiss, side by side; they wrap on a narrow notice. */
+.eidotter-notification__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+}
+
+/* Touch or a phone: 44px targets (WCAG 2.5.5 level AAA, as Pager and
+   LedgerRow do). */
+@media (pointer: coarse), (max-width: 640px) {
+  .eidotter-notification__button.eidotter-btn {
+    min-height: 44px;
+  }
+}
+
+/* The confirmation takes focus only when the action that it replaces had it. */
+.eidotter-notification--confirmed:focus-visible {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* --- Stack --------------------------------------------------------------- */
+
+/* Fixed at the bottom end, above every modal and transient layer: a notice
+   is the one thing that may sit over a modal. */
+.eidotter-notification-stack {
+  position: fixed;
+  inset-block-end: var(--spacing-4, 16px);
+  inset-inline-end: var(--spacing-4, 16px);
+  z-index: calc(var(--z-index-tooltip, 1060) + 1);
+  /* 100% of the viewport without its scrollbar (100vw would include it and
+     push the stack 15px off the left edge at 375px; seen in the browser). */
+  width: min(400px, calc(100% - 2 * var(--spacing-4, 16px)));
+  pointer-events: none;
+}
+
+.eidotter-notification-stack:focus-visible {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.eidotter-notification-stack__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2, 8px);
+}
+
+.eidotter-notification-stack__list > * {
+  pointer-events: auto;
+  /* Notices sit over page content: give them the page ground so text behind
+     does not show through (the same choice the Layering test made). */
+  background: var(--color-semantic-background-primary);
+}

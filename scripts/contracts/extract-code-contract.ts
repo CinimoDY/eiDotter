@@ -139,6 +139,34 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     outputPath: 'src/components/VitalsStrip/VitalsStrip.contract.json',
     variantMapNames: { sizeClasses: 'size', toneClasses: 'tone', statusClasses: 'status' },
   },
+  // Code-only contracts (0.48): no Figma component set yet. Listed in
+  // CODE_ONLY_COMPONENTS (extract-figma-contract.ts), so there is no parity diff, only
+  // determinism and freshness.
+  {
+    component: 'Amount',
+    sourcePath: 'src/components/Amount/components/Amount.tsx',
+    outputPath: 'src/components/Amount/Amount.contract.json',
+    // `tone` is a prop union with no class map; promoted to an axis. The formatting
+    // options (`display`, `currency`, ...) come in through `extends` from
+    // FormatAmountOptions, which this extractor does not follow.
+    variantMapNames: {},
+    propAxes: ['tone'],
+  },
+  {
+    component: 'Pager',
+    sourcePath: 'src/components/Pager/components/Pager.tsx',
+    outputPath: 'src/components/Pager/Pager.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'LedgerRow',
+    sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
+    outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',
+    // The shared LedgerRowProps interface only: the link and press props live on the
+    // mode type aliases (LedgerRowLinkProps, LedgerRowPressProps), which this
+    // extractor does not follow.
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {
@@ -239,8 +267,11 @@ function findComponentFunction(sourceFile: SourceFile, component: string): Compo
 
 /**
  * Reads default values from the exported component's own destructured-props parameter.
- * Inner arrows (handlers, helpers) are deliberately ignored so their defaults cannot
- * leak into the contract.
+ * When the parameter is a plain identifier (a component that branches on its props
+ * first, e.g. Button's link mode), the defaults come from a destructure of that
+ * identifier in a top-level statement of the component body
+ * (`const { size = 'md', ... } = props;`). Inner arrows (handlers, helpers) are
+ * deliberately ignored so their defaults cannot leak into the contract.
  */
 function extractDestructuredDefaults(
   sourceFile: SourceFile,
@@ -249,7 +280,26 @@ function extractDestructuredDefaults(
   const fn = findComponentFunction(sourceFile, component);
   const first = fn.getParameters()[0];
   const defaults: Record<string, string | boolean> = {};
-  const pattern = first?.getNameNode();
+  let pattern: import('ts-morph').BindingName | undefined = first?.getNameNode();
+  if (pattern && Node.isIdentifier(pattern)) {
+    const paramName = pattern.getText();
+    const body = fn.getBody();
+    pattern = undefined;
+    if (body && Node.isBlock(body)) {
+      for (const statement of body.getStatements()) {
+        if (!Node.isVariableStatement(statement)) continue;
+        for (const decl of statement.getDeclarations()) {
+          const name = decl.getNameNode();
+          if (Node.isObjectBindingPattern(name) && decl.getInitializer()?.getText() === paramName) {
+            if (pattern) {
+              throw new Error(`${component}: more than one destructure of "${paramName}" in the component body; defaults are ambiguous`);
+            }
+            pattern = name;
+          }
+        }
+      }
+    }
+  }
   if (!pattern || !Node.isObjectBindingPattern(pattern)) return defaults;
 
   for (const element of pattern.getElements()) {

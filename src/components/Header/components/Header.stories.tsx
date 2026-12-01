@@ -2,6 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Header } from './Header';
 import { Switch } from '../../Switch';
+import { Select } from '../../Select';
+import { Tabs } from '../../Tabs';
+// Story helpers: a row of link Tags, and an iframe at a fixed width.
+import { TagMenu } from '../../../fixtures/TagMenu';
+import { Frame } from '../../../fixtures/storyLayout';
 
 const sampleItems = [
   { label: 'projects', href: '/projects' },
@@ -25,6 +30,53 @@ const meta = {
     backgrounds: {
       default: 'dos',
       values: [{ name: 'dos', value: '#000000' }],
+    },
+    docs: {
+      description: {
+        component: [
+          'The top bar: brand on the left, `Nav` built from `items`, an `end` slot on the right, an optional `context` row.',
+          '',
+          'New, all opt-in:',
+          '`nav` (a navigation node in place of the built-in Nav, e.g. a row of link Tags or a nested navigation),',
+          '`controls` (a row under the brand row at every width, for chrome controls such as a year or a filter),',
+          '`activeMatch="prefix"` (a section stays marked on its detail pages), action items in `items`',
+          '(`{ label, onAction }`, rendered as buttons, e.g. sign-out) and `activeCue` (passed to Nav; the current',
+          'page is a fill by default). Without them the markup is unchanged; the current page now looks filled (Nav).',
+          '',
+          '**Recipe: the one wrapper every site needs.** Header cannot read the route itself, so each site writes one',
+          'small client component that feeds it the router\'s link and path. Not a prop on purpose.',
+          '',
+          'Next.js (App Router):',
+          '',
+          '```tsx',
+          "'use client';",
+          "import Link from 'next/link';",
+          "import { usePathname } from 'next/navigation';",
+          "import { Header, type HeaderProps } from 'eidotter';",
+          '',
+          "export function SiteHeader(props: Omit<HeaderProps, 'linkComponent' | 'activeHref'>) {",
+          '  const pathname = usePathname();',
+          '  return <Header {...props} linkComponent={Link} activeHref={pathname} activeMatch="prefix" />;',
+          '}',
+          '```',
+          '',
+          'react-router:',
+          '',
+          '```tsx',
+          "import { Link, useLocation } from 'react-router-dom';",
+          "import { Header, type HeaderProps, type NavLinkProps } from 'eidotter';",
+          '',
+          'const RouterLink = ({ href, ...rest }: NavLinkProps) => <Link to={href} {...rest} />;',
+          '',
+          "export function SiteHeader(props: Omit<HeaderProps, 'linkComponent' | 'activeHref'>) {",
+          '  const { pathname } = useLocation();',
+          '  return <Header {...props} linkComponent={RouterLink} activeHref={pathname} activeMatch="prefix" />;',
+          '}',
+          '```',
+          '',
+          'A server layout renders `<SiteHeader … />`; the hook runs in the client component.',
+        ].join('\n'),
+      },
     },
   },
   tags: ['autodocs'],
@@ -493,6 +545,154 @@ export const ContextReturnToReuseTab: Story = {
           'calls `window.open(href, "rizomorf-shell")` to reuse a named tab. A popup blocker ' +
           '(null return) falls back to normal same-tab navigation; Cmd/Ctrl/Shift/middle-clicks ' +
           'keep their native behavior. Cross-origin tab focus is intentionally not attempted.',
+      },
+    },
+  },
+};
+
+// ─── Nav slot, controls row, prefix matching, action items ──────────────────
+
+const menuItems = [
+  { label: 'work', href: '#work' },
+  { label: 'notes', href: '#notes' },
+  { label: 'tools', href: '#tools' },
+  { label: 'about', href: '#about' },
+];
+
+const toolItems = [
+  { label: 'overview', href: '#overview' },
+  { label: 'entries', href: '#entries' },
+  { label: 'reports', href: '#reports' },
+];
+
+const years = [
+  { value: '2024', label: '2024' },
+  { value: '2025', label: '2025' },
+  { value: '2026', label: '2026' },
+];
+
+const views = [
+  { id: 'month', label: 'Month' },
+  { id: 'quarter', label: 'Quarter' },
+  { id: 'year', label: 'Year' },
+];
+
+function ToolControlsRow() {
+  return (
+    <>
+      <div style={{ width: '9rem' }}>
+        <Select aria-label="Year" options={years} defaultValue="2026" size="sm" />
+      </div>
+      <Tabs aria-label="Period" tabs={views} variant="pills" size="sm" defaultActiveTab="quarter" />
+    </>
+  );
+}
+
+export const NavSlot: Story = {
+  name: 'nav slot – link Tags in place of Nav',
+  render: () => (
+    <Header
+      brandName="SAMPLE"
+      brandHref="#"
+      sticky={false}
+      nav={<TagMenu items={menuItems} activeHref="#notes" />}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`nav` renders in place of the built-in Nav, desktop row and MENU trigger both; `items` is ignored. ' +
+          'Here a row of link Tags, the current one selected (filled). The node owns its narrow-screen ' +
+          'behaviour: Header gives it no MENU fallback, so below desktop width the Tags wrap beside the brand.',
+      },
+    },
+  },
+};
+
+export const NavSlotStacked: Story = {
+  name: 'nav slot – stacked, its own row',
+  render: () => (
+    <Header
+      brandName="SAMPLE"
+      brandHref="#"
+      sticky={false}
+      layout="stacked"
+      nav={<TagMenu items={menuItems} activeHref="#notes" />}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: 'With `layout="stacked"` the nav node gets its own row under the brand, at every width, and wraps.',
+      },
+    },
+  },
+};
+
+const toolHeader = (
+  <Header
+    brandName="TOOL"
+    brandHref="#"
+    items={toolItems}
+    activeHref="#entries"
+    sticky={false}
+    controls={<ToolControlsRow />}
+  />
+);
+
+export const ControlsRow: Story = {
+  name: 'controls row – a tool header',
+  render: () => toolHeader,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`controls` is a row under the brand row at every width, for controls that belong to the chrome ' +
+          '(here a year Select and period Tabs). It wraps instead of clipping, unlike `end`.',
+      },
+    },
+  },
+};
+
+export const ControlsRow375: Story = {
+  name: 'controls row – 375px frame',
+  tags: ['!autodocs'],
+  render: () => (
+    <div style={{ padding: '16px' }}>
+      <Frame storyId="components-header--frame-controls-row" title="Tool header at 375px" height={360} />
+    </div>
+  ),
+};
+
+export const FrameControlsRow: Story = {
+  name: 'Frame: controls row',
+  tags: ['!dev', '!autodocs'],
+  render: () => toolHeader,
+};
+
+export const PrefixAndAction: Story = {
+  name: 'Prefix match and a sign-out action',
+  render: () => (
+    <Header
+      brandName="PORTAL"
+      brandHref="#"
+      sticky={false}
+      items={[
+        { label: 'patients', href: '/patients' },
+        { label: 'reports', href: '/reports' },
+        { label: 'sign out', onAction: () => { /* demo */ } },
+      ]}
+      activeHref="/patients/1234"
+      activeMatch="prefix"
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'On `/patients/1234` with `activeMatch="prefix"`, "patients" stays the current page. "sign out" is an ' +
+          'action item: a `<button>` with the links\' look, in the desktop row and in the MENU panel.',
       },
     },
   },

@@ -1,0 +1,52 @@
+/* STORY HELPERS ONLY, loaded by ButtonStates.tsx for the Button "Hover
+   states" and "Link mode" stories. Not part of the component and not
+   shipped. */
+
+/* The keyboard focus ring without a keyboard: the same values as the
+   Button's focus-visible utilities (2px solid border.focus, 2px out). */
+.story-btn-demo--focus .eidotter-btn {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.story-btn-demo-table {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) repeat(5, max-content);
+  justify-content: start;
+  align-items: center;
+  gap: var(--spacing-5, 20px) var(--spacing-6, 24px);
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+}
+
+.story-btn-demo-table > * {
+  min-width: 0;
+}
+
+.story-btn-demo-table__head,
+.story-btn-demo-table__name {
+  color: var(--color-semantic-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.story-btn-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3, 12px);
+}
+
+@media (max-width: 48rem) {
+  .story-btn-demo-table {
+    grid-template-columns: repeat(2, max-content);
+  }
+
+  .story-btn-demo-table__name {
+    grid-column: 1 / -1;
+  }
+
+  .story-btn-demo-table__head {
+    display: none;
+  }
+}

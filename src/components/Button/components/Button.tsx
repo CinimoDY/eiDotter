@@ -3,6 +3,8 @@
 import React, { forwardRef } from 'react';
 import { Button as AriaButton, type PressEvent } from 'react-aria-components';
 import { cn } from '../../../utils/cn';
+import { isSafeHref } from '../../../utils/isSafeHref';
+import type { NavLinkComponent } from '../../Nav';
 import '../../../styles/keyframes.css';
 import './Button.css';
 
@@ -22,7 +24,37 @@ export interface ButtonProps {
   'aria-label'?: string;
   fullWidth?: boolean;
   iconOnly?: boolean;
+  /** Not in button mode: pass `href` for a link (see `ButtonLinkProps`). */
+  href?: undefined;
 }
+
+/**
+ * Link mode: an anchor (or `linkComponent`) with the Button's classes. The union keeps button-only props out of link mode.
+ */
+export interface ButtonLinkProps {
+  /** Renders an anchor. An unsafe href renders a disabled span. */
+  href: string;
+  /** New tab, `rel="noopener noreferrer"`, a visible ↗ and a hidden "opens in a new tab"; always a plain anchor. */
+  external?: boolean;
+  /** Router link for an internal `href`, the same contract as Nav, Header and Footer. */
+  linkComponent?: NavLinkComponent;
+  variant?: ButtonProps['variant'];
+  size?: ButtonProps['size'];
+  /** A disabled link renders a non-focusable span with `aria-disabled="true"`. */
+  disabled?: boolean;
+  children: React.ReactNode;
+  className?: string;
+  'aria-label'?: string;
+  fullWidth?: boolean;
+  iconOnly?: boolean;
+  type?: never;
+  loading?: never;
+  onPress?: never;
+  onClick?: never;
+}
+
+/** Button mode or link mode. */
+export type ButtonModeProps = ButtonProps | ButtonLinkProps;
 
 const sizeClasses: Record<string, string> = {
   xs: 'text-dos-text-base px-2 py-1 min-h-6 gap-1',
@@ -44,20 +76,105 @@ const variantClasses: Record<string, string> = {
   link: 'eidotter-btn--link',
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
+const focusClasses =
+  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-dos-border-focus';
+
+/** Link mode: the same classes as the button, on an anchor or a router link. */
+function ButtonLink({
+  href,
+  external = false,
+  linkComponent,
   variant = 'primary',
   size = 'md',
-  type = 'button',
   disabled = false,
-  loading = false,
   children,
-  onPress,
-  onClick,
   className,
   fullWidth = false,
   iconOnly = false,
-  ...props
-}, ref) => {
+  'aria-label': ariaLabel,
+}: ButtonLinkProps) {
+  const inert = disabled || !isSafeHref(href);
+
+  const classes = cn(
+    'eidotter-btn',
+    'eidotter-btn--anchor',
+    'inline-flex items-center justify-center relative',
+    'border-2 border-solid',
+    'font-dos leading-none whitespace-nowrap select-none',
+    'outline-none cursor-pointer',
+    'transition-all duration-100 ease-linear',
+    sizeClasses[size] || sizeClasses.md,
+    variantClasses[variant] || variantClasses.primary,
+    inert && 'opacity-50 cursor-not-allowed',
+    fullWidth && 'w-full',
+    iconOnly && 'aspect-square !px-0',
+    focusClasses,
+    className,
+  );
+
+  const inner = (
+    <span className="inline-flex items-center justify-center">
+      {children}
+      {external && (
+        <>
+          <span className="eidotter-btn__external" aria-hidden="true">↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </>
+      )}
+    </span>
+  );
+
+  if (inert) {
+    return (
+      <span className={classes} aria-disabled="true" aria-label={ariaLabel} data-variant={variant}>
+        {inner}
+      </span>
+    );
+  }
+
+  // External links always use a plain anchor (as Footer does): a router link
+  // is for internal routes.
+  if (external) {
+    return (
+      <a href={href} className={classes} aria-label={ariaLabel} data-variant={variant} target="_blank" rel="noopener noreferrer">
+        {inner}
+      </a>
+    );
+  }
+
+  const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
+  return (
+    <LinkTag href={href} className={classes} aria-label={ariaLabel} data-variant={variant}>
+      {inner}
+    </LinkTag>
+  );
+}
+
+/**
+ * DOS Button on a React Aria Button, or an anchor in link mode (`href`).
+ * Without `href` the markup is the same as before link mode existed. In link
+ * mode `ref` is not attached.
+ */
+export const Button = forwardRef<HTMLButtonElement, ButtonModeProps>((modeProps, ref) => {
+  if (modeProps.href !== undefined) {
+    return <ButtonLink {...modeProps} />;
+  }
+
+  const {
+    variant = 'primary',
+    size = 'md',
+    type = 'button',
+    disabled = false,
+    loading = false,
+    children,
+    onPress,
+    onClick,
+    className,
+    fullWidth = false,
+    iconOnly = false,
+    href: _href,
+    ...props
+  } = modeProps;
   const isDisabled = disabled || loading;
 
   return (
@@ -99,7 +216,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
         loading && 'cursor-wait',
         fullWidth && 'w-full',
         iconOnly && 'aspect-square !px-0',
-        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-dos-border-focus',
+        focusClasses,
         className,
       )}
       data-loading={loading || undefined}
