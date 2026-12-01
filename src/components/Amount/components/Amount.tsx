@@ -1,0 +1,112 @@
+'use client';
+
+import React, { createContext, forwardRef, useContext } from 'react';
+import { cn } from '../../../utils/cn';
+import { formatAmount, formatAmountMasked, isKnown } from './formatAmount';
+import type { FormatAmountOptions } from './formatAmount';
+import './Amount.css';
+
+export { formatAmount, formatAmountMasked } from './formatAmount';
+export type { FormatAmountOptions } from './formatAmount';
+
+const AmountMaskContext = createContext(false);
+
+/**
+ * One app-level "hide amounts" switch. Every Amount below it is masked unless
+ * its own `masked` prop says otherwise.
+ */
+export function AmountMaskProvider({
+  masked,
+  children,
+}: {
+  masked: boolean;
+  children?: React.ReactNode;
+}) {
+  return <AmountMaskContext.Provider value={masked}>{children}</AmountMaskContext.Provider>;
+}
+
+/** True when the nearest AmountMaskProvider masks amounts. False without a provider. */
+export function useAmountMask(): boolean {
+  return useContext(AmountMaskContext);
+}
+
+export interface AmountProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'>,
+    Omit<FormatAmountOptions, 'grouping'> {
+  /** The amount. null, undefined and non-finite values render `--`. */
+  value: number | null | undefined;
+  /**
+   * `sign` colours negatives with the error text role and positives with the
+   * success role. The sign is always in the text, so colour never carries the
+   * meaning alone. No effect with `display="magnitude"`, on zero, or when masked.
+   */
+  tone?: 'none' | 'sign';
+  /**
+   * Hide the value. Undefined follows the nearest AmountMaskProvider; true or
+   * false overrides it.
+   */
+  masked?: boolean;
+}
+
+/**
+ * Amount: an inline amount in tabular figures that never wraps. Formatting is `formatAmount`; masked rendering puts no
+ * trace of the value in the DOM.
+ */
+export const Amount = forwardRef<HTMLSpanElement, AmountProps>(
+  (
+    {
+      value,
+      currency,
+      locale,
+      digits,
+      signed,
+      display = 'signed',
+      tone = 'none',
+      masked,
+      className,
+      ...rest
+    },
+    ref,
+  ) => {
+    const maskedByProvider = useAmountMask();
+    const isMasked = masked ?? maskedByProvider;
+
+    if (isMasked) {
+      // role="img" so the label is announced: aria-label on a plain span is
+      // not reliably read. The bullets are then presentational.
+      return (
+        <span
+          {...rest}
+          ref={ref}
+          role="img"
+          aria-label="Amount hidden"
+          className={cn('eidotter-amount', 'eidotter-amount--masked', className)}
+        >
+          {formatAmountMasked()}
+        </span>
+      );
+    }
+
+    const options: FormatAmountOptions = { currency, locale, digits, signed, display };
+    const text = formatAmount(value, options);
+    // Colour follows the shown text, not the raw value: -0.001 shows as
+    // "0.00" with no sign and must not be coloured as a loss. Comparing with
+    // formatted zero works in any numbering system.
+    let toneClass: string | undefined;
+    if (tone === 'sign' && display === 'signed' && isKnown(value) && text !== formatAmount(0, options)) {
+      toneClass = value < 0 ? 'text-dos-text-error' : 'text-dos-text-success';
+    }
+
+    return (
+      <span
+        {...rest}
+        ref={ref}
+        className={cn('eidotter-amount', toneClass, className)}
+      >
+        {text}
+      </span>
+    );
+  },
+);
+
+Amount.displayName = 'Amount';

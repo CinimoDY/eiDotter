@@ -1274,6 +1274,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.41.0', type: 'changed', description: 'No value overflow at phone width: two columns and a one-step-smaller value under 30rem, value never wraps or widens its tile, state words at body size; value keeps its accent colour (DMNC-1573)' },
     ],
   },
+  Amount: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Inline money amount in tabular figures with a true minus sign, plus formatAmount for text slots; app-level masking',
+    platforms: { react: { path: 'src/components/Amount', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
