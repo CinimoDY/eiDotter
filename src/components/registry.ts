@@ -506,6 +506,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'goodDirection (up | down | none) and trendLabels: the colour role plus a visible verdict word ("better" / "worse") show whether the change is good, and screen readers hear one phrase ("up 12%, worse"); trendPhrase, trendVerdict and the types StatGoodDirection, StatTrendLabels, StatVerdict exported. No new props = unchanged markup' },
       { version: '0.41.1', type: 'changed', description: 'The unit can drop under the value in a narrow card (a space before the unit is the break opportunity; was a 4px margin with no break) (DMNC-1610)' },
       { version: '0.41.2', type: 'changed', description: 'scramble: server HTML and first client render show the final value; scramble starts after mount (no hydration mismatch, DMNC-1609)' },
       { version: '0.40.0', type: 'changed', description: 'Add optional unit, note and target slots (additive; existing consumers unchanged)' },

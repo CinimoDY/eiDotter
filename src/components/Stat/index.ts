@@ -1,2 +1,2 @@
-export { Stat } from './components';
-export type { StatProps } from './components';
+export { Stat, trendPhrase, trendVerdict } from './components';
+export type { StatProps, StatGoodDirection, StatTrendLabels, StatVerdict } from './components';
