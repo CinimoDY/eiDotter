@@ -72,6 +72,7 @@ blogpost_building_eidotter.md
 *.png
 !src/**/*.png
 !docs/**/*.png
+!public/brand/*.png
 
 # Skill packaging artifacts
 *.zip

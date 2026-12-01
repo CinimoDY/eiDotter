@@ -65,3 +65,13 @@
   background: var(--color-semantic-background-primary);
   max-width: 100%;
 }
+
+/* A small caption under a story sample; on a coloured ground (.story-ground,
+   which sets its own text colour) it takes that colour. */
+.story-label {
+  color: var(--color-semantic-text-secondary);
+}
+
+.story-ground .story-label {
+  color: inherit;
+}

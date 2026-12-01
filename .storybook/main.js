@@ -29,7 +29,7 @@ const config = {
     options: {},
   },
 
-  staticDirs: ['../src/assets'],
+  staticDirs: ['../src/assets', { from: '../public/brand', to: '/brand-assets' }],
 
   viteFinal: async (config) => {
     // PUBLISHING BOUNDARY (DMNC-1652): the built Storybook is public. Whatever

@@ -1314,6 +1314,20 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked; maskedLabel (on Amount, or once on AmountMaskProvider) names a masked amount, default "Amount hidden"' },
     ],
   },
+  Yolk: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'The eiDotter brand mark, the egg yolk: three optical sizes, a one-colour variant, arm stubs in tag colours, animated states driven by one progress value; Logo, Mark, the favicon and public/brand are drawn from it',
+    variants: {
+      'variant:full': { description: 'The coloured yolk (body, dome, shine)', since: '0.48.0' },
+      'variant:mono': { description: 'One colour (currentColor by default) for stamps and single-colour print; forced colours use it too', since: '0.48.0' },
+    },
+    platforms: { react: { path: 'src/components/Yolk', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and eight animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
+    ],
+  },
   Pager: {
     origin: 'eidotter',
     consumers: [],
