@@ -88,6 +88,41 @@ async function assertResolves(name) {
 await assertResolves('SectionHeading'); // server
 await assertResolves('Button'); // client
 
+// 3b. Pure functions a server component calls (not renders) must come from a module
+// without 'use client': re-exported through a client module they would arrive as
+// client references, which a server component cannot call. Follows the
+// `export { … } from` chain from the component's index to the defining module (no hop
+// may be a 'use client' module), then imports and calls the function.
+const SERVER_CALLABLE = [
+  { component: 'Amount', name: 'formatAmount', call: (fn) => fn(-89, { currency: 'EUR', locale: 'en' }), expect: '−€89.00' },
+  { component: 'Amount', name: 'formatAmountMasked', call: (fn) => fn(), expect: '••••' },
+];
+/** The modules an `export { name } from` chain passes through, entry first, defining module last. */
+function exportChain(file, name, depth = 0) {
+  const src = readFileSync(file, 'utf8');
+  for (const m of src.matchAll(/export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+    const names = m[1].split(',').map((s) => s.trim().split(/\s+as\s+/).pop());
+    if (names.includes(name) && depth < 10) return [file, ...exportChain(join(dirname(file), m[2]), name, depth + 1)];
+  }
+  return [file];
+}
+for (const { component, name, call, expect } of SERVER_CALLABLE) {
+  const entry = join(DIST_COMPONENTS, component, 'index.js');
+  // Any 'use client' module on the way turns the export into a client reference.
+  const clientHop = exportChain(entry, name).find((f) => DIRECTIVE_RE.test(readFileSync(f, 'utf8')));
+  if (clientHop) {
+    errors.push(`eidotter/components/${component} '${name}' passes through a 'use client' module (${clientHop.slice(ROOT.length + 1)}); a server component cannot call it`);
+    continue;
+  }
+  try {
+    const mod = await import(pathToFileURL(entry).href);
+    const got = call(mod[name]);
+    if (got !== expect) errors.push(`eidotter/components/${component} '${name}' returned ${JSON.stringify(got)}, expected ${JSON.stringify(expect)}`);
+  } catch (e) {
+    errors.push(`eidotter/components/${component} '${name}' could not be called: ${e.message}`);
+  }
+}
+
 // 4. Every external (bare) import in the per-component emit is a declared dep.
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const declared = new Set([
@@ -130,5 +165,6 @@ if (errors.length > 0) {
 console.log(
   `[assert-rsc-safety] OK — ${checked} emitted leaves match classification; ` +
     `. barrel directive-free; server + client chains resolve under Node ESM; ` +
+    `${SERVER_CALLABLE.length} server-callable functions come from server modules; ` +
     `all per-component externals are declared deps.`,
 );

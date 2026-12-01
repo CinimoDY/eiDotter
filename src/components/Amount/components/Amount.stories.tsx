@@ -4,7 +4,8 @@ import { Stat } from '../../Stat';
 import { LedgerRow } from '../../LedgerRow';
 import { Button } from '../../Button';
 import { componentRegistry } from '@/components/registry';
-import { Amount, AmountMaskProvider, formatAmount, formatAmountMasked, useAmountMask } from './Amount';
+import { Amount, AmountMaskProvider, useAmountMask } from './Amount';
+import { formatAmount, formatAmountMasked } from './formatAmount';
 // Story layout (panes, notes); not part of the component.
 import '../../../fixtures/storyLayout.css';
 

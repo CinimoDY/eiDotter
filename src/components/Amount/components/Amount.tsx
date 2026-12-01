@@ -6,8 +6,10 @@ import { formatAmount, formatAmountMasked, isKnown } from './formatAmount';
 import type { FormatAmountOptions } from './formatAmount';
 import './Amount.css';
 
-export { formatAmount, formatAmountMasked } from './formatAmount';
-export type { FormatAmountOptions } from './formatAmount';
+// formatAmount / formatAmountMasked are exported from ./formatAmount by the
+// package index, not re-exported here: this module is 'use client', and a
+// function re-exported through it would reach a server component as a client
+// reference it cannot call.
 
 const AmountMaskContext = createContext(false);
 
