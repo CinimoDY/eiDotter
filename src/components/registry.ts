@@ -959,6 +959,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/PageShell', status: 'canonical' } },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'No width cap by default: the column runs the whole width (was 1200px); text keeps the 45rem measure. maxWidth caps it on request ("text" = 45rem, or any CSS length). Markup unchanged' },
+      { version: '0.48.0', type: 'added', description: 'chrome="none" (no header or footer, fills the viewport: sign-in, perform, error pages) and chromeWidth="full" (header and footer in full-width bands; a Header in the band follows the gutter and maxWidth without contained)' },
       { version: '0.43.0', type: 'added', description: 'Initial PageShell (header, intro, footer, maxWidth, contentAs, contentId) and PageSection (title, headingLevel, id); a Header in the header slot drops its inline padding so its brand sits on the column edge' },
     ],
   },
