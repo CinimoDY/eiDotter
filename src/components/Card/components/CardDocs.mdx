@@ -82,6 +82,9 @@ using `--color-semantic-border-focus` with a 2px offset.
 | `footer` | `ReactNode` | — | Optional footer content rendered below the body |
 | `variant` | `'default' \| 'elevated' \| 'bordered' \| 'glow'` | `'default'` | Visual style controlling border and shadow treatment |
 | `className` | `string` | `''` | Additional CSS classes |
+| `href` | `string` | — | Makes the whole card one link (one tab stop, focus ring on the link, no underline); an unsafe href renders the plain card. Children must not contain links or buttons |
+| `external` | `boolean` | `false` | With `href`: new tab, `rel="noopener noreferrer"`, hidden "(opens in a new tab)" |
+| `linkComponent` | `NavLinkComponent` | — | With `href`: router link for an internal route |
 
 ## Design tokens used
 
