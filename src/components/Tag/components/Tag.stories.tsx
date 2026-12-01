@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tag } from './Tag';
 import { TagGroup } from './TagGroup';
+import { TagMenu } from '../../../fixtures/TagMenu';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
@@ -14,12 +15,22 @@ const meta = {
       values: [{ name: 'dos', value: '#000000' }],
     },
     projectMeta: componentRegistry['Tag'],
+    docs: {
+      description: {
+        component:
+          '`href` and `linkComponent` render the tag as a link (a selected link sets `aria-current="page"`); ' +
+          '`dot`; `variant="bare"`. Hover and keyboard focus on an ' +
+          'interactive or link tag show the DOS inverted pair (no glow), changing in 100 ms, none under reduced ' +
+          'motion; `selected` is a fill (a double border in forced-colours mode); a tag is never underlined. A ' +
+          'static tag looks and renders as before.',
+      },
+    },
   },
   tags: ['autodocs'],
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'outlined', 'filled'],
+      options: ['default', 'outlined', 'filled', 'bare'],
     },
     size: {
       control: 'select',
@@ -28,6 +39,9 @@ const meta = {
     selected: { control: 'boolean' },
     closeable: { control: 'boolean' },
     disabled: { control: 'boolean' },
+    dot: { control: 'boolean' },
+    href: { control: 'text' },
+    linkComponent: { control: false },
   },
 } satisfies Meta<typeof Tag>;
 
@@ -84,6 +98,40 @@ export const Closeable: Story = {
     };
     return <CloseTags />;
   },
+};
+
+export const CloseableEverySize: Story = {
+  name: 'Closeable, every variant and size',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The close control is the tag\'s right-hand segment: full height, flush to the inner edge, nothing ' +
+          'outside the tag. Hover it: the segment inverts against the tag. The last row is interactive ' +
+          '(the body is a toggle button), so the whole tag inverts on hover and the segment inverts back.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <TagGroup key={size}>
+          <Tag size={size} closeable onClose={() => {}}>{'default ' + size}</Tag>
+          <Tag size={size} variant="outlined" closeable onClose={() => {}}>outlined</Tag>
+          <Tag size={size} variant="filled" closeable onClose={() => {}}>filled</Tag>
+          <Tag size={size} variant="filled" color="--color-cga-bright-cyan" closeable onClose={() => {}}>cyan</Tag>
+          <Tag size={size} selected closeable onClose={() => {}}>selected</Tag>
+        </TagGroup>
+      ))}
+      <TagGroup>
+        <Tag onClick={() => {}} closeable onClose={() => {}}>interactive</Tag>
+        <Tag onClick={() => {}} selected closeable onClose={() => {}}>interactive selected</Tag>
+        <Tag onClick={() => {}} variant="filled" color="--color-cga-bright-cyan" closeable onClose={() => {}}>
+          interactive filled
+        </Tag>
+      </TagGroup>
+    </div>
+  ),
 };
 
 export const Selectable: Story = {
@@ -256,4 +304,36 @@ export const TimelineEntry: Story = {
     };
     return <TimelineDemo />;
   },
+};
+
+const menuItems = [
+  { label: 'work', href: '#work' },
+  { label: 'notes', href: '#notes' },
+  { label: 'tools', href: '#tools' },
+  { label: 'about', href: '#about' },
+];
+
+export const MenuRow: Story = {
+  name: 'As menu items, one selected',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Link tags in a `<nav>` list (a story helper, `TagMenu`). Hover or Tab through them: the inverted ' +
+          'pair, no glow, no underline. The selected tag is the same fill and carries `aria-current="page"`, so a ' +
+          'hovered neighbour reads like a second current page until the pointer leaves.',
+      },
+    },
+  },
+  render: () => <TagMenu items={menuItems} activeHref="#notes" label="Sample tag menu" />,
+};
+
+export const DotAndBare: Story = {
+  name: 'Dot and bare',
+  render: () => (
+    <TagGroup>
+      <Tag dot color="--color-cga-bright-cyan">focus</Tag>
+      <Tag dot variant="bare" color="--color-cga-bright-green">rest</Tag>
+    </TagGroup>
+  ),
 };

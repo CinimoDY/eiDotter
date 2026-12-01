@@ -1,4 +1,9 @@
-/* eiDotter Tag — Interactive Label with Dismiss Animation */
+/* eiDotter Tag — Interactive Label with Dismiss Animation
+ *
+ * `bare`, `dot`, link mode, `selected` as a fill, and the inverted hover and
+ * focus on interactive and link tags. A static tag (no onClick, href or
+ * selected) keeps the look it had before these were added.
+ */
 
 .eidotter-tag {
   animation: eidotter-pop-in var(--duration-fast, 100ms) ease-out;
@@ -32,36 +37,190 @@
   color: var(--color-semantic-text-on-brand);
 }
 
-/* Selected */
+/* Bare: a coloured word with no box. */
+.eidotter-tag--bare {
+  background-color: transparent;
+  color: var(--tag-color, var(--color-semantic-text-brand));
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  gap: var(--spacing-1, 4px);
+}
+
+/* Dot: decorative leading dot in currentColor, Badge's 6px. */
+.eidotter-tag__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--spacing-1, 4px);
+  background-color: currentColor;
+}
+
+/* Link mode: a link tag carries no underline; the box is the affordance. */
+.eidotter-tag--link {
+  text-decoration: none;
+}
+
+/* A page's own link rule, such as Storybook's `.sbdocs a` or a site's
+   `main a`, is more specific than one class and would win the colour and
+   the underline. A link tag states its own colours with
+   `a` plus two classes, so it holds on any page. Never underlined, in any
+   state. */
+a.eidotter-tag.eidotter-tag--link,
+a.eidotter-tag.eidotter-tag--link:hover,
+a.eidotter-tag.eidotter-tag--link:focus-visible {
+  text-decoration: none;
+}
+a.eidotter-tag.eidotter-tag--link {
+  color: var(--tag-color, var(--color-semantic-text-brand));
+}
+a.eidotter-tag.eidotter-tag--link.eidotter-tag--filled {
+  color: var(--color-semantic-text-on-accent);
+}
+a.eidotter-tag.eidotter-tag--link.eidotter-tag--selected,
+a.eidotter-tag.eidotter-tag--link:hover,
+a.eidotter-tag.eidotter-tag--link:focus-visible {
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* Hover follows the Button: the inverted pair with no glow,
+   changing in eiDotter's fast duration, not instantly. */
+.eidotter-tag--link,
+.eidotter-tag[role="button"] {
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out,
+    border-color var(--duration-fast, 100ms) ease-out;
+}
+
+/* Selected: a fill, the DOS inverted pair (as IconButton and HeaderButton on
+   hover); with a `color` the fill is that colour. Was a glow and a border
+   colour up to 0.47. */
 .eidotter-tag--selected {
-  box-shadow: 0 0 6px var(--tag-color, var(--color-cga-amber-glow));
-  border-color: var(--tag-color, var(--color-semantic-text-accent));
+  background-color: var(--tag-color, var(--color-semantic-background-brand));
+  border-color: var(--tag-color, var(--color-semantic-border-brand));
+  color: var(--color-semantic-text-on-brand);
 }
 
-/* Hover */
-.eidotter-tag[role="button"]:hover:not([aria-disabled="true"]) {
-  text-shadow: 0 0 4px var(--tag-color, var(--color-cga-amber-glow));
+/* Hover and keyboard focus on links and button tags: the same inverted fill
+   (was a text glow on button tags). */
+.eidotter-tag--link:hover,
+.eidotter-tag--link:focus-visible,
+.eidotter-tag[role="button"]:hover:not([aria-disabled="true"]),
+.eidotter-tag[role="button"]:focus-visible {
+  background-color: var(--tag-color, var(--color-semantic-background-brand));
+  border-color: var(--tag-color, var(--color-semantic-border-brand));
+  color: var(--color-semantic-text-on-brand);
 }
 
-/* Keyboard focus on the interactive body. The close button's focus ring
-   comes from IconButton. */
+/* Hover on a tag that already rests as the fill (filled variant or selected):
+   the fill colour above is its resting colour, so hover would show no change
+   and the tag would look dead under the pointer. It inverts the other
+   way instead, as the Button's primary does: the fill colour becomes the text
+   and the border, on the ground colour. Keyboard focus keeps the fill and the
+   ring below. */
+.eidotter-tag--filled[role="button"]:hover:not([aria-disabled="true"]),
+.eidotter-tag--selected[role="button"]:hover:not([aria-disabled="true"]),
+a.eidotter-tag.eidotter-tag--link.eidotter-tag--filled:hover,
+a.eidotter-tag.eidotter-tag--link.eidotter-tag--selected:hover {
+  background-color: var(--color-semantic-background-primary);
+  border-color: var(--tag-color, var(--color-semantic-border-brand));
+  color: var(--tag-color, var(--color-semantic-text-brand));
+}
+
+/* Keyboard focus on the interactive body or the link: the house ring on top
+   of the fill. The close button's focus ring comes from IconButton. */
+.eidotter-tag--link:focus-visible,
 .eidotter-tag[role="button"]:focus-visible {
   outline: 2px solid var(--color-semantic-border-focus);
   outline-offset: 2px;
 }
 
-/* Close: an IconButton (md 36px, bare). Placement only: -10px block margins
-   leave the button 16px tall in layout, under the text line at every size,
-   so a closeable tag is exactly as tall as a plain one while the hit area
-   stays 36px (the hover fill overhangs the tag edge). On the filled variant
-   the resting glyph follows the tag's dark text. Compound selector: beats
-   IconButton's `margin: 0` on specificity, not on stylesheet order. */
-.eidotter-tag__close.eidotter-icon-button {
-  margin-block: -10px;
-  margin-inline: -4px -8px;
+/* Close: the tag's right-hand segment, all the way to the edge, that
+   inverts. Was a 36px IconButton square whose hover fill overhung the tag by
+   4px above, below and to the right. Same markup (an IconButton, bare); placement and colours only.
+
+   The segment sits on the tag's padding box: flush to the top, right and
+   bottom inside the border, full height, --eidotter-tag-close-w wide, nothing
+   outside the tag. The tag reserves that width in its right padding. At rest
+   the glyph takes the tag's text colour; hover and press invert the segment
+   against the tag (the tag's text colour as fill, its ground as glyph), so it
+   reads on every variant and on a hovered or selected tag. --tag-ink and
+   --tag-ground are those two colours per state. */
+.eidotter-tag {
+  --eidotter-tag-close-w: 24px;
 }
-.eidotter-tag--filled .eidotter-tag__close:not([data-hovered]):not([data-pressed]) {
-  color: inherit;
+.eidotter-tag--default {
+  --tag-ink: var(--tag-color, var(--color-semantic-text-brand));
+  --tag-ground: var(--color-semantic-background-secondary);
+}
+.eidotter-tag--outlined,
+.eidotter-tag--bare {
+  --tag-ink: var(--tag-color, var(--color-semantic-text-brand));
+  --tag-ground: var(--color-semantic-background-primary);
+}
+.eidotter-tag--filled {
+  --tag-ink: var(--color-semantic-text-on-accent);
+  --tag-ground: var(--tag-color, var(--color-semantic-background-accent));
+}
+.eidotter-tag--filled[style*="--tag-color"] {
+  --tag-ink: var(--color-semantic-text-on-brand);
+}
+.eidotter-tag.eidotter-tag--selected,
+.eidotter-tag[role="button"]:hover:not([aria-disabled="true"]),
+.eidotter-tag[role="button"]:focus-visible {
+  --tag-ink: var(--color-semantic-text-on-brand);
+  --tag-ground: var(--tag-color, var(--color-semantic-background-brand));
+}
+.eidotter-tag--filled[role="button"]:hover:not([aria-disabled="true"]),
+.eidotter-tag--selected[role="button"]:hover:not([aria-disabled="true"]) {
+  --tag-ink: var(--tag-color, var(--color-semantic-text-brand));
+  --tag-ground: var(--color-semantic-background-primary);
+}
+
+.eidotter-tag:has(> .eidotter-tag__close) {
+  position: relative;
+  padding-right: calc(var(--eidotter-tag-close-w) + var(--spacing-1, 4px));
+}
+/* Compound selectors: beat IconButton's own size, border and hover rules on
+   specificity, not on stylesheet order. */
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--eidotter-tag-close-w);
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0 calc(var(--border-radius-sm, 2px) - 1px) calc(var(--border-radius-sm, 2px) - 1px) 0;
+  background-color: transparent;
+  color: var(--tag-ink, inherit);
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out;
+}
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button .icon__svg {
+  width: 16px;
+  height: 16px;
+}
+/* The hit area is at least 24px tall: on a tag shorter than that (sm, 24px
+   outside, 22px inside) it reaches past the tag, invisibly. */
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: max(100%, 24px);
+  transform: translateY(-50%);
+}
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button[data-hovered],
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button[data-pressed] {
+  background-color: var(--tag-ink, currentColor);
+  color: var(--tag-ground, var(--color-semantic-background-primary));
+}
+/* Keyboard focus: IconButton's 2px ring, drawn just inside the segment so it
+   sits within the tag and clear of the tag's own focus ring. */
+.eidotter-tag .eidotter-tag__close.eidotter-icon-button[data-focus-visible] {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: -3px;
 }
 
 .eidotter-tag__content { display: inline-flex; align-items: center; }
@@ -73,11 +232,25 @@
     box-shadow: none;
     text-shadow: none;
   }
+  .eidotter-tag--link:focus-visible,
   .eidotter-tag[role="button"]:focus-visible {
     outline-width: 3px;
   }
 }
+
+/* Forced colours drop the fill; selected stays visible as a double border.
+   No underline in a Tag in any mode. */
+@media (forced-colors: active) {
+  .eidotter-tag--selected {
+    border-width: 3px;
+    border-style: double;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .eidotter-tag--link,
+  .eidotter-tag[role="button"],
+  .eidotter-tag .eidotter-tag__close.eidotter-icon-button { transition: none; }
   .eidotter-tag { animation: none; }
   .eidotter-tag--closing { animation: none; }
 }

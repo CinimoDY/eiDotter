@@ -231,9 +231,12 @@ describe('Tag', () => {
       expect(css).not.toMatch(/(^|\n)\.eidotter-tag__close\s*\{/);
     });
 
-    it('takes the 36px button down to 16px of layout height so closeable tags keep their size', () => {
+    it('places the button out of flow as the right-hand segment, so closeable tags keep their height', () => {
       const m = css.match(/\.eidotter-tag__close\.eidotter-icon-button\s*\{([^}]*)\}/);
-      expect(m?.[1]).toMatch(/margin-block:\s*-10px/);
+      expect(m?.[1]).toMatch(/position:\s*absolute/);
+      expect(m?.[1]).toMatch(/top:\s*0;[\s\S]*right:\s*0;[\s\S]*bottom:\s*0/);
+      // The tag reserves the segment's width in its own end padding.
+      expect(css).toMatch(/\.eidotter-tag:has\(> \.eidotter-tag__close\)\s*\{[^}]*padding-right:\s*calc\(var\(--eidotter-tag-close-w\)/);
     });
   });
 });

@@ -67,7 +67,7 @@ const PINS: Record<string, Pins> = {
       'size: Code "size" defines extra value(s) [lg, small, medium] Figma doesn\'t model.',
       'size: Default mismatch for "size": Figma default is "sm", code default is "md".',
       'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
-      'variant: Code "variant" defines extra value(s) [outlined, filled] Figma doesn\'t model.',
+      'variant: Code "variant" defines extra value(s) [outlined, filled, bare] Figma doesn\'t model.',
       'variant: Default mismatch for "variant": Figma default is "primary", code default is "default".',
     ],
   },

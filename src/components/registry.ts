@@ -571,6 +571,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'variant:default':  { description: 'Standard tag with subtle background', since: '0.7.0', usedBy: ['rizomorf'] },
       'variant:outlined': { description: 'Border-only tag', since: '0.7.0' },
       'variant:filled':   { description: 'Solid background tag', since: '0.7.0', usedBy: ['rizomorf'] },
+      'variant:bare':     { description: 'A coloured word with no border, background, padding or min-height', since: '0.48.0' },
       'size:sm':          { description: 'Compact tag for dense layouts' },
       'size:md':          { description: 'Standard tag size' },
       'size:lg':          { description: 'Large tag' },
@@ -582,6 +583,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: 'Link mode (href, linkComponent; a selected link sets aria-current="page"), dot, variant="bare"; never underlined, also under a page link rule. Without href, dot or bare the markup is unchanged' },
+      { version: '0.48.0', type: 'changed', description: 'selected is a fill (the inverted pair; double border in forced colours), on every selected tag; hover and keyboard focus on an interactive or link tag show the same fill with no glow in 100ms (none under reduced motion); a tag resting as a fill inverts the other way on hover; the close control is the right-hand segment of the tag (24px, full height, inverts on hover) instead of an overhanging 36px square. A static tag looks unchanged' },
       { version: '0.41.0', type: 'changed', description: 'Remove control is the shared IconButton (md 36px, bare, pixel X) instead of the [x] text button; accessible name Remove <label> and tab-order rules unchanged (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Enter/dismiss use the shared eidotter-pop-in/out keyframes (tag-enter/exit removed, DMNC-1592)' },
       { version: '0.11.0', type: 'changed', description: 'Convert font-size to rem tokens for WCAG SC 1.4.4' },

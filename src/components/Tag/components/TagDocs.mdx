@@ -40,7 +40,14 @@ consistent spacing when rendering multiple tags together.
 ## Close button
 
 The `closeable` prop adds a remove button. It is the shared `IconButton`
-(pixel X, md 36px, bare), named `Remove <label>`. On an interactive tag the
+(pixel X, bare), named `Remove <label>`, placed as the tag's right-hand
+segment: full height, flush to the inner top, right and bottom edge, 24px wide,
+nothing outside the tag. Hover and press invert the segment
+against the tag (the tag's text colour as fill, its ground as the glyph). On a
+tag shorter than 24px inside (`sm`) the hit area reaches past the tag
+invisibly, so it is always at least 24×24. Keyboard focus is a 2px ring just
+inside the segment. Up to 0.47 the button was a 36px square whose hover fill
+overhung the tag. On an interactive tag the
 button is kept out of the tab order, so focus stays on the tag body, and Delete
 or Backspace closes from the tag itself. On a non-interactive tag it stays
 tabbable.
@@ -51,8 +58,14 @@ tabbable.
 
 ## Selected state
 
-Toggle `selected` to show an active/filled appearance with a glow shadow.
-Combine with `onClick` for filter chip behavior.
+Toggle `selected` to draw the tag as a fill (the DOS inverted pair; with a
+`color`, that colour). In forced-colours mode it is a double border. Combine
+with `onClick` for filter chip behavior. Hover and keyboard focus on an
+interactive tag show the same fill (up to 0.47 these were a glow and a border
+colour). A tag that already rests as a fill (the `filled` variant, or
+`selected`) inverts the other way on hover: the fill colour becomes its text
+and border, on the ground colour (the same fill on hover would show no change
+at all).
 
 ```tsx
 <Tag selected={isActive} onClick={() => toggleFilter()}>
@@ -104,7 +117,7 @@ Wraps multiple tags with consistent flex spacing and optional line wrapping.
 ## Accessibility
 
 - **Role**: `role="button"` and `tabIndex={0}` when `onClick` is provided
-- **Selected**: `aria-selected` set when `selected` is true
+- **Selected**: `aria-pressed` on an interactive tag; `aria-current="page"` on a selected link tag
 - **Disabled**: `aria-disabled` set, pointer events disabled
 - **Close button**: `aria-label="Remove {label}"`, `tabIndex={-1}`
 - **TagGroup**: `role="group"` with `aria-label`
@@ -116,16 +129,19 @@ Wraps multiple tags with consistent flex spacing and optional line wrapping.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Tag display text |
-| `variant` | `'default' \| 'outlined' \| 'filled'` | `'default'` | Visual variant |
+| `variant` | `'default' \| 'outlined' \| 'filled' \| 'bare'` | `'default'` | Visual variant; `bare` has no box |
 | `size` | `'small' \| 'medium'` | `'medium'` | Tag dimensions |
 | `color` | `string` | — | CGA color token (e.g. `'--color-cga-bright-cyan'`) |
 | `selected` | `boolean` | `false` | Active/selected state |
-| `closeable` | `boolean` | `false` | Show the pixel-X remove button (IconButton) |
+| `closeable` | `boolean` | `false` | Show the pixel-X remove button (IconButton), as the tag's right-hand segment |
 | `disabled` | `boolean` | `false` | Disable all interaction |
 | `onClick` | `(event) => void` | — | Click handler (makes tag interactive) |
 | `onClose` | `(event) => void` | — | Close handler |
 | `className` | `string` | `''` | Additional CSS classes |
 | `aria-label` | `string` | — | Accessible label override |
+| `href` | `string` | — | Render as a link (unsafe or disabled: the plain span) |
+| `linkComponent` | `NavLinkComponent` | — | Router link for `href` |
+| `dot` | `boolean` | `false` | Decorative leading dot in `currentColor` |
 
 ## Design tokens used
 
@@ -136,7 +152,7 @@ Wraps multiple tags with consistent flex spacing and optional line wrapping.
 | `--color-semantic-border-default` | Default border |
 | `--color-semantic-border-focus` | Focus outline |
 | `--color-semantic-background-accent` | Selected/filled background |
-| `--shadow-glow-xs` | Selected and hover glow |
+| `--color-semantic-background-brand`, `--color-semantic-text-on-brand` | Selected, hover and focus fill (was `--shadow-glow-xs`, a glow, up to 0.47) |
 
 ## Origin
 
