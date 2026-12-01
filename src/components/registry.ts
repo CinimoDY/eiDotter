@@ -1289,11 +1289,26 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.41.0', type: 'changed', description: 'No value overflow at phone width: two columns and a one-step-smaller value under 30rem, value never wraps or widens its tile, state words at body size; value keeps its accent colour (DMNC-1573)' },
     ],
   },
+  LedgerRow: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.36.0',
+    originNote: 'Value row: label and note on the left, a right-aligned pre-formatted value, optional copy button and trailing slot; link and press modes',
+    platforms: { react: { path: 'src/components/LedgerRow', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Link mode (href, external, linkComponent) and press mode (onPress): the whole row is one target, copy button and trailing stay outside it; reserveCue lines up static rows in a mixed list. LedgerRow is a client component. No new props = unchanged markup' },
+      { version: '0.36.0', type: 'added', description: 'Initial LedgerRow' },
+    ],
+  },
   Amount: {
     origin: 'eidotter',
     consumers: [],
     since: '0.48.0',
     originNote: 'Inline money amount in tabular figures with a true minus sign, plus formatAmount for text slots; app-level masking',
+    variants: {
+      'tone:none': { description: 'Text colour only; the sign carries the meaning', since: '0.48.0' },
+      'tone:sign': { description: 'Negatives in the error text role, positives in the success role (no colour on zero, magnitude or masked)', since: '0.48.0' },
+    },
     platforms: { react: { path: 'src/components/Amount', status: 'canonical' } },
     changelog: [
       { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked' },

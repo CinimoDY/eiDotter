@@ -10,7 +10,7 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { diffContracts } from './diff-contracts';
 import { PILOT_COMPONENTS as CODE_COMPONENTS } from './extract-code-contract';
-import { PILOT_COMPONENTS as FIGMA_COMPONENTS } from './extract-figma-contract';
+import { CODE_ONLY_COMPONENTS, PILOT_COMPONENTS as FIGMA_COMPONENTS } from './extract-figma-contract';
 import type { ComponentContract } from './schema';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -20,6 +20,11 @@ const component = process.argv[2] ?? 'Button';
 // MeterGroup and the helper contracts (RangeBarSegment, SeriesBarsBar) live in
 // their parent component's folder.
 const codePath = CODE_COMPONENTS.find((c) => c.component === component)?.outputPath;
+// A code-only contract has nothing to diff against: say so and succeed.
+if (codePath && component in CODE_ONLY_COMPONENTS) {
+  console.log(`[diff-contracts] ${component}: CODE ONLY (${CODE_ONLY_COMPONENTS[component]}); code contract ${codePath}, no Figma diff`);
+  process.exit(0);
+}
 const figmaPath = FIGMA_COMPONENTS.find((c) => c.component === component)?.outputPath;
 if (!codePath || !figmaPath) {
   const known = CODE_COMPONENTS.map((c) => c.component).filter((n) =>

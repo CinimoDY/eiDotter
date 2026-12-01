@@ -1,0 +1,30 @@
+{
+  "component": "Amount",
+  "props": [
+    {
+      "default": "none",
+      "name": "tone",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "none",
+        "sign"
+      ]
+    },
+    {
+      "name": "masked",
+      "required": false,
+      "type": "boolean"
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "tone": {
+      "default": "none",
+      "values": [
+        "none",
+        "sign"
+      ]
+    }
+  }
+}

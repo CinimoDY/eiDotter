@@ -1,0 +1,30 @@
+{
+  "component": "Pager",
+  "props": [
+    {
+      "default": false,
+      "name": "showFirstLast",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": "Pagination",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": false,
+      "name": "compact",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

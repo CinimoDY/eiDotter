@@ -139,6 +139,34 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     outputPath: 'src/components/VitalsStrip/VitalsStrip.contract.json',
     variantMapNames: { sizeClasses: 'size', toneClasses: 'tone', statusClasses: 'status' },
   },
+  // Code-only contracts (0.48): no Figma component set yet. Listed in
+  // CODE_ONLY_COMPONENTS (extract-figma-contract.ts), so there is no parity diff, only
+  // determinism and freshness.
+  {
+    component: 'Amount',
+    sourcePath: 'src/components/Amount/components/Amount.tsx',
+    outputPath: 'src/components/Amount/Amount.contract.json',
+    // `tone` is a prop union with no class map; promoted to an axis. The formatting
+    // options (`display`, `currency`, ...) come in through `extends` from
+    // FormatAmountOptions, which this extractor does not follow.
+    variantMapNames: {},
+    propAxes: ['tone'],
+  },
+  {
+    component: 'Pager',
+    sourcePath: 'src/components/Pager/components/Pager.tsx',
+    outputPath: 'src/components/Pager/Pager.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'LedgerRow',
+    sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
+    outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',
+    // The shared LedgerRowProps interface only: the link and press props live on the
+    // mode type aliases (LedgerRowLinkProps, LedgerRowPressProps), which this
+    // extractor does not follow.
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {
