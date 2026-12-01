@@ -53,7 +53,6 @@ describe('Pager', () => {
   });
 
   it('an unsafe href renders a disabled end', () => {
-    // eslint-disable-next-line no-script-url
     const m = html(<Pager next={{ href: 'javascript:alert(1)' }} />);
     expect(m).not.toContain('javascript:');
     expect(endTag(m, 'next')).toContain('aria-disabled="true"');

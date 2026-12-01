@@ -113,7 +113,6 @@ describe('LedgerRow', () => {
   });
 
   it('an unsafe href falls back to the static row', () => {
-    // eslint-disable-next-line no-script-url
     const m = html(<LedgerRow href="javascript:alert(1)" label="Rent" value="1" />);
     expect(m).toBe(MARKUP_0_47_1.valueOne);
   });

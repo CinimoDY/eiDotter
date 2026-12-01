@@ -321,8 +321,8 @@ export const German: Story = {
       </p>
       <DashboardRow german />
       <div style={row3}>
-        <Stat label="Glukose, Mittel" value="168" unit="mg/dl" trend="up" trendValue="+12" goodDirection="down" trendLabels={DE} />
-        <Stat label="Zeit im Bereich" value="71" unit="%" trend="up" trendValue="+5 %" goodDirection="up" trendLabels={DE} />
+        <Stat label="Ladezeit, Mittel" value="168" unit="ms" trend="up" trendValue="+12" goodDirection="down" trendLabels={DE} />
+        <Stat label="Verfügbarkeit" value="71" unit="%" trend="up" trendValue="+5 %" goodDirection="up" trendLabels={DE} />
         <Stat label="Einträge" value="42" trend="neutral" trendValue="±0" goodDirection="none" trendLabels={DE} />
       </div>
     </div>

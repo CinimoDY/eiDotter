@@ -37,7 +37,7 @@ const ALLOWLIST: Record<string, string> = {
   'components/LegalPage/components/LegalPage.css:81': 'heading: LegalPage body <h2>',
   'components/TimelinePage/components/TimelinePage.css:87': 'heading: year group <h2>',
   'components/TimelinePage/components/TimelinePage.css:128': 'heading: entry title <h3>',
-  'components/Stat/components/Stat.tsx:96': 'display number: the Stat value',
+  'components/Stat/components/Stat.tsx:187': 'display number: the Stat value',
   'components/Gauge/components/Gauge.tsx:214': 'display number: the ring value',
   'components/VitalsStrip/components/VitalsStrip.css:34': 'display number: the tile value',
   'components/Brand/components/Wordmark.tsx:25': 'brand: the wordmark (BrandLockup composes it)',
