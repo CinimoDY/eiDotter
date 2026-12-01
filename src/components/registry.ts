@@ -1331,6 +1331,28 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and eight animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
     ],
   },
+  Rhizomorph: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Navigation with arms: the brand mark as the node, a straight row of Tags threaded by one line, nested levels that grow from the opened tag; nav landmark, aria-current, aria-expanded; the lines are decorative',
+    variants: {
+      'activeMatch:exact': { description: 'Marks the link whose href equals activeHref', since: '0.48.0' },
+      'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages', since: '0.48.0' },
+      'activeCue:fill': { description: 'Current page as a filled tag (default)', since: '0.48.0' },
+      'activeCue:underline': { description: 'Current page underlined', since: '0.48.0' },
+      'join:none': { description: 'Page content stands apart from the menu (default)', since: '0.48.0' },
+      'join:line': { description: 'A line joins the opened item to the page content', since: '0.48.0' },
+      'initialOpen:current': { description: 'Opens along the path to the current page (default)', since: '0.48.0' },
+      'initialOpen:none': { description: 'Starts with every branch closed', since: '0.48.0' },
+      'junction:fluid': { description: 'The yolk drawn out into the arm as one outline (default)', since: '0.48.0' },
+      'junction:neck': { description: 'The plain neck where the arm leaves the yolk', since: '0.48.0' },
+    },
+    platforms: { react: { path: 'src/components/Rhizomorph', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Rhizomorph: items (links and branches, NavItem fits), activeHref, activeMatch, activeCue, linkComponent, label, homeHref/homeLabel, join (none default), motion (defaults RHIZOMORPH_MOTION_DEFAULTS), reducedMotion, initialOpen, markClosedCurrent (on), junction (fluid default)' },
+    ],
+  },
   Pager: {
     origin: 'eidotter',
     consumers: [],

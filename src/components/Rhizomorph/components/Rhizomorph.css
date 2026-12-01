@@ -1,0 +1,297 @@
+/* Rhizomorph: the navigation with arms.
+ *
+ * Layout: the node (48px) in its own column, the levels in the second column,
+ * one row per level. The arms are an SVG under the tags with pointer events
+ * off. They run behind the tags, which have an opaque
+ * ground, so no arm ever shows across a label. The arms are strands
+ * (see geometry.ts and painters.tsx); the node has an
+ * egg-yolk colouring. Hover on every
+ * interactive part inverts in 100ms ease-out, none under reduced motion.
+ */
+
+.rhizomorph {
+  /* Dials (CSS custom properties) */
+  --rhizomorph-amber: var(--color-semantic-background-brand);
+  --rhizomorph-node-size: 48px;
+  /* The yolk's dome and shine: the brand mark's colours (brand artwork, the
+     same in every theme), overridable per instance. */
+  --rhizomorph-yolk-light: #ffdc7a;
+  --rhizomorph-yolk-mid: #ffb400;
+  --rhizomorph-yolk-deep: #de8a00;
+  --rhizomorph-yolk-shine: #ffe2a0;
+  /* The first tag sits at the yolk's centre + R + 34: 30px from the node's box, room for the strands to fan out (16px). */
+  --rhizomorph-node-gap: 30px;
+  --rhizomorph-ground: var(--color-semantic-background-primary);
+  /* Nested lines (drops and the line along a nested row): 2px wide.
+     They narrow to the tags' 1px border where they meet a tag. */
+  --rhizomorph-nested-width: 2px;
+  /* 12px between levels keeps the 44px hit areas (6px above and below each tag) apart. */
+  --rhizomorph-level-gap: 12px;
+  --rhizomorph-item-gap: 12px;
+  --rhizomorph-content-gap: 32px;
+
+  position: relative;
+  min-width: 0;
+}
+
+/* The lines: decorative, above the ground, below the tags. */
+.rhizomorph__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rhizomorph__strand {
+  fill: none;
+  /* The fade eases out over 100ms. */
+  transition: opacity var(--duration-fast, 100ms) ease-out;
+}
+.rhizomorph__connector {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.rhizomorph__pulse { pointer-events: none; }
+
+/* The nav: node column and level column. */
+.rhizomorph__nav {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--rhizomorph-node-size) minmax(0, 1fr);
+  column-gap: var(--rhizomorph-node-gap);
+  row-gap: var(--rhizomorph-level-gap);
+  align-items: start;
+}
+
+.rhizomorph__node-slot {
+  grid-column: 1;
+  grid-row: 1;
+  display: block;
+  /* The node is taller than a tag (48 vs 32): it overhangs the first row by
+     8px instead of pushing the next level down, so levels sit the level gap
+     apart. */
+  margin-bottom: calc((2rem - var(--rhizomorph-node-size)) / 2);
+  width: var(--rhizomorph-node-size);
+  height: var(--rhizomorph-node-size);
+}
+
+.rhizomorph__node {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.rhizomorph__node-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rhizomorph__body { fill: var(--rhizomorph-amber); }
+.rhizomorph__shine { fill: var(--rhizomorph-yolk-shine, #ffe2a0); }
+.rhizomorph__dome,
+.rhizomorph__tint {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The node as a link (home): no inversion (it would erase the yolk's
+   colouring); hover and focus draw a ring round it instead, in 100ms. */
+a.rhizomorph__node--link {
+  color: inherit;
+  text-decoration: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--duration-fast, 100ms) ease-out;
+}
+a.rhizomorph__node--link:hover {
+  outline-color: var(--color-semantic-border-brand);
+}
+a.rhizomorph__node--link:focus-visible {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+/* Levels: straight rows. The top row is centred on the node's middle. */
+.rhizomorph__level {
+  grid-column: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rhizomorph-item-gap);
+  min-width: 0;
+}
+.rhizomorph__level--top {
+  grid-row: 1;
+  /* (48 - 32) / 2: the first line of tags sits in line with the node. */
+  margin-top: calc((var(--rhizomorph-node-size) - 2rem) / 2);
+}
+/* Nested rows: the script sets padding-left so each row starts just beyond
+   where the line leaves its opened item. */
+
+.rhizomorph__entry {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Items: the Tag, outlined, lg (32px). Long labels wrap instead of pushing
+   the page sideways. The hit area reaches 44px tall (6px above and below,
+   inside the 12px gap, so neighbours never overlap). */
+.rhizomorph .rhizomorph__item {
+  position: relative;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.15;
+  text-align: left;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.rhizomorph .rhizomorph__item .eidotter-tag__content {
+  display: block;
+  min-width: 0;
+}
+.rhizomorph .rhizomorph__item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  bottom: -6px;
+}
+
+/* Resting label colour: the tag's colour. The light theme's
+   CGA hues are pale amber and fall below 4.5:1 on its near-white ground, so
+   there the label takes the theme's brand text (the border, the arm and the
+   fill keep the hue). */
+:where([data-theme="light"], .theme-light) .rhizomorph {
+  --rhizomorph-label: var(--color-semantic-text-brand);
+}
+.rhizomorph .rhizomorph__item:not(.eidotter-tag--selected):not(.rhizomorph__item--open):not(:hover):not(:focus-visible) {
+  color: var(--rhizomorph-label, var(--tag-color));
+  /* An opaque ground on the tags: the strands run behind it. */
+  background-color: var(--rhizomorph-ground);
+}
+
+/* Branch toggles: a native button wearing the outlined Tag. */
+button.rhizomorph__toggle {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+  cursor: pointer;
+  background-color: var(--rhizomorph-ground);
+  color: var(--tag-color);
+  border: 1px solid var(--tag-color);
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out,
+    border-color var(--duration-fast, 100ms) ease-out;
+}
+.rhizomorph__chevron { flex: none; }
+/* A closed branch that holds the current page (markClosedCurrent): Tag's dot
+   in the branch's own colour; no fill. */
+.rhizomorph__item--holds-current .eidotter-tag__dot {
+  background-color: var(--tag-color);
+}
+button.rhizomorph__toggle:is(:hover, :focus-visible) .eidotter-tag__dot {
+  background-color: currentColor;
+}
+
+/* Open branch: the filled tag (the selected Tag's look). */
+button.rhizomorph__toggle.rhizomorph__item--open,
+button.rhizomorph__toggle:hover,
+button.rhizomorph__toggle:focus-visible {
+  background-color: var(--tag-color);
+  border-color: var(--tag-color);
+  color: var(--color-semantic-text-on-brand);
+}
+/* Hover on a filled (open) toggle inverts the other way, as the Tag does. */
+button.rhizomorph__toggle.rhizomorph__item--open:hover {
+  background-color: var(--rhizomorph-ground);
+  color: var(--rhizomorph-label, var(--tag-color));
+}
+button.rhizomorph__toggle:focus-visible {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* activeCue="underline" (opt-in): the current page is not filled but
+   underlined; aria-current stays. */
+.rhizomorph--cue-underline .rhizomorph__item.eidotter-tag--selected:not(:hover):not(:focus-visible) {
+  background-color: var(--rhizomorph-ground);
+  color: var(--rhizomorph-label, var(--tag-color));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+/* Content under the menu. Joined (open point, join="line"): bordered in the
+   current tag's colour, the line ends on that border. */
+.rhizomorph__content {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--rhizomorph-content-gap);
+  min-width: 0;
+}
+.rhizomorph__content--joined {
+  border: 1px solid var(--rz-join);
+  padding: 16px 18px;
+}
+
+/* Forced colours: lines vanish into the system colours anyway; the open
+   branch keeps a visible cue as a double border, like the selected Tag. */
+@media (forced-colors: active) {
+  button.rhizomorph__toggle.rhizomorph__item--open {
+    border-width: 3px;
+    border-style: double;
+  }
+  .rhizomorph__lines { display: none; }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  button.rhizomorph__toggle { border-width: 2px; }
+  button.rhizomorph__toggle:focus-visible,
+  a.rhizomorph__node--link:focus-visible { outline-width: 3px; }
+}
+
+/* Reduced motion: no growth, no pulse (the script draws the settled state
+   at once), no transitions; every state change is still drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .rhizomorph__strand,
+  button.rhizomorph__toggle,
+  a.rhizomorph__node--link {
+    transition: none;
+  }
+}
+.rhizomorph--still .rhizomorph__strand,
+.rhizomorph--still button.rhizomorph__toggle,
+.rhizomorph--still a.rhizomorph__node--link {
+  transition: none;
+}
+
+/* The fluid junction (default): the pulse's drop runs above the
+   nav, over the junction and the yolk; the body swells about
+   the yolk's centre so the junction stays on the bundle. */
+.rhizomorph__over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.rhizomorph--fluid .rhizomorph__body--fluid {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+}
