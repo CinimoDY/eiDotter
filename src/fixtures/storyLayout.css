@@ -1,0 +1,67 @@
+/* Story layout only (see storyLayout.tsx). Not part of any component and not
+   shipped in eidotter/styles. */
+
+.story-panes {
+  display: grid;
+  gap: var(--spacing-6, 24px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+}
+
+.story-panes--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.story-pane {
+  display: grid;
+  gap: var(--spacing-3, 12px);
+  min-width: 0;
+}
+
+.story-pane__label {
+  margin: 0;
+  padding-bottom: var(--spacing-1, 4px);
+  border-bottom: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  color: var(--color-semantic-text-muted);
+  font-size: var(--typography-font-size-text-base, 1rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.story-pane__label b {
+  color: var(--color-semantic-text-primary);
+  font-weight: inherit;
+}
+
+.story-pane__body {
+  min-width: 0;
+}
+
+.story-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3, 12px);
+}
+
+.story-grid-3 {
+  display: grid;
+  gap: var(--spacing-4, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.story-note {
+  margin: 0;
+  color: var(--color-semantic-text-muted);
+  max-width: 45rem;
+}
+
+/* A fixed-width frame (iframe of another story), unscaled. */
+.story-frame {
+  display: block;
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  background: var(--color-semantic-background-primary);
+  max-width: 100%;
+}
