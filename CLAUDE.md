@@ -216,6 +216,8 @@ border-color: rgba(255, 255, 255, 0.1);
 | Monitor-style vitals tiles | `<VitalsStrip>` |
 | Money amount in running text or a column (tabular, true minus, maskable) | `<Amount>` / `formatAmount()` |
 | Previous / next / position (pages, months, steps) | `<Pager>` |
+| The eiDotter logo | `<Logo>` (static) / `<Mark>` (breathing); the brand mark itself, with sizes and animated states: `<Yolk>` |
+| Site navigation with arms from the brand mark | `<Rhizomorph>` |
 
 ## Documentation
 
@@ -312,7 +314,7 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 
 ## Current Component Status (v0.47.0, November 2026)
 
-**Components** (65, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, EmptyState, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RetroEffects, SectionHeading, Select, Separator, SeriesBars, Skeleton, Stat, Switch, Tabs, Tag, Terminal, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, VitalsStrip
+**Components** (67, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, EmptyState, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Stat, Switch, Tabs, Tag, Terminal, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, VitalsStrip, Yolk
 
 **v0.41.2 (2026-10-23):** Patch. `useTextScramble` renders the target text on the server and first client render (DMNC-1609), so `Stat scramble` and `TextScramble` hydrate cleanly and static HTML carries real text.
 
