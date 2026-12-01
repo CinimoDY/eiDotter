@@ -21,7 +21,8 @@ describe('Mark', () => {
     expect(container.querySelector('.eidotter-mark__blob')).toBeNull();
     const svg = container.querySelector('svg.eidotter-mark__logo')!;
     expect(svg).toBeInTheDocument();
-    expect(svg).toHaveAttribute('viewBox', '8 7 22 22');
+    expect(svg).toHaveClass('eidotter-yolk');
+    expect(svg).toHaveAttribute('viewBox', '0 0 48 48');
     // The root div owns the accessible name; the drawing is decorative.
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg.querySelector('title')).toBeNull();
@@ -98,10 +99,10 @@ describe('Mark', () => {
     const pathEls = svg.querySelectorAll('path');
     expect(pathEls).toHaveLength(3);
     pathEls.forEach((p) => expect(p.getAttribute('d')).toMatch(/^M /));
-    // Arms leave from the ring's outer edge (radius = 40 * 9.25/22 ~ 16.8px), not the centre.
+    // Arms leave from the yolk's edge (radius = 40 * 18.85/48 ~ 15.7px), not the centre.
     pathEls.forEach((p) => {
       const [, sx, sy] = p.getAttribute('d')!.split(' ').map(Number);
-      expect(Math.hypot(sx - 20, sy - 20)).toBeCloseTo((40 * 9.25) / 22, 1);
+      expect(Math.hypot(sx - 20, sy - 20)).toBeCloseTo((40 * 18.85) / 48, 1);
     });
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg.getAttribute('class')).toContain('pointer-events-none');
@@ -169,34 +170,34 @@ describe('Mark', () => {
   });
 });
 
-// DMNC-1586: Logo and Mark are one drawing. Same paths, same d attributes,
-// same fills; only the useId-namespaced gradient ids differ.
+// Logo and Mark are one drawing (the brand mark at rest). Same shapes at the
+// same size; only the useId-namespaced gradient ids differ.
 describe('Logo / Mark geometry parity', () => {
   const shape = (svg: Element) =>
-    Array.from(svg.querySelectorAll('path')).map((p) => ({
-      d: p.getAttribute('d'),
+    Array.from(svg.querySelectorAll('path, circle')).map((p) => ({
+      tag: p.tagName,
+      d: p.getAttribute('d') ?? `${p.getAttribute('cx')} ${p.getAttribute('cy')} ${p.getAttribute('r')}`,
       fill: (p.getAttribute('fill') ?? '').replace(/url\(#[^)]*\)/, 'url(#gradient)'),
-      opacity: p.getAttribute('opacity'),
     }));
 
   it('renders identical paths in Logo and Mark', () => {
-    const { container: logoC } = render(<Logo />);
-    const { container: markC } = render(<Mark />);
+    const { container: logoC } = render(<Logo size={48} />);
+    const { container: markC } = render(<Mark size={48} />);
     const logoSvg = logoC.querySelector('svg')!;
     const markSvg = markC.querySelector('svg.eidotter-mark__logo')!;
     const logoShape = shape(logoSvg);
-    expect(logoShape).toHaveLength(40); // 2 halo discs + 34 ring rects + yolk + 2 highlights + specular
+    expect(logoShape).toHaveLength(5); // body, three dome tones, shine (medium optical size)
     expect(shape(markSvg)).toEqual(logoShape);
   });
 
-  it('shares the same gradient definitions (lit yolk included)', () => {
+  it('shares the same gradient definitions at the full optical size', () => {
     const stops = (svg: Element) =>
       Array.from(svg.querySelectorAll('radialGradient')).map((g) => [
-        g.getAttribute('gradientTransform'),
+        g.getAttribute('fx'),
         Array.from(g.querySelectorAll('stop')).map((s) => s.outerHTML),
       ]);
-    const { container: logoC } = render(<Logo />);
-    const { container: markC } = render(<Mark />);
+    const { container: logoC } = render(<Logo size={64} />);
+    const { container: markC } = render(<Mark size={64} />);
     expect(stops(markC.querySelector('svg.eidotter-mark__logo')!)).toEqual(stops(logoC.querySelector('svg')!));
   });
 });

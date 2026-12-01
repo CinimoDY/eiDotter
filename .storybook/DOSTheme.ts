@@ -22,7 +22,9 @@ export default create({
   base: 'dark',
 
   // Brand
+  // The brand mark alone in the sidebar; brandTitle is its alt text and the tab title.
   brandTitle: 'eiDotter DOS UI',
+  brandImage: './brand-assets/eidotter-mark-md.svg',
   brandUrl: 'https://github.com/CinimoDY/eiDotter',
 
   // Colors (from tokens: color.cga.*)

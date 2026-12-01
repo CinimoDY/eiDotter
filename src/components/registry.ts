@@ -787,6 +787,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'brandCollapse:mark': { description: 'Below 480px of header width (container query) only the icon shows; the name stays the accessible name', since: '0.43.0' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: '`brand="yolk"`: the brand mark (28px) alone, the name visually hidden as the link\'s accessible name; `brand="none"`: no brand link, for a nav node that carries the home link itself (a Rhizomorph). The default lockup keeps the logo and the visible name; its logo is now the brand mark' },
       { version: '0.48.0', type: 'added', description: '`nav` slot (a navigation node in place of the built-in Nav, desktop row and MENU trigger both; stacked: its own row), `controls` row (under the brand row at every width, wraps), `activeMatch` and `activeCue` passed to Nav, action items in `items` (sign-out as a button); `items` optional. Router recipe (Next.js, react-router) in the Docs description. No new props = unchanged markup, including useId values' },
       { version: '0.48.0', type: 'changed', description: 'The current page in the nav is a filled, inverted label and nav hover inverts (from Nav); brand link, context row and returnTo pill keep their hover' },
       { version: '0.46.0', type: 'changed', description: 'sticky={false} paints no ground (transparent, class eidotter-header--static), so the page ground shows through; sticky headers keep the opaque ground' },
@@ -1031,7 +1032,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'rizomorf',
     consumers: ['rizomorf'],
     since: '0.39.0',
-    originNote: 'Animated eiDotter mark (a.k.a. RizomorfAvatar): the Logo drawing (shared LogoGeometry, DMNC-1586) breathing, with runtime-measured quadratic-bezier arm connectors to Header nav badges (DMNC-1325; Header badge row: DMNC-1326).',
+    originNote: 'Animated eiDotter mark: the brand mark (the egg yolk, Yolk at rest) breathing, with runtime-measured quadratic-bezier arm connectors to Header nav badges (DMNC-1325; Header badge row: DMNC-1326).',
     variants: {
       'morph:true':  { description: 'Breath loop (scale 1 to 1.045 + glow swell, 4.3s ease-in-out), disabled under prefers-reduced-motion. Was the border-radius morph until 0.41.0', since: '0.39.0' },
       'morph:false': { description: 'Still mark, identical to <Logo>', since: '0.39.0' },
@@ -1040,6 +1041,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/Brand', status: 'canonical' } },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'Draws the new brand mark, the egg yolk (Yolk at rest), instead of the pixel ring; keeps the breath (CSS scale), glow, label and arms (now leaving from the yolk\'s edge); keyline for light grounds (automatic under the light themes, `false` opts out)' },
       { version: '0.41.0', type: 'changed', description: 'Renders the Logo SVG geometry (pixel ring + lit yolk) instead of the CSS border-radius blob (DMNC-1586). morph now drives the breath animation (alias kept); new glow prop (5px, default true). Root class eidotter-mark unchanged; arms now start on the ring\'s outer edge (computeArmPaths startRadius option, additive)' },
       { version: '0.39.0', type: 'added', description: 'Initial Mark — soft-radial egg-yolk fill + CSS border-radius morph + SVG arm connectors with alternating control-point offsets' },
     ],
@@ -1048,13 +1050,14 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'eidotter',
     consumers: [],
     since: '0.20.1',
-    originNote: 'Foundation Logomark (Figma node 16-610): pixel-dotted ring around a lit amber yolk with a radial phosphor halo. Static counterpart of Mark; both render the internal LogoGeometry, which is also the source of public/favicon.svg.',
+    originNote: 'The eiDotter logo: the brand mark (the egg yolk, Yolk at rest). Static counterpart of Mark; the same drawing is the source of public/favicon.svg and the files in public/brand. Until 0.47 it was the Foundation Logomark (a pixel-dotted ring round a lit yolk).',
     variants: {
       'glow:true':  { description: '5px amber drop-shadow glow (was 6px until 0.41.0)', since: '0.20.1' },
       'glow:false': { description: 'No glow (print, email)', since: '0.20.1' },
     },
     platforms: { react: { path: 'src/components/Brand', status: 'canonical' } },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'Draws the new brand mark, the egg yolk (Yolk at rest), at `size`, with three optical sizes (small under 28px, medium to 55px, full from 56px); same props and accessible name; keyline for light grounds (automatic under the light themes, `false` opts out). eidotter/favicon.svg is the same drawing' },
       { version: '0.41.0', type: 'changed', description: 'Lit yolk (radial #FFD97A/#FFB000/#B87C00 gradient) replaces the flat amber yolk, two pixel highlights + white specular; glow 6px to 5px. Geometry extracted to the shared LogoGeometry so Logo, Mark and the favicon are one drawing (DMNC-1586)' },
       { version: '0.27.1', type: 'changed', description: 'Foundation Logomark: pixel-dotted ring + yolk + halo replaces the V2 yolk (DMNC-1031)' },
       { version: '0.20.1', type: 'added', description: 'Initial Logo (V2 yolk), with Wordmark and BrandLockup' },
@@ -1312,6 +1315,42 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     platforms: { react: { path: 'src/components/Amount', status: 'canonical' } },
     changelog: [
       { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked; maskedLabel (on Amount, or once on AmountMaskProvider) names a masked amount, default "Amount hidden"' },
+    ],
+  },
+  Yolk: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'The eiDotter brand mark, the egg yolk: three optical sizes, a one-colour variant, arm stubs in tag colours, animated states driven by one progress value; Logo, Mark, the favicon and public/brand are drawn from it',
+    variants: {
+      'variant:full': { description: 'The coloured yolk (body, dome, shine)', since: '0.48.0' },
+      'variant:mono': { description: 'One colour (currentColor by default) for stamps and single-colour print; forced colours use it too', since: '0.48.0' },
+    },
+    platforms: { react: { path: 'src/components/Yolk', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and seven animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
+    ],
+  },
+  Rhizomorph: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Navigation with arms: the brand mark as the node, a straight row of Tags threaded by one line, nested levels that grow from the opened tag; nav landmark, aria-current, aria-expanded; the lines are decorative',
+    variants: {
+      'activeMatch:exact': { description: 'Marks the link whose href equals activeHref', since: '0.48.0' },
+      'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages', since: '0.48.0' },
+      'activeCue:fill': { description: 'Current page as a filled tag (default)', since: '0.48.0' },
+      'activeCue:underline': { description: 'Current page underlined', since: '0.48.0' },
+      'join:none': { description: 'Page content stands apart from the menu (default)', since: '0.48.0' },
+      'join:line': { description: 'A line joins the opened item to the page content', since: '0.48.0' },
+      'initialOpen:current': { description: 'Opens along the path to the current page (default)', since: '0.48.0' },
+      'initialOpen:none': { description: 'Starts with every branch closed', since: '0.48.0' },
+      'junction:fluid': { description: 'The yolk drawn out into the arm as one outline (default)', since: '0.48.0' },
+      'junction:neck': { description: 'The plain neck where the arm leaves the yolk', since: '0.48.0' },
+    },
+    platforms: { react: { path: 'src/components/Rhizomorph', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Rhizomorph: items (links and branches, NavItem fits), activeHref, activeMatch, activeCue, linkComponent, label, homeHref/homeLabel, join (none default), motion (defaults RHIZOMORPH_MOTION_DEFAULTS), reducedMotion, initialOpen, markClosedCurrent (on), junction (fluid default)' },
     ],
   },
   Pager: {

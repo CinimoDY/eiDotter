@@ -29,6 +29,7 @@ describe("package.json exports snapshot", () => {
      [
        ".",
        "./brand",
+       "./brand/*",
        "./components/*",
        "./favicon.svg",
        "./fonts.css",
@@ -77,6 +78,24 @@ describe("package.json exports snapshot", () => {
     expect(readFileSync(resolve(repoRoot, "src/assets/favicon.svg"), "utf8")).toBe(
       readFileSync(resolve(repoRoot, "public/favicon.svg"), "utf8"),
     );
+  });
+
+  it("./brand/* ships the brand mark's static files (SVGs, app icons, link preview)", () => {
+    expect(pkg.exports["./brand/*"]).toBe("./public/brand/*");
+    expect(pkg.files).toContain("public/brand");
+    for (const f of [
+      "eidotter-mark-sm.svg",
+      "eidotter-mark-md.svg",
+      "eidotter-mark-full.svg",
+      "eidotter-mark-mono.svg",
+      "eidotter-mark-180.png",
+      "eidotter-mark-192.png",
+      "eidotter-mark-512.png",
+      "eidotter-og-1200x630.png",
+      "eidotter-og-1200x630.svg",
+    ]) {
+      expect([f, existsSync(resolve(repoRoot, "public/brand", f))]).toEqual([f, true]);
+    }
   });
 
   it("./migrations/* ships the consumer upgrade guides (one per minor with visible changes)", () => {

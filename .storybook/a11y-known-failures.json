@@ -46,5 +46,8 @@
   ],
   "components-tag--closeable-every-size": [
     "nested-interactive"
+  ],
+  "brand-lockup--with-word": [
+    "color-contrast"
   ]
 }

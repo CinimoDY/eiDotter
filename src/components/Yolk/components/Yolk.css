@@ -1,0 +1,56 @@
+/* Yolk: the yolk as the brand mark.
+ *
+ * The colours are fixed (brand artwork reads the same on every
+ * theme; they are attributes on the shapes, not tokens). This file only
+ * handles the cases where the system must take over.
+ */
+
+.eidotter-yolk {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  overflow: visible;
+}
+
+/* Light grounds (the light, amber-paper and dos-86-light themes): the amber
+   body alone is under 3:1 there (1.73:1 on the light ground, about 1:1 on
+   amber), so the body gets an ink contour in the theme's text-on-light. The
+   stroke is painted under the fill and does not scale with the drawing: a
+   2px stroke shows 1px outside the body at every size. A mark with an explicit
+   `keyline` colour carries it as attributes; `keyline={false}` opts out. */
+:is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light)
+  .eidotter-yolk:not(.eidotter-yolk--mono):not(.eidotter-yolk--no-keyline):not(.eidotter-yolk--keyline) .eidotter-yolk__body {
+  stroke: var(--color-semantic-text-on-light);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+/* Windows high contrast and other forced-colour modes: the mark becomes the
+   one-colour silhouette in the system's text colour, the shine a hole in the
+   system's ground. Arms and drops take the text colour too. */
+@media (forced-colors: active) {
+  .eidotter-yolk {
+    forced-color-adjust: none;
+  }
+  .eidotter-yolk .eidotter-yolk__body,
+  .eidotter-yolk .eidotter-yolk__dome {
+    fill: CanvasText;
+    stroke: none;
+  }
+  .eidotter-yolk .eidotter-yolk__shine {
+    fill: Canvas;
+  }
+  .eidotter-yolk .eidotter-yolk__tint {
+    display: none;
+  }
+  .eidotter-yolk .eidotter-yolk__arm,
+  .eidotter-yolk .eidotter-yolk__arm line,
+  .eidotter-yolk .eidotter-yolk__tag {
+    stroke: CanvasText;
+  }
+  .eidotter-yolk .eidotter-yolk__drop {
+    fill: CanvasText;
+  }
+}

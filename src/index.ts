@@ -84,6 +84,8 @@ export { InlineLink } from './components/InlineLink';
 export { DosFigure } from './components/DosFigure';
 export { CmdPalette } from './components/CmdPalette';
 export { Logo, Wordmark, BrandLockup, Mark } from './components/Brand';
+export { Yolk } from './components/Yolk';
+export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
 export {
@@ -188,6 +190,8 @@ export type { InlineLinkProps } from './components/InlineLink';
 export type { DosFigureProps, DosFigurePin } from './components/DosFigure';
 export type { CmdPaletteProps, CmdPaletteItem } from './components/CmdPalette';
 export type { LogoProps, WordmarkProps, BrandLockupProps, MarkProps, MarkArmsConfig } from './components/Brand';
+export type { YolkProps, MorphId as YolkState } from './components/Yolk';
+export type { RhizomorphProps, RhizomorphItem, RhizomorphMotion } from './components/Rhizomorph';
 export type { AITextProps } from './components/AIText';
 export type { SkeletonProps, SkeletonVariant } from './components/Skeleton';
 export type {

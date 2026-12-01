@@ -3,6 +3,7 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { DesktopNav, MobileNav } from '../../Nav';
 import { Logo, Mark } from '../../Brand';
+import { Yolk } from '../../Yolk';
 import type { NavEntry, NavProps } from '../../Nav';
 import { HeaderContextRow } from './HeaderContextRow';
 import './Header.css';
@@ -90,10 +91,14 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
    *   uppercase, wide-tracked DOS text.
    * - `'mark'`: the morphing `Mark` (28px) + the same name text.
    * - `'text'`: the name as plain text (the pre-0.41 behaviour).
+   * - `'yolk'`: the brand mark (28px) alone; the name stays in the link,
+   *   visually hidden, as its accessible name.
+   * - `'none'`: no brand link at all, for a `nav` node that carries the home
+   *   link itself (for example a Rhizomorph, whose node is the brand mark).
    * The icon is decorative (the name is the link's accessible name). Ignored
    * when `children` is provided, or when `brandName` is empty.
    */
-  brand?: 'text' | 'lockup' | 'mark';
+  brand?: 'text' | 'lockup' | 'mark' | 'yolk' | 'none';
   /**
    * Narrow-header brand presentation for the icon brands (`brand` 'lockup' or
    * 'mark'); ignored for `'text'`, `children` or an empty `brandName`.
@@ -197,7 +202,8 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
   const safeSkipTarget = skipLinkTarget && isSafeHref(skipLinkTarget) ? skipLinkTarget : undefined;
 
   // children always win; the icon variants only apply to a non-empty brandName.
-  const iconBrand = !children && !!brandName && brand !== 'text';
+  const noBrand = brand === 'none';
+  const iconBrand = !children && !!brandName && brand !== 'text' && !noBrand;
   // Mark-only collapse needs an icon to collapse to.
   const collapseToMark = iconBrand && brandCollapse === 'mark';
   const stacked = layout === 'stacked';
@@ -210,8 +216,10 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
   // moves to the clipped second line and the name stays (CSS, 0.45).
   const brandContent = children || (iconBrand ? (
     <>
-      <span className="eidotter-header__brand-name uppercase tracking-[0.3em]">{brandName}</span>
-      {brand === 'mark'
+      <span className={cn('eidotter-header__brand-name uppercase tracking-[0.3em]', brand === 'yolk' && 'sr-only')}>{brandName}</span>
+      {brand === 'yolk'
+        ? <Yolk size={28} className="eidotter-header__brand-icon" />
+        : brand === 'mark'
         ? <Mark size={28} label="" className="eidotter-header__brand-icon" />
         : <Logo size={28} glow title="" className="eidotter-header__brand-icon" />}
     </>
@@ -249,7 +257,9 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
 
   const main = (
     <>
-      <LinkTag
+      {/* brand="none": the slot holds null, so the tree positions (and the
+          useId values in the markup) of everything after it are unchanged. */}
+      {noBrand ? null : <LinkTag
         href={safeBrandHref}
         className={cn(
           'no-underline text-dos-text-base font-bold tracking-wide',
@@ -258,7 +268,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
         )}
       >
         {brandContent}
-      </LinkTag>
+      </LinkTag>}
 
       <ActionsGroup {...actionsProps}>
         {/* Stacked: the desktop nav moves to its own row below the brand row. */}

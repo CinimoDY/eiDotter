@@ -61,7 +61,7 @@ Granular imports are still available (`eidotter/fonts.css`, `eidotter/tokens.css
 
 **Fonts in your build output:** your bundler emits the four JetBrains Mono Nerd Font woff2 files (body tier, about 4 MB) even if you never use the body tier. Browsers only download faces a page uses, so this is deploy size, not page weight. To leave them out, see "Fonts: what your build emits" in [`guidelines/README.md`](guidelines/README.md).
 
-**Favicon:** the logomark favicon ships as `eidotter/favicon.svg` (SVG only). Copy it into your site's public dir or point a bundler at it, then `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`.
+**Favicon and brand files:** the brand mark (the egg yolk) ships as `eidotter/favicon.svg`, with an ink contour for light browser chrome. Copy it into your site's public dir or point a bundler at it, then `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`. `eidotter/brand/*` adds the mark as SVG (`eidotter-mark-sm.svg`, `-md.svg`, `-full.svg`, `-mono.svg`), app icons (`eidotter-mark-180.png` for `apple-touch-icon`, `-192.png` and `-512.png` for a web app manifest) and a 1200 × 630 link-preview image (`eidotter-og-1200x630.png`).
 
 ### With Tailwind
 
@@ -133,7 +133,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-65 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+67 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Brand</summary>
@@ -151,7 +151,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 | `Header` | Sticky site header (retro / modern variants), composes branding + Nav |
 | `Footer` | Site footer with default legal links (Impressum + Datenschutz) |
 | `Nav` | Responsive navigation with desktop + mobile variants |
-| `Brand` | Logo, Wordmark, BrandLockup — eiDotter branding marks |
+| `Brand` | Logo, Mark, Wordmark, BrandLockup — the eiDotter brand mark (the egg yolk, drawn by `Yolk`) and wordmark |
 
 </details>
 
