@@ -119,6 +119,13 @@ another `dosDark`. To keep Pure Amber as a site's default, pass
 LIGHT on a `dos-86` site is `dos-86-light` (`amber-paper` with the body face, so
 the header keeps its width); on any other dark theme it is `amber-paper`.
 
+**The logo is the egg yolk (0.48).** `Logo`, `Mark`, `BrandLockup` and the
+Header's lockup draw the brand mark (`Yolk`), and `eidotter/favicon.svg` is the
+same drawing; `eidotter/brand/*` has it as SVG, app icons and a link-preview
+image. Minimum size 16px; its clear space is its own box. `PageShell` has no
+width cap by default since 0.48 (`maxWidth="1200px"` keeps the old one); see
+`migrations/0.48.0.md`.
+
 Individual imports are still available if you need granular control (e.g., providing your own font or overriding tokens):
 
 ```tsx
