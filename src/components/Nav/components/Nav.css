@@ -40,22 +40,21 @@
 /* Links */
 .eidotter-nav__link {
   text-decoration: none;
-  transition: color var(--duration-normal, 200ms) ease-out;
   font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
 }
 
-.eidotter-nav__link:hover,
-.eidotter-nav__link--active {
-  color: var(--color-semantic-text-primary);
+/* Hover and the current page: the Button/Tag rule, an inverted label (brand
+   ground, on-brand text), 100ms ease-out, no glow; no transition under
+   reduced motion (below). Replaces the colour lift used up to 0.47. */
+a.eidotter-nav__link,
+button.eidotter-nav__link {
+  transition: background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
 }
 
-/* Retro variant - brand amber resting, bright brand amber on hover (DMNC-1584) */
+/* Retro variant - brand amber resting (DMNC-1584) */
 .eidotter-nav--retro .eidotter-nav__link {
   color: var(--color-semantic-text-brand);
-}
-
-.eidotter-nav--retro .eidotter-nav__link:hover {
-  color: var(--color-semantic-text-brand-bright);
 }
 
 /* Modern variant - unfilled, meant for light surfaces: near-black in every theme (DMNC-1494) */
@@ -63,12 +62,53 @@
   color: var(--color-semantic-text-on-light);
 }
 
-/* Active route — non-colour signal (underline) so it doesn't rely on colour
-   alone (WCAG 1.4.1). Pairs with aria-current="page" for assistive tech. */
-.eidotter-nav__link--active {
+/* Action items are buttons with the links' look. */
+button.eidotter-nav__action {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+/* Desktop: pad every link so the fill reads as a tag, and take the padding
+   back with a negative margin, so the row neither grows nor shifts when the
+   hover or the current page moves. */
+.eidotter-nav--desktop .eidotter-nav__link {
+  display: inline-block;
+  padding: 2px var(--spacing-2, 8px);
+  margin: -2px calc(-1 * var(--spacing-2, 8px));
+}
+
+/* Hover (links and actions; an unsafe href's span is not interactive):
+   the inverted label. 0,3,1, so it outranks the variant and panel colour
+   rules (0,3,0 at most) in either load order. */
+.eidotter-nav .eidotter-nav__link:is(a, button):hover {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* Active route: the filled, inverted label of a selected Tag. The fill is a non-colour signal (WCAG 1.4.1), paired with
+   aria-current="page" for assistive tech. */
+.eidotter-nav:not(.eidotter-nav--cue-underline) .eidotter-nav__link.eidotter-nav__link--active {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* activeCue="underline": the 0.47.1 cue, for the cases where an underline is
+   wanted. Resting colours as 0.47.1 (bright amber in the retro panel);
+   hover still inverts. */
+.eidotter-nav--cue-underline .eidotter-nav__link--active {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: var(--border-width-medium, 2px);
+}
+
+.eidotter-nav--cue-underline.eidotter-nav--retro .eidotter-nav__list .eidotter-nav__link.eidotter-nav__link--active:not(:hover) {
+  color: var(--color-semantic-text-brand-bright);
 }
 
 /* MENU trigger button */
@@ -92,13 +132,16 @@
   color: var(--color-semantic-text-on-light);
 }
 
-.eidotter-nav__menu-trigger:hover {
-  text-shadow: 0 0 6px var(--color-cga-amber-glow);
+/* MENU trigger hover: inverted like the links, no glow
+   (was a phosphor text glow on modern, a colour lift on retro). */
+.eidotter-nav__menu-trigger {
+  transition: background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
 }
 
-/* Retro: quiet header — colour lift instead of the phosphor glow. */
-.eidotter-nav--retro .eidotter-nav__menu-trigger:hover {
-  color: var(--color-semantic-text-brand-bright);
+.eidotter-nav .eidotter-nav__menu-trigger:hover {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
   text-shadow: none;
 }
 
@@ -158,14 +201,14 @@
   text-align: left;
 }
 
-/* Panel link colors — brand amber resting, bright brand amber on active/hover */
+/* Panel link colors — brand amber resting; hover and the current page fill
+   (above). An action item in the panel spans the row like a link. */
 .eidotter-nav--retro .eidotter-nav__list .eidotter-nav__link {
   color: var(--color-semantic-text-brand);
 }
 
-.eidotter-nav--retro .eidotter-nav__list .eidotter-nav__link:hover,
-.eidotter-nav--retro .eidotter-nav__list .eidotter-nav__link.eidotter-nav__link--active {
-  color: var(--color-semantic-text-brand-bright);
+.eidotter-nav__list button.eidotter-nav__link {
+  width: 100%;
 }
 
 /* Modern mobile panel paints background-primary (dark in dark themes), so its
@@ -173,6 +216,16 @@
    IconButton and takes its colours and hover invert from IconButton. */
 .eidotter-nav--modern .eidotter-nav__panel .eidotter-nav__link {
   color: var(--color-semantic-text-primary);
+}
+
+/* Forced colours (Windows contrast themes) drop backgrounds, which would
+   erase the fill: the current page falls back to the underline there. */
+@media (forced-colors: active) {
+  .eidotter-nav .eidotter-nav__link.eidotter-nav__link--active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Focus states */
@@ -206,11 +259,9 @@
     transition: none;
   }
 
-  .eidotter-nav__link {
+  a.eidotter-nav__link,
+  button.eidotter-nav__link,
+  .eidotter-nav__menu-trigger {
     transition: none;
-  }
-
-  .eidotter-nav__menu-trigger:hover {
-    text-shadow: none;
   }
 }

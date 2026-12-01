@@ -74,7 +74,7 @@ export { Amount, AmountMaskProvider, useAmountMask, formatAmount, formatAmountMa
 export { Pager } from './components/Pager';
 export { LabeledProgress } from './components/LabeledProgress';
 export { TextScramble } from './components/TextScramble';
-export { Nav, DesktopNav, MobileNav } from './components/Nav';
+export { Nav, DesktopNav, MobileNav, resolveActiveHref } from './components/Nav';
 export { ChatMessage, ChatHistory, ChatInput, ChatContainer } from './components/Chat';
 export { Footer, defaultLegalLinks } from './components/Footer';
 export { Header } from './components/Header';
@@ -179,7 +179,7 @@ export type { AmountProps, FormatAmountOptions } from './components/Amount';
 export type { PagerProps, PagerTarget, PagerEndName } from './components/Pager';
 export type { LabeledProgressProps } from './components/LabeledProgress';
 export type { TextScrambleProps } from './components/TextScramble';
-export type { NavProps, NavItem, NavLinkProps, NavLinkComponent } from './components/Nav';
+export type { NavProps, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components/Nav';
 export type { ChatMessageProps, ChatHistoryProps, ChatMessageEntry, ChatInputProps, ChatContainerProps } from './components/Chat';
 export type { FooterProps, FooterLink } from './components/Footer';
 export type { HeaderProps, HeaderContext, HeaderCategory, HeaderReturnTo } from './components/Header';

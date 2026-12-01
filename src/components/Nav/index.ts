@@ -1,2 +1,2 @@
-export { Nav, DesktopNav, MobileNav } from './components';
-export type { NavProps, NavItem, NavLinkProps, NavLinkComponent } from './components';
+export { Nav, DesktopNav, MobileNav, resolveActiveHref } from './components';
+export type { NavProps, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components';

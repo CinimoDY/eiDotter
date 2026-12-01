@@ -805,6 +805,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     consumers: [],
     originNote: 'DesktopNav + MobileNav (MENU trigger + slide-out panel) — retro/modern variants; composed by Header',
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'The current page is a filled, inverted label (brand ground, on-brand text), as a selected Tag, not an underline; activeCue="underline" keeps the underline; forced colours fall back to the underline. Hover on links, action items and the MENU trigger inverts the same way, 100ms ease-out, no glow, none under reduced motion. Desktop links padded inside an equal negative margin, so the row does not move. Markup unchanged' },
+      { version: '0.48.0', type: 'added', description: 'activeMatch ("exact" default | "prefix": a section stays marked on its detail pages, longest match only), action items ({ label, onAction } render a button with the link look), NavItem.children (type only), activeCue; NavEntry, NavActionItem and resolveActiveHref exported. items is typed NavEntry[]' },
       { version: '0.42.0', type: 'changed', description: 'linkComponent is typed NavLinkComponent (ComponentType or ExoticComponent of NavLinkProps), so next/link is accepted directly under @types/react 18 and 19; NavLinkProps and NavLinkComponent exported (DMNC-1612)' },
       { version: '0.41.0', type: 'changed', description: 'Retro variant: desktop links, mobile panel links and the MENU trigger in brand amber with bright-brand-amber hover (no glow on the trigger); desktop and panel link labels render uppercase DOS. Modern variant unchanged (DMNC-1584)' },
     ],
