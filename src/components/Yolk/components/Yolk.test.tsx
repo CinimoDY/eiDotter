@@ -140,7 +140,7 @@ describe('Yolk: the body path', () => {
 describe('Yolk: motion', () => {
   it('draws the still frame under reduced motion', () => {
     setReducedMotion(true);
-    for (const id of ['pulse', 'grow', 'breathe', 'orbit'] as const) {
+    for (const id of ['pulse', 'grow', 'breathe', 'reach'] as const) {
       const c = mount(<Yolk state={id} arms={['#55ffff']} />);
       const svg = c.querySelector('svg')!;
       expect(Number(svg.dataset.progress)).toBeCloseTo(MORPHS[id].still, 3);

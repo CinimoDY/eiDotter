@@ -882,6 +882,26 @@ Inline marker for AI-drafted prose. Renders a `<span data-provenance="ai-draft">
 
 ---
 
+## Logo, Mark and Yolk (the brand mark)
+
+The eiDotter logo is the egg yolk. `Logo` is the static mark, `Mark` the breathing one (with optional arms to header badges), `BrandLockup` the mark named "eiDotter" (add `word` to show the wordmark), and `Yolk` the mark itself with its optical sizes, mono variant, arm stubs and animated states.
+
+### Rules
+
+- **Minimum size 16px.** Smaller values still render, but do not use the mark below 16px (the shine and dome stop reading).
+- **Clear space is the yolk's own box** (the 48-unit box at any size): keep other content outside it.
+- **Light grounds:** under the light, amber-paper and dos-86-light themes the mark draws an ink contour automatically; do not remove it there (`keyline={false}`) unless the ground is dark.
+- **One colour:** use `variant="mono"` for stamps and single-colour print; forced-colours mode switches to it by itself.
+- **Static files:** `eidotter/favicon.svg` and `eidotter/brand/*` (SVGs, app icons, link-preview image) are the same drawing; use them instead of redrawing or screenshotting the mark.
+
+### Examples
+
+```tsx
+<Logo size={32} />
+<BrandLockup word />
+<Yolk size={96} title="eiDotter" />
+```
+
 ## Health and Metabolism Family
 
 `Gauge`, `Meter` (with `MeterGroup`), `RangeBar`, `SeriesBars`, `DecayStrip`, and `VitalsStrip` show how far a value sits from a target the consumer defines.

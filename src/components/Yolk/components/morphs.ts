@@ -81,7 +81,6 @@ export type MorphId =
   | 'swell'
   | 'grow'
   | 'breathe'
-  | 'orbit'
   | 'reach';
 
 export interface MorphParams {
@@ -290,7 +289,6 @@ export const arcAngle = (i: number, n: number) => ((6 + 78 * (n === 1 ? 0.5 : i 
 
 const GROW_SECONDS = 0.8;
 const REACH_PERIOD = 2.8;
-const ORBIT_PERIOD = 2.4;
 const BREATHE_PERIOD = 4.3;
 
 const stageRow: [number, number, number, number] = [0, -4, TAG_X + 24 + 44 + 4, 56];
@@ -435,64 +433,6 @@ export const MORPHS: Record<MorphId, Morph> = {
       const w = EASE_IN_OUT(p < 0.5 ? p * 2 : (1 - p) * 2);
       f.domeScale = 1 + 0.06 * w;
       f.bodyScale = 1 + 0.06 * 0.45 * w;
-      return f;
-    },
-  },
-  orbit: {
-    id: 'orbit',
-    title: 'Idle: the pulse circling in',
-    source: 'new',
-    caption:
-      'A loading loop: the pulse\'s drop forms out of nothing as a sliver, circles the yolk once while it spirals in, lying along its path and stretched by its speed, then melts in with the swell and tint. 2.4 s a round.',
-    duration: ORBIT_PERIOD,
-    loop: true,
-    still: 0.3,
-    viewBox: [-14, -14, 76, 76],
-    frame: (p, params) => {
-      const f = base();
-      const colour = colourOf(params);
-      const t = p * ORBIT_PERIOD;
-      const form = FORM;
-      const travel = 1.1;
-      const rx = BASE_TIMING.pulseSize * 1.8;
-      const ry = BASE_TIMING.pulseSize;
-      const r0 = R + 14;
-      const start = -Math.PI / 2;
-      if (t < form + travel + MELT) {
-        let rho: number, ang: number, sx: number, sy: number, op: number;
-        if (t < form) {
-          const e = EASE_OUT(t / form);
-          rho = r0;
-          ang = start;
-          sx = lerp(1.5 / rx, 1, e);
-          sy = lerp(0.2, 1, e);
-          op = 1;
-        } else if (t < form + travel) {
-          const e = EASE_IN((t - form) / travel);
-          rho = lerp(r0, 0, e);
-          ang = start + e * Math.PI * 2;
-          sx = lerp(1, 1.45, e);
-          sy = lerp(1, 0.85, e);
-          op = 1;
-        } else {
-          const e = EASE_OUT((t - form - travel) / MELT);
-          rho = 0;
-          ang = start + Math.PI * 2;
-          sx = lerp(1.45, 2.4, e);
-          sy = lerp(0.85, 2.4, e);
-          op = lerp(1, 0, e);
-        }
-        f.drops.push({
-          x: C + rho * Math.cos(ang),
-          y: C + rho * Math.sin(ang),
-          rx: rx * sx,
-          ry: ry * sy,
-          rot: ((ang + Math.PI / 2) * 180) / Math.PI,
-          opacity: op,
-          colour,
-        });
-      }
-      arrival(f, t - (form + travel - 0.03), colour);
       return f;
     },
   },

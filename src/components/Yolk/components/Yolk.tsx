@@ -10,7 +10,12 @@ import { W8 } from '../../../utils/yolkGeometry';
 import './Yolk.css';
 
 export interface YolkProps extends Omit<React.SVGAttributes<SVGSVGElement>, 'children' | 'title' | 'viewBox'> {
-  /** Size of the yolk's box in px (the Rhizomorph's node is 48). Arms and morph stages widen the SVG beyond it. Default 48. */
+  /**
+   * Size of the yolk's box in px (the Rhizomorph's node is 48). Arms and morph
+   * stages widen the SVG beyond it. Default 48. Minimum 16: smaller values
+   * still render, but the mark is not meant to be used below 16px. The box is
+   * also the clear space: keep other content outside it.
+   */
   size?: number;
   /** A morph state (see the stories). Default `'rest'`. */
   state?: MorphId;

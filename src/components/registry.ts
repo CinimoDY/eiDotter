@@ -1328,7 +1328,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/Yolk', status: 'canonical' } },
     changelog: [
-      { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and eight animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
+      { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and seven animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
     ],
   },
   Rhizomorph: {

@@ -50,7 +50,8 @@ const meta = {
           'The egg yolk as eiDotter\'s brand mark. Its colouring and shapes are drawn from the same source as the ' +
           'Rhizomorph\'s node (`src/utils/yolkGeometry.ts`). Inline SVG, no canvas, no dependency beyond React. It replaces the ' +
           'previous logo (see "Previous logo"). Three optical sizes; a one-colour variant; arm stubs in tag colours; morph states ' +
-          'driven by one progress value, each with a still frame for reduced motion.',
+          'driven by one progress value, each with a still frame for reduced motion. Minimum size 16px; clear space is ' +
+          'the yolk\'s own box (48 units at any size): nothing else enters it.',
       },
     },
   },
@@ -271,8 +272,8 @@ export const ClearSpaceAndMinimumSize: Story = {
       <>
         <Note>
           Clear space: the yolk’s own box (48 units at any size), so a dome’s radius (about 10 units) of space
-          sits round the body on every side. Nothing else enters the dashed box. Minimum size: 16px on screen (the
-          small drawing); 12px only as the mono silhouette. Below 16px the shine falls to one pixel and the dome to a blur.
+          sits round the body on every side. Nothing else enters the dashed box. Minimum size: 16px (the small
+          drawing), for every variant. Below 16px the shine falls to one pixel and the dome to a blur.
         </Note>
         <div style={row}>
           {[128, 48].map((s) => (
@@ -286,10 +287,6 @@ export const ClearSpaceAndMinimumSize: Story = {
           <div style={cell}>
             <PixelZoom size={16} ground={GROUNDS.dark.colour} />
             <Label>16px minimum, 8×</Label>
-          </div>
-          <div style={cell}>
-            <PixelZoom size={12} variant="mono" monoColour="#ffb000" ground={GROUNDS.dark.colour} />
-            <Label>12px mono, 8×</Label>
           </div>
         </div>
       </>,
@@ -532,7 +529,6 @@ export const MorphGrowingArms: Story = {
     ),
 };
 export const IdleBreathing: Story = { name: 'Idle – breathing', render: () => pad(<MorphViewer id="breathe" />) };
-export const IdleOrbit: Story = { name: 'Idle – the pulse circling in', render: () => pad(<MorphViewer id="orbit" />) };
 export const IdleReach: Story = { name: 'Idle – an arm reaching out', render: () => pad(<MorphViewer id="reach" />) };
 
 // ── the static files (`public/brand/`, written by scripts/build-brand.mjs) ──

@@ -104,7 +104,7 @@ Apps default to the `dos-86` theme (amber with honest functional colours) and of
 - Skeleton: DOS/CGA loading placeholder — shade-character rows with a CRT hum-bar band rolling top→bottom (text/card/figure/timeline variants)
 - LegalPage: Impressum/Datenschutz layout primitive + reusable German DDG/DSGVO clause components
 - Brand: Logo, Mark, Wordmark, BrandLockup; the logo is the brand mark, the egg yolk (drawn by Yolk); eidotter/favicon.svg and eidotter/brand/* are the same drawing
-- Yolk: the brand mark itself (sizes, mono, arm stubs, animated states); Rhizomorph: navigation with arms, the yolk as its node
+- Yolk: the brand mark itself (sizes, mono, arm stubs, animated states; minimum 16px, clear space = its own box); Rhizomorph: navigation with arms, the yolk as its node
 
 ## Component Origins
 Components originate from different projects. Use `getComponentsByOrigin(projectId)` or `getComponentsByConsumer(projectId)` from the registry.
