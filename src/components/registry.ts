@@ -233,6 +233,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       spritekit: { status: 'token-only', note: 'A native consumer uses tokens only, no UIKit/SwiftUI button' },
     },
     changelog: [
+      { version: '0.48.0', type: 'changed', description: 'Hover without glow, text glow or warm-up, 100ms ease-out: primary and destructive invert and thicken the border inward by --eidotter-btn-hover-ring (3px); secondary, ghost and tertiary keep their colours and thicken it by 2px; link gets a 2px underline. Fill and label of primary and destructive swap at once on press. Pressed and focus unchanged' },
+      { version: '0.48.0', type: 'added', description: 'Link mode: href, external and linkComponent render an anchor with the button classes; disabled or unsafe links render an aria-disabled span; no href = unchanged markup. ButtonLinkProps and ButtonModeProps exported' },
       { version: '0.41.0', type: 'changed', description: 'Loading indicator uses the shared stepped blink keyframe (blink-loading removed, DMNC-1592)' },
       { version: '0.11.0', type: 'changed', description: 'Convert font-size to rem tokens for WCAG SC 1.4.4' },
       { version: '0.8.0', type: 'changed', description: 'Design-craft animation polish across all variants' },

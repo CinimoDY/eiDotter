@@ -67,71 +67,89 @@ Stretches to fill container width. Use it in modals, forms, and mobile layouts.
 <Button fullWidth>Full Width Button</Button>
 ```
 
+## Link mode
+
+With `href` the Button renders an anchor with the same classes, for actions
+that navigate. `external` opens a new tab (`rel="noopener noreferrer"`, a
+visible ↗ and a hidden "(opens in a new tab)") and always uses a plain anchor;
+`linkComponent` takes a router link for internal routes, the same contract as
+Nav, Header and Footer. A disabled link, or an unsafe `href` such as
+`javascript:`, renders a span with `aria-disabled="true"` that is not
+focusable. Link mode takes no `onPress`, `type` or `loading`, and `ref` is not
+attached. An anchor Button is never underlined (the `link` variant keeps its
+own underline), even under a page's own link rule.
+
+```tsx
+<Button href="/settings">Settings</Button>
+<Button href="https://example.com" external variant="secondary">Docs</Button>
+<Button href="/projects" linkComponent={Link}>Projects</Button>
+```
+
 ## Interaction design
 
-The primary button layers several CRT phosphor animations:
+The primary button layers several CRT phosphor animations on press. Hover is
+deliberately quieter: no glow, no text glow and no warm-up.
 
 ### Rest state
 No glow and no shadows (cold phosphor).
 
-### Hover: phosphor warm-up
-A 3-layer box-shadow bloom builds over 400ms (`--duration-slow`):
+### Hover: inverted pair and an inward border
+Hover changes colours and the border, never the size:
 
-```css
-box-shadow:
-  0 0 8px 0 var(--color-cga-amber-glow),    /* inner core */
-  0 0 20px 2px var(--effects-phosphor-glow), /* mid bloom */
-  0 0 40px 4px var(--effects-bloom-outer);   /* outer halo */
-```
+| Variant | Hover |
+|---------|-------|
+| **Primary**, **Destructive** | Inverts: the fill colour becomes the text on the ground colour, and the border thickens inward by `--eidotter-btn-hover-ring` (3px) |
+| **Secondary**, **Ghost**, **Tertiary** | Keep their colours, no fill; the border turns brand and thickens inward by 2px (tertiary's transparent border shows in the brand colour) |
+| **Link** | Changes colour to `text-brand-bright` and gets a 2px underline |
 
-Text gains a `text-shadow` glow. The button does not change size, because the
-bloom is all box-shadow.
+The extra border is an inset `box-shadow` inside the 2px border, so the box
+never changes size. Into and out of hover takes `--duration-fast` (100ms),
+ease-out; nothing moves under reduced motion. On primary and destructive the
+fill and the label change together; the change into the pressed state is
+instant (`--eidotter-btn-invert-duration`), because any cross-fade of an
+inverted pair passes a frame where text and background match.
 
 ### Active: steady energy
 Background brightens to `--color-cga-amber-bright`. Glow intensifies.
 A scanline overlay (`::after` pseudo-element) scrolls down once every 4s,
 like a CRT scan refresh.
 
-### Hover: phosphor warmup flicker
-On hover entry, a `phosphor-warmup` keyframe plays once (400ms). It simulates
-CRT phosphor ignition: a brightness spike → overcorrection dip → secondary
-excitation → settle. It runs at the same time as the bloom transition.
-
 ### Active: phosphor energize flash
 On press, a `phosphor-energize` keyframe fires (150ms). Brightness flashes
 to 1.4x, then holds at 1.08x while the button is held. The scanline
 crawl overlay continues independently.
 
-### Release: power-on impulse
-On mouse-up, properties snap back with a 600ms spring curve:
-`cubic-bezier(0.8, -0.5, 0.2, 1.4)`. The negative p2 makes a brief
-undershoot (dips cold), and p4 > 1 overshoots past rest. The result is a damped
-oscillation, like phosphor decay.
+### Release
+On release the button returns to its hover (or rest) look in `--duration-fast`
+(100ms), ease-out, the same timing as hover. The variant's spring curve
+(`cubic-bezier(0.8, -0.5, 0.2, 1.4)` over 600ms on primary) still drives the
+border and glow while the button is pressed.
 
-### Secondary: 2-layer bloom
+### Secondary: 2-layer bloom on press
 
-The secondary button uses a softer version of the same effects:
+The secondary button uses a softer version of the same press effects:
 
 | State | Behavior |
 |-------|----------|
-| **Hover** | 2-layer box-shadow (inner core + mid bloom), text-shadow glow, warmup flicker |
+| **Hover** | Brand border, 2px inward ring, no glow (see the hover table above) |
 | **Active** | Intensified 2-layer glow, energize flash (no scanline) |
-| **Release** | Gentler spring `cubic-bezier(0.5, -0.2, 0.2, 1.2)` over 400ms |
+| **Release** | Back to hover in 100ms, ease-out; the press glow uses `cubic-bezier(0.5, -0.2, 0.2, 1.2)` over 400ms |
 
-### Ghost: 1-layer bloom
+### Ghost: 1-layer bloom on press
 
 The ghost button uses the lightest version:
 
 | State | Behavior |
 |-------|----------|
-| **Hover** | 1-layer box-shadow (inner core only), text-shadow glow, fast warmup (200ms) |
+| **Hover** | Brand border, 2px inward ring, transparent background, no glow |
 | **Active** | Intensified 1-layer glow, energize flash (no scanline) |
-| **Release** | Subtle spring `cubic-bezier(0.5, -0.1, 0.2, 1.1)` over 300ms |
+| **Release** | Back to hover in 100ms, ease-out; the press glow uses `cubic-bezier(0.5, -0.1, 0.2, 1.1)` over 300ms |
 
-### Link: text glow only
+### Link: colour and underline
 
-Link buttons get only a `text-shadow` glow on hover, with no box-shadow bloom
-or spring easing. This keeps them light enough for inline use.
+Link buttons change colour and thicken their underline to 2px on hover, with
+no box-shadow or spring easing. This keeps them light enough for inline use.
+A pressed link keeps its text glow.
 
 > **Interactive comparison**: See the [PhosphorStates story](/story/components-button--phosphor-states) to compare all variants.
 
@@ -169,6 +187,9 @@ Supports `type="submit"`, `type="reset"`, and `type="button"`:
 | `onClick` | `(event) => void` | — | Click handler |
 | `className` | `string` | `''` | Additional CSS classes |
 | `aria-label` | `string` | — | Accessible label override |
+| `href` | `string` | — | Link mode: renders an anchor (an unsafe href renders a disabled span) |
+| `external` | `boolean` | `false` | Link mode: new tab, `rel="noopener noreferrer"`, visible ↗ |
+| `linkComponent` | `NavLinkComponent` | — | Link mode: router link for an internal `href` |
 
 ## Design tokens used
 

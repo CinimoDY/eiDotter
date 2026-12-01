@@ -1,4 +1,24 @@
-/* eiDotter Button — Phosphor Glow Effects */
+/* eiDotter Button — Phosphor Glow Effects
+ *
+ * Hover has no glow, no text glow and no warm-up.
+ *   primary, destructive (the filled variants): the colours invert (the fill
+ *     colour becomes the text, the ground the background) and the border
+ *     thickens inward by --eidotter-btn-hover-ring;
+ *   secondary, ghost, tertiary: keep their own colours, do not fill, and
+ *     thicken the border inward by 2px (tertiary's border, transparent at
+ *     rest, shows in the brand colour);
+ *   link: the colour change it had, and a 2px underline in place of the glow.
+ * The extra border is an inset box-shadow inside the 2px border, so the box
+ * never changes size. The change takes eiDotter's fast duration (100ms,
+ * ease-out); none under reduced motion. Pressed and focus keep their earlier
+ * look, pressed glow included ("pressed while hovered" rules further down).
+ */
+
+/* The primary's (and destructive's) extra hover border, drawn inward. One
+   custom property, so the width is set in one place. */
+.eidotter-btn {
+  --eidotter-btn-hover-ring: 3px;
+}
 
 .eidotter-btn--primary {
   background-color: var(--color-semantic-background-accent);
@@ -7,9 +27,11 @@
   transition: background-color 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4), border-color 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4), box-shadow 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4), text-shadow 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4);
 }
 .eidotter-btn--primary:not([disabled]):hover, .eidotter-btn--primary:not([disabled])[data-hovered] {
-  box-shadow: 0 0 8px 0 var(--color-cga-amber-glow), 0 0 20px 2px var(--effects-phosphor-glow), 0 0 40px 4px var(--effects-bloom-outer);
-  text-shadow: 0 0 4px var(--color-cga-amber-glow);
-  animation: phosphor-warmup var(--duration-slow, 400ms) ease-out;
+  background-color: var(--color-semantic-background-primary); color: var(--color-semantic-text-brand);
+  border-color: var(--color-semantic-border-brand);
+  box-shadow: inset 0 0 0 var(--eidotter-btn-hover-ring) var(--color-semantic-border-brand);
+  text-shadow: none;
+  animation: none;
 }
 .eidotter-btn--primary:not([disabled]):active, .eidotter-btn--primary:not([disabled])[data-pressed] {
   background-color: var(--color-semantic-background-brand-bright); border-color: var(--color-semantic-border-brand-bright);
@@ -34,11 +56,11 @@
   transition: background-color 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), border-color 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), box-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), text-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2);
 }
 .eidotter-btn--secondary:not([disabled]):hover, .eidotter-btn--secondary:not([disabled])[data-hovered] {
-  background-color: var(--color-semantic-background-brand); color: var(--color-semantic-background-primary);
-  border-color: var(--color-semantic-text-on-brand);
-  box-shadow: 0 0 8px 0 var(--color-cga-amber-glow), 0 0 20px 2px var(--effects-phosphor-glow);
-  text-shadow: 0 0 3px var(--color-cga-amber-glow);
-  animation: phosphor-warmup var(--duration-slow, 400ms) ease-out;
+  background-color: var(--color-semantic-background-secondary); color: var(--color-semantic-background-brand);
+  border-color: var(--color-semantic-border-brand);
+  box-shadow: inset 0 0 0 2px var(--color-semantic-border-brand);
+  text-shadow: none;
+  animation: none;
 }
 .eidotter-btn--secondary:not([disabled]):active, .eidotter-btn--secondary:not([disabled])[data-pressed] {
   background-color: var(--color-semantic-background-secondary); color: var(--color-semantic-background-brand);
@@ -52,8 +74,8 @@
   background-color: transparent; color: var(--color-semantic-background-brand); border-color: transparent; transition: all 300ms ease;
 }
 .eidotter-btn--tertiary:not([disabled]):hover, .eidotter-btn--tertiary:not([disabled])[data-hovered] {
-  background-color: var(--color-semantic-background-secondary); border-color: var(--color-semantic-border-default);
-  box-shadow: 0 0 6px 0 var(--color-cga-amber-glow); text-shadow: 0 0 2px var(--color-cga-amber-glow);
+  border-color: var(--color-semantic-border-brand);
+  box-shadow: inset 0 0 0 2px var(--color-semantic-border-brand); text-shadow: none;
 }
 .eidotter-btn--tertiary:not([disabled]):active, .eidotter-btn--tertiary:not([disabled])[data-pressed] {
   background-color: var(--color-semantic-background-secondary);
@@ -71,8 +93,10 @@
   transition: background-color 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), border-color 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), box-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), text-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2);
 }
 .eidotter-btn--destructive:not([disabled]):hover, .eidotter-btn--destructive:not([disabled])[data-hovered] {
-  box-shadow: 0 0 8px 0 var(--color-semantic-glow-error), 0 0 20px 2px var(--color-semantic-glow-error);
-  text-shadow: 0 0 3px var(--color-semantic-glow-error); animation: phosphor-warmup var(--duration-slow, 400ms) ease-out;
+  background-color: var(--color-semantic-background-primary); color: var(--color-semantic-text-error);
+  border-color: var(--color-semantic-border-error);
+  box-shadow: inset 0 0 0 var(--eidotter-btn-hover-ring) var(--color-semantic-border-error);
+  text-shadow: none; animation: none;
 }
 .eidotter-btn--destructive:not([disabled]):active, .eidotter-btn--destructive:not([disabled])[data-pressed] {
   box-shadow: 0 0 12px 2px var(--color-semantic-glow-error), 0 0 30px 4px var(--color-semantic-glow-error);
@@ -84,10 +108,9 @@
   transition: background-color 300ms cubic-bezier(0.5, -0.1, 0.2, 1.1), border-color 300ms cubic-bezier(0.5, -0.1, 0.2, 1.1), box-shadow 300ms cubic-bezier(0.5, -0.1, 0.2, 1.1), text-shadow 300ms cubic-bezier(0.5, -0.1, 0.2, 1.1);
 }
 .eidotter-btn--ghost:not([disabled]):hover, .eidotter-btn--ghost:not([disabled])[data-hovered] {
-  background-color: var(--color-semantic-background-brand); color: var(--color-semantic-background-primary);
-  border-color: var(--color-semantic-text-on-brand);
-  box-shadow: 0 0 8px 0 var(--color-cga-amber-glow); text-shadow: 0 0 3px var(--color-cga-amber-glow);
-  animation: phosphor-warmup var(--duration-normal, 200ms) ease-out;
+  border-color: var(--color-semantic-border-brand);
+  box-shadow: inset 0 0 0 2px var(--color-semantic-border-brand); text-shadow: none;
+  animation: none;
 }
 .eidotter-btn--ghost:not([disabled]):active, .eidotter-btn--ghost:not([disabled])[data-pressed] {
   background-color: var(--color-semantic-background-secondary); color: var(--color-semantic-background-brand);
@@ -99,7 +122,7 @@
   background-color: transparent; color: var(--color-semantic-text-accent); border-color: transparent; text-decoration: underline;
 }
 .eidotter-btn--link:not([disabled]):hover, .eidotter-btn--link:not([disabled])[data-hovered] {
-  color: var(--color-semantic-text-brand-bright); text-shadow: 0 0 4px var(--color-cga-amber-glow);
+  color: var(--color-semantic-text-brand-bright); text-shadow: none; text-decoration-thickness: 2px;
 }
 .eidotter-btn--link:not([disabled]):active, .eidotter-btn--link:not([disabled])[data-pressed] {
   color: var(--color-semantic-text-disabled);
@@ -107,9 +130,94 @@
 
 .eidotter-btn__loading { animation: blink 1s steps(1) infinite; margin-right: 4px; }
 
+/* Hover timing: every change into and out of hover takes eiDotter's fast
+   duration with a plain ease-out. While pressed, each variant keeps its own
+   transition from the variant rules above. */
+.eidotter-btn:not([data-pressed]) {
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out,
+    border-color var(--duration-fast, 100ms) ease-out, box-shadow var(--duration-fast, 100ms) ease-out,
+    text-shadow var(--duration-fast, 100ms) ease-out;
+}
+
+/* The filled variants' fill and label swap together. Hover, press and
+   release each swap the background and the text colour in opposite
+   directions; any cross-fade of the two passes a frame where the label has
+   the background's colour. On press the variant transition fades the
+   background over 600 or 400ms with an anticipating curve (it first darkens)
+   but has no `color`, so without this the dark pressed label would meet a
+   still-dark background for about 300ms. Border, inward ring and glows keep
+   their transitions. --eidotter-btn-invert-duration is the one dial for the
+   fill and label. */
+.eidotter-btn--primary,
+.eidotter-btn--destructive {
+  /* Hover in, hover out and release: the fast duration (100ms). Only the
+     change into the pressed state is instant (set in the two pressed rules
+     below). */
+  --eidotter-btn-invert-duration: var(--duration-fast, 100ms);
+}
+.eidotter-btn.eidotter-btn--primary:not([data-pressed]),
+.eidotter-btn.eidotter-btn--destructive:not([data-pressed]) {
+  transition: background-color var(--eidotter-btn-invert-duration) ease-out, color var(--eidotter-btn-invert-duration) ease-out,
+    border-color var(--duration-fast, 100ms) ease-out, box-shadow var(--duration-fast, 100ms) ease-out,
+    text-shadow var(--duration-fast, 100ms) ease-out;
+}
+.eidotter-btn.eidotter-btn--primary[data-pressed] {
+  --eidotter-btn-invert-duration: 0ms;
+  transition: background-color var(--eidotter-btn-invert-duration) ease-out, color var(--eidotter-btn-invert-duration) ease-out,
+    border-color 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4), box-shadow 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4),
+    text-shadow 600ms cubic-bezier(0.8, -0.5, 0.2, 1.4);
+}
+.eidotter-btn.eidotter-btn--destructive[data-pressed] {
+  --eidotter-btn-invert-duration: 0ms;
+  transition: background-color var(--eidotter-btn-invert-duration) ease-out, color var(--eidotter-btn-invert-duration) ease-out,
+    border-color 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2), box-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2),
+    text-shadow 400ms cubic-bezier(0.5, -0.2, 0.2, 1.2);
+}
+
+/* Pressed while hovered. A pointer press is always hovered too, and the
+   pressed rules leave some properties to the hover state (the text glow on
+   tertiary, destructive and link, the ghost's border). These set exactly
+   those, so a pressed Button keeps its pressed look with the glow-free hover. */
+.eidotter-btn--tertiary:not([disabled]):is(:hover, [data-hovered]):is(:active, [data-pressed]) {
+  border-color: var(--color-semantic-border-default); text-shadow: 0 0 2px var(--color-cga-amber-glow);
+}
+.eidotter-btn--destructive:not([disabled]):is(:hover, [data-hovered]):is(:active, [data-pressed]) {
+  background-color: var(--color-semantic-background-error); color: var(--color-semantic-text-white); border-color: var(--color-semantic-border-error);
+  text-shadow: 0 0 3px var(--color-semantic-glow-error);
+}
+.eidotter-btn--ghost:not([disabled]):is(:hover, [data-hovered]):is(:active, [data-pressed]) {
+  border-color: var(--color-semantic-text-on-brand);
+}
+.eidotter-btn--link:not([disabled]):is(:hover, [data-hovered]):is(:active, [data-pressed]) {
+  text-shadow: 0 0 4px var(--color-cga-amber-glow); text-decoration-thickness: auto;
+}
+
+/* Link mode: the Button as an anchor (`.eidotter-btn--anchor`). Anchors are underlined by the UA style sheet
+   and by many pages' own link rules; the Button is not (the link variant
+   keeps its own underline). `a` plus two classes holds against a page rule
+   such as Storybook's `.sbdocs a`. */
+a.eidotter-btn.eidotter-btn--anchor:not(.eidotter-btn--link),
+a.eidotter-btn.eidotter-btn--anchor:not(.eidotter-btn--link):hover,
+a.eidotter-btn.eidotter-btn--anchor:not(.eidotter-btn--link):focus-visible {
+  text-decoration: none;
+}
+
+/* The hover and press rules guard with :not([disabled]); a disabled link is
+   a span with aria-disabled and no [disabled], so it would still react.
+   Dropping pointer events keeps it inert; the not-allowed cursor never shows. */
+.eidotter-btn--anchor[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.eidotter-btn__external {
+  margin-left: 0.4em;
+}
+
 @media (prefers-contrast: high), (prefers-contrast: more) {
   [class*="eidotter-btn--"] { border-width: 3px; }
-  [class*="eidotter-btn--"]:hover, [class*="eidotter-btn--"]:active { box-shadow: none !important; text-shadow: none !important; }
+  /* No glow when pressed. Hover has no glow, and `:hover` is not in this
+     list so the inset hover border is not removed. */
+  [class*="eidotter-btn--"]:active { box-shadow: none !important; text-shadow: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   [class*="eidotter-btn--"] { transition: none !important; animation: none !important; }
