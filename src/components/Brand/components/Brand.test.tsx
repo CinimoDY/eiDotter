@@ -42,25 +42,58 @@ describe('Logo', () => {
     expect(container.querySelector('.eidotter-logo--glow')).not.toBeInTheDocument();
   });
 
-  it('fills the yolk with the lit radial gradient (DMNC-1586), not flat amber', () => {
+  it('draws the brand mark: the egg yolk (body, dome, shine), not the previous pixel ring', () => {
     const { container } = render(<Logo />);
-    const yolk = container.querySelector('path[d^="M18.4375 21C"]')!;
-    const fill = yolk.getAttribute('fill')!;
-    expect(fill).toMatch(/^url\(#eidotter-logo-yolk-/);
-    const gradient = container.querySelector(`[id="${fill.slice(5, -1)}"]`)!;
+    const svg = container.querySelector('svg')!;
+    expect(svg).toHaveClass('eidotter-yolk', 'eidotter-logo');
+    expect(svg.querySelector('.eidotter-yolk__body')).toHaveAttribute('fill', '#ffb000');
+    expect(svg.querySelectorAll('.eidotter-yolk__dome').length).toBeGreaterThan(0);
+    expect(svg.querySelector('.eidotter-yolk__shine')).toBeInTheDocument();
+  });
+
+  it('picks the optical size from `size`: flat tones at 32px, the lit gradient dome from 56px', () => {
+    const { container } = render(
+      <>
+        <Logo size={32} />
+        <Logo size={64} />
+      </>,
+    );
+    const [small, large] = Array.from(container.querySelectorAll('svg'));
+    expect(small).toHaveClass('eidotter-yolk--md');
+    expect(small.querySelector('radialGradient')).toBeNull();
+    expect(large).toHaveClass('eidotter-yolk--full');
+    const fill = large.querySelector('.eidotter-yolk__dome')!.getAttribute('fill')!;
+    const gradient = large.querySelector(`[id="${fill.slice(5, -1)}"]`)!;
     expect(gradient.tagName.toLowerCase()).toBe('radialgradient');
-    expect(Array.from(gradient.querySelectorAll('stop')).map((s) => s.getAttribute('stop-color'))).toEqual([
-      '#FFD97A',
-      '#FFB000',
-      '#B87C00',
-    ]);
+  });
+
+  it('a CSS length size keeps the medium drawing and sizes the svg by CSS', () => {
+    const { container } = render(<Logo size="2rem" />);
+    const svg = container.querySelector('svg')!;
+    expect(svg).toHaveAttribute('width', '2rem');
+    expect(svg).toHaveClass('eidotter-yolk--md');
+  });
+
+  it('keyline: automatic by default, `false` opts out, a colour draws it as attributes', () => {
+    const { container } = render(
+      <>
+        <Logo />
+        <Logo keyline={false} />
+        <Logo keyline="#1f1b16" />
+      </>,
+    );
+    const [auto, off, explicit] = Array.from(container.querySelectorAll('svg'));
+    expect(auto).not.toHaveClass('eidotter-yolk--no-keyline');
+    expect(off).toHaveClass('eidotter-yolk--no-keyline');
+    expect(explicit).toHaveClass('eidotter-yolk--keyline');
+    expect(explicit.querySelector('.eidotter-yolk__body')).toHaveAttribute('stroke', '#1f1b16');
   });
 
   it('namespaces gradient ids per instance', () => {
     const { container } = render(
       <>
-        <Logo />
-        <Logo />
+        <Logo size={64} />
+        <Logo size={64} />
       </>,
     );
     const ids = Array.from(container.querySelectorAll('radialGradient')).map((g) => g.id);
@@ -88,8 +121,15 @@ describe('Wordmark', () => {
 });
 
 describe('BrandLockup', () => {
-  it('renders logo + wordmark by default', () => {
+  it('renders the mark alone by default (0.48), named eiDotter', () => {
     const { container } = render(<BrandLockup />);
+    expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(container.querySelector('.eidotter-wordmark')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'eiDotter' })).toBeInTheDocument();
+  });
+
+  it('word shows the wordmark beside the mark again', () => {
+    const { container } = render(<BrandLockup word />);
     expect(container.querySelector('svg')).toBeInTheDocument();
     expect(container.querySelector('.eidotter-wordmark')).toBeInTheDocument();
   });

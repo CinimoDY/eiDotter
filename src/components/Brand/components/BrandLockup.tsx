@@ -7,7 +7,12 @@ import { Wordmark } from './Wordmark';
 export interface BrandLockupProps extends HTMLAttributes<HTMLDivElement> {
   /** Logo size in pixels. Defaults to 32. */
   logoSize?: number | string;
-  /** Render only the logo (no wordmark). */
+  /**
+   * Show the word "eiDotter" next to the mark. Default `false`: since 0.48 the
+   * mark stands alone and "eiDotter" is the accessible name.
+   */
+  word?: boolean;
+  /** Render only the logo (no wordmark, also with `word`). */
   iconOnly?: boolean;
   /** Render only the wordmark (no logo). */
   wordmarkOnly?: boolean;
@@ -16,14 +21,13 @@ export interface BrandLockupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * eiDotter brand lockup — Logo + Wordmark composed horizontally.
- *
- * The canonical public-facing brand mark. Scales by setting the host's
- * `font-size` (wordmark) and `logoSize` prop (icon). The two should stay
- * proportional: roughly `logoSize ≈ font-size × 1.75`.
+ * eiDotter brand lockup: the brand mark, named "eiDotter" for assistive
+ * technology (`role="img"`). `word` adds the Wordmark beside it, as up to
+ * 0.47. Scales by setting the host's `font-size` (wordmark) and `logoSize`
+ * (mark); keep them roughly proportional, `logoSize ≈ font-size × 1.75`.
  */
 export const BrandLockup = forwardRef<HTMLDivElement, BrandLockupProps>(
-  ({ logoSize = 32, iconOnly = false, wordmarkOnly = false, glow = true, className, ...props }, ref) => (
+  ({ logoSize = 32, word = false, iconOnly = false, wordmarkOnly = false, glow = true, className, ...props }, ref) => (
     <div
       ref={ref}
       className={cn('eidotter-brand-lockup inline-flex items-center gap-3', className)}
@@ -32,7 +36,7 @@ export const BrandLockup = forwardRef<HTMLDivElement, BrandLockupProps>(
       {...props}
     >
       {!wordmarkOnly && <Logo size={logoSize} glow={glow} title="" />}
-      {!iconOnly && <Wordmark glow={glow} aria-hidden="true" />}
+      {(wordmarkOnly || (word && !iconOnly)) && <Wordmark glow={glow} aria-hidden="true" />}
     </div>
   ),
 );

@@ -1,10 +1,8 @@
-/* eiDotter Mark: the Logo's egg-yolk drawing, breathing (DMNC-1586).
-   The Mark renders the same SVG as Logo (LogoGeometry); the old CSS
-   border-radius blob and its morph keyframes are retired. Breath animates
-   transform (compositor) plus the drop-shadow radius on the mark's own SVG
-   only: a tiny (<= 96px) layer, a slow ~4.3s cycle, never layout. Glow colour
-   is the brand-locked amber shared with Logo (brand artwork, not a themed UI
-   surface). */
+/* eiDotter Mark: the brand mark (the egg yolk, Yolk at rest), breathing.
+   Breath animates transform (compositor) plus the drop-shadow radius on the
+   mark's own SVG only: a tiny (<= 96px) layer, a slow ~4.3s cycle, never
+   layout. Glow colour is the brand-locked amber shared with Logo (brand
+   artwork, not a themed UI surface). */
 
 .eidotter-mark__logo {
   transform-origin: 50% 50%;

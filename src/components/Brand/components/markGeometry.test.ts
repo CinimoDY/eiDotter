@@ -1,4 +1,5 @@
-import { RING_MAIN_COUNT, RING_PATHS } from './LogoGeometry';
+import { markTree } from '../../Yolk/components/markTree';
+import { stillFrame } from '../../Yolk/components/morphs';
 import { computeArmPaths, MARK_RING_RADIUS_RATIO, type RectLike } from './markGeometry';
 
 const mark: RectLike = { x: 0, y: 0, width: 40, height: 40 };
@@ -99,26 +100,19 @@ describe('computeArmPaths', () => {
     expect(computeArmPaths(mark, [badge])).toEqual([]);
   });
 
-  describe('startRadius (ring-edge anchor, DMNC-1586)', () => {
-    it('ring ratio is derived from the real LogoGeometry ring rects', () => {
-      // Farthest outer corner of the continuous ring rects from (19,18).
-      const maxCorner = Math.max(
-        ...RING_PATHS.slice(0, RING_MAIN_COUNT).map((d) => {
-          const n = (d.match(/[\d.]+/g) ?? []).map(Number); // M x y H x V y H x V y
-          const xs = [n[0], n[2]];
-          const ys = [n[1], n[3]];
-          return Math.max(...xs.flatMap((x) => ys.map((y) => Math.hypot(x - 19, y - 18))));
-        }),
+  describe('startRadius (yolk-edge anchor)', () => {
+    it('the yolk ratio is the farthest point of the medium mark\'s body outline', () => {
+      const tree = markTree({ frame: stillFrame('rest'), tier: 'md', variant: 'full', idPrefix: 't' });
+      const body = tree.children.find((e) => e.attrs.class === 'eidotter-yolk__body')!;
+      const farthest = Math.max(
+        ...[...body.attrs.d.matchAll(/([\d.]+) ([\d.]+)/g)].map((m) => Math.hypot(Number(m[1]) - 24, Number(m[2]) - 24)),
       );
-      expect(maxCorner).toBeGreaterThan(9);
-      expect(maxCorner).toBeLessThan(9.5);
-      // On the ring edge: not inside the farthest corner, not detached by more than 0.05 units.
-      expect(MARK_RING_RADIUS_RATIO * 22).toBeGreaterThanOrEqual(maxCorner - 0.01);
-      expect(MARK_RING_RADIUS_RATIO * 22).toBeLessThanOrEqual(maxCorner + 0.05);
+      // On the outline: within 0.05 of the 48-unit box.
+      expect(Math.abs(MARK_RING_RADIUS_RATIO * 48 - farthest)).toBeLessThanOrEqual(0.05);
     });
 
-    it('starts each arm on the ring circle, facing its badge', () => {
-      const radius = mark.width * MARK_RING_RADIUS_RATIO; // ~16.8px for a 40px mark
+    it('starts each arm on the yolk circle, facing its badge', () => {
+      const radius = mark.width * MARK_RING_RADIUS_RATIO; // ~15.7px for a 40px mark
       const badges: RectLike[] = [
         { x: 100, y: 10, width: 40, height: 20 }, // right, slightly up
         { x: -120, y: 80, width: 40, height: 20 }, // left, down

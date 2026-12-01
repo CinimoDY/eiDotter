@@ -3,7 +3,8 @@
 import React, { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '../../../utils/cn';
 import { computeArmPaths, MARK_RING_RADIUS_RATIO } from './markGeometry';
-import { LogoGeometry } from './LogoGeometry';
+import { Yolk } from '../../Yolk/components/Yolk';
+import { opticalPx } from './Logo';
 import './Mark.css';
 
 /** Stable empty-array reference so the no-arms early return can't loop setState. */
@@ -37,6 +38,8 @@ export interface MarkProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'c
   morph?: boolean;
   /** Amber phosphor drop-shadow glow (5px, same as Logo). Default true. */
   glow?: boolean;
+  /** Ink contour for light grounds, as on Logo: automatic under the light themes; `false` never; a colour always. */
+  keyline?: string | false;
   /**
    * Arm-connector configuration. Omit to render the mark alone.
    *
@@ -55,8 +58,8 @@ export interface MarkProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'c
 }
 
 /**
- * eiDotter Mark: the Logo's egg-yolk drawing (pixel ring + lit yolk, shared
- * via the internal `LogoGeometry`, DMNC-1586) with a slow breath animation and
+ * eiDotter Mark: the brand mark (the egg yolk, `Yolk` at rest, the same
+ * drawing as `Logo`) with a slow breath animation and
  * an optional set of SVG arm connectors drawn from the mark to a variable set
  * of nav badges, measured at runtime via getBoundingClientRect(). Arms redraw
  * on resize and on badge-set change, never intercept pointer events, and are
@@ -72,7 +75,7 @@ export interface MarkProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'c
  * block.
  */
 export const Mark = forwardRef<HTMLDivElement, MarkProps>(
-  ({ size = 48, label = 'eiDotter', morph = true, glow = true, arms, className, style, ...rest }, ref) => {
+  ({ size = 48, label = 'eiDotter', morph = true, glow = true, keyline, arms, className, style, ...rest }, ref) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const [paths, setPaths] = useState<string[]>(EMPTY);
 
@@ -107,7 +110,7 @@ export const Mark = forwardRef<HTMLDivElement, MarkProps>(
         const next = computeArmPaths(
           markRect,
           targets.map((t) => t.getBoundingClientRect()),
-          // Arms leave from the ring's outer edge, not the centre (DMNC-1586).
+          // Arms leave from the yolk's edge, not the centre.
           { startRadius: markRect.width * MARK_RING_RADIUS_RATIO },
         );
         setPaths((prev) =>
@@ -177,10 +180,12 @@ export const Mark = forwardRef<HTMLDivElement, MarkProps>(
           </svg>
         )}
         {/* Decorative: the root div carries role/label. */}
-        <LogoGeometry
-          size="100%"
-          title=""
-          focusable="false"
+        <Yolk
+          size={opticalPx(size)}
+          width="100%"
+          height="100%"
+          keyline={keyline}
+          animated={false}
           className="eidotter-mark__logo relative block h-full w-full"
         />
       </div>

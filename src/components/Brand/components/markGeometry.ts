@@ -22,20 +22,20 @@ export interface ArmPathOptions {
   /**
    * Distance in px from the mark centre at which each arm starts, along the
    * line to its badge. Default 0 (arms start at the centre). The Mark passes
-   * its ring radius (`width * MARK_RING_RADIUS_RATIO`) so arms leave from the
-   * ring's outer edge (DMNC-1586). Badges whose anchor lies within this radius
+   * its yolk radius (`width * MARK_RING_RADIUS_RATIO`) so arms leave from the
+   * yolk's edge. Badges whose anchor lies within this radius
    * get no arm.
    */
   startRadius?: number;
 }
 
 /**
- * Outer radius of the Logo's pixel ring as a fraction of the Mark's box width:
- * the farthest outer corner of the continuous ring rects (~9.25 viewBox units)
- * from (19,18), the centre of the 22-unit viewBox `8 7 22 22`. The four stray
- * outlying dots are excluded. Pinned to LogoGeometry by a test (DMNC-1586).
+ * Outer radius of the brand mark's yolk body as a fraction of the Mark's box
+ * width: the farthest point of the medium optical size's outline (18.85 of the
+ * 48-unit box). Arms start there. Pinned to the drawing by a test. (The name
+ * is kept from the previous logo, whose arms left from a pixel ring.)
  */
-export const MARK_RING_RADIUS_RATIO = 9.25 / 22;
+export const MARK_RING_RADIUS_RATIO = 18.85 / 48;
 
 /** Round to 2 decimals so path strings are stable for assertions. */
 const r2 = (n: number): number => Math.round(n * 100) / 100;

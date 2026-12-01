@@ -15,6 +15,12 @@ type Story = StoryObj<typeof BrandLockup>;
 
 export const Default: Story = {
   args: { logoSize: 48 },
+  parameters: { docs: { description: { story: 'Since 0.48 the lockup is the brand mark alone, named "eiDotter" for assistive technology.' } } },
+};
+
+export const WithWord: Story = {
+  args: { logoSize: 48, word: true },
+  parameters: { docs: { description: { story: '`word` brings the wordmark back beside the mark (the lockup up to 0.47).' } } },
 };
 
 export const SmallLockup: Story = {
@@ -23,7 +29,7 @@ export const SmallLockup: Story = {
 };
 
 export const HeroLockup: Story = {
-  args: { logoSize: 96 },
+  args: { logoSize: 96, word: true },
   parameters: { docs: { description: { story: '96px — hero / splash.' } } },
 };
 
