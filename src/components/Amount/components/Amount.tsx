@@ -11,25 +11,33 @@ import './Amount.css';
 // function re-exported through it would reach a server component as a client
 // reference it cannot call.
 
-const AmountMaskContext = createContext(false);
+/** The accessible name of a masked amount when neither the Amount nor a provider sets one. */
+export const DEFAULT_MASKED_LABEL = 'Amount hidden';
+
+const AmountMaskContext = createContext<{ masked: boolean; maskedLabel?: string }>({ masked: false });
 
 /**
  * One app-level "hide amounts" switch. Every Amount below it is masked unless
- * its own `masked` prop says otherwise.
+ * its own `masked` prop says otherwise. `maskedLabel` sets the accessible name
+ * of every masked Amount below it once (for example in the site's language);
+ * an Amount's own `maskedLabel` overrides it.
  */
 export function AmountMaskProvider({
   masked,
+  maskedLabel,
   children,
 }: {
   masked: boolean;
+  /** Accessible name of a masked amount. Default "Amount hidden". */
+  maskedLabel?: string;
   children?: React.ReactNode;
 }) {
-  return <AmountMaskContext.Provider value={masked}>{children}</AmountMaskContext.Provider>;
+  return <AmountMaskContext.Provider value={{ masked, maskedLabel }}>{children}</AmountMaskContext.Provider>;
 }
 
 /** True when the nearest AmountMaskProvider masks amounts. False without a provider. */
 export function useAmountMask(): boolean {
-  return useContext(AmountMaskContext);
+  return useContext(AmountMaskContext).masked;
 }
 
 export interface AmountProps
@@ -48,6 +56,12 @@ export interface AmountProps
    * false overrides it.
    */
   masked?: boolean;
+  /**
+   * Accessible name of the masked amount ("Betrag verborgen"). Undefined
+   * follows the nearest AmountMaskProvider's `maskedLabel`, then the default
+   * "Amount hidden".
+   */
+  maskedLabel?: string;
 }
 
 /**
@@ -65,13 +79,14 @@ export const Amount = forwardRef<HTMLSpanElement, AmountProps>(
       display = 'signed',
       tone = 'none',
       masked,
+      maskedLabel,
       className,
       ...rest
     },
     ref,
   ) => {
-    const maskedByProvider = useAmountMask();
-    const isMasked = masked ?? maskedByProvider;
+    const mask = useContext(AmountMaskContext);
+    const isMasked = masked ?? mask.masked;
 
     if (isMasked) {
       // role="img" so the label is announced: aria-label on a plain span is
@@ -81,7 +96,7 @@ export const Amount = forwardRef<HTMLSpanElement, AmountProps>(
           {...rest}
           ref={ref}
           role="img"
-          aria-label="Amount hidden"
+          aria-label={maskedLabel ?? mask.maskedLabel ?? DEFAULT_MASKED_LABEL}
           className={cn('eidotter-amount', 'eidotter-amount--masked', className)}
         >
           {formatAmountMasked()}

@@ -1311,7 +1311,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/Amount', status: 'canonical' } },
     changelog: [
-      { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked' },
+      { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked; maskedLabel (on Amount, or once on AmountMaskProvider) names a masked amount, default "Amount hidden"' },
     ],
   },
   Pager: {

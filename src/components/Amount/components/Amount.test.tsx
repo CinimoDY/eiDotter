@@ -68,6 +68,20 @@ describe('Amount', () => {
       expect(markup).toContain('1,000');
     });
 
+    it('the accessible name: prop, then provider, then "Amount hidden"', () => {
+      expect(html(<Amount value={1} masked />)).toContain('aria-label="Amount hidden"');
+      expect(html(<Amount value={1} masked maskedLabel="Betrag verborgen" />)).toContain('aria-label="Betrag verborgen"');
+      const viaProvider = html(
+        <AmountMaskProvider masked maskedLabel="Betrag verborgen">
+          <Amount value={1} />
+          <Amount value={2} maskedLabel="Saldo verborgen" />
+        </AmountMaskProvider>,
+      );
+      expect(viaProvider).toContain('aria-label="Betrag verborgen"');
+      expect(viaProvider).toContain('aria-label="Saldo verborgen"');
+      expect(viaProvider).not.toMatch(/[0-9]/);
+    });
+
     it('uses the same bullets for short and long values', () => {
       expect(html(<Amount value={1} masked />)).toBe(html(<Amount value={1000000} masked />));
     });

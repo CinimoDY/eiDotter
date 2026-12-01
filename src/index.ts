@@ -70,7 +70,7 @@ export { ChecklistRow } from './components/ChecklistRow';
 export { CopyButton } from './components/CopyButton';
 export { Select } from './components/Select';
 export { LedgerRow } from './components/LedgerRow';
-export { Amount, AmountMaskProvider, useAmountMask, formatAmount, formatAmountMasked } from './components/Amount';
+export { Amount, AmountMaskProvider, useAmountMask, DEFAULT_MASKED_LABEL, formatAmount, formatAmountMasked } from './components/Amount';
 export { Pager } from './components/Pager';
 export { LabeledProgress } from './components/LabeledProgress';
 export { TextScramble } from './components/TextScramble';

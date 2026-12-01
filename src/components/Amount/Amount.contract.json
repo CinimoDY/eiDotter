@@ -15,6 +15,11 @@
       "name": "masked",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "maskedLabel",
+      "required": false,
+      "type": "string"
     }
   ],
   "source": "code",

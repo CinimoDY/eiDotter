@@ -223,7 +223,7 @@ function MaskedDemo() {
       </Pane>
       <p className="story-note">
         Masked amounts are a fixed {formatAmountMasked().length} bullets whatever the value, with
-        aria-label="Amount hidden" and no title or data attribute. The last row sets masked=false, which overrides the provider.
+        aria-label="Amount hidden" (set it with `maskedLabel` on the Amount or once on the provider) and no title or data attribute. The last row sets masked=false, which overrides the provider.
       </p>
     </div>
   );
