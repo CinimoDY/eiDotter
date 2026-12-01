@@ -239,8 +239,11 @@ function findComponentFunction(sourceFile: SourceFile, component: string): Compo
 
 /**
  * Reads default values from the exported component's own destructured-props parameter.
- * Inner arrows (handlers, helpers) are deliberately ignored so their defaults cannot
- * leak into the contract.
+ * When the parameter is a plain identifier (a component that branches on its props
+ * first, e.g. Button's link mode), the defaults come from a destructure of that
+ * identifier in a top-level statement of the component body
+ * (`const { size = 'md', ... } = props;`). Inner arrows (handlers, helpers) are
+ * deliberately ignored so their defaults cannot leak into the contract.
  */
 function extractDestructuredDefaults(
   sourceFile: SourceFile,
@@ -249,7 +252,26 @@ function extractDestructuredDefaults(
   const fn = findComponentFunction(sourceFile, component);
   const first = fn.getParameters()[0];
   const defaults: Record<string, string | boolean> = {};
-  const pattern = first?.getNameNode();
+  let pattern: import('ts-morph').BindingName | undefined = first?.getNameNode();
+  if (pattern && Node.isIdentifier(pattern)) {
+    const paramName = pattern.getText();
+    const body = fn.getBody();
+    pattern = undefined;
+    if (body && Node.isBlock(body)) {
+      for (const statement of body.getStatements()) {
+        if (!Node.isVariableStatement(statement)) continue;
+        for (const decl of statement.getDeclarations()) {
+          const name = decl.getNameNode();
+          if (Node.isObjectBindingPattern(name) && decl.getInitializer()?.getText() === paramName) {
+            if (pattern) {
+              throw new Error(`${component}: more than one destructure of "${paramName}" in the component body; defaults are ambiguous`);
+            }
+            pattern = name;
+          }
+        }
+      }
+    }
+  }
   if (!pattern || !Node.isObjectBindingPattern(pattern)) return defaults;
 
   for (const element of pattern.getElements()) {
