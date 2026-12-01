@@ -1,0 +1,95 @@
+{
+  "component": "Rhizomorph",
+  "props": [
+    {
+      "name": "activeHref",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "exact",
+      "name": "activeMatch",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "exact",
+        "prefix"
+      ]
+    },
+    {
+      "default": "fill",
+      "name": "activeCue",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "fill",
+        "underline"
+      ]
+    },
+    {
+      "default": "Main navigation",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "homeHref",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "Home",
+      "name": "homeLabel",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "none",
+      "name": "join",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "none",
+        "line"
+      ]
+    },
+    {
+      "name": "reducedMotion",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": "current",
+      "name": "initialOpen",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "current",
+        "none"
+      ]
+    },
+    {
+      "default": true,
+      "name": "markClosedCurrent",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": "fluid",
+      "name": "junction",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "fluid",
+        "neck"
+      ]
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

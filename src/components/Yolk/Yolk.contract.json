@@ -1,0 +1,49 @@
+{
+  "component": "Yolk",
+  "props": [
+    {
+      "name": "title",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "full",
+      "name": "variant",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "full",
+        "mono"
+      ]
+    },
+    {
+      "name": "monoColour",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "animated",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "junction",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "fluid",
+        "neck"
+      ]
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "variant": {
+      "default": "full",
+      "values": [
+        "full",
+        "mono"
+      ]
+    }
+  }
+}

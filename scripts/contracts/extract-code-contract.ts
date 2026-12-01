@@ -167,6 +167,21 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     // extractor does not follow.
     variantMapNames: {},
   },
+  {
+    component: 'Yolk',
+    sourcePath: 'src/components/Yolk/components/Yolk.tsx',
+    outputPath: 'src/components/Yolk/Yolk.contract.json',
+    // `variant` is a prop union with no class map; promoted to an axis. `state` is typed
+    // through the imported MorphId and is not followed.
+    variantMapNames: {},
+    propAxes: ['variant'],
+  },
+  {
+    component: 'Rhizomorph',
+    sourcePath: 'src/components/Rhizomorph/components/Rhizomorph.tsx',
+    outputPath: 'src/components/Rhizomorph/Rhizomorph.contract.json',
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {
