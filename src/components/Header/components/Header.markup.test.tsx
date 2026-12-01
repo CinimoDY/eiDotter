@@ -84,6 +84,24 @@ describe('Header: landmarks', () => {
   });
 });
 
+describe('Header: brand="none"', () => {
+  it('renders no brand link; the nav node carries the home link', () => {
+    const out = html(
+      <Header brandName="S" brand="none" nav={<nav aria-label="Site"><a href="/">S home</a></nav>} />,
+    );
+    expect(out).not.toContain('eidotter-header__branding');
+    expect(focusables(out)).toEqual(['/']);
+    expect(out).toContain('<div class="eidotter-header__nav-slot"><nav aria-label="Site"><a href="/">S home</a></nav></div>');
+  });
+  it('"none" changes only the brand slot', () => {
+    const withBrand = html(<Header brandName="S" brand="text" items={items} />);
+    const without = html(<Header brandName="S" brand="none" items={items} />);
+    const brandLink = /<a href="\/" class="[^"]*eidotter-header__branding[^"]*">S<\/a>/;
+    expect(withBrand).toMatch(brandLink);
+    expect(without).toBe(withBrand.replace(brandLink, ''));
+  });
+});
+
 describe('Header: current page', () => {
   it('exact by default: a detail page marks nothing', () => {
     expect(html(<Header brandName="S" items={items} activeHref="/projects/x" />)).not.toContain('aria-current');
@@ -122,5 +140,21 @@ describe('Header: keyboard order', () => {
   it('controls come after the brand row', () => {
     const out = html(<Header brandName="S" brandHref="/" items={items.slice(0, 1)} controls={<button type="button">2026</button>} />);
     expect(focusables(out)).toEqual(['/', '/projects', 'Open menu', 'Close menu', '/projects', 'button']);
+  });
+});
+
+describe('Header: brand="yolk"', () => {
+  it('shows the brand mark alone; the name stays the link\'s accessible name, visually hidden', () => {
+    const out = html(<Header brandName="SITE" brand="yolk" items={items} />);
+    const link = out.match(/<a href="\/" class="[^"]*eidotter-header__branding[^"]*">([\s\S]*?)<\/a>/)![1];
+    expect(link).toContain('class="eidotter-header__brand-name uppercase tracking-[0.3em] sr-only">SITE</span>');
+    expect(link).toContain('class="eidotter-yolk');
+    expect(link).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(link).not.toContain('eidotter-logo');
+  });
+  it('leaves the default (lockup) with the Logo and the visible name', () => {
+    const out = html(<Header brandName="SITE" items={items} />);
+    expect(out).toContain('eidotter-logo');
+    expect(out).toContain('class="eidotter-header__brand-name uppercase tracking-[0.3em]">SITE</span>');
   });
 });

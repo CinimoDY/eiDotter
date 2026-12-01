@@ -787,6 +787,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'brandCollapse:mark': { description: 'Below 480px of header width (container query) only the icon shows; the name stays the accessible name', since: '0.43.0' },
     },
     changelog: [
+      { version: '0.48.0', type: 'added', description: '`brand="yolk"`: the brand mark (28px) alone, the name visually hidden as the link\'s accessible name; `brand="none"`: no brand link, for a nav node that carries the home link itself (a Rhizomorph). The default lockup keeps the logo and the visible name; its logo is now the brand mark' },
       { version: '0.48.0', type: 'added', description: '`nav` slot (a navigation node in place of the built-in Nav, desktop row and MENU trigger both; stacked: its own row), `controls` row (under the brand row at every width, wraps), `activeMatch` and `activeCue` passed to Nav, action items in `items` (sign-out as a button); `items` optional. Router recipe (Next.js, react-router) in the Docs description. No new props = unchanged markup, including useId values' },
       { version: '0.48.0', type: 'changed', description: 'The current page in the nav is a filled, inverted label and nav hover inverts (from Nav); brand link, context row and returnTo pill keep their hover' },
       { version: '0.46.0', type: 'changed', description: 'sticky={false} paints no ground (transparent, class eidotter-header--static), so the page ground shows through; sticky headers keep the opaque ground' },
