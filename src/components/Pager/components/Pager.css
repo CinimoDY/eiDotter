@@ -1,0 +1,199 @@
+/* Pager: all layout and states live here, on eiDotter tokens. No new
+   colours, no glow, no motion beyond the colour change on hover. */
+
+.eidotter-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'start position end';
+  align-items: center;
+  gap: var(--spacing-3, 12px);
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+  font-size: var(--typography-font-size-text-base, 1rem);
+}
+
+.eidotter-pager__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+  min-width: 0;
+}
+
+.eidotter-pager__side--start {
+  grid-area: start;
+  justify-content: flex-start;
+}
+
+.eidotter-pager__side--end {
+  grid-area: end;
+  justify-content: flex-end;
+}
+
+.eidotter-pager__position {
+  grid-area: position;
+  text-align: center;
+  color: var(--color-semantic-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The slot is the positioning box for the disabled reason. */
+.eidotter-pager__slot {
+  position: relative;
+  display: inline-flex;
+}
+
+/* One box for every end, enabled or disabled, so a side never shifts when it
+   becomes disabled: same padding, same 2px border, same min height. */
+.eidotter-pager__end {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1, 4px);
+  min-height: 2rem;
+  padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+  border: var(--border-width-medium, 2px) solid transparent;
+  color: var(--color-semantic-text-brand);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+.eidotter-pager__glyph {
+  line-height: 1;
+}
+
+/* At rest an enabled end is underlined dotted, as InlineLink, so it reads as
+   a control next to the position text, which has the same colour. */
+.eidotter-pager__end:not(.eidotter-pager__end--disabled) .eidotter-pager__text {
+  text-decoration: underline dotted;
+  text-decoration-thickness: var(--border-width-thin, 1px);
+  text-underline-offset: 3px;
+}
+
+/* Hover and keyboard focus: DOS inverted colours. */
+.eidotter-pager__end:not(.eidotter-pager__end--disabled):is(:hover, [data-hovered], :focus-visible) {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-pager__end:not(.eidotter-pager__end--disabled):is(:active, [data-pressed]) {
+  background-color: var(--color-semantic-background-brand-bright);
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-pager__end:focus-visible {
+  outline: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: muted text, dotted border as a non-colour cue, no hover. Still
+   focusable (complex-UI rule 9), with the not-allowed cursor. */
+.eidotter-pager__end--disabled {
+  color: var(--color-semantic-text-disabled);
+  border-color: var(--color-semantic-border-disabled);
+  border-style: dotted;
+  cursor: not-allowed;
+}
+
+/* The reason: readable by screen readers at all times (it is the
+   description), shown under the end on hover and focus. Absolutely placed,
+   so showing it moves nothing. */
+.eidotter-pager__reason {
+  position: absolute;
+  top: calc(100% + var(--spacing-1, 4px));
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eidotter-pager__side--start .eidotter-pager__reason {
+  left: 0;
+}
+
+.eidotter-pager__side--end .eidotter-pager__reason {
+  right: 0;
+}
+
+.eidotter-pager__end--disabled:is(:hover, :focus) + .eidotter-pager__reason {
+  z-index: 3;
+  width: max-content;
+  max-width: min(20rem, 80vw);
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  background-color: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-primary);
+}
+
+/* Compact: inline, for a month stepper inside a header row. The position
+   keeps a fixed width so the ends do not move as the month name changes. */
+.eidotter-pager--compact {
+  display: inline-grid;
+  /* Inline even as a grid or flex item, which would otherwise stretch it. */
+  width: fit-content;
+  justify-self: start;
+  grid-template-columns: auto auto auto;
+  gap: var(--spacing-1, 4px);
+}
+
+.eidotter-pager--compact .eidotter-pager__position {
+  min-inline-size: 15ch;
+}
+
+.eidotter-pager--compact .eidotter-pager__end {
+  min-height: 1.75rem;
+  padding: 0 var(--spacing-1, 4px);
+}
+
+/* Narrow: the position goes on its own line above the two sides, for both
+   variants, and a long label may wrap inside its box. An enabled and a
+   disabled end still have the same text, so the same box. */
+@media (max-width: 480px) {
+  .eidotter-pager,
+  .eidotter-pager--compact {
+    display: grid;
+    width: auto;
+    justify-self: stretch;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'position position'
+      'start end';
+    row-gap: var(--spacing-2, 8px);
+  }
+  .eidotter-pager__end {
+    white-space: normal;
+  }
+  .eidotter-pager__side--end .eidotter-pager__end {
+    text-align: end;
+  }
+}
+
+/* Touch: every end at least 44px tall. */
+@media (pointer: coarse), (max-width: 640px) {
+  .eidotter-pager__end,
+  .eidotter-pager--compact .eidotter-pager__end {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-pager__end {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-pager__end:focus-visible {
+    outline-width: 3px;
+  }
+}

@@ -1284,6 +1284,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Amount, AmountMaskProvider, useAmountMask, formatAmount and formatAmountMasked' },
     ],
   },
+  Pager: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.48.0',
+    originNote: 'Previous / position / next (optional first and last) in a nav landmark; links or presses; a disabled end keeps its box and says why',
+    platforms: { react: { path: 'src/components/Pager', status: 'canonical' } },
+    changelog: [
+      { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
