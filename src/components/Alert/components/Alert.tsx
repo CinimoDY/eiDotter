@@ -142,7 +142,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(({
         )}
 
         {allActions.length > 0 && (
-          <div className="flex flex-row gap-3">
+          <div className="flex flex-row flex-wrap gap-x-3 gap-y-2">
             {allActions.map((action, i) => (
               <AriaButton
                 key={i}
