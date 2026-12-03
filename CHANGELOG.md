@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`fine:` Tailwind variant** in `eidotter/tailwind.preset`: compact density only with a mouse or trackpad and no touch pointer at all (`(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))`). Write controls touch-first (`min-h-11 text-base`) and shrink them with `fine:min-h-0 fine:text-sm`; phones, tablets and touch laptops (which report a fine *primary* pointer) keep 44px targets and 16px inputs. Moved here from Yearclock so every consumer gets the same rule.
+
 ## [0.48.0] - 2026-12-01
 
 Visible minor. **The eiDotter logo is new: the egg yolk replaces the pixel-ring logomark** in `Logo`, `Mark`, `BrandLockup`, the Header's lockup and `eidotter/favicon.svg`. Two breaking changes: PageShell's width cap is gone, and `NavProps['items']` / `HeaderProps['items']` widen to `NavEntry`. Hover and the current page read as the DOS inverted pair instead of a glow or an underline, the page column has no width cap by default, and Amount, Pager and link modes arrive. Apart from the logo's own `<svg>`, no component's markup changes unless a new prop is passed (each is pinned as exact 0.47.1 strings in a `*.markup.test.tsx`); what existing consumers see changes through CSS and the new logo, listed under Changed. Upgrade guide: [migrations/0.48.0.md](./migrations/0.48.0.md). `^0.47.x` consumers bump to `^0.48.0` explicitly.
