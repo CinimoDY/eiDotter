@@ -5,7 +5,8 @@
  * Generated from: src/tokens/base.tokens.json
  * Run: npm run build-tokens
  *
- * Includes all design tokens plus optional React Aria and animate plugins.
+ * Includes all design tokens, the "fine:" input-density variant, and optional
+ * React Aria and animate plugins.
  *
  * Usage:
  *   // tailwind.config.js
@@ -28,6 +29,20 @@ try {
 } catch {
   // tailwindcss-animate not installed — skip
   animatePlugin = null;
+}
+
+// Input-density variant. "fine:" applies only with a mouse/trackpad and no touch
+// pointer at all: phones, tablets and touch laptops (which report a fine *primary*
+// pointer) keep 44px targets and 16px inputs. Browsers without Media Queries
+// Level 4 "not" drop the rule, which also leaves the large touch sizing.
+let inputVariantPlugin = null;
+try {
+  const plugin = require('tailwindcss/plugin');
+  inputVariantPlugin = plugin(({ addVariant }) => {
+    addVariant('fine', '@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))');
+  });
+} catch {
+  // tailwindcss not resolvable from here — skip
 }
 
 // DMNC-1579: text-xs/text-sm are aliased to the 16px body floor
@@ -236,6 +251,7 @@ preset.plugins = [
   ...(preset.plugins || []),
   ...(reactAriaPlugin ? [reactAriaPlugin] : []),
   ...(animatePlugin ? [animatePlugin] : []),
+  ...(inputVariantPlugin ? [inputVariantPlugin] : []),
 ];
 
 module.exports = preset;

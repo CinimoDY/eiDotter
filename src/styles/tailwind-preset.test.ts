@@ -47,6 +47,24 @@ describe('tailwind.preset.cjs — top-level shape', () => {
     expect(preset.plugins.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('registers the `fine` input variant (compact density only without any touch pointer)', () => {
+    // Touch laptops and tablets with a trackpad report a fine *primary* pointer;
+    // `any-pointer: coarse` keeps them on touch-sized targets.
+    const variants: Array<[string, string]> = [];
+    const api = { addVariant: (name: string, def: string) => variants.push([name, def]) };
+    for (const p of preset.plugins as Array<{ handler?: (api: unknown) => void }>) {
+      try {
+        p.handler?.(api);
+      } catch {
+        // other plugins expect the full Tailwind plugin API; only addVariant matters here
+      }
+    }
+    expect(variants).toContainEqual([
+      'fine',
+      '@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))',
+    ]);
+  });
+
   it.each([
     'colors',
     'fontFamily',
