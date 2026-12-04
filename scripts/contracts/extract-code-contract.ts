@@ -159,6 +159,20 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'Dropzone',
+    sourcePath: 'src/components/Dropzone/components/Dropzone.tsx',
+    outputPath: 'src/components/Dropzone/Dropzone.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'DateInput',
+    sourcePath: 'src/components/DateInput/components/DateInput.tsx',
+    outputPath: 'src/components/DateInput/DateInput.contract.json',
+    // `variant` is a prop union with no class map; promoted to an axis.
+    variantMapNames: {},
+    propAxes: ['variant'],
+  },
+  {
     component: 'NumberInput',
     sourcePath: 'src/components/NumberInput/components/NumberInput.tsx',
     outputPath: 'src/components/NumberInput/NumberInput.contract.json',

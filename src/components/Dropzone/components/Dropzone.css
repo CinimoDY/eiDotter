@@ -1,0 +1,253 @@
+/* Dropzone: a file drop area with a browse button, on eiDotter tokens only.
+   Square, no glow. The box keeps its size in every state: each state's
+   border width is paid back in padding (--dz-bw against --dz-reserve). */
+
+.eidotter-dropzone {
+  container: eidotter-dropzone / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+}
+
+/* Field label: the same as Input's. */
+.eidotter-dropzone__label {
+  color: var(--color-semantic-text-brand);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-1, 4px);
+}
+
+.eidotter-dropzone__area {
+  --dz-bw: var(--border-width-thin, 1px);
+  --dz-reserve: var(--border-width-medium, 2px);
+  --dz-pad-y: var(--spacing-4, 16px);
+  --dz-pad-x: var(--spacing-4, 16px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3, 12px);
+  min-width: 0;
+  padding:
+    calc(var(--dz-pad-y) + var(--dz-reserve) - var(--dz-bw))
+    calc(var(--dz-pad-x) + var(--dz-reserve) - var(--dz-bw));
+  border: var(--dz-bw) dashed var(--color-semantic-border-default);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-semantic-text-primary);
+  text-align: center;
+  transition:
+    border-color var(--duration-fast, 100ms) ease-out,
+    background-color var(--duration-fast, 100ms) ease-out;
+}
+
+/* Pointer over the box: the border takes the brand colour, still dashed and
+   thin, so it never reads as the drop target. */
+.eidotter-dropzone__area[data-hovered]:not([data-disabled]) {
+  border-color: var(--color-semantic-border-brand);
+}
+
+/* Keyboard focus on the drop target (React Aria's hidden drop button). */
+.eidotter-dropzone__area[data-focus-visible] {
+  outline: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* Files dragged over the box: 2px solid brand border. */
+.eidotter-dropzone__area[data-drop-target] {
+  --dz-bw: var(--border-width-medium, 2px);
+  border-style: solid;
+  border-color: var(--color-semantic-border-brand);
+}
+
+/* Rejected files or a consumer error: Input's error border colour, solid
+   (not dashed) as the non-colour cue, with the Error glyph and text below. */
+.eidotter-dropzone__area--error:not([data-drop-target]) {
+  --dz-bw: var(--border-width-medium, 2px);
+  border-style: solid;
+  border-color: var(--color-semantic-status-error);
+}
+
+.eidotter-dropzone__area--disabled {
+  border-color: var(--color-semantic-border-disabled);
+  background-color: var(--color-semantic-background-secondary);
+  color: var(--color-semantic-text-muted);
+  cursor: not-allowed;
+}
+
+.eidotter-dropzone__area--loading {
+  cursor: progress;
+}
+
+/* Featured icon: a 40px square with a 1px border around the upload glyph. */
+.eidotter-dropzone__icon {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--spacing-10, 40px);
+  height: var(--spacing-10, 40px);
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  color: var(--color-semantic-text-brand);
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+.eidotter-dropzone__area--disabled .eidotter-dropzone__icon {
+  border-color: var(--color-semantic-border-disabled);
+  color: var(--color-semantic-text-muted);
+}
+
+/* Drop target: the icon box is the inverted pair. */
+.eidotter-dropzone__icon--active {
+  border-color: var(--color-semantic-border-brand);
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* Two texts in one grid cell: the cell is as large as the larger one, so
+   swapping them never moves anything. */
+.eidotter-dropzone__stack {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eidotter-dropzone__stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eidotter-dropzone__hidden {
+  visibility: hidden;
+}
+
+.eidotter-dropzone__prompt {
+  overflow-wrap: anywhere;
+}
+
+/* The browse button sits in the sentence: no side padding, wraps if it must. */
+.eidotter-dropzone .eidotter-dropzone__browse {
+  padding-inline: 0;
+  white-space: normal;
+  text-align: center;
+  vertical-align: baseline;
+}
+
+.eidotter-dropzone__drop {
+  color: var(--color-semantic-text-brand);
+}
+
+.eidotter-dropzone__hint {
+  color: var(--color-semantic-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Each line one line tall, like the hint it replaces: the Progress track's
+   border overhangs into the gap instead of growing the box. */
+.eidotter-dropzone__loading {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2, 8px);
+  color: var(--color-semantic-text-primary);
+}
+
+.eidotter-dropzone__loading > .eidotter-progress {
+  max-block-size: 1lh;
+}
+
+/* Error line under the box, as Input's error text, with the Error glyph.
+   The live region stays in the page while empty (no display: none), so a
+   new message is announced; it takes no space then. */
+.eidotter-dropzone__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2, 8px);
+  color: var(--color-semantic-text-error);
+}
+
+.eidotter-dropzone__error:not(:empty) {
+  margin-top: var(--spacing-1, 4px);
+}
+
+.eidotter-dropzone__error-icon {
+  flex-shrink: 0;
+}
+
+.eidotter-dropzone__error-icon .icon__svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.eidotter-dropzone__messages {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Touch: the browse button at least 44px tall under a coarse pointer. */
+@media (any-pointer: coarse) {
+  .eidotter-dropzone .eidotter-dropzone__browse {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-dropzone__area,
+  .eidotter-dropzone__icon {
+    transition: none;
+  }
+}
+
+/* High contrast: every border one step wider, the reserve with it. */
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-dropzone__area {
+    --dz-bw: var(--border-width-medium, 2px);
+    --dz-reserve: 3px;
+  }
+  .eidotter-dropzone__area[data-drop-target],
+  .eidotter-dropzone__area--error:not([data-drop-target]) {
+    --dz-bw: 3px;
+  }
+  .eidotter-dropzone__area[data-focus-visible] {
+    outline-width: 3px;
+  }
+}
+
+/* Forced colours: system colours, and the drop target keeps its inverted
+   icon box. */
+@media (forced-colors: active) {
+  .eidotter-dropzone__area {
+    border-color: CanvasText;
+  }
+  .eidotter-dropzone__area[data-drop-target] {
+    border-color: Highlight;
+  }
+  .eidotter-dropzone__area--disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .eidotter-dropzone__icon--active {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Wider containers: Figma's 24px side padding. */
+@container eidotter-dropzone (min-width: 480px) {
+  .eidotter-dropzone__area {
+    --dz-pad-x: var(--spacing-6, 24px);
+  }
+}
