@@ -21,6 +21,14 @@ const endExit = (el: Element) => {
   });
 };
 
+/** Dismiss from code, then let the exit finish (the fallback timer). */
+const dismissAndWait = (id: string) => {
+  act(() => dismissNotification(id));
+  act(() => {
+    jest.advanceTimersByTime(400);
+  });
+};
+
 describe('NotificationHost', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -108,8 +116,34 @@ describe('NotificationHost', () => {
     act(() => {
       id = notify({ title: 'Uploading', persist: true });
     });
-    act(() => dismissNotification(id));
+    dismissAndWait(id);
     expect(notices()).toHaveLength(0);
+  });
+
+  it('dismissNotification plays the exit animation before the notice leaves', () => {
+    render(<NotificationHost />);
+    let id = '';
+    act(() => {
+      id = notify({ title: 'Uploading', persist: true });
+    });
+    act(() => dismissNotification(id));
+    expect(notices()).toHaveLength(1);
+    expect(notices()[0]).toHaveClass('eidotter-notification--closing');
+    endExit(notices()[0]);
+    expect(notices()).toHaveLength(0);
+  });
+
+  it('a waiting notice dismissed from code is dropped without an animation', () => {
+    const onClose = jest.fn();
+    render(<NotificationHost max={1} />);
+    let waiting = '';
+    act(() => {
+      notify({ title: 'Showing', persist: true });
+      waiting = notify({ title: 'Waiting', persist: true, onClose });
+    });
+    act(() => dismissNotification(waiting));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(notices()).toHaveLength(1);
   });
 
   it('replaces a notice with the same id', () => {
@@ -253,7 +287,7 @@ describe('NotificationHost', () => {
       notify({ title: 'Two', persist: true, closeLabel: 'Close two' });
     });
     act(() => screen.getByRole('button', { name: 'Close one' }).focus());
-    act(() => dismissNotification(first));
+    dismissAndWait(first);
     expect(screen.getByRole('button', { name: 'Close two' })).toHaveFocus();
   });
 
@@ -265,7 +299,7 @@ describe('NotificationHost', () => {
       second = notify({ title: 'Two', persist: true, closeLabel: 'Close two' });
     });
     act(() => screen.getByRole('button', { name: 'Close two' }).focus());
-    act(() => dismissNotification(second));
+    dismissAndWait(second);
     expect(screen.getByRole('button', { name: 'Close one' })).toHaveFocus();
   });
 
@@ -303,7 +337,7 @@ describe('NotificationHost', () => {
       id = notify({ title: 'One', persist: true });
     });
     act(() => save.focus());
-    act(() => dismissNotification(id));
+    dismissAndWait(id);
     expect(save).toHaveFocus();
   });
 

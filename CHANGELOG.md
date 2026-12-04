@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`NumberInput` (new): a number field with step buttons (DMNC-1725).** Built on React Aria `NumberField`: the locale formats and parses the value (`1,080.50` in en-US, `1.080,50` in de-DE through `I18nProvider`), `minValue` / `maxValue` / `step` clamp and snap it, and the arrow keys, Page Up/Down, Home/End and the wheel (while focused) step it. Input's frame, label, hint and error text; the step buttons sit inside the frame: `controls="sides"` (default, minus and plus), `"stacked"` (a chevron column at the end) or `"none"`. The buttons are IconButtons with the inverted hover, stay out of the Tab order, are disabled at a bound and are 44px wide unless the only pointer is a mouse. `formatOptions` (`Intl.NumberFormat`), `align="end"` for amounts in a column (tabular figures), `labels` for the buttons' names, `name` submits the raw number. Also `IconButton` `slot`, for a button a React Aria field fills in.
 
+### Changed
+- **`dismissNotification(id)` plays the exit animation.** A notice dismissed from code leaves like one closed by hand: the store marks it `leaving`, the host plays the exit, then removes it and calls `onClose`. A notice still waiting behind `max`, a page with reduced motion, and a store without a mounted host remove it at once. `NotificationStore` gains `remove(id)` (immediate), and `NotificationRecord` an optional `leaving`. `clearNotifications()` is unchanged (immediate).
+
 ## [0.49.0] - 2026-12-04
 
 Minor, additive: nothing breaks and nothing an existing consumer shows changes. **The toast host arrives: `NotificationHost` mounted once, and `notify()` callable from anywhere.** Also the `fine:` Tailwind variant in the preset. No upgrade guide is needed; `^0.48.x` consumers bump to `^0.49.0` explicitly.
