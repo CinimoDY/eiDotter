@@ -2,6 +2,28 @@
 
 Working-mode log (deviations from plan, late-discovered unknowns, conservative choices made on Dom's behalf). Feeds the next planning round.
 
+## 2026-12-04 - DMNC-1725: Stepper (progress steps for a multi-step flow)
+
+Brief: inline from the orchestrator. Branch `dominickennedy/dmnc-1725-stepper` (from origin/main at a6cd9004). PR stays open for Dom's design review.
+
+**Deviations from the brief.**
+- **No scaffold.** `npm run create-component` runs through ts-node, which is broken for ESM on Node 24 (see memory "ts-node ESM broken"); files were written by hand in Pager's layout instead.
+- **No forwardRef.** The brief said "like Pager if Pager does"; Pager is a plain `React.FC`, so Stepper is too.
+- **Commit attribution.** The brief asked for `Co-Authored-By: Claude Fable 5.2`; the commits carry `Claude Opus 5.5`, the model that actually wrote them, per the session's attribution instruction (an orchestrator brief is not the user's instruction).
+- **README table.** Pager is listed under "also exported but not tabled"; the brief asked for a table row, so Stepper got a row in the Content surfaces table (and in its summary line), and the counts went 67 to 68.
+
+**Judgement calls (VOLATILE).**
+- **Connector geometry.** Items are `flex: 1 1 0` (equal width), each marker centred in its item; the connector is the item's `::after`, from `50% + 16px` to `-50% + 16px` (this marker's right edge to the next marker's left edge, so it never runs under the dotted or filled marker). Every step box (span or button) has the same padding (6px block, 4px inline), so the vertical offset is the same for pressable and static steps. Measured in Storybook at 1024/390/320 under dos-86, pure-amber and light: 0.0px gap at both ends and 0.0px off the marker centre line for every horizontal connector. Drawn as a border (solid / dotted) so forced colours keep it.
+- **Upcoming colours.** The dotted marker border and dotted connector use the muted text colour (`currentColor` from `text-muted`), not `border-default`: under the light theme `border-default` was too faint to carry the state.
+- **Compact line.** Left-aligned under the row, position in text-primary, label in text-accent, never wraps (ellipsis). With all steps complete it shows `total/total` and the last step's (short) label. Labels below 480px use the usual clip-path visually-hidden rules (absolute, 1px, `clip-path: inset(50%)`), restored at `@container (min-width: 480px)`.
+- **Long labels.** Wrap at spaces only (`overflow-wrap: normal`); a single word longer than its item is cut with an ellipsis (`overflow: hidden; text-overflow: ellipsis`) rather than widening the row. The full text stays in the accessibility tree.
+- **Description** sits outside the button (a button's accessible name is status + position + label only); in the vertical list it is indented to the label column.
+- **Hover** on a pressable completed step: the whole step takes the inverted pair (brand fill, on-brand text); the marker, which rests as the fill, inverts the other way (ground colour with brand glyph), as Tag does for a tag that rests as a fill. Under the light theme that hovered check is amber on paper, lower contrast than under the dark themes; the label carries the state while hovered. Worth a look in review.
+- **High contrast / forced colours.** High contrast: current marker border 3px, focus ring 3px. Forced colours: complete marker becomes a 4px double border (the fill is dropped) plus the check; current stays 2px solid with the number; upcoming 1px dotted. Not verified in a forced-colours emulation.
+- **Touch target.** Every step box is at least 44px tall; in the compact row also at least 44px wide.
+- **Index edge cases.** A negative or non-finite `current` is treated as 0; fractional values are floored.
+- **Story frames** for the compact story are `width: 100%; max-width: <390|320>px`, so the story itself does not scroll sideways under the `noOverflowAt: [320, 390]` guard.
+
 ## 2026-11-21 - DMNC-1643 PR G: dos-86-light, the light theme of a dos-86 site keeps the body face
 
 Brief: inline from the orchestrator (Dom's decision: on `dos-86` sites the light theme takes the body face). Base: origin/main at af09b09 (PR #598 merged).

@@ -1381,6 +1381,63 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.50.0', type: 'added', description: 'Initial Slider: single value or [min, max] range, label, minValue, maxValue, step, formatOptions, valueLabel (below, above, none), showOutput, thumbLabels, description, errorMessage, variant, disabled, name, onChange, onChangeEnd' },
     ],
   },
+  Dropzone: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'File drop area with a browse button (React Aria DropZone + FileTrigger): checks type, size and count, reports accepted and rejected files, uploads nothing. States (default, drop target, error, disabled, loading) are boolean props or internal, so there are no prop:value variants',
+    platforms: { react: { path: 'src/components/Dropzone', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Dropzone: label, hint, accept, multiple, maxSize, maxFiles, disabled, loading, error, onFiles, onReject, labels, name, children, className' },
+    ],
+  },
+  DateInput: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'One date in a form field: React Aria DatePicker segments (locale order, keyboard entry) and a calendar popover; ISO YYYY-MM-DD value; Input frame',
+    variants: {
+      'variant:default': { description: 'Standard (valid) state', since: '0.50.0' },
+      'variant:error': { description: 'Invalid state: error border + errorMessage', since: '0.50.0' },
+    },
+    platforms: { react: { path: 'src/components/DateInput', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial DateInput: label, description, errorMessage, variant, value/defaultValue/onChange as ISO strings, minValue, maxValue, isDateUnavailable, firstDayOfWeek, name, labels; choosing a day commits and closes' },
+    ],
+  },
+  NumberInput: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'Number field on React Aria NumberField: locale formatting, min/max/step, keyboard and wheel stepping; Input frame with step buttons inside it',
+    platforms: { react: { path: 'src/components/NumberInput', status: 'canonical' } },
+    variants: {
+      'controls:sides': { description: 'Minus button at the start, plus at the end (default)', since: '0.50.0' },
+      'controls:stacked': { description: 'Chevron column at the end, up over down; two 44px halves side by side under touch', since: '0.50.0' },
+      'controls:none': { description: 'Plain number field; arrow keys and wheel still step', since: '0.50.0' },
+      'variant:default': { description: 'Default frame', since: '0.50.0' },
+      'variant:error': { description: 'Error border and error text', since: '0.50.0' },
+      'align:start': { description: 'Value left-aligned, as Input (default)', since: '0.50.0' },
+      'align:end': { description: 'Value right-aligned, for amounts in a column', since: '0.50.0' },
+    },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial NumberInput: controls (sides, stacked, none), value/defaultValue/onChange, minValue, maxValue, step, formatOptions, align, labels, name, label, description, errorMessage, variant, isRequired, disabled' },
+    ],
+  },
+  Stepper: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'Progress steps for a multi-step flow (a multi-step checkout): numbered square markers joined by a connector; complete, current and upcoming by fill, border style and glyph; one compact line below 480px',
+    variants: {
+      'orientation:horizontal': { description: 'A row of steps, labels under the markers; compact line below 480px (default)', since: '0.50.0' },
+      'orientation:vertical': { description: 'A vertical list, marker left, label and description right', since: '0.50.0' },
+    },
+    platforms: { react: { path: 'src/components/Stepper', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Stepper: steps (label, shortLabel, description), current, onStepPress (completed steps only), orientation, label, labels (status words, position)' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------

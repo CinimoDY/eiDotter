@@ -1,0 +1,94 @@
+{
+  "component": "DateInput",
+  "props": [
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "errorMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "default",
+      "name": "variant",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "default",
+        "error"
+      ]
+    },
+    {
+      "name": "disabled",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "isRequired",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "id",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "minValue",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "maxValue",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "firstDayOfWeek",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ]
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "variant": {
+      "default": "default",
+      "values": [
+        "default",
+        "error"
+      ]
+    }
+  }
+}
