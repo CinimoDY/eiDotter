@@ -55,6 +55,11 @@ function App() {
 | InlineExpand | Inline disclosure widget |
 | InlineLink | In-flow navigational anchor — dotted underline, phosphor-invert hover, external variant |
 | Input | Text entry fields with label and error support |
+| Textarea | Multiline text field with optional character limit and auto grow |
+| NumberInput | Number field with step buttons and locale formatting |
+| DateInput | One date, typed by segments, with a calendar popover |
+| Slider | One value or a range, with centre-marked thumbs |
+| Dropzone | File drop area with a browse button |
 | Modal | Dialog overlays |
 | Nav | Responsive navigation (desktop + mobile) |
 | Notification | Toast popup with amber glow and auto-dismiss; `NotificationHost` + `notify()` for toasts raised from code |
