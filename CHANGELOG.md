@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`DateInput` (new): one date in a form field (DMNC-1725).** Typed by segments in the locale's order (`I18nProvider`; de-DE shows `16.04.2028`, en-US `04/16/2028`), arrow keys step a segment, or chosen in a calendar popover from the `IconButton` at the end of the field ("Open calendar"; Alt+ArrowDown in the field). The value is an ISO date string: `value` / `defaultValue` / `onChange(value: string | null)`, `minValue`, `maxValue`, `isDateUnavailable(iso)`; `name` submits the ISO string. Choosing a day commits it and closes the calendar. The frame is Input's (`label`, `description`, `errorMessage`, `variant`, `disabled`, `isRequired`); `firstDayOfWeek` overrides the locale's first column; `labels` translates the three button names. Built on React Aria `DatePicker`; adds `@internationalized/date` to `dependencies`. No time and no range in this version. Also the `Calendar` name in `<Icon>`.
 
+### Changed
+- **`dismissNotification(id)` plays the exit animation.** A notice dismissed from code leaves like one closed by hand: the store marks it `leaving`, the host plays the exit, then removes it and calls `onClose`. A notice still waiting behind `max`, a page with reduced motion, and a store without a mounted host remove it at once. `NotificationStore` gains `remove(id)` (immediate), and `NotificationRecord` an optional `leaving`. `clearNotifications()` is unchanged (immediate).
+
 ## [0.49.0] - 2026-12-04
 
 Minor, additive: nothing breaks and nothing an existing consumer shows changes. **The toast host arrives: `NotificationHost` mounted once, and `notify()` callable from anywhere.** Also the `fine:` Tailwind variant in the preset. No upgrade guide is needed; `^0.48.x` consumers bump to `^0.49.0` explicitly.

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
 import { Notification, NotificationStack } from './Notification';
 import { getDefaultNotificationStore, resolveNotifyDuration } from './notificationStore';
 import type { NotificationType } from './Notification';
@@ -35,6 +36,10 @@ export interface NotificationHostLabels {
 }
 
 const EMPTY: readonly NotificationRecord[] = [];
+
+/** The exit keyframe of a notice, and how long to wait for it at most. */
+const EXIT_ANIMATION = 'eidotter-pop-out';
+const EXIT_FALLBACK_MS = 400;
 const getServerSnapshot = () => EMPTY;
 
 function HostItem({
@@ -48,8 +53,24 @@ function HostItem({
   labels?: NotificationHostLabels;
   focusOriginRef: React.MutableRefObject<HTMLElement | null>;
 }) {
-  const { id } = record;
+  const { id, leaving } = record;
   const ref = useRef<HTMLDivElement>(null);
+
+  // Stable, so a change elsewhere in the queue does not restart this timer.
+  const close = useCallback(() => store.remove(id), [store, id]);
+
+  // A notice dismissed from code leaves like one closed by hand: the exit
+  // animation runs, then it is removed. The timer covers a page where the
+  // animation never ends (stylesheet missing, tab hidden).
+  useEffect(() => {
+    if (!leaving) return;
+    if (prefersReducedMotion()) return close();
+    const timer = setTimeout(close, EXIT_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [leaving, close]);
+  const onExitEnd = (event: React.AnimationEvent) => {
+    if (leaving && event.animationName === EXIT_ANIMATION) close();
+  };
 
   // Runs before the notice leaves the DOM. If focus is inside it, move focus
   // on instead of dropping it to <body>: to the next notice, else the one
@@ -73,10 +94,8 @@ function HostItem({
     if (from instanceof HTMLElement && !from.closest('.eidotter-notification-stack')) focusOriginRef.current = from;
   };
 
-  // Stable, so a change elsewhere in the queue does not restart this timer.
-  const close = useCallback(() => store.dismiss(id), [store, id]);
   return (
-    <div ref={ref} className="eidotter-notification-host__item" onFocus={rememberOrigin}>
+    <div ref={ref} className="eidotter-notification-host__item" onFocus={rememberOrigin} onAnimationEnd={onExitEnd}>
       <Notification
         type={record.type}
         title={record.title}
@@ -88,6 +107,7 @@ function HostItem({
         closeLabel={record.closeLabel ?? labels?.close}
         iconLabel={record.iconLabel ?? labels?.icon?.[record.type ?? 'primary']}
         pausable
+        className={leaving ? 'eidotter-notification--closing' : undefined}
         onClose={close}
       >
         {record.message}
@@ -119,6 +139,13 @@ export function NotificationHost({ label, max = 3, store, labels, className }: N
   const limit = Math.max(1, max);
   const visible = items.filter((record, index) => index < limit || record.type === 'error');
   const focusOriginRef = useRef<HTMLElement | null>(null);
+
+  // A waiting notice that is dismissed has nothing to animate: drop it.
+  useEffect(() => {
+    items.forEach((record) => {
+      if (record.leaving && !visible.includes(record)) source.remove(record.id);
+    });
+  });
   return (
     <NotificationStack label={label} className={className}>
       {visible.map((record) => (
