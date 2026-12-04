@@ -50,6 +50,12 @@
   cursor: not-allowed;
 }
 
+/* The group already dims a disabled field: a step button inside it must not
+   dim a second time (IconButton's own disabled opacity). */
+.eidotter-number-input__group--disabled .eidotter-number-input__step.eidotter-icon-button {
+  opacity: 1;
+}
+
 .eidotter-number-input__input {
   box-sizing: border-box;
   flex: 1 1 auto;
@@ -144,7 +150,8 @@
     border-width: 3px;
   }
 
-  .eidotter-number-input__group:focus-within {
+  .eidotter-number-input__group:focus-within,
+  .eidotter-number-input__group[data-focus-visible] {
     outline: 3px solid var(--color-semantic-border-focus);
     outline-offset: 2px;
     box-shadow: none;
