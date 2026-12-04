@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **`dismissNotification(id)` plays the exit animation.** A notice dismissed from code leaves like one closed by hand: the store marks it `leaving`, the host plays the exit, then removes it and calls `onClose`. A notice still waiting behind `max`, a page with reduced motion, and a store without a mounted host remove it at once. `NotificationStore` gains `remove(id)` (immediate), and `NotificationRecord` an optional `leaving`. `clearNotifications()` is unchanged (immediate).
+
 ## [0.49.0] - 2026-12-04
 
 Minor, additive: nothing breaks and nothing an existing consumer shows changes. **The toast host arrives: `NotificationHost` mounted once, and `notify()` callable from anywhere.** Also the `fine:` Tailwind variant in the preset. No upgrade guide is needed; `^0.48.x` consumers bump to `^0.49.0` explicitly.
