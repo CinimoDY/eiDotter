@@ -53,7 +53,7 @@ export interface DateInputProps {
   'aria-label'?: string;
   /** Helper text below the field (hidden while the field shows an error). */
   description?: string;
-  /** Error text, shown (and the field marked invalid) when `variant="error"`. */
+  /** Error text. Shown only together with `variant="error"` (as on Input); alone it renders nothing. */
   errorMessage?: string;
   /** Visual and validation variant, as on Input. */
   variant?: 'default' | 'error';
@@ -63,11 +63,11 @@ export interface DateInputProps {
   isRequired?: boolean;
   /** Form field name: a hidden input submits the ISO date (`YYYY-MM-DD`), empty when there is none. */
   name?: string;
-  /** Id of the field root. */
+  /** Id of the field root, not of a focusable control: label the field with `label`, not an external `htmlFor`. */
   id?: string;
   /** Extra classes merged onto the root. */
   className?: string;
-  /** Selected date (controlled), ISO `YYYY-MM-DD`; `null` for none. A string that is not a valid date counts as none. */
+  /** Selected date (controlled), ISO `YYYY-MM-DD`; `null` (not `undefined`, which means uncontrolled) for none. A string that is not a valid date counts as none. */
   value?: string | null;
   /** Initial date (uncontrolled), ISO `YYYY-MM-DD`. */
   defaultValue?: string | null;
