@@ -182,6 +182,31 @@ describe('Notification', () => {
     });
   });
 
+  describe('pausable, closeLabel, iconLabel', () => {
+    it('without pausable a timer does not pause on hover (the 0.47 timer)', () => {
+      render(<Notification duration={1000} onClose={() => {}}>Plain</Notification>);
+      fireEvent.pointerEnter(getNotification()!);
+      act(() => { jest.advanceTimersByTime(1000); });
+      expect(getNotification()).toHaveClass('eidotter-notification--closing');
+    });
+
+    it('with pausable the timer waits while the pointer is over the notice', () => {
+      render(<Notification pausable duration={1000} onClose={() => {}}>Plain</Notification>);
+      fireEvent.pointerEnter(getNotification()!);
+      act(() => { jest.advanceTimersByTime(5000); });
+      expect(getNotification()).not.toHaveClass('eidotter-notification--closing');
+      fireEvent.pointerLeave(getNotification()!);
+      act(() => { jest.advanceTimersByTime(1000); });
+      expect(getNotification()).toHaveClass('eidotter-notification--closing');
+    });
+
+    it('names the close button and the icon', () => {
+      render(<Notification closeLabel="Meldung schließen" iconLabel="Hinweis" onClose={() => {}}>Text</Notification>);
+      expect(screen.getByRole('button', { name: 'Meldung schließen' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Hinweis')).toBeInTheDocument();
+    });
+  });
+
   describe('progress', () => {
     it('renders progress bar when progress prop set', () => {
       render(<Notification progress={60} progressLabel="60% uploaded..." />);

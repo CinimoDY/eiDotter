@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Notification, NotificationStack } from './Notification';
 import { MIN_ACTION_TIMEOUT_MS } from './noticeTimer';
+import { NotificationHost } from './NotificationHost';
+import { createNotificationStore } from './notificationStore';
 import { Button } from '../../Button';
 import { Modal } from '../../Modal';
 // Story helper (fixed-width frame); it also loads the note and row styles.
@@ -544,6 +546,75 @@ export const FramePhoneFixed: Story = {
     <div style={block}>
       <p className="story-note">Page content under the stack.</p>
       <StackDemo inline={false} />
+    </div>
+  ),
+};
+
+// The toast host: NotificationHost and notify()
+
+function HostDemo() {
+  // Its own store, so the story does not share a queue with other stories.
+  const [store] = useState(createNotificationStore);
+  const count = useRef(0);
+  return (
+    <>
+      <div className="story-row">
+        <Button variant="secondary" size="sm" onPress={() => store.notify({ title: 'Item saved', message: `Fixture item ${++count.current}`, type: 'success' })}>
+          Success
+        </Button>
+        <Button variant="secondary" size="sm" onPress={() => store.notify({ title: 'Sync started', message: 'This notice leaves after 6 s.' })}>
+          Info
+        </Button>
+        <Button variant="secondary" size="sm" onPress={() => store.notify({ title: 'Low stock', message: 'Two items left.', type: 'warning' })}>
+          Warning
+        </Button>
+        <Button variant="secondary" size="sm" onPress={() => store.notify({ title: 'Upload failed', message: 'An error stays until it is dismissed.', type: 'error' })}>
+          Error
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onPress={() =>
+            store.notify({
+              title: 'Entry deleted',
+              action: { label: 'Undo', onPress: () => {} },
+              confirmation: 'Restored',
+            })
+          }
+        >
+          With Undo
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onPress={() => {
+            store.notify({ id: 'save', title: 'Saving', persist: true });
+            setTimeout(() => store.notify({ id: 'save', title: 'Saved', type: 'success' }), 1500);
+          }}
+        >
+          Saving, then Saved
+        </Button>
+        <Button variant="link" size="sm" onPress={() => store.clear()}>
+          Clear all
+        </Button>
+      </div>
+      <NotificationHost store={store} className="story-notification-stack--inline" />
+    </>
+  );
+}
+
+export const Host: Story = {
+  parameters: { layout: 'padded' },
+  name: 'Toast host: notify()',
+  render: () => (
+    <div style={{ ...block, justifyItems: 'start' }}>
+      <p className="story-note">
+        NotificationHost is mounted once; each button calls notify() from an event handler, outside render. Three
+        notices show at once and later ones wait. A plain notice leaves after 6 s; an error or a notice with an action
+        stays. The same id replaces a notice in place. An app uses the exported notify(); this story passes its own
+        store. Shown here in the page flow; in an app the host is fixed at the bottom end.
+      </p>
+      <HostDemo />
     </div>
   ),
 };
