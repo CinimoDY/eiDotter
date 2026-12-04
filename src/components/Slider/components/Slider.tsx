@@ -232,7 +232,8 @@ export function Slider<T extends SliderValue = SliderValue>({
               {Array.from({ length: thumbCount }, (_, i) => {
                 // The thumb nearer the middle sits on top, so two thumbs pushed
                 // together at either end can still both be grabbed.
-                const onTop = isRange && (i === 0 ? state.getThumbPercent(0) >= 0.5 : state.getThumbPercent(0) < 0.5);
+                const middle = isRange ? (state.getThumbPercent(0) + state.getThumbPercent(1)) / 2 : 0;
+                const onTop = isRange && (i === 0 ? middle >= 0.5 : middle < 0.5);
                 return (
                   <AriaSliderThumb
                     key={i}
