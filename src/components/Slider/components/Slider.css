@@ -1,0 +1,243 @@
+/* Slider: geometry, states and accessibility on eiDotter tokens. Square
+   track and thumbs (no radius). Label, description and error text share the
+   field look of Input and Select (Tailwind classes in the TSX). */
+
+.eidotter-slider {
+  --eidotter-slider-thumb: 24px;
+  --eidotter-slider-bar: 8px;
+  /* Outline of the bar and border of the thumb. */
+  --eidotter-slider-line: var(--color-semantic-border-default);
+  --eidotter-slider-thumb-border: var(--color-semantic-border-brand);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-semantic-text-brand);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+  font-size: var(--typography-font-size-text-base, 1rem);
+}
+
+/* Label row: the label left, the combined value (showOutput) right. Wraps
+   onto two lines when both do not fit. */
+.eidotter-slider__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--spacing-2, 8px);
+  min-width: 0;
+}
+
+.eidotter-slider__output {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The rail keeps half a thumb free at each end, so a thumb at 0% or 100% stays
+   inside the component's box. */
+.eidotter-slider__rail {
+  padding-inline: calc(var(--eidotter-slider-thumb) / 2);
+}
+
+/* The track is the pointer target (one thumb tall); the visible bar is 8px,
+   centred in it. */
+.eidotter-slider__track {
+  position: relative;
+  height: var(--eidotter-slider-thumb);
+  cursor: pointer;
+}
+
+/* Unselected part: an empty bar with a 1px outline. Selected part: a solid
+   brand fill. Filled against empty, so the two differ by more than colour. */
+.eidotter-slider__bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--eidotter-slider-bar);
+  transform: translateY(-50%);
+  background-color: var(--color-semantic-background-primary);
+  box-shadow: inset 0 0 0 var(--border-width-thin, 1px) var(--eidotter-slider-line);
+}
+
+.eidotter-slider__fill {
+  top: 0;
+  background-color: var(--color-semantic-background-brand);
+  /* Same outline as the bar, so the filled part keeps its edge where the
+     fill is pale against the ground (the light theme). */
+  box-shadow: inset 0 0 0 var(--border-width-thin, 1px) var(--eidotter-slider-line);
+}
+
+/* Thumb: a 24px square, page ground with a 2px brand border. React Aria
+   places it (left: p%, translate -50% -50%); top centres it on the track. */
+.eidotter-slider__thumb {
+  top: 50%;
+  box-sizing: border-box;
+  width: var(--eidotter-slider-thumb);
+  height: var(--eidotter-slider-thumb);
+  border: var(--border-width-medium, 2px) solid var(--eidotter-slider-thumb-border);
+  background-color: var(--color-semantic-background-primary);
+  cursor: grab;
+  transition: background-color var(--duration-fast, 100ms) ease-out;
+}
+
+/* A larger hit area than the drawn square, without changing its size. */
+.eidotter-slider__thumb::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* Hover and dragging: the DOS inverted pair, the thumb fills with brand. */
+.eidotter-slider__thumb:is([data-hovered], [data-dragging]) {
+  background-color: var(--color-semantic-background-brand);
+}
+
+.eidotter-slider__thumb[data-dragging] {
+  cursor: grabbing;
+}
+
+.eidotter-slider__thumb[data-focus-visible] {
+  outline: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* The modern light theme's default and brand borders are too pale for a
+   control's outline on its ground (under 3:1); the deep amber of the brand
+   emphasis border is used for both there. */
+:is([data-theme="light"], .theme-light) .eidotter-slider {
+  --eidotter-slider-line: var(--color-semantic-border-brand-bright);
+  --eidotter-slider-thumb-border: var(--color-semantic-border-brand-bright);
+}
+
+/* Error: the bar outline takes the error border; the error text below is the
+   signal that does not depend on colour. */
+.eidotter-slider--error .eidotter-slider__bar {
+  box-shadow: inset 0 0 0 var(--border-width-thin, 1px) var(--color-semantic-border-error);
+}
+
+/* Disabled: the track dimmed, dotted thumb border, no hover, as Input and
+   Pager. Value text goes muted rather than translucent, so it stays readable
+   (text-muted passes AA on every ground). */
+.eidotter-slider--disabled .eidotter-slider__rail {
+  opacity: 0.5;
+}
+
+.eidotter-slider--disabled .eidotter-slider__values,
+.eidotter-slider--disabled .eidotter-slider__output {
+  color: var(--color-semantic-text-muted);
+}
+
+.eidotter-slider--disabled .eidotter-slider__track,
+.eidotter-slider__thumb[data-disabled] {
+  cursor: not-allowed;
+}
+
+.eidotter-slider__thumb[data-disabled] {
+  border-style: dotted;
+  border-color: var(--color-semantic-border-disabled);
+  background-color: var(--color-semantic-background-primary);
+}
+
+/* Value labels. All labels share one grid cell, so the row is one line tall.
+   Each sits at p% and is pulled back by p% of its own width: the first and
+   last labels align inwards and never leave the box. */
+.eidotter-slider__values {
+  display: grid;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.eidotter-slider__value {
+  grid-area: 1 / 1;
+  justify-self: start;
+  position: relative;
+  left: var(--eidotter-slider-p, 0%);
+  transform: translateX(calc(-1 * var(--eidotter-slider-p, 0%)));
+  white-space: nowrap;
+}
+
+/* Two range labels that would touch give way to one merged label. They stay
+   in the layout (hidden) so their widths can be measured again. */
+.eidotter-slider__values--merged .eidotter-slider__value:not(.eidotter-slider__value--merged) {
+  visibility: hidden;
+}
+
+/* Above: a small boxed tag over the thumb (Figma "Top floating"). */
+.eidotter-slider__values--above .eidotter-slider__value {
+  padding: 0 var(--spacing-1, 4px);
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  background-color: var(--color-semantic-background-primary);
+}
+
+.eidotter-slider__description,
+.eidotter-slider__error {
+  margin-top: var(--spacing-1, 4px);
+}
+
+/* Touch: the thumb's hit area reaches 44px and the track's 44px of height,
+   the drawn sizes do not change. */
+@media (any-pointer: coarse) {
+  .eidotter-slider__thumb::before {
+    inset: calc((44px - var(--eidotter-slider-thumb)) / -2);
+  }
+
+  .eidotter-slider__track::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc((44px - var(--eidotter-slider-thumb)) / -2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-slider__thumb {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-slider__bar {
+    box-shadow: inset 0 0 0 var(--border-width-medium, 2px) var(--eidotter-slider-line);
+  }
+
+  .eidotter-slider__thumb {
+    border-width: 3px;
+  }
+
+  .eidotter-slider__thumb[data-focus-visible] {
+    outline-width: 3px;
+  }
+}
+
+/* Forced colours: an inset shadow is dropped, so the bar gets a real border;
+   the fill and a hovered thumb paint in the system highlight. */
+@media (forced-colors: active) {
+  .eidotter-slider__bar {
+    box-shadow: none;
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+  }
+
+  .eidotter-slider__fill {
+    box-shadow: none;
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  .eidotter-slider__thumb {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background-color: ButtonFace;
+  }
+
+  .eidotter-slider__thumb:is([data-hovered], [data-dragging]) {
+    background-color: Highlight;
+  }
+
+  .eidotter-slider__thumb[data-focus-visible] {
+    outline-color: Highlight;
+  }
+
+  .eidotter-slider__thumb[data-disabled] {
+    border-color: GrayText;
+  }
+}

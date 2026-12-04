@@ -159,6 +159,14 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'Slider',
+    sourcePath: 'src/components/Slider/components/Slider.tsx',
+    outputPath: 'src/components/Slider/Slider.contract.json',
+    // `valueLabel` and `variant` are prop unions with no class map; promoted to axes.
+    variantMapNames: {},
+    propAxes: ['valueLabel', 'variant'],
+  },
+  {
     component: 'LedgerRow',
     sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
     outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',

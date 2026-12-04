@@ -1,0 +1,86 @@
+{
+  "component": "Slider",
+  "props": [
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "below",
+      "name": "valueLabel",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "none",
+        "below",
+        "above"
+      ]
+    },
+    {
+      "default": false,
+      "name": "showOutput",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "description",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "errorMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "default",
+      "name": "variant",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "default",
+        "error"
+      ]
+    },
+    {
+      "default": false,
+      "name": "disabled",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "valueLabel": {
+      "default": "below",
+      "values": [
+        "none",
+        "below",
+        "above"
+      ]
+    },
+    "variant": {
+      "default": "default",
+      "values": [
+        "default",
+        "error"
+      ]
+    }
+  }
+}

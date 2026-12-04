@@ -1364,6 +1364,23 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
+  Slider: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'One value or a range on React Aria Slider; square track and thumbs, the selected part a solid brand fill against the outlined empty track',
+    variants: {
+      'valueLabel:below': { description: 'The formatted value under each thumb (default)', since: '0.50.0' },
+      'valueLabel:above': { description: 'The formatted value in a small box over each thumb', since: '0.50.0' },
+      'valueLabel:none': { description: 'No value text at the thumbs', since: '0.50.0' },
+      'variant:default': { description: 'Default field', since: '0.50.0' },
+      'variant:error': { description: 'Error outline on the track and the error message below', since: '0.50.0' },
+    },
+    platforms: { react: { path: 'src/components/Slider', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Slider: single value or [min, max] range, label, minValue, maxValue, step, formatOptions, valueLabel (below, above, none), showOutput, thumbLabels, description, errorMessage, variant, disabled, name, onChange, onChangeEnd' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
