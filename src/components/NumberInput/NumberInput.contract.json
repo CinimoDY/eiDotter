@@ -1,0 +1,104 @@
+{
+  "component": "NumberInput",
+  "props": [
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "errorMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "default",
+      "name": "variant",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "default",
+        "error"
+      ]
+    },
+    {
+      "name": "isRequired",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "disabled",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "sides",
+      "name": "controls",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "sides",
+        "stacked",
+        "none"
+      ]
+    },
+    {
+      "default": "start",
+      "name": "align",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "start",
+        "end"
+      ]
+    },
+    {
+      "name": "placeholder",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "id",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "align": {
+      "default": "start",
+      "values": [
+        "start",
+        "end"
+      ]
+    },
+    "controls": {
+      "default": "sides",
+      "values": [
+        "sides",
+        "stacked",
+        "none"
+      ]
+    }
+  }
+}

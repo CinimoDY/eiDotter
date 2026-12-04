@@ -52,6 +52,11 @@ export interface IconButtonProps {
    * the focused tag).
    */
   excludeFromTabOrder?: boolean;
+  /**
+   * React Aria slot, for a button that a parent field fills in through
+   * context (NumberField's `increment` / `decrement`).
+   */
+  slot?: string;
   /** Extra classes (placement) merged onto the button. */
   className?: string;
 }
@@ -76,10 +81,12 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(({
   isDisabled,
   onPress,
   excludeFromTabOrder,
+  slot,
   className,
 }, ref) => (
   <AriaButton
     ref={ref}
+    slot={slot}
     aria-label={label}
     isDisabled={isDisabled}
     onPress={onPress}

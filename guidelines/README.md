@@ -62,6 +62,7 @@ function App() {
 | RetroEffects | CRT scanlines and phosphor glow |
 | Separator | Horizontal/vertical dividers |
 | Stat | Metric display with trends |
+| Stepper | Progress steps for a multi-step flow |
 | Switch | Toggle controls |
 | Tabs | Tab-based navigation |
 | Tag | Interactive labels and filter chips |
