@@ -1397,6 +1397,22 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.50.0', type: 'added', description: 'Initial Stepper: steps (label, shortLabel, description), current, onStepPress (completed steps only), orientation, label, labels (status words, position)' },
     ],
   },
+  Textarea: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'The multiline form of Input on React Aria TextField + TextArea: Input frame, label, hint and error text; rows, vertical resize, character limit and counter, autoGrow',
+    platforms: { react: { path: 'src/components/Textarea', status: 'canonical' } },
+    variants: {
+      'variant:default': { description: 'Default frame', since: '0.50.0' },
+      'variant:error': { description: 'Error border and error text', since: '0.50.0' },
+      'resize:vertical': { description: 'Vertical resize grip with a pixel corner mark (default)', since: '0.50.0' },
+      'resize:none': { description: 'Fixed height; also the case with autoGrow', since: '0.50.0' },
+    },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Textarea: label, description, errorMessage, variant, isRequired, disabled, readOnly, name, value/defaultValue/onChange, rows, resize, maxLength, showCount, autoGrow, maxRows, labels (count, limit)' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------

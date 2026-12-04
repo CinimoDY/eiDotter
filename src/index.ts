@@ -74,6 +74,7 @@ export { Amount, AmountMaskProvider, useAmountMask, DEFAULT_MASKED_LABEL, format
 export { Pager } from './components/Pager';
 export { NumberInput } from './components/NumberInput';
 export { Stepper } from './components/Stepper';
+export { Textarea } from './components/Textarea';
 export { LabeledProgress } from './components/LabeledProgress';
 export { TextScramble } from './components/TextScramble';
 export { Nav, DesktopNav, MobileNav, resolveActiveHref } from './components/Nav';
@@ -198,6 +199,7 @@ export type { AmountProps, FormatAmountOptions } from './components/Amount';
 export type { PagerProps, PagerTarget, PagerEndName } from './components/Pager';
 export type { NumberInputProps, NumberInputControls, NumberInputAlign, NumberInputLabels } from './components/NumberInput';
 export type { StepperProps, StepperStep, StepperLabels } from './components/Stepper';
+export type { TextareaProps, TextareaResize, TextareaLabels } from './components/Textarea';
 export type { LabeledProgressProps } from './components/LabeledProgress';
 export type { TextScrambleProps } from './components/TextScramble';
 export type { NavProps, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components/Nav';
