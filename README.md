@@ -118,7 +118,7 @@ for client apps and `'use client'` files.
 
 Every minor with breaking or visible changes ships an upgrade guide in the package, at `node_modules/eidotter/migrations/<version>.md` (source: [`migrations/`](./migrations/)). Read every guide between your installed version and the target, oldest first. Start with [0.41.0](./migrations/0.41.0.md), then [0.43.0](./migrations/0.43.0.md), [0.44.0](./migrations/0.44.0.md) , [0.45.0](./migrations/0.45.0.md), [0.46.0](./migrations/0.46.0.md), [0.47.0](./migrations/0.47.0.md) and [0.48.0](./migrations/0.48.0.md).
 
-0.x caret ranges stop at the next minor (`^0.40.2` never resolves to 0.41.0), so bump the range explicitly: `npm install eidotter@^0.49.0`.
+0.x caret ranges stop at the next minor (`^0.40.2` never resolves to 0.41.0), so bump the range explicitly: `npm install eidotter@^0.50.0`.
 
 ## Documentation
 
@@ -133,7 +133,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-68 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+73 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Brand</summary>
@@ -194,12 +194,17 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 </details>
 
 <details>
-<summary><strong>Input</strong> — Button, Input, Checkbox, Switch, Tabs, FilterBar</summary>
+<summary><strong>Input</strong> — Button, Input, Textarea, NumberInput, DateInput, Slider, Dropzone, Checkbox, Switch, Tabs, FilterBar</summary>
 
 | Component | Purpose |
 |---|---|
 | `Button` | DOS-style buttons (primary, secondary, ghost, link) on React Aria `Button` |
 | `Input` | Text input with error variant, React Aria `TextField` |
+| `Textarea` | Multiline text field: Input's frame, `rows`, vertical resize, character limit with counter, `autoGrow` |
+| `NumberInput` | Number field with step buttons, locale formatting, min/max, prefix and suffix, React Aria `NumberField` |
+| `DateInput` | One date typed by segments in the locale's order, with a calendar popover |
+| `Slider` | One value or a `[min, max]` range; centre-marked thumbs, value labels, React Aria `Slider` |
+| `Dropzone` | File drop area with a browse button; checks type, size and count |
 | `Checkbox` | `[X]`-bracket indicator, React Aria `Checkbox` |
 | `Switch` | Toggle on/off, React Aria `Switch` |
 | `Tabs` | Tabbed navigation on React Aria `TabList/Tab/TabPanel` |
