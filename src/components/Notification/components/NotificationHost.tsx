@@ -41,12 +41,12 @@ function HostItem({
   record,
   store,
   labels,
-  focusOrigin,
+  focusOriginRef,
 }: {
   record: NotificationRecord;
   store: NotificationStore;
   labels?: NotificationHostLabels;
-  focusOrigin: React.MutableRefObject<HTMLElement | null>;
+  focusOriginRef: React.MutableRefObject<HTMLElement | null>;
 }) {
   const { id } = record;
   const ref = useRef<HTMLDivElement>(null);
@@ -62,15 +62,15 @@ function HostItem({
         ...(el.parentElement?.querySelectorAll<HTMLElement>('.eidotter-notification button') ?? []),
       ].filter((control) => !el.contains(control));
       const next = controls.find((control) => el.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const target = next ?? controls[controls.length - 1] ?? focusOrigin.current;
+      const target = next ?? controls[controls.length - 1] ?? focusOriginRef.current;
       if (target?.isConnected) target.focus();
     };
-  }, [focusOrigin]);
+  }, [focusOriginRef]);
 
   // Remember the element focus came from when it enters the stack.
   const rememberOrigin = (event: React.FocusEvent) => {
     const from = event.relatedTarget;
-    if (from instanceof HTMLElement && !from.closest('.eidotter-notification-stack')) focusOrigin.current = from;
+    if (from instanceof HTMLElement && !from.closest('.eidotter-notification-stack')) focusOriginRef.current = from;
   };
 
   // Stable, so a change elsewhere in the queue does not restart this timer.
@@ -118,11 +118,11 @@ export function NotificationHost({ label, max = 3, store, labels, className }: N
   const items = useSyncExternalStore(source.subscribe, source.getSnapshot, getServerSnapshot);
   const limit = Math.max(1, max);
   const visible = items.filter((record, index) => index < limit || record.type === 'error');
-  const focusOrigin = useRef<HTMLElement | null>(null);
+  const focusOriginRef = useRef<HTMLElement | null>(null);
   return (
     <NotificationStack label={label} className={className}>
       {visible.map((record) => (
-        <HostItem key={record.id} record={record} store={source} labels={labels} focusOrigin={focusOrigin} />
+        <HostItem key={record.id} record={record} store={source} labels={labels} focusOriginRef={focusOriginRef} />
       ))}
     </NotificationStack>
   );
