@@ -1364,6 +1364,20 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
+  Stepper: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'Progress steps for a multi-step flow (a multi-step checkout): numbered square markers joined by a connector; complete, current and upcoming by fill, border style and glyph; one compact line below 480px',
+    variants: {
+      'orientation:horizontal': { description: 'A row of steps, labels under the markers; compact line below 480px (default)', since: '0.50.0' },
+      'orientation:vertical': { description: 'A vertical list, marker left, label and description right', since: '0.50.0' },
+    },
+    platforms: { react: { path: 'src/components/Stepper', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Stepper: steps (label, shortLabel, description), current, onStepPress (completed steps only), orientation, label, labels (status words, position)' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
