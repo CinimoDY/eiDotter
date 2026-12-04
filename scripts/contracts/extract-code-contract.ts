@@ -159,6 +159,14 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'NumberInput',
+    sourcePath: 'src/components/NumberInput/components/NumberInput.tsx',
+    outputPath: 'src/components/NumberInput/NumberInput.contract.json',
+    // `controls` and `align` are prop unions with no class map; promoted to axes.
+    variantMapNames: {},
+    propAxes: ['controls', 'align'],
+  },
+  {
     component: 'LedgerRow',
     sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
     outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',

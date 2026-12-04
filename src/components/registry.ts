@@ -1364,6 +1364,25 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
+  NumberInput: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'Number field on React Aria NumberField: locale formatting, min/max/step, keyboard and wheel stepping; Input frame with step buttons inside it',
+    platforms: { react: { path: 'src/components/NumberInput', status: 'canonical' } },
+    variants: {
+      'controls:sides': { description: 'Minus button at the start, plus at the end (default)', since: '0.50.0' },
+      'controls:stacked': { description: 'Chevron column at the end, up over down; two 44px halves side by side under touch', since: '0.50.0' },
+      'controls:none': { description: 'Plain number field; arrow keys and wheel still step', since: '0.50.0' },
+      'variant:default': { description: 'Default frame', since: '0.50.0' },
+      'variant:error': { description: 'Error border and error text', since: '0.50.0' },
+      'align:start': { description: 'Value left-aligned, as Input (default)', since: '0.50.0' },
+      'align:end': { description: 'Value right-aligned, for amounts in a column', since: '0.50.0' },
+    },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial NumberInput: controls (sides, stacked, none), value/defaultValue/onChange, minValue, maxValue, step, formatOptions, align, labels, name, label, description, errorMessage, variant, isRequired, disabled' },
+    ],
+  },
 };
 
 // ---------------------------------------------------------------------------
