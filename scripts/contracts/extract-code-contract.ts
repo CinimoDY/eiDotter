@@ -159,6 +159,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'Dropzone',
+    sourcePath: 'src/components/Dropzone/components/Dropzone.tsx',
+    outputPath: 'src/components/Dropzone/Dropzone.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'DateInput',
     sourcePath: 'src/components/DateInput/components/DateInput.tsx',
     outputPath: 'src/components/DateInput/DateInput.contract.json',

@@ -13,6 +13,7 @@ import { WindowFrame } from 'pixelarticons/react/WindowFrame.js';
 import { Minus } from 'pixelarticons/react/Minus.js';
 import { Expand } from 'pixelarticons/react/Expand.js';
 import { Plus } from 'pixelarticons/react/Plus.js';
+import { Upload } from 'pixelarticons/react/Upload.js';
 import { Calendar } from 'pixelarticons/react/Calendar.js';
 import { cn } from '../../../utils/cn';
 import './Icon.css';
@@ -57,6 +58,7 @@ const ICON_MAP = {
   'Cancel':       Minus,          // window minimize control, not abort
   'Fullscreen':   Expand,
   'Add':          Plus,
+  'Upload':       Upload,         // Dropzone featured icon (0.50)
   'Calendar':     Calendar,       // DateInput trigger (DMNC-1725)
 } satisfies Record<string, PixelIcon>;
 

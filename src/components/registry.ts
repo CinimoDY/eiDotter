@@ -1364,6 +1364,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
+  Dropzone: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'File drop area with a browse button (React Aria DropZone + FileTrigger): checks type, size and count, reports accepted and rejected files, uploads nothing. States (default, drop target, error, disabled, loading) are boolean props or internal, so there are no prop:value variants',
+    platforms: { react: { path: 'src/components/Dropzone', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial Dropzone: label, hint, accept, multiple, maxSize, maxFiles, disabled, loading, error, onFiles, onReject, labels, name, children, className' },
+    ],
+  },
   DateInput: {
     origin: 'eidotter',
     consumers: [],
