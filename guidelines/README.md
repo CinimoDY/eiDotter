@@ -57,7 +57,7 @@ function App() {
 | Input | Text entry fields with label and error support |
 | Modal | Dialog overlays |
 | Nav | Responsive navigation (desktop + mobile) |
-| Notification | Toast popup with amber glow and auto-dismiss |
+| Notification | Toast popup with amber glow and auto-dismiss; `NotificationHost` + `notify()` for toasts raised from code |
 | Progress | Loading and completion bars |
 | RetroEffects | CRT scanlines and phosphor glow |
 | Separator | Horizontal/vertical dividers |

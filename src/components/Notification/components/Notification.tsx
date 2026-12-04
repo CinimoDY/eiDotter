@@ -87,6 +87,16 @@ export interface NotificationProps {
    * ("Restored"), which closes itself after 5 s. Unset: the notice closes.
    */
   confirmation?: string;
+  /**
+   * The timer pauses while the pointer is over the notice or focus is inside
+   * it. Always so with an `action`; off by default without one (the 0.47
+   * timer). NotificationHost turns it on for every notice.
+   */
+  pausable?: boolean;
+  /** Accessible name of the corner close button. Default "Close notification". */
+  closeLabel?: string;
+  /** Accessible name of the featured icon. Default "<type> notification". */
+  iconLabel?: string;
 }
 
 const TYPE_ICONS = {
@@ -160,6 +170,9 @@ export const Notification: React.FC<NotificationProps> = ({
   persist,
   dismissLabel = 'Dismiss',
   confirmation,
+  pausable = false,
+  closeLabel = 'Close notification',
+  iconLabel,
 }) => {
   const inStack = useContext(InStackContext);
   const { isClosing, triggerClose, handleAnimationEnd } = useAnimatedDismiss('eidotter-pop-out', onClose);
@@ -171,17 +184,19 @@ export const Notification: React.FC<NotificationProps> = ({
 
   const hasAction = action != null;
   const timing = resolveTiming({ hasAction, duration, persist });
+  const pauses = hasAction || pausable;
 
-  // The 0.47.1 auto-dismiss timer, unchanged, for a notice without an action.
+  // The 0.47.1 auto-dismiss timer, unchanged, for a notice that does not pause.
   useEffect(() => {
-    if (hasAction || timing.timeoutMs == null || !onClose) return;
+    if (pauses || timing.timeoutMs == null || !onClose) return;
     const timer = setTimeout(() => triggerClose(), timing.timeoutMs);
     return () => clearTimeout(timer);
-  }, [hasAction, timing.timeoutMs, onClose, triggerClose]);
+  }, [pauses, timing.timeoutMs, onClose, triggerClose]);
 
-  // The pausable timer for a notice with an action, and for its confirmation.
+  // The pausable timer: a notice with an action and its confirmation, or any
+  // notice with `pausable`.
   const pausableMs =
-    !hasAction || !onClose
+    !pauses || !onClose
       ? null
       : phase === 'confirmed'
         ? CONFIRMATION_TIMEOUT_MS
@@ -223,7 +238,7 @@ export const Notification: React.FC<NotificationProps> = ({
   const cornerClose = onClose && !hasAction;
   const role = type === 'error' ? 'alert' : inStack ? undefined : 'status';
 
-  const pausableHandlers = hasAction
+  const pausableHandlers = pauses
     ? {
         onPointerEnter: () => pause('hover'),
         onPointerLeave: () => resume('hover'),
@@ -316,7 +331,7 @@ export const Notification: React.FC<NotificationProps> = ({
             <Icon
               name={TYPE_ICONS[type] || 'Info'}
               size="S"
-              aria-label={`${type} notification`}
+              aria-label={iconLabel ?? `${type} notification`}
             />
           </div>
         )}
@@ -390,7 +405,7 @@ export const Notification: React.FC<NotificationProps> = ({
         {cornerClose && (
           <IconButton
             icon="Close"
-            label="Close notification"
+            label={closeLabel}
             className="eidotter-notification__close"
             onPress={triggerClose}
           />

@@ -182,7 +182,7 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 | `Alert` | Inline alert banner with featured icon, actions, 6 color variants |
 | `Badge` | Status indicator chips |
 | `Tag` | Interactive labels for tags, categories, filter chips |
-| `Notification` | Toast popup with layered amber glow, auto-dismiss, progress variant |
+| `Notification` | Toast popup with layered amber glow, auto-dismiss, progress variant; `NotificationHost` + `notify()` raise toasts from code |
 | `Stat` | Key-value display for metrics |
 | `Progress` | DOS-style progress bar with block characters |
 | `Skeleton` | DOS/CGA loading placeholder — ░▒▓ shade rows with a CRT hum-bar band rolling top→bottom |

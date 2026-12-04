@@ -80,6 +80,14 @@ export { Footer, defaultLegalLinks } from './components/Footer';
 export { Header } from './components/Header';
 export { Connector } from './components/Connector';
 export { Notification, NotificationStack, MIN_ACTION_TIMEOUT_MS, CONFIRMATION_TIMEOUT_MS } from './components/Notification';
+export {
+  NotificationHost,
+  notify,
+  dismissNotification,
+  clearNotifications,
+  createNotificationStore,
+  DEFAULT_NOTIFY_DURATION_MS,
+} from './components/Notification';
 export { InlineLink } from './components/InlineLink';
 export { DosFigure } from './components/DosFigure';
 export { CmdPalette } from './components/CmdPalette';
@@ -107,6 +115,13 @@ export {
 // Component Types
 export type { AlertProps, AlertAction, AlertColor } from './components/Alert';
 export type { NotificationProps, NotificationType, NotificationActionProp } from './components/Notification';
+export type {
+  NotificationHostProps,
+  NotificationHostLabels,
+  NotifyOptions,
+  NotificationRecord,
+  NotificationStore,
+} from './components/Notification';
 export type { SectionProps, AccordionFillProps } from './components/Accordion';
 export type { ButtonProps, ButtonLinkProps, ButtonModeProps } from './components/Button';
 export type { PressEvent } from 'react-aria-components';
