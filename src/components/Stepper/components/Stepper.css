@@ -67,7 +67,9 @@
   justify-content: center;
   width: var(--eidotter-stepper-marker);
   height: var(--eidotter-stepper-marker);
-  border: var(--border-width-thin, 1px) dotted var(--color-semantic-border-default);
+  /* Upcoming: a dotted border in the muted text colour (border-default is too
+     faint on the light grounds to carry the state). */
+  border: var(--border-width-thin, 1px) dotted currentColor;
   border-radius: 0;
   background-color: transparent;
   color: var(--color-semantic-text-muted);
@@ -139,7 +141,8 @@
   left: calc(50% + var(--eidotter-stepper-marker) / 2);
   right: calc(-50% + var(--eidotter-stepper-marker) / 2);
   height: 0;
-  border-top: var(--eidotter-stepper-line) dotted var(--color-semantic-border-default);
+  color: var(--color-semantic-text-muted);
+  border-top: var(--eidotter-stepper-line) dotted currentColor;
   pointer-events: none;
 }
 
@@ -276,7 +279,7 @@
   width: 0;
   height: auto;
   border-top: 0;
-  border-left: var(--eidotter-stepper-line) dotted var(--color-semantic-border-default);
+  border-left: var(--eidotter-stepper-line) dotted currentColor;
 }
 
 .eidotter-stepper--vertical .eidotter-stepper__item--complete:not(:last-child)::after {

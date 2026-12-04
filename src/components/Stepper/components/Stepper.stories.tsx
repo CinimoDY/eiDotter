@@ -125,9 +125,11 @@ export const LongLabels: Story = {
   args: { steps: LONG, current: 1 },
 };
 
+// Capped at the given width but never wider than the preview, so the story
+// itself does not scroll sideways on a phone.
 const frame = (width: number): React.CSSProperties => ({
-  width,
-  maxWidth: '100%',
+  width: '100%',
+  maxWidth: width,
   boxSizing: 'border-box',
   padding: 'var(--spacing-2, 8px)',
   border: '1px dashed var(--color-semantic-border-default)',
