@@ -69,7 +69,7 @@ export interface DropzoneProps {
   multiple?: boolean;
   /** Largest accepted file in bytes. */
   maxSize?: number;
-  /** Most files accepted from one selection or drop (with `multiple`). */
+  /** Most files accepted from one selection or drop (with `multiple`). `0` means the list is full: the box takes no files and the browse button is disabled. */
   maxFiles?: number;
   /** Not operable, drawn on the secondary background. */
   disabled?: boolean;
@@ -126,8 +126,9 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(({
   const errorId = `${id}-error`;
   const [rejections, setRejections] = useState<DropzoneRejection[]>([]);
   const formInputRef = useRef<HTMLInputElement>(null);
-  const inert = disabled || loading;
   const countLimit = multiple ? maxFiles : 1;
+  // `maxFiles={0}` (a full list): nothing more can be added, so the box takes no files.
+  const inert = disabled || loading || countLimit === 0;
 
   const handleFiles = useCallback((files: File[]) => {
     if (files.length === 0) return;

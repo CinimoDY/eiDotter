@@ -254,6 +254,11 @@ describe('Dropzone', () => {
     expect(area(container)).not.toHaveClass('eidotter-dropzone__area--error');
   });
 
+  it('maxFiles={0} with multiple: the browse button is disabled', () => {
+    render(<Dropzone label="Images" multiple maxFiles={0} />);
+    expect(screen.getByRole('button', { name: /choose files/i })).toBeDisabled();
+  });
+
   it('disabled: no browse, no drop, secondary look', async () => {
     const onFiles = jest.fn();
     const { container } = render(<Dropzone disabled onFiles={onFiles} />);
