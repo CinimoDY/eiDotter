@@ -165,6 +165,30 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'DateInput',
+    sourcePath: 'src/components/DateInput/components/DateInput.tsx',
+    outputPath: 'src/components/DateInput/DateInput.contract.json',
+    // `variant` is a prop union with no class map; promoted to an axis.
+    variantMapNames: {},
+    propAxes: ['variant'],
+  },
+  {
+    component: 'NumberInput',
+    sourcePath: 'src/components/NumberInput/components/NumberInput.tsx',
+    outputPath: 'src/components/NumberInput/NumberInput.contract.json',
+    // `controls` and `align` are prop unions with no class map; promoted to axes.
+    variantMapNames: {},
+    propAxes: ['controls', 'align'],
+  },
+  {
+    component: 'Stepper',
+    sourcePath: 'src/components/Stepper/components/Stepper.tsx',
+    outputPath: 'src/components/Stepper/Stepper.contract.json',
+    // `orientation` is a prop union with no class map; promoted to an axis.
+    variantMapNames: {},
+    propAxes: ['orientation'],
+  },
+  {
     component: 'LedgerRow',
     sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
     outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',

@@ -1,0 +1,183 @@
+/* NumberInput: Input's frame (2px default border, focus border and glow, the
+   2px keyboard ring offset 2px, error border, disabled at half opacity) drawn
+   on the group, so the step buttons sit inside the one border. The buttons
+   are IconButtons (bare): the inverted pair on hover comes from IconButton.
+
+   Touch first: every step button is 44px wide, and the stacked column lies
+   down as two 44px halves side by side. With a mouse and no touch pointer at
+   all (the preset's `fine:` rule) the sides are 40px and the stacked column is
+   the 28px chevron column. Geometry pins box-sizing (consumers' preflight). */
+
+.eidotter-number-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eidotter-number-input__group {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-default);
+  border-radius: 0;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    border-color var(--duration-normal, 200ms) ease-out,
+    box-shadow var(--duration-slow, 400ms) ease-out;
+}
+
+/* Focus anywhere inside (the input, or a button just pressed): Input's focus
+   border and glow. */
+.eidotter-number-input__group:focus-within {
+  border-color: var(--color-semantic-border-focus);
+  box-shadow: var(--shadow-glow-sm);
+}
+
+/* Keyboard focus: Input's 2px ring outside the frame. */
+.eidotter-number-input__group[data-focus-visible] {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.eidotter-number-input__group--error,
+.eidotter-number-input__group--error:focus-within {
+  border-color: var(--color-semantic-status-error);
+}
+
+.eidotter-number-input__group--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The group already dims a disabled field: a step button inside it must not
+   dim a second time (IconButton's own disabled opacity). */
+.eidotter-number-input__group--disabled .eidotter-number-input__step.eidotter-icon-button {
+  opacity: 1;
+}
+
+.eidotter-number-input__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.eidotter-number-input__input--end {
+  text-align: end;
+}
+
+.eidotter-number-input__input::placeholder {
+  color: var(--color-semantic-text-disabled);
+}
+
+.eidotter-number-input__input:disabled {
+  cursor: not-allowed;
+}
+
+/* The step buttons: full field height, 44px wide (touch first), separated
+   from the value by a 1px rule. IconButton's own 36px box is overridden. */
+.eidotter-number-input__step.eidotter-icon-button {
+  width: 44px;
+  height: auto;
+  min-height: 0;
+  align-self: stretch;
+  flex: 0 0 auto;
+}
+
+.eidotter-number-input--sides .eidotter-number-input__step--decrement {
+  border-right: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+}
+
+.eidotter-number-input--sides .eidotter-number-input__step--increment {
+  border-left: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+}
+
+/* Stacked, touch: the column lies down, down then up, each half 44px wide. */
+.eidotter-number-input__stack {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  flex: 0 0 auto;
+  border-left: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+}
+
+.eidotter-number-input__stack .eidotter-number-input__step--increment {
+  border-left: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+}
+
+/* Fine pointer only (the preset's `fine:` variant): the Figma sizes. */
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .eidotter-number-input__step.eidotter-icon-button {
+    width: 40px;
+  }
+
+  .eidotter-number-input__stack {
+    flex-direction: column;
+    width: 28px;
+  }
+
+  .eidotter-number-input__stack .eidotter-number-input__step.eidotter-icon-button {
+    width: 100%;
+    flex: 1 1 0;
+  }
+
+  .eidotter-number-input__stack .eidotter-number-input__step--increment {
+    border-left: 0;
+    border-bottom: var(--border-width-thin, 1px) solid var(--color-semantic-border-default);
+  }
+
+  .eidotter-number-input__stack .icon__svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-number-input__group {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-number-input__group {
+    border-width: 3px;
+  }
+
+  .eidotter-number-input__group:focus-within,
+  .eidotter-number-input__group[data-focus-visible] {
+    outline: 3px solid var(--color-semantic-border-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* Forced colours: the system draws the frame and the rules; a disabled button
+   shows GrayText, the focus ring Highlight. */
+@media (forced-colors: active) {
+  .eidotter-number-input__group {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .eidotter-number-input__group:focus-within,
+  .eidotter-number-input__group[data-focus-visible] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .eidotter-number-input__step.eidotter-icon-button,
+  .eidotter-number-input__stack {
+    border-color: CanvasText;
+  }
+
+  .eidotter-number-input__step.eidotter-icon-button[data-disabled] {
+    color: GrayText;
+  }
+}
