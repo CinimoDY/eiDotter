@@ -1,0 +1,36 @@
+{
+  "component": "Stepper",
+  "props": [
+    {
+      "default": "horizontal",
+      "name": "orientation",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "default": "Progress",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "orientation": {
+      "default": "horizontal",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  }
+}

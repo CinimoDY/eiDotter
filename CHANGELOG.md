@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`Stepper` (new).** Progress steps for a multi-step flow, such as a checkout: a `group` (`label`, default "Progress") holding an ordered list, one 32px square marker per step joined by a connector, the label under it and an optional `description`. `current` (zero-based) makes earlier steps complete and later ones upcoming (`current >= steps.length`: all complete). Complete is a fill with a check glyph, current a solid border with the number and `aria-current="step"`, upcoming a dotted border; the connector is solid after a completed step and dotted towards an upcoming one, so colour never carries the state alone. Each item reads its status and position before its label ("Completed: Step 1 of 4, Cart"); `labels` translates the status words and the position text. Below a 480px container width the horizontal row keeps only the markers and shows one line under them ("2/4  Shipping", from `shortLabel` when given); the labels stay in the accessibility tree. `orientation="vertical"` is a list with the marker on the left. With `onStepPress`, completed steps are buttons (inverted hover, focus ring); current and upcoming steps are never interactive. Code contract `Stepper.contract.json` (code-only, no Figma set yet).
+
 ### Changed
 - **`dismissNotification(id)` plays the exit animation.** A notice dismissed from code leaves like one closed by hand: the store marks it `leaving`, the host plays the exit, then removes it and calls `onClose`. A notice still waiting behind `max`, a page with reduced motion, and a store without a mounted host remove it at once. `NotificationStore` gains `remove(id)` (immediate), and `NotificationRecord` an optional `leaving`. `clearNotifications()` is unchanged (immediate).
 
