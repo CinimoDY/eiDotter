@@ -189,6 +189,14 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     propAxes: ['orientation'],
   },
   {
+    component: 'Textarea',
+    sourcePath: 'src/components/Textarea/components/Textarea.tsx',
+    outputPath: 'src/components/Textarea/Textarea.contract.json',
+    // `resize` is a prop union with no class map; promoted to an axis.
+    variantMapNames: {},
+    propAxes: ['resize'],
+  },
+  {
     component: 'LedgerRow',
     sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
     outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',
