@@ -1,0 +1,310 @@
+/* =============================================================================
+ * DateInput: the field (Input's frame), the segments, the calendar popover.
+ * Layout of the field lives in Tailwind utilities on the component; the frame
+ * states, segments and calendar live here, on eiDotter tokens only.
+ * Geometry pins box-sizing because consumers' preflight may reset it.
+ * ========================================================================== */
+
+/* ---- Field: same frame as Input ----------------------------------------- */
+
+.eidotter-date-input__field {
+  box-sizing: border-box;
+  /* Input's p-2: 8px all round, so the frame has Input's height. The end
+     padding is smaller because the calendar button sits there. */
+  padding: var(--spacing-2, 8px) var(--spacing-1, 4px) var(--spacing-2, 8px) var(--spacing-2, 8px);
+  gap: var(--spacing-1, 4px);
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    border-color var(--duration-normal, 200ms) ease-out,
+    box-shadow var(--duration-slow, 400ms) ease-out;
+}
+
+/* Focus anywhere in the field: Input's border swap and glow. */
+.eidotter-date-input__field[data-focus-within] {
+  border-color: var(--color-semantic-border-focus);
+  box-shadow: var(--shadow-glow-sm);
+}
+
+/* Keyboard focus ring, as Input: a 2px outline outside the frame while a
+   segment has focus. The calendar button draws its own ring. */
+.eidotter-date-input__field:has(.eidotter-date-input__segment:focus) {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.eidotter-date-input__field--error,
+.eidotter-date-input__field[data-invalid],
+.eidotter-date-input__field--error[data-focus-within],
+.eidotter-date-input__field[data-invalid][data-focus-within] {
+  border-color: var(--color-semantic-status-error);
+}
+
+.eidotter-date-input__field--disabled,
+.eidotter-date-input__field[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Segments ------------------------------------------------------------ */
+
+.eidotter-date-input__segments {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eidotter-date-input__segment {
+  box-sizing: border-box;
+  padding: 0 1px;
+  outline: none;
+  color: var(--color-semantic-text-brand);
+  caret-color: transparent;
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+/* Separators ("/", ".") and empty segments ("mm", "dd", "yyyy") read dimmer. */
+.eidotter-date-input__segment[data-type='literal'],
+.eidotter-date-input__segment[data-placeholder] {
+  color: var(--color-semantic-text-muted);
+}
+
+.eidotter-date-input__segment[data-type='literal'] {
+  padding: 0;
+}
+
+/* The segment being edited: the DOS inverted pair. */
+.eidotter-date-input__segment:focus,
+.eidotter-date-input__segment[data-focused] {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-date-input__segment[data-disabled] {
+  cursor: not-allowed;
+}
+
+/* ---- Calendar button (an IconButton, bare, 28px) ------------------------- */
+
+/* The 28px button overhangs the 8px block padding, so the frame keeps
+   Input's height; the glyph is Figma's 20px. */
+.eidotter-date-input__field .eidotter-date-input__trigger {
+  margin-block: calc(-1 * var(--spacing-2, 8px));
+}
+
+.eidotter-date-input__field .eidotter-date-input__trigger .icon__svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- Popover ------------------------------------------------------------- */
+
+/* The Select popover's look: brand border, glow and drop shadow, pop in. */
+.eidotter-date-input__popover {
+  box-sizing: border-box;
+  width: 328px;
+  max-width: calc(100vw - 24px);
+  background-color: var(--color-semantic-background-primary);
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-brand);
+  box-shadow: var(--shadow-glow-md), var(--shadow-drop);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+}
+
+.eidotter-date-input__popover[data-entering] {
+  animation: eidotter-pop-in 150ms ease-out;
+}
+
+.eidotter-date-input__popover[data-exiting] {
+  animation: eidotter-pop-out 150ms ease-in forwards;
+}
+
+.eidotter-date-input__dialog {
+  outline: none;
+  padding: var(--spacing-2, 8px);
+}
+
+.eidotter-date-input__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2, 8px);
+  margin-bottom: var(--spacing-2, 8px);
+}
+
+.eidotter-date-input__month {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-weight: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Grid: 7 equal columns that fit the popover --------------------------- */
+
+.eidotter-date-input__grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.eidotter-date-input__weekday {
+  height: 2rem;
+  padding: 0;
+  background-color: transparent;
+  color: var(--color-semantic-text-muted);
+  text-align: center;
+  font-weight: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.eidotter-date-input__grid td {
+  padding: 0;
+}
+
+.eidotter-date-input__day {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 36px;
+  height: 40px;
+  border: var(--border-width-thin, 1px) solid transparent;
+  color: var(--color-semantic-text-primary);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+/* Today: a 1px solid border. */
+.eidotter-date-input__day[data-today] {
+  border-color: var(--color-semantic-border-brand);
+}
+
+/* Hover: the inverted pair. */
+.eidotter-date-input__day[data-hovered]:not([data-disabled]):not([data-unavailable]) {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+/* Selected: the inverted pair plus an inner ring in the text colour, so it is
+   told from a hovered day by shape as well. */
+.eidotter-date-input__day[data-selected] {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+  box-shadow: inset 0 0 0 2px var(--color-semantic-text-on-brand);
+}
+
+.eidotter-date-input__day[data-focus-visible] {
+  z-index: 1;
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* Days of the next and previous month are not shown. */
+.eidotter-date-input__day[data-outside-month] {
+  visibility: hidden;
+}
+
+/* Out of range (min/max): dimmed, not selectable. */
+.eidotter-date-input__day[data-disabled] {
+  color: var(--color-semantic-text-muted);
+  cursor: not-allowed;
+}
+
+/* Unavailable: struck through as well as dimmed, not selectable. */
+.eidotter-date-input__day[data-unavailable] {
+  color: var(--color-semantic-text-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* ---- Touch: 44px targets -------------------------------------------------- */
+
+/* Everything but the mouse-only "fine:" condition of the preset. The field
+   grows to fit a 44px button; days are 44px tall (their width is the seventh
+   of the popover, 39px or more at 320px). */
+@media (hover: none), (pointer: coarse), (pointer: none), (any-pointer: coarse) {
+  .eidotter-date-input__field {
+    min-height: 48px;
+    padding-block: 0;
+    padding-inline-end: 0;
+  }
+  .eidotter-date-input__field .eidotter-date-input__trigger {
+    width: 44px;
+    height: 44px;
+    margin-block: 0;
+  }
+  .eidotter-date-input__header .eidotter-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .eidotter-date-input__day {
+    height: 44px;
+  }
+}
+
+/* ---- Accessibility -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-date-input__field,
+  .eidotter-date-input__segment,
+  .eidotter-date-input__day {
+    transition: none;
+  }
+  .eidotter-date-input__popover[data-entering],
+  .eidotter-date-input__popover[data-exiting] {
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-date-input__field {
+    border-width: 3px;
+  }
+  .eidotter-date-input__field[data-focus-within] {
+    box-shadow: none;
+  }
+  .eidotter-date-input__field:has(.eidotter-date-input__segment:focus),
+  .eidotter-date-input__day[data-focus-visible] {
+    outline-width: 3px;
+  }
+  .eidotter-date-input__popover {
+    box-shadow: var(--shadow-drop);
+  }
+}
+
+@media (forced-colors: active) {
+  .eidotter-date-input__field,
+  .eidotter-date-input__popover {
+    border-color: CanvasText;
+  }
+  .eidotter-date-input__segment:focus,
+  .eidotter-date-input__segment[data-focused],
+  .eidotter-date-input__day[data-selected],
+  .eidotter-date-input__day[data-hovered]:not([data-disabled]):not([data-unavailable]) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .eidotter-date-input__day[data-today] {
+    border-color: CanvasText;
+  }
+  .eidotter-date-input__day[data-disabled],
+  .eidotter-date-input__day[data-unavailable] {
+    color: GrayText;
+  }
+  .eidotter-date-input__field:has(.eidotter-date-input__segment:focus),
+  .eidotter-date-input__day[data-focus-visible] {
+    outline-color: Highlight;
+  }
+}

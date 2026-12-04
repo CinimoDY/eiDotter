@@ -101,7 +101,8 @@ table tr {
   border-color: var(--color-semantic-border-default, #3a3a3a) !important;
 }
 
-table th {
+/* Docs tables only: a component's own grid (DateInput's calendar) keeps its look. */
+table:not(.eidotter-date-input__grid) th {
   background-color: var(--color-semantic-background-secondary, #0a0a0a) !important;
   border-color: var(--color-semantic-border-default, #3a3a3a) !important;
   color: var(--color-cga-amber, #ffb000) !important;
