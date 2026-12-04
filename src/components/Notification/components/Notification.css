@@ -219,3 +219,14 @@
      does not show through (the same choice the Layering test made). */
   background: var(--color-semantic-background-primary);
 }
+
+/* NotificationHost wraps each notice (it needs the element to move focus on
+   when the notice leaves). The wrapper stays clear, so the notice pops in and
+   out over the page, and the notice itself carries the ground. */
+.eidotter-notification-stack__list > .eidotter-notification-host__item {
+  background: transparent;
+}
+
+.eidotter-notification-host__item > .eidotter-notification {
+  background: var(--color-semantic-background-primary);
+}

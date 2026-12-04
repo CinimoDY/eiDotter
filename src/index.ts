@@ -245,4 +245,4 @@ export type {
 // NOTE: keep in sync with package.json on release — this constant sat at
 // 0.30.0 through eight releases (caught in DMNC-1373); consumers must not
 // trust it as ground truth, `npm view eidotter version` is.
-export const version = '0.48.0';
+export const version = '0.49.0';
