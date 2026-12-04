@@ -46,13 +46,21 @@ export interface NotifyOptions {
 
 export interface NotificationRecord extends NotifyOptions {
   id: string;
+  /** Set by `dismiss`: the host plays the exit animation, then removes it. */
+  leaving?: boolean;
 }
 
 export interface NotificationStore {
   /** Adds a notice (or replaces the one with the same id). Returns its id. */
   notify(options: NotifyOptions): string;
-  /** Removes one notice at once, without its exit animation. */
+  /**
+   * Dismisses one notice. With a host mounted the notice is marked `leaving`,
+   * plays its exit animation and is then removed; with no subscriber it is
+   * removed at once.
+   */
   dismiss(id: string): void;
+  /** Removes one notice at once, without its exit animation. */
+  remove(id: string): void;
   /** Removes every notice. */
   clear(): void;
   subscribe(listener: () => void): () => void;
@@ -91,6 +99,13 @@ export function createNotificationStore(): NotificationStore {
       return id;
     },
     dismiss(id) {
+      const record = items.find((item) => item.id === id);
+      if (!record) return;
+      if (listeners.size === 0) return this.remove(id);
+      if (record.leaving) return;
+      set(items.map((item) => (item === record ? { ...record, leaving: true } : item)));
+    },
+    remove(id) {
       const record = items.find((item) => item.id === id);
       if (!record) return;
       set(items.filter((item) => item.id !== id));
@@ -137,7 +152,7 @@ export function notify(options: NotifyOptions): string {
   return getDefaultNotificationStore().notify(options);
 }
 
-/** Removes one notice raised with `notify`. */
+/** Dismisses one notice raised with `notify`; it leaves with its exit animation. */
 export function dismissNotification(id: string): void {
   if (onServer()) return;
   getDefaultNotificationStore().dismiss(id);

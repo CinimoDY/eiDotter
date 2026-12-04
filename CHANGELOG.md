@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`Slider` (new, DMNC-1725).** One value (a number) or a range (a `[min, max]` pair, two thumbs) on React Aria's Slider: arrow keys, Page Up/Down, Home and End move by `step`, and a range keeps min at or below max. Square 24px thumbs on an 8px track; the selected part is a solid brand fill against the outlined, empty rest. `valueLabel` draws the formatted value under each thumb (default), in a box over it, or not at all; the first and last labels align inwards, and two range labels that would touch merge into one. `showOutput` prints the whole value at the end of the label row. `formatOptions` formats every value (currency, percent) in the app's locale. `thumbLabels` names the two thumbs of a range (default "Minimum", "Maximum"). `label`, `description`, `errorMessage` with `variant="error"`, `disabled` and `name` (a range submits two values under the same name) as on Input and Select. The thumb's hit area grows to 44px under a touch pointer.
 
+### Changed
+- **`dismissNotification(id)` plays the exit animation.** A notice dismissed from code leaves like one closed by hand: the store marks it `leaving`, the host plays the exit, then removes it and calls `onClose`. A notice still waiting behind `max`, a page with reduced motion, and a store without a mounted host remove it at once. `NotificationStore` gains `remove(id)` (immediate), and `NotificationRecord` an optional `leaving`. `clearNotifications()` is unchanged (immediate).
+
 ## [0.49.0] - 2026-12-04
 
 Minor, additive: nothing breaks and nothing an existing consumer shows changes. **The toast host arrives: `NotificationHost` mounted once, and `notify()` callable from anywhere.** Also the `fine:` Tailwind variant in the preset. No upgrade guide is needed; `^0.48.x` consumers bump to `^0.49.0` explicitly.

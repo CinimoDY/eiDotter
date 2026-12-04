@@ -33,6 +33,21 @@ describe('createNotificationStore', () => {
     expect(store.getSnapshot()).not.toBe(first);
   });
 
+  it('dismiss with a subscriber marks the notice leaving; remove takes it out', () => {
+    const store = createNotificationStore();
+    const onClose = jest.fn();
+    const unsubscribe = store.subscribe(() => {});
+    const id = store.notify({ title: 'A', onClose });
+    store.dismiss(id);
+    expect(store.getSnapshot()).toEqual([expect.objectContaining({ id, leaving: true })]);
+    expect(onClose).not.toHaveBeenCalled();
+    store.remove(id);
+    store.remove(id);
+    expect(store.getSnapshot()).toEqual([]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unsubscribe();
+  });
+
   it('dismiss removes one notice and calls its onClose once', () => {
     const store = createNotificationStore();
     const onClose = jest.fn();
