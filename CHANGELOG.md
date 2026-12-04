@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`Dropzone` (new): a file drop area with a browse button (DMNC-1725).** Built on React Aria `DropZone` and `FileTrigger` with the link `Button`: drop, paste or choose files; `accept` (MIME types, `image/*` wildcards, extensions), `maxSize` (bytes) and `maxFiles` are checked on every file, `onFiles` gets the accepted files and `onReject` the rejected ones with a reason (`type`, `size`, `count`), and the box shows one message per rejected file under it (`role="alert"`) until the next accepted selection. A 1px dashed border at rest, a 2px solid brand border and an inverted icon box with "Drop to add" while files are dragged over (the box does not change size), `error`, `disabled` and `loading` (indeterminate `Progress`, `aria-busy`). Every string is in `labels`. It uploads nothing and lists nothing: render the chosen files as `children`. Also the `Upload` name in `Icon`.
+
 ## [0.49.0] - 2026-12-04
 
 Minor, additive: nothing breaks and nothing an existing consumer shows changes. **The toast host arrives: `NotificationHost` mounted once, and `notify()` callable from anywhere.** Also the `fine:` Tailwind variant in the preset. No upgrade guide is needed; `^0.48.x` consumers bump to `^0.49.0` explicitly.

@@ -1,0 +1,45 @@
+{
+  "component": "Dropzone",
+  "props": [
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": false,
+      "name": "multiple",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": false,
+      "name": "disabled",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": false,
+      "name": "loading",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "error",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

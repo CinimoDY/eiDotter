@@ -159,6 +159,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'Dropzone',
+    sourcePath: 'src/components/Dropzone/components/Dropzone.tsx',
+    outputPath: 'src/components/Dropzone/Dropzone.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'LedgerRow',
     sourcePath: 'src/components/LedgerRow/components/LedgerRow.tsx',
     outputPath: 'src/components/LedgerRow/LedgerRow.contract.json',

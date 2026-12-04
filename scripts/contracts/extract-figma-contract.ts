@@ -85,6 +85,7 @@ export const PILOT_COMPONENTS: FigmaExtractTarget[] = [
 export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   Amount: 'new in 0.48; no Figma component set yet',
   Pager: 'new in 0.48; no Figma component set yet',
+  Dropzone: 'new; no Figma component set in the Web DS yet',
   LedgerRow: 'no Figma component set yet',
   Yolk: 'new in 0.48; no Figma component set yet (the Foundation logomark is the previous logo)',
   Rhizomorph: 'new in 0.48; no Figma component set yet',

@@ -13,6 +13,7 @@ import { WindowFrame } from 'pixelarticons/react/WindowFrame.js';
 import { Minus } from 'pixelarticons/react/Minus.js';
 import { Expand } from 'pixelarticons/react/Expand.js';
 import { Plus } from 'pixelarticons/react/Plus.js';
+import { Upload } from 'pixelarticons/react/Upload.js';
 import { cn } from '../../../utils/cn';
 import './Icon.css';
 
@@ -29,7 +30,7 @@ const PixelX: PixelIcon = (props) => (
   </svg>
 );
 
-// 14 public icon names mapping to 13 unique glyphs (12 pixelarticons + PixelX).
+// 15 public icon names mapping to 14 unique glyphs (13 pixelarticons + PixelX).
 // Done and Check both map to the Check component intentionally — consumers
 // can use either semantic name for a checkmark glyph.
 //
@@ -56,6 +57,7 @@ const ICON_MAP = {
   'Cancel':       Minus,          // window minimize control, not abort
   'Fullscreen':   Expand,
   'Add':          Plus,
+  'Upload':       Upload,         // Dropzone featured icon (0.50)
 } satisfies Record<string, PixelIcon>;
 
 export type IconName = keyof typeof ICON_MAP;
