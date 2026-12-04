@@ -93,6 +93,7 @@ export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   Yolk: 'new in 0.48; no Figma component set yet (the Foundation logomark is the previous logo)',
   Rhizomorph: 'new in 0.48; no Figma component set yet',
   Stepper: 'new; no Figma component set yet',
+  Textarea: 'new; no Figma component set in the Web DS yet',
 };
 
 function findComponentSet(node: FigmaNode | undefined, name: string): FigmaNode | null {

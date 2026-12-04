@@ -1,0 +1,183 @@
+/* Textarea: Input's frame on a multiline box. The 2px default border, the
+   focus border and glow, the 2px keyboard ring offset 2px, the error border,
+   disabled at half opacity and the high-contrast 3px border are Input's rules
+   (Input.css) under Textarea's own class names; only the height differs.
+
+   Height in lines: `rows` (default 4) sets the native rows and, through
+   --eidotter-textarea-rows, the smallest height with autoGrow. Resize is
+   vertical or none, never horizontal. Geometry pins box-sizing (consumers'
+   preflight). */
+
+.eidotter-textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eidotter-textarea__box {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.eidotter-textarea__input {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  border-radius: 0;
+  /* Long words and URLs wrap inside the box; nothing scrolls sideways. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    border-color var(--duration-normal, 200ms) ease-out,
+    box-shadow var(--duration-slow, 400ms) ease-out;
+}
+
+.eidotter-textarea__input::placeholder {
+  color: var(--color-semantic-text-disabled);
+}
+
+.eidotter-textarea__input:focus {
+  border-color: var(--color-semantic-border-focus);
+  box-shadow: var(--shadow-glow-sm);
+}
+
+/* Keyboard focus: Input's 2px ring outside the frame. */
+.eidotter-textarea__input:focus-visible,
+.eidotter-textarea__input[data-focus-visible] {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.eidotter-textarea__input--error,
+.eidotter-textarea__input--error:focus {
+  border-color: var(--color-semantic-status-error);
+}
+
+.eidotter-textarea__input--disabled,
+.eidotter-textarea__input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* A disabled box keeps its height (Input has no grip to compare with). */
+.eidotter-textarea__input--disabled,
+.eidotter-textarea__input:disabled {
+  resize: none;
+}
+
+.eidotter-textarea__input--resize-vertical {
+  resize: vertical;
+}
+
+.eidotter-textarea__input--resize-none {
+  resize: none;
+}
+
+/* autoGrow: grow with the content between `rows` and `maxRows` lines, then
+   scroll. Where `field-sizing` is missing, the component sets the height from
+   scrollHeight and these bounds still apply. 1lh = one line of the box. */
+.eidotter-textarea__input--auto-grow {
+  field-sizing: content;
+  overflow-y: auto;
+  min-height: calc(var(--eidotter-textarea-rows, 4) * 1lh + 2 * var(--spacing-2, 8px) + 2 * var(--border-width-medium, 2px));
+  max-height: calc(var(--eidotter-textarea-max-rows, 12) * 1lh + 2 * var(--spacing-2, 8px) + 2 * var(--border-width-medium, 2px));
+}
+
+/* The resize grip: the native one is two thin grey diagonals that nearly
+   vanish on the dark themes, so a small pixel corner mark in the border
+   colour sits over it. It never takes the pointer: the native grip under it
+   stays the thing that is dragged. Where the native grip can be styled
+   (Chromium, WebKit) its drawing is cleared so the two do not overlap; it
+   still resizes. Under forced colours the system grip comes back. */
+@media (forced-colors: none) {
+  .eidotter-textarea__input--resize-vertical::-webkit-resizer {
+    background: transparent;
+  }
+}
+
+.eidotter-textarea__grip {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-semantic-border-default), var(--color-semantic-border-default)) right bottom / 8px 2px no-repeat,
+    linear-gradient(var(--color-semantic-border-default), var(--color-semantic-border-default)) right bottom / 2px 8px no-repeat,
+    linear-gradient(var(--color-semantic-border-default), var(--color-semantic-border-default)) right 4px bottom 4px / 2px 2px no-repeat;
+}
+
+/* The hint row: hint or error text, and the counter at the end. In a narrow
+   field (hint column under 10rem) the counter wraps below, still at the end. */
+.eidotter-textarea__hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--spacing-4, 16px);
+  min-width: 0;
+}
+
+.eidotter-textarea__hints {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.eidotter-textarea__hint {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+.eidotter-textarea__count {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* At the limit the counter takes the brand ink (the numbers also read n/n). */
+.eidotter-textarea__count[data-full] {
+  color: var(--color-semantic-text-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-textarea__input {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-textarea__input {
+    border-width: 3px;
+  }
+
+  .eidotter-textarea__input:focus {
+    outline: 3px solid var(--color-semantic-border-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* Forced colours: the system draws the frame, the grip and the focus ring. */
+@media (forced-colors: active) {
+  .eidotter-textarea__input {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .eidotter-textarea__input:focus-visible,
+  .eidotter-textarea__input[data-focus-visible] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .eidotter-textarea__grip {
+    display: none;
+  }
+}
