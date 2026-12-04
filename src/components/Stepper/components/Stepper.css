@@ -1,0 +1,336 @@
+/* Stepper: progress steps for a multi-step flow, on eiDotter tokens. No new
+   colours, no glow; the only motion is the 100ms colour change on hover of a
+   pressable completed step.
+
+   Geometry: every step box has the same padding whether it is a button or
+   not, so the markers sit at the same place in every item and the connector
+   offsets below hold for all of them. Elements with pixel geometry pin
+   box-sizing (consumers often run a border-box reset, some do not). */
+
+.eidotter-stepper {
+  --eidotter-stepper-marker: 32px;
+  --eidotter-stepper-pad-block: 6px;
+  --eidotter-stepper-pad-inline: var(--spacing-1, 4px);
+  --eidotter-stepper-gap: var(--spacing-2, 8px);
+  --eidotter-stepper-line: var(--border-width-medium, 2px);
+  container: eidotter-stepper / inline-size;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
+  font-size: var(--typography-font-size-text-base, 1rem);
+  line-height: 1.25;
+}
+
+.eidotter-stepper__list {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eidotter-stepper__item {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+/* The step: marker over label (horizontal) or beside it (vertical). A plain
+   span, or a React Aria button for a pressable completed step. */
+.eidotter-stepper__step {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--eidotter-stepper-gap);
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--eidotter-stepper-pad-block) var(--eidotter-stepper-pad-inline);
+  color: inherit;
+  font: inherit;
+}
+
+.eidotter-stepper__marker {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--eidotter-stepper-marker);
+  height: var(--eidotter-stepper-marker);
+  /* Upcoming: a dotted border in the muted text colour (border-default is too
+     faint on the light grounds to carry the state). */
+  border: var(--border-width-thin, 1px) dotted currentColor;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-semantic-text-muted);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.eidotter-stepper__marker .icon {
+  display: inline-flex;
+}
+
+.eidotter-stepper__marker .icon__svg {
+  width: 20px;
+  height: 20px;
+}
+
+.eidotter-stepper__label,
+.eidotter-stepper__description {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  /* Wrap at spaces only, never inside a word; a word longer than the item is
+     cut with an ellipsis instead of pushing the row wider. */
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-overflow: ellipsis;
+}
+
+.eidotter-stepper__description {
+  padding: 0 var(--eidotter-stepper-pad-inline);
+  color: var(--color-semantic-text-muted);
+}
+
+/* States: fill, border style and glyph, never colour alone. */
+.eidotter-stepper__item--complete .eidotter-stepper__marker {
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-brand);
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-stepper__item--complete .eidotter-stepper__label {
+  color: var(--color-semantic-text-primary);
+}
+
+.eidotter-stepper__item--current .eidotter-stepper__marker {
+  border: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  color: var(--color-semantic-text-accent);
+}
+
+.eidotter-stepper__item--current .eidotter-stepper__label {
+  color: var(--color-semantic-text-accent);
+}
+
+.eidotter-stepper__item--upcoming .eidotter-stepper__label {
+  color: var(--color-semantic-text-muted);
+}
+
+/* Connector: from this marker's edge to the next marker's edge. Solid after a
+   completed step, dotted towards an upcoming one. Drawn as a border so forced
+   colours keep it. Horizontal: items are equal width, so the next marker's
+   centre is one item width further. */
+.eidotter-stepper__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  top: calc(var(--eidotter-stepper-pad-block) + var(--eidotter-stepper-marker) / 2 - var(--eidotter-stepper-line) / 2);
+  left: calc(50% + var(--eidotter-stepper-marker) / 2);
+  right: calc(-50% + var(--eidotter-stepper-marker) / 2);
+  height: 0;
+  color: var(--color-semantic-text-muted);
+  border-top: var(--eidotter-stepper-line) dotted currentColor;
+  pointer-events: none;
+}
+
+.eidotter-stepper__item--complete:not(:last-child)::after {
+  border-top-style: solid;
+  border-top-color: var(--color-semantic-border-brand);
+}
+
+/* Screen-reader-only text: the status and position before each label. */
+.eidotter-stepper__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pressable completed step: the DOS inverted pair on hover and keyboard
+   focus, the house focus ring. The marker, which rests as the fill, inverts
+   the other way so it still reads. */
+.eidotter-stepper__step--button {
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast, 100ms) ease-out,
+    color var(--duration-fast, 100ms) ease-out;
+}
+
+.eidotter-stepper__step--button:is(:hover, [data-hovered], :focus-visible, [data-focus-visible]) {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-stepper__step--button:is(:hover, [data-hovered], :focus-visible, [data-focus-visible]) .eidotter-stepper__label {
+  color: var(--color-semantic-text-on-brand);
+}
+
+.eidotter-stepper__step--button:is(:hover, [data-hovered], :focus-visible, [data-focus-visible]) .eidotter-stepper__marker {
+  background-color: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-brand);
+}
+
+.eidotter-stepper__step--button:is(:active, [data-pressed]) {
+  background-color: var(--color-semantic-background-brand-bright);
+}
+
+.eidotter-stepper__step--button:is(:focus-visible, [data-focus-visible]) {
+  outline: var(--border-width-medium, 2px) solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+/* Compact line (horizontal only): "2/4  Shipping". Shown below 480px. */
+.eidotter-stepper__compact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-4, 16px);
+  min-width: 0;
+  margin: var(--spacing-2, 8px) 0 0;
+  white-space: nowrap;
+}
+
+.eidotter-stepper__compact-position {
+  flex: none;
+  color: var(--color-semantic-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.eidotter-stepper__compact-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-semantic-text-accent);
+}
+
+/* Mobile first: below 480px the horizontal row shows only markers and
+   connectors. Labels and descriptions stay in the accessibility tree
+   (visually hidden, not display: none); the compact line is aria-hidden. */
+.eidotter-stepper--horizontal .eidotter-stepper__label,
+.eidotter-stepper--horizontal .eidotter-stepper__description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eidotter-stepper--horizontal .eidotter-stepper__step {
+  min-width: 44px;
+}
+
+/* Vertical: a list, marker left, label and description right, the connector
+   running down from one marker to the next. */
+.eidotter-stepper--vertical .eidotter-stepper__list {
+  flex-direction: column;
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__item {
+  flex: none;
+  align-items: flex-start;
+  padding-bottom: var(--spacing-4, 16px);
+  text-align: start;
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__item:last-child {
+  padding-bottom: 0;
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__step {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--spacing-3, 12px);
+}
+
+/* First label line centred on the marker. */
+.eidotter-stepper--vertical .eidotter-stepper__label {
+  padding-top: calc((var(--eidotter-stepper-marker) - 1.25em) / 2);
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__description {
+  padding-left: calc(var(--eidotter-stepper-pad-inline) + var(--eidotter-stepper-marker) + var(--spacing-3, 12px));
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__item:not(:last-child)::after {
+  top: calc(var(--eidotter-stepper-pad-block) + var(--eidotter-stepper-marker));
+  bottom: calc(-1 * var(--eidotter-stepper-pad-block));
+  left: calc(var(--eidotter-stepper-pad-inline) + var(--eidotter-stepper-marker) / 2 - var(--eidotter-stepper-line) / 2);
+  right: auto;
+  width: 0;
+  height: auto;
+  border-top: 0;
+  border-left: var(--eidotter-stepper-line) dotted currentColor;
+}
+
+.eidotter-stepper--vertical .eidotter-stepper__item--complete:not(:last-child)::after {
+  border-left-style: solid;
+  border-left-color: var(--color-semantic-border-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-stepper__step--button {
+    transition: none;
+  }
+}
+
+/* High contrast: a heavier current marker and focus ring. */
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-stepper__item--current .eidotter-stepper__marker {
+    border-width: 3px;
+  }
+  .eidotter-stepper__step--button:is(:focus-visible, [data-focus-visible]) {
+    outline-width: 3px;
+  }
+}
+
+/* Forced colours drop the fill: complete is a double border with the check,
+   current a solid border with the number, upcoming a dotted border. */
+@media (forced-colors: active) {
+  .eidotter-stepper__item--complete .eidotter-stepper__marker {
+    border-width: 4px;
+    border-style: double;
+  }
+  .eidotter-stepper__step--button:is(:hover, [data-hovered]) {
+    outline: var(--border-width-thin, 1px) solid;
+  }
+}
+
+/* At 480px and wider every step shows its label (and description) under its
+   marker, and the compact line goes. */
+@container eidotter-stepper (min-width: 480px) {
+  .eidotter-stepper--horizontal .eidotter-stepper__label,
+  .eidotter-stepper--horizontal .eidotter-stepper__description {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    white-space: normal;
+  }
+  .eidotter-stepper--horizontal .eidotter-stepper__description {
+    padding: 0 var(--eidotter-stepper-pad-inline);
+  }
+  .eidotter-stepper__compact {
+    display: none;
+  }
+}
