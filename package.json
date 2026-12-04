@@ -100,6 +100,7 @@
     "lint": "eslint src/ --report-unused-disable-directives --max-warnings 0",
     "lint-tokens": "node scripts/lint-token-refs.mjs",
     "check-contrast": "node scripts/check-contrast.mjs",
+    "check-figma-tokens": "node scripts/check-figma-tokens.mjs",
     "test-a11y": "test-storybook --url http://127.0.0.1:6007 --maxWorkers 2 --no-cache",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
