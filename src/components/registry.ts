@@ -1364,6 +1364,20 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },
+  DateInput: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.50.0',
+    originNote: 'One date in a form field: React Aria DatePicker segments (locale order, keyboard entry) and a calendar popover; ISO YYYY-MM-DD value; Input frame',
+    variants: {
+      'variant:default': { description: 'Standard (valid) state', since: '0.50.0' },
+      'variant:error': { description: 'Invalid state: error border + errorMessage', since: '0.50.0' },
+    },
+    platforms: { react: { path: 'src/components/DateInput', status: 'canonical' } },
+    changelog: [
+      { version: '0.50.0', type: 'added', description: 'Initial DateInput: label, description, errorMessage, variant, value/defaultValue/onChange as ISO strings, minValue, maxValue, isDateUnavailable, firstDayOfWeek, name, labels; choosing a day commits and closes' },
+    ],
+  },
   NumberInput: {
     origin: 'eidotter',
     consumers: [],
