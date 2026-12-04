@@ -232,6 +232,81 @@ describe('NotificationHost', () => {
     expect(screen.getByLabelText('primary notification')).toBeInTheDocument();
   });
 
+  it('shows an error at once, over the limit', () => {
+    render(<NotificationHost max={2} />);
+    act(() => {
+      notify({ title: 'One', persist: true });
+      notify({ title: 'Two', persist: true });
+      notify({ title: 'Three', persist: true });
+      notify({ title: 'Failed', type: 'error' });
+    });
+    expect(screen.queryByText('Three')).not.toBeInTheDocument();
+    expect(screen.getByText('Failed')).toBeInTheDocument();
+    expect(notices()).toHaveLength(3);
+  });
+
+  it('moves focus to the next notice when the focused one leaves', () => {
+    render(<NotificationHost />);
+    let first = '';
+    act(() => {
+      first = notify({ title: 'One', persist: true, closeLabel: 'Close one' });
+      notify({ title: 'Two', persist: true, closeLabel: 'Close two' });
+    });
+    act(() => screen.getByRole('button', { name: 'Close one' }).focus());
+    act(() => dismissNotification(first));
+    expect(screen.getByRole('button', { name: 'Close two' })).toHaveFocus();
+  });
+
+  it('moves focus to the notice before when the last one leaves', () => {
+    render(<NotificationHost />);
+    let second = '';
+    act(() => {
+      notify({ title: 'One', persist: true, closeLabel: 'Close one' });
+      second = notify({ title: 'Two', persist: true, closeLabel: 'Close two' });
+    });
+    act(() => screen.getByRole('button', { name: 'Close two' }).focus());
+    act(() => dismissNotification(second));
+    expect(screen.getByRole('button', { name: 'Close one' })).toHaveFocus();
+  });
+
+  it('returns focus to where it came from when the only notice leaves', () => {
+    render(
+      <>
+        <button type="button">Save</button>
+        <NotificationHost />
+      </>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    act(() => {
+      notify({ title: 'Failed', type: 'error' });
+    });
+    const close = screen.getByRole('button', { name: 'Close notification' });
+    act(() => save.focus());
+    fireEvent.focus(close, { relatedTarget: save });
+    act(() => close.focus());
+    fireEvent.click(close);
+    endExit(notices()[0]);
+    expect(notices()).toHaveLength(0);
+    expect(save).toHaveFocus();
+  });
+
+  it('leaves focus alone when a notice without focus leaves', () => {
+    render(
+      <>
+        <button type="button">Save</button>
+        <NotificationHost />
+      </>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    let id = '';
+    act(() => {
+      id = notify({ title: 'One', persist: true });
+    });
+    act(() => save.focus());
+    act(() => dismissNotification(id));
+    expect(save).toHaveFocus();
+  });
+
   it('takes its own store, separate from notify()', () => {
     const store = createNotificationStore();
     render(<NotificationHost store={store} />);
