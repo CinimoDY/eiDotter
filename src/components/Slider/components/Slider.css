@@ -5,6 +5,8 @@
 .eidotter-slider {
   --eidotter-slider-thumb: 24px;
   --eidotter-slider-bar: 8px;
+  /* How far a grab bracket reaches past the thumb. */
+  --eidotter-slider-bracket: 6px;
   /* Outline of the bar and border of the thumb. */
   --eidotter-slider-line: var(--color-semantic-border-default);
   --eidotter-slider-thumb-border: var(--color-semantic-border-brand);
@@ -35,7 +37,7 @@
 /* The rail keeps half a thumb free at each end, so a thumb at 0% or 100% stays
    inside the component's box. */
 .eidotter-slider__rail {
-  padding-inline: calc(var(--eidotter-slider-thumb) / 2);
+  padding-inline: calc(var(--eidotter-slider-thumb) / 2 + var(--eidotter-slider-bracket));
 }
 
 /* The track is the pointer target (one thumb tall); the visible bar is 8px,
@@ -93,6 +95,85 @@
 
 .eidotter-slider__thumb[data-dragging] {
   cursor: grabbing;
+}
+
+/* Centre dot: the exact value sits under it, so the handle never hides where
+   it points. It swaps colour with the handle (the inverted pair). */
+.eidotter-slider__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  background-color: var(--eidotter-slider-thumb-border);
+  pointer-events: none;
+}
+
+.eidotter-slider__thumb:is([data-hovered], [data-dragging]) .eidotter-slider__dot {
+  background-color: var(--color-semantic-background-primary);
+}
+
+/* Grab brackets: hinted on hover, full while dragging, like a selected DOS
+   menu item. Opacity only, so nothing moves. */
+.eidotter-slider__bracket {
+  position: absolute;
+  top: calc(-1 * var(--border-width-medium, 2px));
+  bottom: calc(-1 * var(--border-width-medium, 2px));
+  width: 4px;
+  box-sizing: border-box;
+  border: var(--border-width-medium, 2px) solid var(--eidotter-slider-thumb-border);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast, 100ms) ease-out;
+}
+
+.eidotter-slider__bracket--start {
+  right: calc(100% + var(--border-width-medium, 2px) + 2px);
+  border-right: 0;
+}
+
+.eidotter-slider__bracket--end {
+  left: calc(100% + var(--border-width-medium, 2px) + 2px);
+  border-left: 0;
+}
+
+.eidotter-slider__thumb[data-hovered] .eidotter-slider__bracket {
+  opacity: 0.6;
+}
+
+.eidotter-slider__thumb[data-dragging] .eidotter-slider__bracket {
+  opacity: 1;
+}
+
+/* Readout: without value labels, the value shows over the handle while it is
+   grabbed or has keyboard focus. Pulled inwards at the ends like the labels. */
+.eidotter-slider__readout {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: var(--eidotter-slider-p, 50%);
+  z-index: 3;
+  transform: translateX(calc(-1 * var(--eidotter-slider-p, 50%)));
+  padding: 0 var(--spacing-1, 4px);
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast, 100ms) ease-out;
+}
+
+.eidotter-slider__thumb:is([data-dragging], [data-focus-visible]) .eidotter-slider__readout {
+  opacity: 1;
+}
+
+/* A value label, or the output, reads as the readout while its handle is
+   grabbed. */
+.eidotter-slider__value--active,
+.eidotter-slider__output.eidotter-slider__value--active {
+  background-color: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
 }
 
 .eidotter-slider__thumb[data-focus-visible] {
@@ -189,7 +270,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eidotter-slider__thumb {
+  .eidotter-slider__thumb,
+  .eidotter-slider__bracket,
+  .eidotter-slider__readout {
     transition: none;
   }
 }
@@ -239,5 +322,25 @@
 
   .eidotter-slider__thumb[data-disabled] {
     border-color: GrayText;
+  }
+
+  .eidotter-slider__dot {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  .eidotter-slider__thumb:is([data-hovered], [data-dragging]) .eidotter-slider__dot {
+    background-color: HighlightText;
+  }
+
+  .eidotter-slider__bracket {
+    border-color: Highlight;
+  }
+
+  .eidotter-slider__readout,
+  .eidotter-slider__value--active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
   }
 }

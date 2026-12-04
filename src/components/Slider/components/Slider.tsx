@@ -47,7 +47,12 @@ export interface SliderProps<T extends SliderValue = SliderValue> {
   step?: number;
   /** Intl.NumberFormat options for every printed value, e.g. `{ style: 'currency', currency: 'EUR' }`. */
   formatOptions?: Intl.NumberFormatOptions;
-  /** The formatted value of each thumb: under it (default), over it, or not drawn. */
+  /**
+   * The formatted value of each thumb: under it (default), over it, or not
+   * drawn. A drawn label inverts while its thumb is dragged. With `'none'` and
+   * no `showOutput`, the value shows over the thumb while it is dragged or has
+   * keyboard focus.
+   */
   valueLabel?: SliderValueLabel;
   /** Show the whole value ("20 € – 80 €") at the end of the label row. Default false. */
   showOutput?: boolean;
@@ -134,7 +139,12 @@ function ValueLabels({ position }: { position: 'below' | 'above' }) {
       className={cn('eidotter-slider__values', `eidotter-slider__values--${position}`, merged && 'eidotter-slider__values--merged')}
     >
       {texts.map((text, i) => (
-        <span key={i} data-thumb-label={i} className="eidotter-slider__value" style={at(percents[i])}>
+        <span
+          key={i}
+          data-thumb-label={i}
+          className={cn('eidotter-slider__value', state.isThumbDragging(i) && 'eidotter-slider__value--active')}
+          style={at(percents[i])}
+        >
           {text}
         </span>
       ))}
@@ -217,7 +227,12 @@ export function Slider<T extends SliderValue = SliderValue>({
             <div className="eidotter-slider__header">
               {label && <AriaLabel className={labelClass}>{label}</AriaLabel>}
               {showOutput && (
-                <AriaSliderOutput className="eidotter-slider__output text-dos-text-brand font-dos text-dos-text-base">
+                <AriaSliderOutput
+                  className={cn(
+                    'eidotter-slider__output text-dos-text-brand font-dos text-dos-text-base',
+                    state.values.some((_, i) => state.isThumbDragging(i)) && 'eidotter-slider__value--active',
+                  )}
+                >
                   {state.values.map((_, i) => state.getThumbValueLabel(i)).join(RANGE_SEPARATOR)}
                 </AriaSliderOutput>
               )}
@@ -242,8 +257,24 @@ export function Slider<T extends SliderValue = SliderValue>({
                     aria-label={isRange ? thumbLabels[i] : undefined}
                     isInvalid={isInvalid || undefined}
                     className="eidotter-slider__thumb"
-                    style={isRange ? { zIndex: onTop ? 2 : 1 } : undefined}
-                  />
+                    style={
+                      {
+                        '--eidotter-slider-p': `${state.getThumbPercent(i) * 100}%`,
+                        ...(isRange ? { zIndex: onTop ? 2 : 1 } : null),
+                      } as React.CSSProperties
+                    }
+                  >
+                    {/* The centre dot marks the exact value under the handle;
+                        the brackets show on hover and while grabbed. */}
+                    <span className="eidotter-slider__bracket eidotter-slider__bracket--start" aria-hidden="true" />
+                    <span className="eidotter-slider__dot" aria-hidden="true" />
+                    <span className="eidotter-slider__bracket eidotter-slider__bracket--end" aria-hidden="true" />
+                    {valueLabel === 'none' && !showOutput && (
+                      <span className="eidotter-slider__readout" aria-hidden="true">
+                        {state.getThumbValueLabel(i)}
+                      </span>
+                    )}
+                  </AriaSliderThumb>
                 );
               })}
             </AriaSliderTrack>

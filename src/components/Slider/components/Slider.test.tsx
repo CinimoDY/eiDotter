@@ -359,6 +359,47 @@ describe('Slider', () => {
     });
   });
 
+  describe('thumb marks and readout', () => {
+    it('draws a centre dot and two brackets in every thumb, hidden from assistive technology', () => {
+      const { container } = render(<Slider label="Price" defaultValue={[20, 80]} />);
+      expect(container.querySelectorAll('.eidotter-slider__dot')).toHaveLength(2);
+      expect(container.querySelectorAll('.eidotter-slider__bracket')).toHaveLength(4);
+      container
+        .querySelectorAll('.eidotter-slider__dot, .eidotter-slider__bracket')
+        .forEach((mark) => expect(mark).toHaveAttribute('aria-hidden', 'true'));
+    });
+
+    it('shows the value over the thumb only without value labels and without the output', () => {
+      const { container, rerender } = render(<Slider label="Volume" defaultValue={40} valueLabel="none" />);
+      const readout = container.querySelector('.eidotter-slider__readout');
+      expect(readout).toHaveTextContent('40');
+      expect(readout).toHaveAttribute('aria-hidden', 'true');
+      rerender(<Slider label="Volume" defaultValue={40} valueLabel="none" showOutput />);
+      expect(container.querySelector('.eidotter-slider__readout')).toBeNull();
+      rerender(<Slider label="Volume" defaultValue={40} />);
+      expect(container.querySelector('.eidotter-slider__readout')).toBeNull();
+    });
+
+    it('keeps the readout in step with the value', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<Slider label="Volume" defaultValue={40} valueLabel="none" />);
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(container.querySelector('.eidotter-slider__readout')).toHaveTextContent('41');
+    });
+
+    it('gives every thumb its position for the readout', () => {
+      const { container } = render(<Slider label="Volume" defaultValue={25} />);
+      const thumb = container.querySelector<HTMLElement>('.eidotter-slider__thumb');
+      expect(thumb?.style.getPropertyValue('--eidotter-slider-p')).toBe('25%');
+    });
+
+    it('marks no label as active while nothing is dragged', () => {
+      const { container } = render(<Slider label="Price" defaultValue={[20, 80]} showOutput />);
+      expect(container.querySelector('.eidotter-slider__value--active')).toBeNull();
+    });
+  });
+
   describe('thumb stacking', () => {
     it('puts the thumb nearer the middle on top', () => {
       const { container, rerender } = render(<Slider label="Price" value={[100, 100]} />);
