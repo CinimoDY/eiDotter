@@ -45,7 +45,9 @@ const MODE_THEMES = {
 };
 
 /** Code themes that are aliases or variants of another and need no mode. */
-const THEMES_WITHOUT_OWN_MODE = new Set(['amber-mono']);
+// The CGA themes stay code-only by decision (2026-12-04): Figma carries only
+// the themes the sites use.
+const THEMES_WITHOUT_OWN_MODE = new Set(['amber-mono', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5']);
 
 /**
  * Token groups a semantic file is expected to hold. A code token in one of
@@ -176,6 +178,12 @@ function normalizeNumber(value) {
   }
 }
 
+/**
+ * Figma names a font as the installed file does, CSS as the `@font-face`
+ * does: "JetBrainsMono Nerd Font" is 'JetBrains Mono Nerd Font', and the
+ * "Win" build of Perfect DOS VGA 437 is the same face.
+ */
+const fontKey = (family) => family.toLowerCase().replace(/\s+win$/, '').replace(/\s+/g, '');
 const firstFamily = (value) => String(value).split(',')[0].trim().replace(/^['"]|['"]$/g, '');
 
 function compareValue(variable, figmaValue, codeValue) {
@@ -196,7 +204,7 @@ function compareValue(variable, figmaValue, codeValue) {
   }
   const a = firstFamily(figmaValue);
   const b = firstFamily(codeValue);
-  return { same: a === b, figma: a, code: b };
+  return { same: fontKey(a) === fontKey(b), figma: a, code: b };
 }
 
 // ---------- compare ----------
