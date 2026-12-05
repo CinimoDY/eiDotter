@@ -2,6 +2,25 @@
 
 Working-mode log (deviations from plan, late-discovered unknowns, conservative choices made on Dom's behalf). Feeds the next planning round.
 
+## 2026-12-05 - Fluid body size under dos-86 and dos-86-light
+
+Brief: inline from the orchestrator. Branch `dominickennedy/fluid-body-type` (from origin/main at b4e26cd2). PR stays open until the before/after preview has been seen.
+
+**The pixel-face question.** The token pipeline allows theme scoping cleanly: a theme build emits every token of its own file, and the dos-86-light variant emits only its own tokens (filtered by file). So the clamp lives in `theme.dos-86.tokens.json` and `variant.dos-86-light.tokens.json` only; `web.tokens.json` keeps `1rem` / `1.25rem`. The bare `:root`, Pure Amber (`theme.pure-amber.css` byte-identical), amber-paper, light and the cga-* themes are unchanged. `default-theme-baseline.json` needed no update (it pins only colour, shadow and focus-ring keys); the dos-86 tests were extended instead, plus a new "fluid body size" block.
+
+**Deviations from the brief.**
+- **Tailwind preset.** `text-dos-text-base` (and `text-xs`/`text-sm`, `leading-dos-text-base`) emitted literals, so a theme-scoped variable would never have reached the utilities. They now read `var(--typography-font-size-text-base, 1rem)` / `var(--typography-line-height-text-base, 1.25rem)`, like the var-backed font families of DMNC-1643.
+- **Three component CSS fixes.** A scan of one story per component at 1440px found body-face text that inherits the page size and so stayed 16px: desktop Nav links (beside an 18px HeaderButton in the same header), the DosWindow body (Card, DosFigure, Bench) and the expanded TimelineContainer card body. They now set `font-size: var(--typography-font-size-text-base, 1rem)`; line-height stays inherited. Not changed by design: inline components (InlineLink, Amount, TextScramble, InlineExpand) and PageShell/PageSection (inherit the page font since 0.44). Not changed, listed for follow-up: Rhizomorph tag text, Skeleton text lines, the Header skip link.
+- **Commit attribution.** The brief asked for `Co-Authored-By: Claude Fable 5.2`; the commits carry `Claude Opus 5.5`, the model that wrote them, per the session's attribution instruction (same call as the Stepper entry below).
+
+**Judgement calls.**
+- **Line height as a clamp, not a unitless ratio:** `clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)`, the size clamp times 1.25. Every other line-height token is a length; nothing reads this one in calc(), but a length keeps the family consistent.
+- **Token description wording:** a description that contained a `--name: value` snippet broke the regex parser in `tokens.test.ts` (it reads declarations inside comments); reworded instead of changing the parser.
+- **Form story:** no story combines Input, Select and Button; the preview uses Input all-states, Select sizes and Button all-sizes.
+- **check-figma-tokens** reads `clamp(min, …, max)` as min; its output against the real snapshots is identical to main (72 pre-existing differences; exit 1 on main too).
+
+**Observed.** At 1280px under dos-86, before vs after, no new overflow in 24 control stories. Controls with min-height grow 2 to 2.5px (Button xs 28 to 30, Input 40 to 42.5, Select md 32 to 34.5); Badge, Tag and HeaderButton (fixed 36px) keep their height with 18px text inside. Terminal and CommandPrompt sizes identical. At 18px body, LegalPage's 20px h2 is only 2px above body text.
+
 ## 2026-12-04 - DMNC-1725: Stepper (progress steps for a multi-step flow)
 
 Brief: inline from the orchestrator. Branch `dominickennedy/dmnc-1725-stepper` (from origin/main at a6cd9004). PR stays open for Dom's design review.

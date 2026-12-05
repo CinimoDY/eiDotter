@@ -207,12 +207,20 @@ describe('dos-86: Pure Amber with honest functional colours', () => {
   it('declares the same custom properties as Pure Amber, plus only the focus-ring colour', () => {
     const own = (f: string) => Object.keys(parse(read(f))).sort();
     const extra = own('theme.dos-86.css').filter((k) => !own('theme.pure-amber.css').includes(k));
-    // PR F adds the component text family (pointed at the body face).
-    expect(extra).toEqual(['color-semantic-text-warning', 'focus-ring-color', 'typography-font-family-primary']);
+    // PR F adds the component text family (pointed at the body face); the fluid
+    // body size adds the body size and its line height.
+    expect(extra).toEqual([
+      'color-semantic-text-warning',
+      'focus-ring-color',
+      'typography-font-family-primary',
+      'typography-font-size-text-base',
+      'typography-line-height-text-base',
+    ]);
   });
 
-  // PR F: the component text family (body face under dos-86); see the typography tests below.
-  const TYPOGRAPHY = ['typography-font-family-primary'];
+  // PR F: the component text family (body face under dos-86), and the fluid body
+  // size with its line height; see the typography tests below.
+  const TYPOGRAPHY = ['typography-font-family-primary', 'typography-font-size-text-base', 'typography-line-height-text-base'];
 
   it('differs from Pure Amber only in functional roles, hue primitives, the screen colour and the text family', () => {
     const changed = Object.keys(pure).filter((k) => pure[k] !== dos86[k]).sort();
@@ -508,5 +516,51 @@ describe('warnings read as yellow under dos-86, not brand amber (DMNC-1643 PR E)
     for (const bg of ['background-primary', 'background-secondary', 'alert-warning']) {
       expect([bg, ratio(yellow, dos86[`color-semantic-${bg}`]) >= 4.5]).toEqual([bg, true]);
     }
+  });
+});
+
+/*
+ * Fluid body size: only where component text is the body face (dos-86 and
+ * dos-86-light) does the body size scale, 16px to 18px with the viewport. The
+ * pixel display face softens at in-between sizes, so every other theme and the
+ * bare :root keep the fixed 1rem, and headings and display sizes keep their steps.
+ */
+describe('fluid body size: dos-86 and dos-86-light only', () => {
+  const FLUID_SIZE = 'clamp(1rem, 0.9rem + 0.35vw, 1.125rem)';
+  const FLUID_LINE = 'clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)';
+  const SIZE = 'typography-font-size-text-base';
+  const LINE = 'typography-line-height-text-base';
+  const pickSizes = (m: Record<string, string>) =>
+    Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith('typography-font-size-') || k.startsWith('typography-line-height-')));
+  const root = pickSizes(resolveAll(parse(read('tokens.css'))));
+
+  it('the bare :root keeps the fixed 16px body size and 20px line', () => {
+    expect(root[SIZE]).toBe('1rem');
+    expect(root[LINE]).toBe('1.25rem');
+  });
+
+  it.each([
+    ['dos-86', 'theme.dos-86.css', undefined],
+    ['dos-86-light', 'theme.amber-paper.css', 'dos-86-light'],
+  ])('%s: the body size and line are fluid, every other size keeps its step', (_name, file, variant) => {
+    const now = pickSizes(resolvedTheme(file, variant));
+    expect(now[SIZE]).toBe(FLUID_SIZE);
+    expect(now[LINE]).toBe(FLUID_LINE);
+    expect({ ...now, [SIZE]: root[SIZE], [LINE]: root[LINE] }).toEqual(root);
+  });
+
+  it.each(ALL_THEMES.filter((t) => t !== 'dos-86'))('%s: every size and line height as in the bare :root', (theme) => {
+    expect(pickSizes(resolvedTheme(`theme.${theme}.css`))).toEqual(root);
+  });
+
+  it('the clamp never goes below the 16px floor and tops out at 18px, line height at 1.25 times the size', () => {
+    const parts = (v: string) => /^clamp\(([\d.]+)rem, ([\d.]+)rem \+ ([\d.]+)vw, ([\d.]+)rem\)$/.exec(v)!.slice(1).map(Number);
+    const [min, base, slope, max] = parts(FLUID_SIZE);
+    expect([min * 16, max * 16]).toEqual([16, 18]);
+    expect(parts(FLUID_LINE)).toEqual([min, base, slope, max].map((n) => n * 1.25));
+    const at = (vw: number) => Math.min(max * 16, Math.max(min * 16, base * 16 + (slope * vw) / 100));
+    expect(at(390)).toBe(16);
+    expect(at(768)).toBeCloseTo(17.09, 2);
+    expect(at(1440)).toBe(18);
   });
 });

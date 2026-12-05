@@ -94,6 +94,9 @@
   flex: 1;
   min-width: 0;
   padding: var(--spacing-3, 12px);
+  /* Card and window text on the one body size (fluid under dos-86), instead of
+     whatever the page sets. */
+  font-size: var(--typography-font-size-text-base, 1rem);
 }
 
 .eidotter-window__footer {

@@ -155,8 +155,14 @@ function normalizeColor(value) {
   return null;
 }
 
-/** A code value as the number Figma stores: px, ms, or a bare number. */
+/**
+ * A code value as the number Figma stores: px, ms, or a bare number. A fluid
+ * `clamp(min, preferred, max)` reads as its minimum (the fluid body size under
+ * dos-86 is `clamp(1rem, …, 1.125rem)`; Figma keeps the 16px floor).
+ */
 function normalizeNumber(value) {
+  const clamp = String(value).trim().match(/^clamp\(\s*([^,]+),[^,]+,[^,]+\)$/);
+  if (clamp) return normalizeNumber(clamp[1]);
   const match = String(value).trim().match(/^(-?[\d.]+)(px|rem|ms|s|%)?$/);
   if (!match) return null;
   const n = parseFloat(match[1]);

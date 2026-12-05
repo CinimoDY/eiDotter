@@ -510,8 +510,17 @@ StyleDictionary.registerFormat({
     // Tuple form: Tailwind only reads a font size's line-height from the
     // fontSize entry itself (a lineHeight.xs key feeds `leading-xs`, not
     // `text-xs`), so the floor and its aliases carry their line-height here.
+    //
+    // Fluid body size: the body size and its line height read their CSS
+    // variables, with the token value as the fallback, so a theme can make them
+    // fluid (dos-86 and dos-86-light clamp 16px to 18px) while every other theme
+    // keeps 1rem. Without tokens.css the fallback is exactly the old literal.
     const BODY_FLOOR = 'dos-text-base';
+    if (lineHeight[BODY_FLOOR]) {
+      lineHeight[BODY_FLOOR] = `var(--typography-line-height-text-base, ${lineHeight[BODY_FLOOR]})`;
+    }
     if (fontSize[BODY_FLOOR]) {
+      fontSize[BODY_FLOOR] = `var(--typography-font-size-text-base, ${fontSize[BODY_FLOOR]})`;
       const floor = [fontSize[BODY_FLOOR], { lineHeight: lineHeight[BODY_FLOOR] }];
       fontSize[BODY_FLOOR] = floor;
       fontSize.xs = floor;
