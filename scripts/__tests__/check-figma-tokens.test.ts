@@ -110,6 +110,14 @@ describe('check-figma-tokens', () => {
     expect(report.results[0].modes.Default.differs).toEqual([{ name: 'spacing/1', figma: '6', code: '4' }]);
   });
 
+  it('reads the Figma spelling of a font name as the CSS one', () => {
+    const variables = MATCHING.map((v) =>
+      v.name === 'typography/fontFamily/primary' ? variable(v.name, 'STRING', 'Perfect DOS VGA 437 Win') : v,
+    );
+    const { report } = run(variables);
+    expect(report.results[0].modes.Default.differs).toEqual([]);
+  });
+
   it('compares a mode with the theme of its name', () => {
     const variables = MATCHING.map((v) =>
       v.name === 'color/semantic/text/brand' ? variable(v.name, 'COLOR', '#ffb000', '#ffb000', 'color/cga/amber') : v,
