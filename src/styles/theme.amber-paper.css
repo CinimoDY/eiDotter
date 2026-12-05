@@ -107,4 +107,6 @@
 
 [data-theme="dos-86-light"], .theme-dos-86-light {
   --typography-font-family-primary: var(--typography-font-family-body); /** Same declaration as theme.dos-86.tokens.json: the component text family points at the body face (JetBrains Mono Nerd Font), so toggling LIGHT on a dos-86 site does not change text width. Headings, display numbers and the brand keep the display face. */
+  --typography-font-size-text-base: clamp(1rem, 0.9rem + 0.35vw, 1.125rem); /** Fluid body size (dos-86 and dos-86-light only): 16px up to about 460px viewport width, 18px from about 1030px, linear in between. Only where component text is the body face (JetBrains Mono), which scales cleanly; the pixel display face softens at in-between sizes, so every other theme and the bare :root keep 1rem. The 16px floor stays (phone inputs never zoom). Headings and display sizes keep their fixed steps. To opt out, set the body size variable back to 1rem (migrations/0.51.0.md). */
+  --typography-line-height-text-base: clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem); /** Line height of the fluid body size, the same clamp times 1.25 (20px at 16px, 22.5px at 18px), so line spacing stays proportional. A length, not a unitless ratio, like every other line-height token. */
 }

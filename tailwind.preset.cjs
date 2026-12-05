@@ -141,9 +141,9 @@ const preset = {
       },
       "fontSize": {
         "dos-text-base": [
-          "1rem",
+          "var(--typography-font-size-text-base, 1rem)",
           {
-            "lineHeight": "1.25rem"
+            "lineHeight": "var(--typography-line-height-text-base, 1.25rem)"
           }
         ],
         "dos-text-xs": "1.125rem",
@@ -158,20 +158,20 @@ const preset = {
         "dos-display-xl": "4.125rem",
         "dos-display-2xl": "4.875rem",
         "xs": [
-          "1rem",
+          "var(--typography-font-size-text-base, 1rem)",
           {
-            "lineHeight": "1.25rem"
+            "lineHeight": "var(--typography-line-height-text-base, 1.25rem)"
           }
         ],
         "sm": [
-          "1rem",
+          "var(--typography-font-size-text-base, 1rem)",
           {
-            "lineHeight": "1.25rem"
+            "lineHeight": "var(--typography-line-height-text-base, 1.25rem)"
           }
         ]
       },
       "lineHeight": {
-        "dos-text-base": "1.25rem",
+        "dos-text-base": "var(--typography-line-height-text-base, 1.25rem)",
         "dos-text-xs": "1.125rem",
         "dos-text-sm": "1.25rem",
         "dos-text-md": "1.5rem",

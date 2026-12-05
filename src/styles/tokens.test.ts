@@ -665,18 +665,34 @@ describe('dos-86-light variant (DMNC-1643)', () => {
     return out;
   };
 
-  it('differs from amber-paper in --typography-font-family-primary only', () => {
+  // The body face scales cleanly, so the fluid body size and its line height come with it.
+  const VARIANT_DECLS = [
+    '--typography-font-family-primary',
+    '--typography-font-size-text-base',
+    '--typography-line-height-text-base',
+  ];
+
+  it('differs from amber-paper in the component text family and the fluid body size only', () => {
     const paper = declsFor('amber-paper');
     const dos86Paper = declsFor('dos-86-light');
     expect(paper.size).toBeGreaterThan(50);
     expect(paper.has('--typography-font-family-primary')).toBe(false);
     const diff = [...new Set([...paper.keys(), ...dos86Paper.keys()])].filter((k) => paper.get(k) !== dos86Paper.get(k));
-    expect(diff).toEqual(['--typography-font-family-primary']);
+    expect(diff).toEqual(VARIANT_DECLS);
     expect(dos86Paper.get('--typography-font-family-primary')).toBe('var(--typography-font-family-body)');
   });
 
   it('uses the same declaration as dos-86', () => {
     const dos86 = readFileSync(resolve(__dirname, 'theme.dos-86.css'), 'utf-8');
     expect(dos86).toContain('--typography-font-family-primary: var(--typography-font-family-body);');
+  });
+
+  it('uses the same fluid body size and line height as dos-86', () => {
+    const dos86 = readFileSync(resolve(__dirname, 'theme.dos-86.css'), 'utf-8');
+    const dos86Paper = declsFor('dos-86-light');
+    for (const k of VARIANT_DECLS.slice(1)) {
+      expect(dos86).toContain(`${k}: ${dos86Paper.get(k)};`);
+    }
+    expect(dos86Paper.get('--typography-font-size-text-base')).toMatch(/^clamp\(1rem, /);
   });
 });

@@ -156,10 +156,19 @@ describe('tailwind.preset.cjs — representative token spot-checks', () => {
 
   // Tuple form so `text-dos-text-base` / `text-xs` / `text-sm` set line-height
   // too; Tailwind ignores lineHeight.xs/sm keys for text-* utilities.
-  const FLOOR = ['1rem', { lineHeight: '1.25rem' }];
+  // The size and line height read their CSS variables (fluid under dos-86 and
+  // dos-86-light), with the 16px floor and its 20px line as the fallback.
+  const FLOOR = [
+    'var(--typography-font-size-text-base, 1rem)',
+    { lineHeight: 'var(--typography-line-height-text-base, 1.25rem)' },
+  ];
 
   it('fontSize.dos-text-base is the 16px body floor with its line-height (DMNC-1579)', () => {
     expect(preset.theme.extend.fontSize['dos-text-base']).toEqual(FLOOR);
+  });
+
+  it('leading-dos-text-base reads the same line-height variable as the body size', () => {
+    expect(preset.theme.extend.lineHeight['dos-text-base']).toBe('var(--typography-line-height-text-base, 1.25rem)');
   });
 
   it('text-xs and text-sm are aliased to the 16px body floor tuple (DMNC-1579)', () => {

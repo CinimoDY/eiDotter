@@ -79,6 +79,9 @@ button.eidotter-nav__action {
    hover or the current page moves. */
 .eidotter-nav--desktop .eidotter-nav__link {
   display: inline-block;
+  /* The one body size, as in the mobile panel: without it the desktop links
+     inherit the page size and stay 16px under the fluid dos-86 body size. */
+  font-size: var(--typography-font-size-text-base, 1rem);
   padding: 2px var(--spacing-2, 8px);
   margin: -2px calc(-1 * var(--spacing-2, 8px));
 }

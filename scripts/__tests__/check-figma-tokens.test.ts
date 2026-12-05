@@ -54,14 +54,14 @@ const MATCHING = [
   variable('typography/fontFamily/primary', 'STRING', 'Perfect DOS VGA 437'),
 ];
 
-function run(variables: unknown[], extraThemes: Record<string, string> = {}): Run {
+function run(variables: unknown[], extraThemes: Record<string, string> = {}, paperCss = PAPER_CSS): Run {
   const dir = mkdtempSync(join(tmpdir(), 'figma-tokens-'));
   const styles = join(dir, 'styles');
   const snapshots = join(dir, 'snapshots');
   mkdirSync(styles);
   mkdirSync(snapshots);
   writeFileSync(join(styles, 'tokens.css'), ROOT_CSS);
-  writeFileSync(join(styles, 'theme.amber-paper.css'), PAPER_CSS);
+  writeFileSync(join(styles, 'theme.amber-paper.css'), paperCss);
   for (const [name, css] of Object.entries(extraThemes)) writeFileSync(join(styles, `theme.${name}.css`), css);
   writeFileSync(
     join(snapshots, 'web-ds.json'),
@@ -87,6 +87,20 @@ describe('check-figma-tokens', () => {
     const { report } = run(MATCHING);
     expect(report.results[0].modes.Default.differs).toEqual([]);
     expect(report.results[0].modes['amber-paper'].differs).toEqual([]);
+  });
+
+  it('reads a fluid clamp() as its minimum (the 16px floor Figma keeps)', () => {
+    const fluid = PAPER_CSS.replace(
+      '}',
+      '  --typography-font-size-text-base: clamp(1rem, 0.9rem + 0.35vw, 1.125rem);\n}',
+    );
+    const { status, report } = run(MATCHING, {}, fluid);
+    expect(report.results[0].modes['amber-paper'].differs).toEqual([]);
+    expect(status).toBe(0);
+    const off = PAPER_CSS.replace('}', '  --typography-font-size-text-base: clamp(1.125rem, 1rem + 1vw, 1.25rem);\n}');
+    expect(run(MATCHING, {}, off).report.results[0].modes['amber-paper'].differs).toEqual([
+      { name: 'typography/fontSize/text-base', figma: '16', code: '18' },
+    ]);
   });
 
   it('reports a value that differs, per mode, and exits 1', () => {

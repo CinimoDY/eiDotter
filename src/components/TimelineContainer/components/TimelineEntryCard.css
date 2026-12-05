@@ -104,6 +104,8 @@
   min-height: 0;
   opacity: 0;
   transition: opacity var(--duration-normal, 200ms) ease-in-out;
+  /* The one body size (fluid under dos-86), like the card's title and labels. */
+  font-size: var(--typography-font-size-text-base, 1rem);
 }
 
 .eidotter-timeline-card--expanded .eidotter-timeline-card__body-inner {
