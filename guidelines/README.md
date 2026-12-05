@@ -92,6 +92,8 @@ function App() {
 
 Every eidotter component renders its non-heading text at one size: 16px (`text-dos-text-base`, `--typography-font-size-text-base`). That covers labels, body copy, button, badge and tag text, select options, nav and MENU text, captions, hints, errors, legends, timeline labels and card text. Size props (`size="sm"`, `"lg"`, …) change height, padding and gap only; the text stays 16px at every size.
 
+Under `dos-86` and `dos-86-light`, where component text is the body face (JetBrains Mono), that one size is fluid: `clamp(1rem, 0.9rem + 0.35vw, 1.125rem)`, 16px up to about 460px viewport width and 18px from about 1030px, with the line height at the same ratio (20px to 22.5px). It is still one size: every component reads the same variable. The pixel display face softens between its steps, so every other theme and the bare `:root` keep the fixed 16px, and headings and display sizes keep their fixed steps under every theme. 16px is the floor everywhere (phone inputs never zoom). Size controls with `min-height`, not a px `height`, so they grow with the text.
+
 The only larger text is real headings (h1 to h6, such as `SectionHeading`, `PageSection` titles, `LegalPage` h1/h2) and display numbers (the values of `Stat`, `Gauge`, `VitalsStrip`). Terminal and CommandPrompt keep their bitmap sizing.
 
 Under the DOS themes, keep it that way. eidotter cannot stop you overriding font sizes, but the one size is the standard the components ship with, and it is strongly recommended to leave it intact: no smaller captions, no larger buttons. Express hierarchy with colour, uppercase and spacing instead.
