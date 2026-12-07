@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Visible: under the `dos-86` theme (the default of the display helpers) and its light theme `dos-86-light`, body text grows with the viewport, from 16px on phones to 18px on wide screens. Every other theme, and a page that sets no `data-theme`, keeps 16px. Upgrade guide: [migrations/0.51.0.md](./migrations/0.51.0.md).
+## [0.51.0] - 2026-12-08
+
+Visible minor: under the `dos-86` theme (the default of the display helpers) and its light theme `dos-86-light`, body text grows with the viewport, from 16px on phones to 18px on wide screens. Every other theme, and a page that sets no `data-theme`, keeps 16px. Upgrade guide: [migrations/0.51.0.md](./migrations/0.51.0.md).
 
 ### Changed
 - **Fluid body size under dos-86 and dos-86-light (visible).** `--typography-font-size-text-base` is `clamp(1rem, 0.9rem + 0.35vw, 1.125rem)` in those two themes: 16px up to about 460px viewport width, 18px from about 1030px, linear in between. Its line height `--typography-line-height-text-base` follows at the same ratio (`clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)`, 20px to 22.5px). The 16px floor stays, so phone inputs never zoom. Only these two themes change because their component text is the body face (JetBrains Mono), which renders cleanly at in-between sizes; under every other theme body text is the pixel display face, which softens between its steps, so `pure-amber`, `amber-paper`, `light`, the `cga-*` themes and the bare `:root` keep `1rem`. Headings and display sizes (`text-dos-text-xs` to `-xl`, `text-dos-display-*`) keep their fixed steps; Terminal and CommandPrompt keep their bitmap sizing. Controls keep their minimum heights and grow with the text (2 to 2.5px taller at 18px; Button `md` 36 to 38px, Input 40 to 42.5px); nothing clips.
