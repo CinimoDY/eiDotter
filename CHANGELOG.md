@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Tooling only; nothing changes for consumers.
+
+### Changed
+- **Storybook 11 (DMNC-1736).** `storybook` and the `@storybook/*` addons are on 11.0, `@storybook/addon-designs` on 13.0. The Storybook config needed no change.
+- **The accessibility gate no longer uses `@storybook/test-runner` (DMNC-1736).** Storybook 11 does not support the test runner. `npm run test-a11y` now runs `scripts/test-a11y.mjs`, a Playwright script that reads the built Storybook's `index.json` and checks each story on its own page: the `noOverflowAt` / `noHeaderEndClip` layout guard, the `stable` guard, and the axe scan with the same tags, allowlist (`.storybook/a11y-known-failures.json`), environment variables and report lines as before. `.storybook/test-runner.ts` is gone. On the same build it visits the same 723 stories and reports the same violations as the old runner.
+
 ## [0.52.0] - 2026-12-08
 
 Visible minor: body text grows with the viewport under every theme, from 16px on phones to 18px on wide screens. 0.51.0 did this under `dos-86` and `dos-86-light` only. Upgrade guide: [migrations/0.52.0.md](./migrations/0.52.0.md).

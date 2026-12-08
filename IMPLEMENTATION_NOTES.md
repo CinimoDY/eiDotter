@@ -2,6 +2,24 @@
 
 Working-mode log (deviations from plan, late-discovered unknowns, conservative choices made on Dom's behalf). Feeds the next planning round.
 
+## 2026-12-08 - DMNC-1736: Storybook 11, the axe gate off the test runner
+
+Brief: inline from the orchestrator. Branch `dominickennedy/dmnc-1736-a11y-gate` (from origin/main at 6a1d470f). Supersedes Dependabot PR #631.
+
+**Approach: (b), a standalone Playwright script** (`scripts/test-a11y.mjs`), not the Vitest addon. The Storybook 11 migration guide names `@storybook/addon-vitest`, but that runs stories in Vitest browser mode against the Vite dev build: a second test framework next to Jest, a second config, and the viewport and theme guards would have to be rewritten against Vitest's browser API. The script uses only Playwright and `axe-playwright` (both already in the tree), reads the built Storybook the CI step already serves, and keeps the four checks as ported code.
+
+**Baseline first.** Before the bump, the old runner ran on a Storybook 10 build of the same commit: 88 suites, 723 tests passed, 711 report lines (12 stories have `a11y.disable`). The new script on the Storybook 11 build: 723 of 723 visited, 711 scanned, 12 `a11y.disable`, 0 failed. The two JSONL reports agree on every story id, every violation rule id and every node count (8 failing stories, all allowlisted).
+
+**Observed and decided.**
+- **One page load per story, not in-page switching.** The old runner switched stories inside one page per stories file. Ported as is, `Components/Header › Frame: controls row` failed every time: the previous story (`controls row – 375px frame`) embeds another story in an iframe, that nested preview's channel events reach the parent's channel (the render wait resolved on the child's `storyFinished`), and the next in-page switch reloaded the page ("Execution context was destroyed"). Each story now loads at `iframe.html?id=<id>&viewMode=story`, and the render wait matches `storyFinished` by story id. Side effect: the `stable` guard's theme changes can no longer leak into the next story. Run time about 3 minutes locally with 2 workers (the old runner: 2.6).
+- **Render events are recorded by an init script** that wraps `__STORYBOOK_ADDONS_CHANNEL__` when the preview assigns it. If Storybook ever stops assigning it that way, every story fails on the render timeout, so the gate cannot pass silently.
+- **`storyFinished` status is not checked**, as in the old runner (it only failed on the a11y addon's report when a story set `a11y.test: 'error'`, which no story does).
+- **Default viewport 1280x720**, Playwright's default, which the old runner (jest-playwright without context options) used.
+- **No Jest test for the script.** The brief asked that the Jest suite stay untouched (3340 tests). The script exports `parseArgs`, `selectStories` and `freshViolations` so a test can be added later.
+- **Lockfile:** `npm install` dropped the `libc` field from 14 unchanged native binaries (rolldown, tailwind oxide, lightningcss); those entries were restored from main verbatim. Other changes: the Storybook packages, `oxc-parser` 0.127 to 0.155 (a dependency of `storybook` 11), 214 packages removed with `@storybook/test-runner`. `playwright` is now a direct devDependency (it was transitive), since the script imports it.
+- **Jest hold left in place.** `.github/dependabot.yml` holds jest below 30.5 only because of the test runner. The comment and the solution doc now say the reason is gone; lifting the hold is left for its own change, because it would move the Jest version this brief asked to keep.
+- **Commit attribution.** The brief asked for `Co-Authored-By: Claude Fable 5.2`; the commits carry `Claude Opus 5.5`, the model that wrote them, per the session's attribution instruction (same call as earlier entries).
+
 ## 2026-12-05 - Fluid body size under dos-86 and dos-86-light
 
 Brief: inline from the orchestrator. Branch `dominickennedy/fluid-body-type` (from origin/main at b4e26cd2). PR stays open until the before/after preview has been seen.

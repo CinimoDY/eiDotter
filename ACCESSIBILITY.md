@@ -66,7 +66,7 @@ In `cga-amber`, `text-primary` (`#adaaa5`) on `background-secondary` was **3.07:
 
 ## Testing your integration
 
-- **Run axe-core in Storybook:** `npx test-storybook --url <your-storybook-url>` with our [`.storybook/test-runner.ts`](./.storybook/test-runner.ts) configured. We use `@storybook/test-runner` + `axe-playwright` against `wcag2a`, `wcag2aa`, `wcag21aa` tags.
+- **Run axe-core in Storybook:** serve a built Storybook and run [`scripts/test-a11y.mjs`](./scripts/test-a11y.mjs) (`npm run test-a11y`, or `node scripts/test-a11y.mjs --url <your-storybook-url>`). It opens every story with Playwright and runs `axe-playwright` against the `wcag2a`, `wcag2aa`, `wcag21aa` tags. It does not use `@storybook/test-runner`, which Storybook 11 no longer supports (DMNC-1736).
 - **Run the contrast check on your tokens:** if you've extended or overridden eiDotter tokens, run `node scripts/check-contrast.mjs` to inspect your derived theme. Adapt the FG/BG token lists in that script if you've added new semantic tokens.
 - **Honor user preferences:** every animated component respects `prefers-reduced-motion` (with a global fallback in [`src/styles/accessibility.css`](./src/styles/accessibility.css)) and most respect `prefers-contrast: more`. Don't override either.
 - **Keyboard-only walkthrough:** every interactive component supports keyboard activation via React Aria primitives, native semantic elements, or documented Enter+Space patterns (see [`solutions/best-practices/keyboard-audit-2026-05-05.md`](./solutions/best-practices/keyboard-audit-2026-05-05.md)).
@@ -89,15 +89,17 @@ node scripts/check-contrast.mjs --json                 # machine-readable
 npm run build-storybook
 ( cd docs && python3 -m http.server 6007 ) &
 A11Y_REPORT_PATH=solutions/best-practices/storybook-a11y-baseline-2026-05-05.ndjson \
-  npx test-storybook --url http://127.0.0.1:6007 --maxWorkers 2 --no-cache
+  npm run test-a11y
 ```
 
-Both commands above are reporting tools — exit code is always 0.
+Without `A11Y_FAIL_ON_VIOLATION`, axe violations are only reported. The scan still
+exits 1 when a story does not render, when its parameters cannot be read, or when a
+layout or stability guard fails (see below).
 
 ## CI regression gate (since 2026-06-10, DMNC-1011)
 
 `build.yml` runs the same axe scan against the built Storybook on every PR with
-`A11Y_FAIL_ON_VIOLATION=1`. In that mode, `.storybook/test-runner.ts` fails any
+`A11Y_FAIL_ON_VIOLATION=1`. In that mode, `scripts/test-a11y.mjs` fails any
 story with a violation **not** pinned in `.storybook/a11y-known-failures.json`
 — the ratchet of pre-existing violations (47 stories, mostly amber-aesthetic
 `color-contrast` tensions) being worked off under DMNC-1012. Shrink that file

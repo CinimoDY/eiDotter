@@ -27,6 +27,8 @@ tags:
 
 # Jest 30.5 breaks the Storybook test runner (module.register)
 
+> **Status (DMNC-1736):** the reason for the hold is gone. The axe gate no longer runs inside Jest: `@storybook/test-runner` was removed with Storybook 11 and replaced by `scripts/test-a11y.mjs`, a plain Playwright script. The Dependabot rule below is still in place; lifting it (and the `~30.4.2` pin of `jest`) is a separate change, checked by `npm test` alone.
+
 PRs: #567 (closed), #576 (Dependabot hold).
 
 ## What happens
