@@ -5,7 +5,7 @@ problem_type: baseline
 audit_phase: 2
 date: 2026-05-05
 related_files:
-  - .storybook/test-runner.ts
+  - scripts/test-a11y.mjs
   - .storybook/preview.ts
   - solutions/best-practices/storybook-a11y-baseline-2026-05-05.ndjson
   - solutions/best-practices/storybook-a11y-real-2026-05-05.ndjson
@@ -16,6 +16,8 @@ related_files:
 # Storybook a11y baseline (Pass 2 — Accessibility Audit Phase 1)
 
 Automated axe-core scan of every story in the eiDotter Storybook, run via `@storybook/test-runner` + `axe-playwright` against WCAG 2.0 + 2.1 AA tags.
+
+> Since DMNC-1736 (Storybook 11) the scan runs through `scripts/test-a11y.mjs` (`npm run test-a11y`), a Playwright script with the same tags, allowlist and report lines. `.storybook/test-runner.ts` no longer exists. The method below describes the 2026-05-05 run.
 
 ## Method
 
@@ -29,7 +31,7 @@ Re-run:
 npm run build-storybook
 ( cd docs && python3 -m http.server 6007 ) &
 A11Y_REPORT_PATH=solutions/best-practices/storybook-a11y-baseline-2026-05-05.ndjson \
-  npx test-storybook --url http://127.0.0.1:6007 --maxWorkers 2 --no-cache
+  npm run test-a11y
 ```
 
 ## Raw counts
@@ -149,4 +151,4 @@ After filtering decorator + color-tokens noise:
 
 - `solutions/best-practices/storybook-a11y-baseline-2026-05-05.ndjson` — full raw report, one JSON object per story (325 lines).
 - `solutions/best-practices/storybook-a11y-real-2026-05-05.ndjson` — filtered to real component violations (48 lines).
-- `.storybook/test-runner.ts` — re-run config; ready for promotion to CI.
+- `.storybook/test-runner.ts` — re-run config at the time; promoted to CI as the axe gate (DMNC-1011), replaced by `scripts/test-a11y.mjs` in DMNC-1736.
