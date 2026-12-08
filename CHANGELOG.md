@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Visible minor (planned as 0.52.0): body text grows with the viewport under every theme, from 16px on phones to 18px on wide screens. 0.51.0 did this under `dos-86` and `dos-86-light` only. Upgrade guide: [migrations/0.52.0.md](./migrations/0.52.0.md).
+## [0.52.0] - 2026-12-08
+
+Visible minor: body text grows with the viewport under every theme, from 16px on phones to 18px on wide screens. 0.51.0 did this under `dos-86` and `dos-86-light` only. Upgrade guide: [migrations/0.52.0.md](./migrations/0.52.0.md).
 
 ### Changed
 - **Fluid body size under every theme (visible, DMNC-1739).** `--typography-font-size-text-base` is `clamp(1rem, 0.9rem + 0.35vw, 1.125rem)` on `:root` (16px up to about 460px viewport width, 18px from about 1030px) and `--typography-line-height-text-base` follows at the same ratio. Pure Amber, `amber-paper`, `light`, the CGA themes and a page with no `data-theme` now scale like `dos-86`. No theme file declares the two variables any more. Headings, display sizes and the Terminal and CommandPrompt bitmap sizing keep their fixed steps. Under the pixel-face themes the text is no longer on the 16px cell at wider viewports, so its edges are smoothed; opt out by setting the two variables back to `1rem` / `1.25rem` on `:root` or on one theme's selector.
