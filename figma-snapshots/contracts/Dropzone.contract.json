@@ -1,0 +1,47 @@
+{
+  "component": "Dropzone",
+  "props": [
+    {
+      "default": true,
+      "name": "Label#192:197",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Hint#192:205",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "hover",
+        "drop",
+        "focus",
+        "loading",
+        "error",
+        "disabled"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "hover",
+        "drop",
+        "focus",
+        "loading",
+        "error",
+        "disabled"
+      ]
+    }
+  }
+}

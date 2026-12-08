@@ -73,6 +73,13 @@ export const PILOT_COMPONENTS: FigmaExtractTarget[] = [
     figmaNodeName: 'SeriesBars Bar',
     outputPath: 'figma-snapshots/contracts/SeriesBarsBar.contract.json',
   },
+  // Form and flow components (0.50, DMNC-1737): Forms page, Stepper on Navigation.
+  { component: 'Textarea', figmaNodeName: 'Textarea', outputPath: 'figma-snapshots/contracts/Textarea.contract.json' },
+  { component: 'NumberInput', figmaNodeName: 'NumberInput', outputPath: 'figma-snapshots/contracts/NumberInput.contract.json' },
+  { component: 'DateInput', figmaNodeName: 'DateInput', outputPath: 'figma-snapshots/contracts/DateInput.contract.json' },
+  { component: 'Slider', figmaNodeName: 'Slider', outputPath: 'figma-snapshots/contracts/Slider.contract.json' },
+  { component: 'Dropzone', figmaNodeName: 'Dropzone', outputPath: 'figma-snapshots/contracts/Dropzone.contract.json' },
+  { component: 'Stepper', figmaNodeName: 'Stepper', outputPath: 'figma-snapshots/contracts/Stepper.contract.json' },
 ];
 
 /**
@@ -85,15 +92,9 @@ export const PILOT_COMPONENTS: FigmaExtractTarget[] = [
 export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   Amount: 'new in 0.48; no Figma component set yet',
   Pager: 'new in 0.48; no Figma component set yet',
-  Slider: 'new; no Figma component set in the Web DS yet',
-  Dropzone: 'new; no Figma component set in the Web DS yet',
-  DateInput: 'new; no Figma component set in the Web DS yet',
-  NumberInput: 'new; no Figma component set in the Web DS yet',
   LedgerRow: 'no Figma component set yet',
   Yolk: 'new in 0.48; no Figma component set yet (the Foundation logomark is the previous logo)',
   Rhizomorph: 'new in 0.48; no Figma component set yet',
-  Stepper: 'new; no Figma component set yet',
-  Textarea: 'new; no Figma component set in the Web DS yet',
 };
 
 function findComponentSet(node: FigmaNode | undefined, name: string): FigmaNode | null {

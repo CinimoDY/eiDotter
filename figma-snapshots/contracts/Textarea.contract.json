@@ -1,0 +1,81 @@
+{
+  "component": "Textarea",
+  "props": [
+    {
+      "default": true,
+      "name": "Label#192:0",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Hint#192:17",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Count#192:34",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "vertical",
+      "name": "resize",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "vertical",
+        "none"
+      ]
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    },
+    {
+      "default": "empty",
+      "name": "value",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "empty",
+        "filled"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "resize": {
+      "default": "vertical",
+      "values": [
+        "vertical",
+        "none"
+      ]
+    },
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    },
+    "value": {
+      "default": "empty",
+      "values": [
+        "empty",
+        "filled"
+      ]
+    }
+  }
+}

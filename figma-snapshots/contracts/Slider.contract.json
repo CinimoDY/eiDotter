@@ -1,0 +1,81 @@
+{
+  "component": "Slider",
+  "props": [
+    {
+      "default": true,
+      "name": "Label#192:123",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Hint#192:160",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "single",
+      "name": "type",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "single",
+        "range"
+      ]
+    },
+    {
+      "default": "below",
+      "name": "valueLabel",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "below",
+        "above",
+        "none"
+      ]
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "hover",
+        "dragging",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "hover",
+        "dragging",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    },
+    "type": {
+      "default": "single",
+      "values": [
+        "single",
+        "range"
+      ]
+    },
+    "valueLabel": {
+      "default": "below",
+      "values": [
+        "below",
+        "above",
+        "none"
+      ]
+    }
+  }
+}

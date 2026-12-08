@@ -1,0 +1,60 @@
+{
+  "component": "DateInput",
+  "props": [
+    {
+      "default": true,
+      "name": "Label#192:101",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Hint#192:112",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled",
+        "open"
+      ]
+    },
+    {
+      "default": "empty",
+      "name": "value",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "empty",
+        "filled"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled",
+        "open"
+      ]
+    },
+    "value": {
+      "default": "empty",
+      "values": [
+        "empty",
+        "filled"
+      ]
+    }
+  }
+}
