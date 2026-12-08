@@ -93,7 +93,8 @@ export const TypographyFontFamilyBody = [
   "monospace",
 ]; // JetBrains Mono Nerd Font (OFL-1.1; ships with bundled JetBrainsMonoNerdFont_OFL.txt). Multi-weight monospace body font — includes Nerd Font glyph extensions (powerline, devicons, language logos) for terminal-aesthetic UIs alongside pixelarticons. Ships as four per-weight woff2 files (Regular/Medium/SemiBold/Bold). Used for body/prose tiers (dos-body, dos-body-lg, dos-caption, dos-micro). Use fontWeight.body-* tokens for real weight variation (DMNC-885).
 export const TypographyFontFamilyFallback = ["monospace"]; // Bare `monospace` stack — fail-loud diagnostic counterpart to `primary`. Compose with `primary` when consumers want strict Perfect-DOS-or-nothing rendering.
-export const TypographyFontSizeTextBase = "1rem"; // 16px — body floor (DOS VGA native 9x16 cell) for body text, labels and controls (DMNC-1579). Named exceptions: em-relative secondary glyphs that scale with their parent (CalendarHeatmap day labels 0.6em, ProgressRing centre label 0.5em, Stat/VitalsStrip unit suffix 0.5em of the display-size value)
+export const TypographyFontSizeTextBase =
+  "clamp(1rem, 0.9rem + 0.35vw, 1.125rem)"; // Fluid body size under every theme (0.52, DMNC-1739; dos-86 only in 0.51): 16px up to about 460px viewport width, 18px from about 1030px. Swift and Figma keep the 16px floor. Was a fixed 16px — body floor (DOS VGA native 9x16 cell) for body text, labels and controls (DMNC-1579). Named exceptions: em-relative secondary glyphs that scale with their parent (CalendarHeatmap day labels 0.6em, ProgressRing centre label 0.5em, Stat/VitalsStrip unit suffix 0.5em of the display-size value)
 export const TypographyFontSizeTextXs = "1.125rem"; // 18px — smallest body text
 export const TypographyFontSizeTextSm = "1.25rem"; // 20px — secondary body text
 export const TypographyFontSizeTextMd = "1.375rem"; // 22px — default body text
@@ -112,7 +113,8 @@ export const TypographyFontWeightBodyRegular = 400; // Body: JetBrains Mono Nerd
 export const TypographyFontWeightBodyMedium = 500; // Body: JetBrains Mono Nerd Font medium.
 export const TypographyFontWeightBodySemibold = 600; // Body: JetBrains Mono Nerd Font semibold.
 export const TypographyFontWeightBodyBold = 700; // Body: JetBrains Mono Nerd Font bold.
-export const TypographyLineHeightTextBase = "1.25rem"; // 20px
+export const TypographyLineHeightTextBase =
+  "clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)"; // Line height of the fluid body size, the same clamp times 1.25 (20px at 16px, 22.5px at 18px)
 export const TypographyLineHeightTextXs = "1.125rem"; // 18px
 export const TypographyLineHeightTextSm = "1.25rem"; // 20px
 export const TypographyLineHeightTextMd = "1.5rem"; // 24px

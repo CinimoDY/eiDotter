@@ -29,7 +29,7 @@ Apps default to the `dos-86` theme (amber with honest functional colours) and of
 - Every minor with breaking/visible changes ships a guide at `node_modules/eidotter/migrations/<version>.md` (index: `migrations/README.md`).
 - Read every guide between the installed and the target version, oldest first, and follow its checklist. Guides: `migrations/0.41.0.md`, `migrations/0.43.0.md`, `migrations/0.44.0.md`, `migrations/0.45.0.md`, `migrations/0.46.0.md`, `migrations/0.47.0.md`, `migrations/0.48.0.md`, `migrations/0.51.0.md`.
 - 0.x caret gotcha: `^0.40.x` never resolves to 0.41.0; bump the range explicitly, to `^0.51.0`.
-- Body size: all non-heading component text is one size, 16px; under the `dos-86` and `dos-86-light` themes it is fluid, 16px on phones to 18px on wide screens (0.51.0, guide `migrations/0.51.0.md`).
+- Body size: all non-heading component text is one size, 16px; under the `dos-86` and `dos-86-light` themes it is fluid, 16px on phones to 18px on wide screens (0.51.0, guide `migrations/0.51.0.md`); unreleased on main: fluid under every theme (guide `migrations/0.52.0.md`).
 
 ## Token Categories
 - `--color-semantic-*`: USE THESE for components (background, text, border, status)

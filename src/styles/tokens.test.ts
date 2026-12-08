@@ -665,14 +665,10 @@ describe('dos-86-light variant (DMNC-1643)', () => {
     return out;
   };
 
-  // The body face scales cleanly, so the fluid body size and its line height come with it.
-  const VARIANT_DECLS = [
-    '--typography-font-family-primary',
-    '--typography-font-size-text-base',
-    '--typography-line-height-text-base',
-  ];
+  // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family only.
+  const VARIANT_DECLS = ['--typography-font-family-primary'];
 
-  it('differs from amber-paper in the component text family and the fluid body size only', () => {
+  it('differs from amber-paper in the component text family only', () => {
     const paper = declsFor('amber-paper');
     const dos86Paper = declsFor('dos-86-light');
     expect(paper.size).toBeGreaterThan(50);
@@ -687,12 +683,9 @@ describe('dos-86-light variant (DMNC-1643)', () => {
     expect(dos86).toContain('--typography-font-family-primary: var(--typography-font-family-body);');
   });
 
-  it('uses the same fluid body size and line height as dos-86', () => {
-    const dos86 = readFileSync(resolve(__dirname, 'theme.dos-86.css'), 'utf-8');
+  it('declares no body size of its own (the fluid size comes from the base tokens)', () => {
     const dos86Paper = declsFor('dos-86-light');
-    for (const k of VARIANT_DECLS.slice(1)) {
-      expect(dos86).toContain(`${k}: ${dos86Paper.get(k)};`);
-    }
-    expect(dos86Paper.get('--typography-font-size-text-base')).toMatch(/^clamp\(1rem, /);
+    expect(dos86Paper.has('--typography-font-size-text-base')).toBe(false);
+    expect(dos86Paper.has('--typography-line-height-text-base')).toBe(false);
   });
 });
