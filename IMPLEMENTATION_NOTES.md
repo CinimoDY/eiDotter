@@ -2,6 +2,33 @@
 
 Working-mode log (deviations from plan, late-discovered unknowns, conservative choices made on Dom's behalf). Feeds the next planning round.
 
+## 2026-12-08 - Web DS sets for the six form components (DMNC-1737)
+
+Brief: inline from the orchestrator. Figma work through the figma-console Desktop Bridge in the Web DS only; Pattern Lab and Foundation read only. Branch `dominickennedy/dmnc-1737-web-ds-form-sets` from origin/main at 6a1d470f.
+
+**Built to the code, not to Pattern Lab.** Pattern Lab has designs for all six (Textarea input field, counters, slider, file upload, progress steps, date picker). They differ from the shipped CSS in border width, radius, padding, type size, label style, handle shapes and shadows. The sets follow the code; the differences are in the PR body.
+
+**Judgement calls.**
+- **One `state` axis, as Input.** Code's `variant` (default|error) on DateInput and Slider is the Figma value `state=error`. The contract diff reports it as a warning, pinned in `contracts.test.ts`.
+- **Textarea has no hover state** because the code has none.
+- **DateInput `state=open`** holds the calendar popover. The field padding is 4/4/4/8 in Figma; that reproduces the code's -8px block margin on the calendar button at the same 40px height.
+- **`_FormGlyph` helper set.** The Icon set has no Calendar, Upload or Chevron Left/Right. The private set draws them from the pixelarticons paths, fill bound to text/primary. The Icon set itself was not touched (additive only).
+- **Stepper `layout=compact`** is the horizontal row below 480px container width; there is no vertical compact variant because the code has none. Each step is a `Stepper Step` helper instance (complete, current, upcoming, hover).
+- **Semantic variables** (text/brand, border/error, text/error) where Input binds primitives.
+- **Glow radius** bound to glow/sm for Textarea focus (the code uses `--shadow-glow-sm`); Input uses md.
+
+**Values left unbound, with reasons.**
+- Label letter spacing 5%: no tracking variable exists.
+- Slider rail side padding 18: 12 + 6 from the code; no spacing variable of that size.
+- Dropzone 1px-border states, padding 17/25: 16/24 plus the 1px the thin border gives back, so the box keeps its size in every state. The 2px states bind spacing/4 and spacing/6.
+- Effect colours (glow, drop shadow): Effect colours cannot bind to variables.
+- Set chrome radius 5: same as every neighbour set.
+- NumberInput stacked column width 28: no variable of that size.
+
+**Snapshot.** No REST token was used. The eight new sets were exported through the bridge at set to variant depth and appended to their pages, as in #508. `lastModified` is the export time; `version` is stale. Drift found but not refreshed (out of scope): live sets missing from the snapshot (Yolk, IconButton, DosDialog, Dialog Strip, DosWindow, Bench, the Templates and Explorations pages), and changed descriptions or variant counts on Brand, Badge, Modal and Header.
+
+**Commit attribution.** The brief asked for `Claude Fable 5.2`; the commit carries `Claude Opus 5.5`, the model that wrote it, per the session's attribution instruction.
+
 ## 2026-12-05 - Fluid body size under dos-86 and dos-86-light
 
 Brief: inline from the orchestrator. Branch `dominickennedy/fluid-body-type` (from origin/main at b4e26cd2). PR stays open until the before/after preview has been seen.

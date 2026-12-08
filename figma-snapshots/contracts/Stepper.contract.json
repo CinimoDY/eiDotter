@@ -1,0 +1,42 @@
+{
+  "component": "Stepper",
+  "props": [
+    {
+      "default": "horizontal",
+      "name": "orientation",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "default": "full",
+      "name": "layout",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "full",
+        "compact"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "layout": {
+      "default": "full",
+      "values": [
+        "full",
+        "compact"
+      ]
+    },
+    "orientation": {
+      "default": "horizontal",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "component": "NumberInput",
+  "props": [
+    {
+      "default": true,
+      "name": "Label#192:51",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": true,
+      "name": "Hint#192:76",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "sides",
+      "name": "controls",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "sides",
+        "stacked",
+        "none"
+      ]
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    },
+    {
+      "default": "start",
+      "name": "align",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "start",
+        "end"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "align": {
+      "default": "start",
+      "values": [
+        "start",
+        "end"
+      ]
+    },
+    "controls": {
+      "default": "sides",
+      "values": [
+        "sides",
+        "stacked",
+        "none"
+      ]
+    },
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    }
+  }
+}

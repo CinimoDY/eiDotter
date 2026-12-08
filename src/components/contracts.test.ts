@@ -157,6 +157,55 @@ const PINS: Record<string, Pins> = {
       'tone: Figma default for "tone" is "neutral" but code declares no literal default (computed or absent) — verify they agree.',
     ],
   },
+  // Form and flow sets (DMNC-1737). No errors. Figma follows Input: one `state` axis carries
+  // focus, error, disabled and the interaction states, so the code's `variant` (default|error)
+  // is the Figma `state=error` value, not an axis of its own.
+  Textarea: {
+    errors: [],
+    warnings: [
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      // Empty (placeholder) or filled; in code that is the field value.
+      'value: Figma defines variant axis "value" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+    ],
+  },
+  NumberInput: {
+    errors: [],
+    warnings: [
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+    ],
+  },
+  DateInput: {
+    errors: [],
+    warnings: [
+      // state also has `open` (the calendar popover).
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      'value: Figma defines variant axis "value" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      'variant: Code defines variant axis "variant" with no Figma-side equivalent modeled.',
+    ],
+  },
+  Slider: {
+    errors: [],
+    warnings: [
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      // One thumb or two: in code, a number or a [start, end] value.
+      'type: Figma defines variant axis "type" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      'variant: Code defines variant axis "variant" with no Figma-side equivalent modeled.',
+    ],
+  },
+  Dropzone: {
+    errors: [],
+    warnings: [
+      // idle, hover, drop, focus, loading, error, disabled: boolean props and internal state in code.
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+    ],
+  },
+  Stepper: {
+    errors: [],
+    warnings: [
+      // compact is the horizontal Stepper below 480px container width (a container query in code).
+      'layout: Figma defines variant axis "layout" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+    ],
+  },
 };
 
 function readText(relativePath: string): string {
