@@ -15,10 +15,11 @@ updates:
     labels:
       - "dependencies"
     ignore:
-      # Jest 30.5 forbids module.register() inside tests; Storybook 10 calls it
-      # when @storybook/test-runner loads the TS config, so the axe gate in CI
-      # cannot start (PR #567). Remove once Storybook or the test runner ships
-      # a fix; @storybook/test-runner 0.26.0 is the latest as of 2026-10-25.
+      # Jest 30.5 forbids module.register() inside tests; Storybook 10 called it
+      # when @storybook/test-runner loaded the TS config, so the axe gate in CI
+      # could not start (PR #567). Since DMNC-1736 the gate is a plain
+      # Playwright script (scripts/test-a11y.mjs) and the test runner is gone,
+      # so this hold can be lifted in its own change once `npm test` passes.
       - dependency-name: "jest"
         versions: [">=30.5.0"]
       - dependency-name: "jest-environment-jsdom"
