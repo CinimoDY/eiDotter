@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Visible minor (planned as 0.52.0): body text grows with the viewport under every theme, from 16px on phones to 18px on wide screens. 0.51.0 did this under `dos-86` and `dos-86-light` only. Upgrade guide: [migrations/0.52.0.md](./migrations/0.52.0.md).
+
+### Changed
+- **Fluid body size under every theme (visible, DMNC-1739).** `--typography-font-size-text-base` is `clamp(1rem, 0.9rem + 0.35vw, 1.125rem)` on `:root` (16px up to about 460px viewport width, 18px from about 1030px) and `--typography-line-height-text-base` follows at the same ratio. Pure Amber, `amber-paper`, `light`, the CGA themes and a page with no `data-theme` now scale like `dos-86`. No theme file declares the two variables any more. Headings, display sizes and the Terminal and CommandPrompt bitmap sizing keep their fixed steps. Under the pixel-face themes the text is no longer on the 16px cell at wider viewports, so its edges are smoothed; opt out by setting the two variables back to `1rem` / `1.25rem` on `:root` or on one theme's selector.
+- The Tailwind preset's fallback for `text-dos-text-base`, `text-xs`, `text-sm` and `leading-dos-text-base` stays `1rem` / `1.25rem` (the minimum of the clamp), and the Swift package keeps `fontSizeTextBase` at 16.
+
 ## [0.51.0] - 2026-12-08
 
 Visible minor: under the `dos-86` theme (the default of the display helpers) and its light theme `dos-86-light`, body text grows with the viewport, from 16px on phones to 18px on wide screens. Every other theme, and a page that sets no `data-theme`, keeps 16px. Upgrade guide: [migrations/0.51.0.md](./migrations/0.51.0.md).

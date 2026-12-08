@@ -207,20 +207,17 @@ describe('dos-86: Pure Amber with honest functional colours', () => {
   it('declares the same custom properties as Pure Amber, plus only the focus-ring colour', () => {
     const own = (f: string) => Object.keys(parse(read(f))).sort();
     const extra = own('theme.dos-86.css').filter((k) => !own('theme.pure-amber.css').includes(k));
-    // PR F adds the component text family (pointed at the body face); the fluid
-    // body size adds the body size and its line height.
+    // PR F adds the component text family (pointed at the body face). The fluid
+    // body size is in the base tokens since DMNC-1739, so no theme declares it.
     expect(extra).toEqual([
       'color-semantic-text-warning',
       'focus-ring-color',
       'typography-font-family-primary',
-      'typography-font-size-text-base',
-      'typography-line-height-text-base',
     ]);
   });
 
-  // PR F: the component text family (body face under dos-86), and the fluid body
-  // size with its line height; see the typography tests below.
-  const TYPOGRAPHY = ['typography-font-family-primary', 'typography-font-size-text-base', 'typography-line-height-text-base'];
+  // PR F: the component text family (body face under dos-86); see the typography tests below.
+  const TYPOGRAPHY = ['typography-font-family-primary'];
 
   it('differs from Pure Amber only in functional roles, hue primitives, the screen colour and the text family', () => {
     const changed = Object.keys(pure).filter((k) => pure[k] !== dos86[k]).sort();
@@ -520,12 +517,12 @@ describe('warnings read as yellow under dos-86, not brand amber (DMNC-1643 PR E)
 });
 
 /*
- * Fluid body size: only where component text is the body face (dos-86 and
- * dos-86-light) does the body size scale, 16px to 18px with the viewport. The
- * pixel display face softens at in-between sizes, so every other theme and the
- * bare :root keep the fixed 1rem, and headings and display sizes keep their steps.
+ * Fluid body size: under every theme and the bare :root the body size scales,
+ * 16px to 18px with the viewport (0.51 had it under dos-86 and dos-86-light
+ * only; DMNC-1739 moved it to the base tokens). Headings and display sizes keep
+ * their steps, and no theme declares a size of its own.
  */
-describe('fluid body size: dos-86 and dos-86-light only', () => {
+describe('fluid body size: every theme', () => {
   const FLUID_SIZE = 'clamp(1rem, 0.9rem + 0.35vw, 1.125rem)';
   const FLUID_LINE = 'clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)';
   const SIZE = 'typography-font-size-text-base';
@@ -534,23 +531,24 @@ describe('fluid body size: dos-86 and dos-86-light only', () => {
     Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith('typography-font-size-') || k.startsWith('typography-line-height-')));
   const root = pickSizes(resolveAll(parse(read('tokens.css'))));
 
-  it('the bare :root keeps the fixed 16px body size and 20px line', () => {
-    expect(root[SIZE]).toBe('1rem');
-    expect(root[LINE]).toBe('1.25rem');
+  it('the bare :root has the fluid body size and line; every other size is a fixed rem step', () => {
+    expect(root[SIZE]).toBe(FLUID_SIZE);
+    expect(root[LINE]).toBe(FLUID_LINE);
+    const others = Object.entries(root).filter(([k]) => k !== SIZE && k !== LINE);
+    expect(others.length).toBeGreaterThan(10);
+    for (const [k, v] of others) expect([k, /^[\d.]+rem$/.test(v)]).toEqual([k, true]);
   });
 
-  it.each([
-    ['dos-86', 'theme.dos-86.css', undefined],
-    ['dos-86-light', 'theme.amber-paper.css', 'dos-86-light'],
-  ])('%s: the body size and line are fluid, every other size keeps its step', (_name, file, variant) => {
-    const now = pickSizes(resolvedTheme(file, variant));
-    expect(now[SIZE]).toBe(FLUID_SIZE);
-    expect(now[LINE]).toBe(FLUID_LINE);
-    expect({ ...now, [SIZE]: root[SIZE], [LINE]: root[LINE] }).toEqual(root);
-  });
-
-  it.each(ALL_THEMES.filter((t) => t !== 'dos-86'))('%s: every size and line height as in the bare :root', (theme) => {
+  it.each(ALL_THEMES)('%s: every size and line height as in the bare :root', (theme) => {
     expect(pickSizes(resolvedTheme(`theme.${theme}.css`))).toEqual(root);
+  });
+
+  it('dos-86-light: every size and line height as in the bare :root', () => {
+    expect(pickSizes(resolvedTheme('theme.amber-paper.css', 'dos-86-light'))).toEqual(root);
+  });
+
+  it.each(ALL_THEMES)('%s: the theme file declares no font size or line height of its own', (theme) => {
+    expect(Object.keys(pickSizes(parse(read(`theme.${theme}.css`))))).toEqual([]);
   });
 
   it('the clamp never goes below the 16px floor and tops out at 18px, line height at 1.25 times the size', () => {

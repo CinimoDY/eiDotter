@@ -80,7 +80,7 @@
     "fontSize": {
       "$type": "dimension",
       "$description": "Synced from eiDotter DS V.37 Figma typography variables",
-      "text-base":    { "$value": "1rem",      "$description": "16px — body floor (DOS VGA native 9x16 cell) for body text, labels and controls (DMNC-1579). Named exceptions: em-relative secondary glyphs that scale with their parent (CalendarHeatmap day labels 0.6em, ProgressRing centre label 0.5em, Stat/VitalsStrip unit suffix 0.5em of the display-size value)" },
+      "text-base":    { "$value": "clamp(1rem, 0.9rem + 0.35vw, 1.125rem)",      "$description": "Fluid body size under every theme (0.52, DMNC-1739; dos-86 only in 0.51): 16px up to about 460px viewport width, 18px from about 1030px. Swift and Figma keep the 16px floor. Was a fixed 16px — body floor (DOS VGA native 9x16 cell) for body text, labels and controls (DMNC-1579). Named exceptions: em-relative secondary glyphs that scale with their parent (CalendarHeatmap day labels 0.6em, ProgressRing centre label 0.5em, Stat/VitalsStrip unit suffix 0.5em of the display-size value)" },
       "text-xs":      { "$value": "1.125rem",  "$description": "18px — smallest body text" },
       "text-sm":      { "$value": "1.25rem",   "$description": "20px — secondary body text" },
       "text-md":      { "$value": "1.375rem",  "$description": "22px — default body text" },
@@ -107,7 +107,7 @@
     "lineHeight": {
       "$type": "dimension",
       "$description": "Per-size line heights synced from eiDotter DS V.37 Figma",
-      "text-base":    { "$value": "1.25rem",   "$description": "20px" },
+      "text-base":    { "$value": "clamp(1.25rem, 1.125rem + 0.4375vw, 1.40625rem)",   "$description": "Line height of the fluid body size, the same clamp times 1.25 (20px at 16px, 22.5px at 18px)" },
       "text-xs":      { "$value": "1.125rem",  "$description": "18px" },
       "text-sm":      { "$value": "1.25rem",   "$description": "20px" },
       "text-md":      { "$value": "1.5rem",    "$description": "24px" },
