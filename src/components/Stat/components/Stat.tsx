@@ -212,6 +212,8 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(({
             trendColorClasses[trend],
             s.trend,
           )}
+          // role="img": a span has no role, and aria-label is not allowed without one
+          role="img"
           aria-label={`Trend: ${trendLabels[trend]}${trendValue ? `, ${trendValue}` : ''}`}
         >
           <span className="text-[0.8em]" aria-hidden="true">

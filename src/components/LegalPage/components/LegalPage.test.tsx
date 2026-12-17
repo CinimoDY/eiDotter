@@ -115,4 +115,15 @@ describe('LegalPage', () => {
     expect(root()).toHaveClass('eidotter-legal-page--embedded');
     expect(container.querySelector('h1')).toHaveTextContent('Impressum');
   });
+
+  it('renders the title as h2 with titleLevel 2, for a page that already has its h1', () => {
+    const { container } = render(
+      <LegalPage title="Imprint" date="1 January 2026" titleLevel={2}>
+        <p>Body.</p>
+      </LegalPage>
+    );
+    expect(container.querySelector('h1')).toBeNull();
+    const title = screen.getByRole('heading', { level: 2, name: 'Imprint' });
+    expect(title).toHaveClass('eidotter-legal-page__title');
+  });
 });

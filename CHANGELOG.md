@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Tooling only; nothing changes for consumers.
+Two accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwise tooling only.
+
+### Added
+- **`LegalPage` `titleLevel` (`1 | 2`, default `1`).** Pass `2` when the legal page is shown inside a page that already has its `<h1>`, so the page keeps one top-level heading. The title carries the class `eidotter-legal-page__title`, which the hero styles now target instead of `h1`.
+
+### Fixed
+- **`Stat`: the trend's `aria-label` sat on a `<span>` with no role**, which ARIA does not allow (axe `aria-prohibited-attr`). The span now has `role="img"`; its accessible name is unchanged. This adds one attribute to the markup of a `Stat` with `trend` and neither `goodDirection` nor `trendLabels`; a consumer that snapshots that markup updates the snapshot.
 
 ### Changed
 - **Storybook 11 (DMNC-1736).** `storybook` and the `@storybook/*` addons are on 11.0, `@storybook/addon-designs` on 13.0. The Storybook config needed no change.
