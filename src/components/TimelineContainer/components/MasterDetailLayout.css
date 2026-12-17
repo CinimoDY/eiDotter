@@ -69,6 +69,13 @@
   box-shadow: var(--shadow-glow-sm, 0 0 4px rgba(255, 176, 0, 0.4));
 }
 
+/* The open entry still answers the pointer: its border thickens inward, as a
+   secondary Button's does. */
+.eidotter-timeline-md__rail-button--active:hover {
+  box-shadow: inset 0 0 0 2px var(--color-semantic-border-brand),
+              var(--shadow-glow-sm, 0 0 4px rgba(255, 176, 0, 0.4));
+}
+
 /* Markers keep content-box so the node geometry is unaffected by a consumer
    border-box reset (DMNC-1090). */
 .eidotter-timeline-md__rail-node {
@@ -87,10 +94,14 @@
   color: var(--color-semantic-text-muted);
 }
 
+/* A long title wraps onto a second line; only a third is cut off. */
 .eidotter-timeline-md__rail-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* --- Detail pane --------------------------------------------------------- */
@@ -185,6 +196,9 @@
   .eidotter-timeline-md__rail-button--active,
   .eidotter-timeline-md__back:focus-visible {
     box-shadow: none;
+  }
+  .eidotter-timeline-md__rail-button--active:hover {
+    box-shadow: inset 0 0 0 2px var(--color-semantic-border-brand);
   }
   .eidotter-timeline-md__rail-button--active {
     text-decoration: underline;
