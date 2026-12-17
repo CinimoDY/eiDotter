@@ -34,6 +34,7 @@ const ALLOWLIST: Record<string, string> = {
   'components/DosWindow/components/DosWindow.css:53': 'heading: window strip marker and title (Card, Bench and DosFigure titles too)',
   'components/DosDialog/components/DosDialog.css:112': 'heading: dialog strip marker and <h2> title (Modal, Lightbox, CmdPalette)',
   'components/LegalPage/components/LegalPage.css:58': 'heading: LegalPage hero <h1>',
+  'components/YolkIntro/components/YolkIntro.css:49': 'brand: the one line the intro writes, a title card set by the yolk',
   'components/LegalPage/components/LegalPage.css:81': 'heading: LegalPage body <h2>',
   'components/TimelinePage/components/TimelinePage.css:87': 'heading: year group <h2>',
   'components/TimelinePage/components/TimelinePage.css:128': 'heading: entry title <h3>',
