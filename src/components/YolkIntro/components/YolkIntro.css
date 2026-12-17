@@ -9,7 +9,8 @@
   background: var(--color-semantic-background-primary, Canvas);
   /* The theme's text colour: amber on the dark screens, ink on the light ones. */
   color: var(--color-semantic-text-primary, CanvasText);
-  transition: opacity 500ms ease;
+  /* The ground fades, never the cover: the yolk inside it stays whole while it travels home. */
+  transition: background-color 500ms ease;
   /* Without the script the cover would stay: it removes itself. */
   animation: eidotter-yolk-intro-failsafe 1ms 5s forwards;
 }
@@ -23,12 +24,18 @@ html[data-intro="seen"] .eidotter-yolk-intro {
 }
 
 .eidotter-yolk-intro[data-open] {
-  opacity: 0;
+  background-color: transparent;
   pointer-events: none;
 }
 
 .eidotter-yolk-intro[data-open="skip"] {
   transition-duration: 180ms;
+}
+
+/* A skipped line may still be on screen: it goes, the yolk stays. */
+.eidotter-yolk-intro[data-open] .eidotter-yolk-intro__line {
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 
 .eidotter-yolk-intro__line {
