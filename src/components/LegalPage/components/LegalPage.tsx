@@ -26,6 +26,12 @@ export interface LegalPageProps {
    * scale and body styles stay. Default `false`.
    */
   embedded?: boolean;
+  /**
+   * Heading level of the title. Default `1`: the legal page is the page.
+   * Pass `2` when it is shown inside a page that already has its `<h1>`
+   * (a gallery card, a section), so the page keeps one top-level heading.
+   */
+  titleLevel?: 1 | 2;
   /** Extra class on the outer wrapper */
   className?: string;
 }
@@ -44,6 +50,7 @@ export const LegalPage: React.FC<LegalPageProps & React.HTMLAttributes<HTMLDivEl
   intro,
   home,
   embedded = false,
+  titleLevel = 1,
   children,
   className,
   ...props
@@ -53,7 +60,11 @@ export const LegalPage: React.FC<LegalPageProps & React.HTMLAttributes<HTMLDivEl
     <article>
       <header className="eidotter-legal-page__hero">
         <p className="eidotter-legal-page__date">{date}</p>
-        <h1>{title}</h1>
+        {titleLevel === 2 ? (
+          <h2 className="eidotter-legal-page__title">{title}</h2>
+        ) : (
+          <h1 className="eidotter-legal-page__title">{title}</h1>
+        )}
         {intro && <div className="eidotter-legal-page__intro">{intro}</div>}
       </header>
       <div className="eidotter-legal-page__body">{children}</div>

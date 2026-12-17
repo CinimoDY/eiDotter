@@ -54,7 +54,7 @@
   margin-bottom: 8px;
 }
 
-.eidotter-legal-page__hero h1 {
+.eidotter-legal-page__hero .eidotter-legal-page__title {
   font-family: var(--typography-font-family-heading);
   font-size: var(--typography-font-size-text-lg, 1.5rem);
   font-weight: 400;
