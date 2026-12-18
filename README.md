@@ -133,7 +133,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-74 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+74 components across six families — [complete catalog in Storybook](https://cinimody.github.io/eiDotter/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage, YolkIntro and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Brand</summary>
