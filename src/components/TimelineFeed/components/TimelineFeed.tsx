@@ -15,6 +15,22 @@ export interface TimelineCategory {
   color?: string;
 }
 
+/** The strings of the category filter (TimelineFeed and TimelinePage); pass any of them in `labels` to translate. */
+export interface TimelineFilterLabels {
+  /** Name of the filter group. Default 'Filter by category'. */
+  filter: string;
+  /** The chip that shows every entry. Default 'all'. */
+  all: string;
+  /** How many entries the active filter shows. Default `<shown> of <total>`. */
+  count: (shown: number, total: number) => string;
+}
+
+export const DEFAULT_TIMELINE_FILTER_LABELS: TimelineFilterLabels = {
+  filter: 'Filter by category',
+  all: 'all',
+  count: (shown, total) => `${shown} of ${total}`,
+};
+
 export interface TimelineFeedProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
   /** Entries to list, newest-first is the consumer's responsibility. */
   entries: TimelineEntryData[];
@@ -30,6 +46,8 @@ export interface TimelineFeedProps extends Omit<React.HTMLAttributes<HTMLElement
   onCategoryChange?: (key: string | null) => void;
   /** Custom link component for entry titles that carry an `article` href. */
   linkComponent?: NavProps['linkComponent'];
+  /** Strings of the filter, to translate; missing keys keep the English default. */
+  labels?: Partial<TimelineFilterLabels>;
 }
 
 const KIND_LABEL: Record<string, string> = {
@@ -63,9 +81,11 @@ export function TimelineFeed({
   defaultCategory = null,
   onCategoryChange,
   linkComponent,
+  labels,
   className,
   ...rest
 }: TimelineFeedProps) {
+  const text = { ...DEFAULT_TIMELINE_FILTER_LABELS, ...labels };
   const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
   const isControlled = activeCategory !== undefined;
   const [internal, setInternal] = useState<string | null>(defaultCategory);
@@ -102,15 +122,15 @@ export function TimelineFeed({
   return (
     <section className={cn('eidotter-feed font-dos', className)} {...rest}>
       {categories && categories.length > 0 && (
-        <div className="eidotter-feed__filter" role="group" aria-label="Filter by category">
+        <div className="eidotter-feed__filter" role="group" aria-label={text.filter}>
           <button
             type="button"
             className={cn('eidotter-feed__chip', active === null && 'eidotter-feed__chip--active')}
             aria-pressed={active === null}
             onClick={() => setActive(null)}
           >
-            all
-            {active !== null && <span className="eidotter-feed__count"> · {visible.length} of {entries.length}</span>}
+            {text.all}
+            {active !== null && <span className="eidotter-feed__count"> · {text.count(visible.length, entries.length)}</span>}
           </button>
           {categories.map((c) => (
             <button

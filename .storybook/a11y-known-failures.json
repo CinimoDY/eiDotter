@@ -1,41 +1,14 @@
 {
-  "components-card--default": [
-    "color-contrast"
-  ],
-  "components-card--elevated": [
-    "color-contrast"
-  ],
-  "components-card--bordered": [
-    "color-contrast"
-  ],
-  "components-card--glow": [
-    "color-contrast"
-  ],
-  "components-card--with-footer": [
-    "color-contrast"
-  ],
-  "components-card--all-variants": [
-    "color-contrast"
-  ],
   "components-checklistrow--pending": [
     "color-contrast"
   ],
   "components-commandprompt--disabled": [
     "color-contrast"
   ],
-  "brand-lockup--default": [
-    "color-contrast"
-  ],
-  "brand-lockup--small-lockup": [
-    "color-contrast"
-  ],
   "brand-lockup--hero-lockup": [
     "color-contrast"
   ],
   "brand-lockup--wordmark-only": [
-    "color-contrast"
-  ],
-  "brand-lockup--no-glow": [
     "color-contrast"
   ],
   "brand-lockup--wordmark-inline": [

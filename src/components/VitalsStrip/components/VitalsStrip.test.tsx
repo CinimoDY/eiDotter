@@ -113,9 +113,9 @@ describe('VitalsStrip', () => {
   it('dims only the stale number, keeping the small unit at full contrast', () => {
     const { container } = render(<VitalsStrip tiles={[tile({ status: 'stale' })]} />);
     const value = container.querySelector('.eidotter-vitals-strip__value');
-    expect(value).not.toHaveClass('opacity-60');
-    expect(value?.querySelector('.opacity-60')).toHaveTextContent(/^62$/);
-    expect(container.querySelector('.opacity-60 .eidotter-vitals-strip__unit')).toBeNull();
+    expect(value).not.toHaveClass('eidotter-vitals-strip__reading--stale');
+    expect(value?.querySelector('.eidotter-vitals-strip__reading--stale')).toHaveTextContent(/^62$/);
+    expect(container.querySelector('.eidotter-vitals-strip__reading--stale .eidotter-vitals-strip__unit')).toBeNull();
   });
 
   it('renders a static marker for a critical tile, with no animation or alert', () => {

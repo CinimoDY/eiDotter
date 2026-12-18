@@ -87,6 +87,28 @@ export type NavLinkComponent =
   | React.ComponentType<NavLinkProps>
   | React.ExoticComponent<NavLinkProps>;
 
+/** The strings of Nav; pass any of them in `labels` to translate. */
+export interface NavLabels {
+  /** Name of the desktop navigation landmark. Default 'Main navigation'. */
+  main: string;
+  /** Name of the mobile navigation panel. Default 'Mobile navigation'. */
+  mobile: string;
+  /** Visible text of the mobile trigger. Default 'MENU'. */
+  menu: string;
+  /** Name of the mobile trigger while the panel is closed. Default 'Open menu'. */
+  open: string;
+  /** Name of the trigger while the panel is open, and of the close button. Default 'Close menu'. */
+  close: string;
+}
+
+const DEFAULT_LABELS: NavLabels = {
+  main: 'Main navigation',
+  mobile: 'Mobile navigation',
+  menu: 'MENU',
+  open: 'Open menu',
+  close: 'Close menu',
+};
+
 export interface NavProps {
   /** Navigation items: links (`href`) or actions (`onAction`). */
   items: NavEntry[];
@@ -114,6 +136,8 @@ export interface NavProps {
   linkComponent?: NavLinkComponent;
   /** Additional CSS class name */
   className?: string;
+  /** Strings, to translate; missing keys keep the English default. */
+  labels?: Partial<NavLabels>;
 }
 
 const variantClasses: Record<string, string> = {
@@ -192,6 +216,7 @@ export const DesktopNav: React.FC<NavProps> = ({
   variant = 'retro',
   linkComponent,
   className,
+  labels,
 }) => {
   const LinkTag = linkComponent || 'a';
   const markedHref = resolveActiveHref(items, activeHref, activeMatch);
@@ -204,7 +229,7 @@ export const DesktopNav: React.FC<NavProps> = ({
         cueClass(activeCue),
         className,
       )}
-      aria-label="Main navigation"
+      aria-label={labels?.main ?? DEFAULT_LABELS.main}
     >
       <ul className="eidotter-nav__desktop-list">
         {items.map((item) => (
@@ -225,7 +250,9 @@ export const MobileNav: React.FC<NavProps> = ({
   variant = 'retro',
   linkComponent,
   className,
+  labels,
 }) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
   const LinkTag = linkComponent || 'a';
@@ -291,11 +318,11 @@ export const MobileNav: React.FC<NavProps> = ({
         ref={triggerRef}
         onClick={toggle}
         className="eidotter-nav__menu-trigger"
-        aria-label={isOpen ? 'Close menu' : 'Open menu'}
+        aria-label={isOpen ? text.close : text.open}
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
-        MENU
+        {text.menu}
       </button>
 
       {isOpen && (
@@ -313,7 +340,7 @@ export const MobileNav: React.FC<NavProps> = ({
           'eidotter-nav__panel',
           isOpen && 'eidotter-nav__panel--open',
         )}
-        aria-label="Mobile navigation"
+        aria-label={text.mobile}
         inert={!isOpen}
         onKeyDown={handlePanelKeyDown}
       >
@@ -323,7 +350,7 @@ export const MobileNav: React.FC<NavProps> = ({
           <IconButton
             ref={closeButtonRef}
             icon="Close"
-            label="Close menu"
+            label={text.close}
             className="eidotter-nav__close"
             onPress={close}
           />

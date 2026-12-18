@@ -53,6 +53,8 @@ export const WeekStartsSunday: Story = {
 
 export const HabitColor: Story = {
   name: 'Custom success colour',
+  // The example colour is one for a dark ground.
+  globals: { theme: 'dos-86' },
   args: { month: MONTH, statuses: SAMPLE, successColor: '#55FF55' },
 };
 

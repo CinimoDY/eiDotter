@@ -6,6 +6,7 @@ import { Button } from '../../Button/components/Button';
 import { Badge } from '../../Badge/components/Badge';
 import { Breadcrumb } from '../../Breadcrumb/components/Breadcrumb';
 import type { DrillDownEntry } from './useDrillDown';
+import type { TimelineContainerLabels } from './labels';
 import type { ZoomLevel } from './types';
 import './ZoomControls.css';
 
@@ -18,6 +19,7 @@ export interface ZoomControlsProps {
   onReset: () => void;
   breadcrumbs?: readonly DrillDownEntry[];
   onBreadcrumbClick?: (index: number) => void;
+  labels: TimelineContainerLabels;
 }
 
 export const ZoomControls: React.FC<ZoomControlsProps> = ({
@@ -29,17 +31,18 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
   onReset,
   breadcrumbs = [],
   onBreadcrumbClick,
+  labels,
 }) => {
   const hasBreadcrumbs = breadcrumbs.length > 0;
 
   return (
-    <div className="timeline-zoom-controls" role="toolbar" aria-label="Timeline zoom controls">
+    <div className="timeline-zoom-controls" role="toolbar" aria-label={labels.zoomControls}>
       <Button
         variant="secondary"
         size="small"
         onClick={onZoomOut}
         disabled={!canZoomOut}
-        aria-label="Zoom out"
+        aria-label={labels.zoomOut}
       >
         [-]
       </Button>
@@ -47,7 +50,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
       {hasBreadcrumbs ? (
         <Breadcrumb
           trail={[
-            { label: 'ALL', onClick: onReset },
+            { label: labels.all, onClick: onReset },
             ...breadcrumbs.slice(0, -1).map((entry, index) => ({
               label: entry.label,
               onClick: () => onBreadcrumbClick?.(index),
@@ -56,13 +59,14 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
           currentLabel={breadcrumbs[breadcrumbs.length - 1].label}
           showBackArrow={false}
           separator=">"
+          aria-label={labels.breadcrumb}
           className="timeline-zoom-controls__breadcrumb"
         />
       ) : (
         <AriaButton
           className="timeline-zoom-controls__level"
           onPress={onReset}
-          aria-label={`Current zoom: ${zoomLevel}. Click to reset.`}
+          aria-label={labels.currentZoom(zoomLevel)}
         >
           <Badge variant="accent" size="medium">
             {zoomLevel.toUpperCase()}
@@ -75,7 +79,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
         size="small"
         onClick={onZoomIn}
         disabled={!canZoomIn}
-        aria-label="Zoom in"
+        aria-label={labels.zoomIn}
       >
         [+]
       </Button>

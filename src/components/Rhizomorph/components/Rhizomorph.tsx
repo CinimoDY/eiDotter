@@ -6,10 +6,10 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { Tag } from '../../Tag';
 import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
-import { buildArms, chooseDropX, emphasisFor, pulseRoute, polylineLength, ROW_INDENT, STRAND_HALF, W8, widthMul } from './geometry';
+import { buildArms, chooseDropX, emphasisFor, pulseRoute, polylineLength, ROW_INDENT, STRAND_HALF, widthMul } from './geometry';
 import type { Box, Connector, MeasuredLevel, Strand } from './geometry';
 import { JUNCTION_REACH, smoothPainter } from './painters';
-import { yolkRadius } from '../../../utils/yolkGeometry';
+import { yolkRadius, W8 } from '../../../utils/yolkGeometry';
 import './Rhizomorph.css';
 
 /**

@@ -63,4 +63,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.51.0](./0.51.0.md) | Fluid body size (16px to 18px with the viewport) under `dos-86` and `dos-86-light`; every other theme keeps 16px; opt out by setting the body size variable back to `1rem` |
 | [0.52.0](./0.52.0.md) | Fluid body size under every theme and the bare `:root`; pixel-face themes leave the 16px cell at wider viewports; opt out on `:root` or per theme |
 | [0.53.0](./0.53.0.md) | Secondary, tertiary and ghost `Button` text is darker under `light`; timeline rail titles wrap; the `Stat` trend gets a role; adopt `YolkIntro` and `LegalPage` `titleLevel` |
-| [0.54.0](./0.54.0.md) | `Terminal` adds no `main` landmark; message, tab, filter and breadcrumb text under `light` reaches 4.5:1; `CopyButton` shows a refused copy |
+| [0.54.0](./0.54.0.md) | `Terminal` adds no `main` landmark; message, tab, filter and breadcrumb text under `light` reaches 4.5:1; lighter muted text under `cga-amber`; adopt `labels` for a site that is not in English |

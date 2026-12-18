@@ -20,6 +20,8 @@ export interface HeaderContextRowProps {
    * tentacle mode keys off (PLAN-tentacle-menu).
    */
   activeHref?: string;
+  /** Accessible name of the category navigation. */
+  categoriesLabel?: string;
 }
 
 const returnPillClasses = cn(
@@ -45,7 +47,7 @@ const returnPillClasses = cn(
  * hrefs pass through `isSafeHref` and fall back to a non-anchor span when an
  * unsafe scheme (javascript:, data:, …) is supplied — same guard as Nav/Footer.
  */
-export function HeaderContextRow({ context, linkComponent, activeHref }: HeaderContextRowProps) {
+export function HeaderContextRow({ context, linkComponent, activeHref, categoriesLabel = 'Categories' }: HeaderContextRowProps) {
   // Cast to ElementType so href/aria-current/className all type-check whether
   // LinkTag resolves to a custom component or the intrinsic anchor.
   const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
@@ -99,7 +101,7 @@ export function HeaderContextRow({ context, linkComponent, activeHref }: HeaderC
       )}
 
       {categories.length > 0 && (
-        <nav aria-label="Categories" className="eidotter-header__categories-nav">
+        <nav aria-label={categoriesLabel} className="eidotter-header__categories-nav">
           <ul className={cn('eidotter-header__categories', 'm-0 flex list-none flex-wrap items-center gap-2 p-0')}>
             {categories.map((category) => {
               const safeHref = isSafeHref(category.href) ? category.href : undefined;

@@ -22,6 +22,8 @@
  *   down to the content: 2px, in the tag's colour.
  */
 
+import { clamp, ease, HOLD, lerp, W8 } from '../../../utils/yolkGeometry';
+
 export interface Box {
   l: number;
   t: number;
@@ -103,11 +105,6 @@ export interface GeometryInput {
   join?: { itemKey: string; content: Box } | null;
 }
 
-/** Arm weights (px): width at the base, mid and tip of a strand. */
-export const W8 = { base: 5, mid: 3.2, tip: 3.6 };
-/** Colour table length and the default share of the length that holds the base colour (amber). */
-export const LUT_N = 24;
-export const HOLD = 0.35;
 /** Half-width of one strand (`W8.mid * 0.5`). */
 export const STRAND_HALF = W8.mid * 0.5;
 /** Where a lower level's drop leaves its opened tag: on its left border line (half the border width in). */
@@ -120,30 +117,9 @@ const SAME_LINE = 6;
 
 const cy = (b: Box) => (b.t + b.b) / 2;
 const cx = (b: Box) => (b.l + b.r) / 2;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-/** Ease in-out (quadratic). */
-export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 /** The node's radius: 0.42 of its box. */
 export const nodeRadius = (node: Box) => (node.r - node.l) * 0.42;
-
-/**
- * The colour table as CSS: the base colour held for
- * `hold` of the length, then a smoothstep into the item's colour, mixed in
- * OKLab by the browser.
- */
-export function colourTable(from: string, to: string, hold = HOLD): string[] {
-  return Array.from({ length: LUT_N }, (_, i) => {
-    const t = i / (LUT_N - 1);
-    let u = clamp((t - hold) / (1 - hold), 0, 1);
-    u = u * u * (3 - 2 * u);
-    const pct = Math.round(u * 1000) / 10;
-    if (from === to || pct <= 0) return from;
-    if (pct >= 100) return to;
-    return `color-mix(in oklab, ${from}, ${to} ${pct}%)`;
-  });
-}
 
 /** Emphasis: hover wins; otherwise the selected arm is forward. */
 export function emphasisFor(key: string, hovered: string | null, selected: string | null): number {

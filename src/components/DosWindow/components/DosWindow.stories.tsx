@@ -28,7 +28,7 @@ type Story = StoryObj<typeof DosWindow>;
 
 const body: React.CSSProperties = {
   margin: 0,
-  color: 'var(--color-cga-light-gray)',
+  color: 'var(--color-semantic-text-secondary)',
   lineHeight: 1.5,
 };
 

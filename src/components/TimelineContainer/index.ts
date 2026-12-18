@@ -1,6 +1,7 @@
 export { TimelineContainer } from './components';
 export type {
   TimelineContainerProps,
+  TimelineContainerLabels,
   TimelineEntryData,
   TimelineEntry,
   TimelineEntryRenderContext,

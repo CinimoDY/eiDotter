@@ -31,6 +31,11 @@ export interface CommandPromptProps {
    * Whether the command prompt is disabled
    */
   disabled?: boolean;
+  /**
+   * Accessible name of the input
+   * @default "Command input"
+   */
+  'aria-label'?: string;
 }
 
 /**
@@ -51,6 +56,7 @@ export const CommandPrompt: React.FC<CommandPromptProps> = ({
   className = '',
   placeholder,
   disabled = false,
+  'aria-label': ariaLabel = 'Command input',
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -111,7 +117,7 @@ export const CommandPrompt: React.FC<CommandPromptProps> = ({
           autoCorrect="off"
           placeholder={placeholder}
           disabled={disabled}
-          aria-label="Command input"
+          aria-label={ariaLabel}
           size={value.length || placeholder?.length || 1}
         />
         <span className="command-prompt__cursor" aria-hidden="true">_</span>

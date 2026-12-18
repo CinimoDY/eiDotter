@@ -213,7 +213,7 @@ export const Gauge = forwardRef<HTMLDivElement, GaugeProps>(
                   className={cn(
                     'eidotter-gauge__value font-dos-heading text-dos-text-accent tabular-nums',
                     valueSizeClasses[sizeKey],
-                    stale && 'opacity-60',
+                    stale && 'eidotter-gauge__value--stale',
                   )}
                 >
                   {valueText}

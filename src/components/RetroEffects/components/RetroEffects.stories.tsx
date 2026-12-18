@@ -66,7 +66,7 @@ const DemoContent = () => (
     fontFamily: 'var(--typography-font-family-primary)',
     color: 'var(--color-semantic-text-primary)',
   }}>
-    <h1 style={{ color: 'var(--color-cga-amber)', marginBottom: '16px' }}>
+    <h1 style={{ color: 'var(--color-semantic-text-brand)', marginBottom: '16px' }}>
       C:\&gt; RETRO EFFECTS DEMO
     </h1>
     <div style={{
@@ -78,7 +78,7 @@ const DemoContent = () => (
         This component adds authentic CRT monitor effects to create
         the DOS terminal aesthetic.
       </p>
-      <p style={{ color: 'var(--color-cga-amber)' }}>
+      <p style={{ color: 'var(--color-semantic-text-brand)' }}>
         Effects include scanlines, phosphor glow, and subtle flicker.
       </p>
     </div>
@@ -211,7 +211,7 @@ const PowerCycleDemo = () => {
         fontFamily: 'var(--typography-font-family-primary)',
         color: 'var(--color-semantic-text-primary)',
       }}>
-        <h1 style={{ color: 'var(--color-cga-amber)', marginBottom: '16px' }}>
+        <h1 style={{ color: 'var(--color-semantic-text-brand)', marginBottom: '16px' }}>
           C:\&gt; POWER CYCLE DEMO
         </h1>
         <div style={{
@@ -228,7 +228,7 @@ const PowerCycleDemo = () => {
               padding: '8px 16px',
               fontFamily: 'var(--typography-font-family-primary)',
               fontSize: '14px',
-              color: powered ? 'var(--color-cga-black)' : 'var(--color-cga-amber)',
+              color: powered ? 'var(--color-cga-black)' : 'var(--color-semantic-text-brand)',
               backgroundColor: powered ? 'var(--color-cga-amber)' : 'transparent',
               border: '2px solid var(--color-cga-amber)',
               cursor: 'pointer',
@@ -304,7 +304,7 @@ const CallbacksDemo = () => {
         fontFamily: 'var(--typography-font-family-primary)',
         color: 'var(--color-semantic-text-primary)',
       }}>
-        <h1 style={{ color: 'var(--color-cga-amber)', marginBottom: '16px' }}>
+        <h1 style={{ color: 'var(--color-semantic-text-brand)', marginBottom: '16px' }}>
           C:\&gt; POWER CALLBACKS DEMO
         </h1>
         <div style={{
@@ -321,7 +321,7 @@ const CallbacksDemo = () => {
               padding: '8px 16px',
               fontFamily: 'var(--typography-font-family-primary)',
               fontSize: '14px',
-              color: powered ? 'var(--color-cga-black)' : 'var(--color-cga-amber)',
+              color: powered ? 'var(--color-cga-black)' : 'var(--color-semantic-text-brand)',
               backgroundColor: powered ? 'var(--color-cga-amber)' : 'transparent',
               border: '2px solid var(--color-cga-amber)',
               cursor: 'pointer',
@@ -335,7 +335,7 @@ const CallbacksDemo = () => {
           padding: '16px',
           minHeight: '120px',
         }}>
-          <p style={{ color: 'var(--color-cga-amber)', marginBottom: '8px' }}>
+          <p style={{ color: 'var(--color-semantic-text-brand)', marginBottom: '8px' }}>
             Callback Log:
           </p>
           {log.length === 0 ? (
@@ -382,7 +382,7 @@ const BootDemo: React.FC = () => {
       <div
         style={{
           fontFamily: 'var(--typography-font-family-primary, monospace)',
-          color: 'var(--color-cga-amber)',
+          color: 'var(--color-semantic-text-brand)',
           padding: 32,
           minHeight: 320,
         }}
@@ -399,7 +399,7 @@ const BootDemo: React.FC = () => {
             marginTop: 16,
             background: 'none',
             border: '1px solid var(--color-cga-amber)',
-            color: 'var(--color-cga-amber)',
+            color: 'var(--color-semantic-text-brand)',
             fontFamily: 'inherit',
             padding: '6px 12px',
             cursor: 'pointer',
@@ -445,7 +445,7 @@ const SessionGatedBootDemo: React.FC = () => {
       <div
         style={{
           fontFamily: 'var(--typography-font-family-primary, monospace)',
-          color: 'var(--color-cga-amber)',
+          color: 'var(--color-semantic-text-brand)',
           padding: 32,
           minHeight: 320,
         }}

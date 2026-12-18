@@ -100,7 +100,7 @@ export { CmdPalette } from './components/CmdPalette';
 export { Logo, Wordmark, BrandLockup, Mark } from './components/Brand';
 export { Yolk } from './components/Yolk';
 export { YolkIntro, introSeenScript, introNoScriptCss } from './components/YolkIntro';
-export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS } from './components/Rhizomorph';
+export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS, armWidth, armColour } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
 export {
@@ -147,7 +147,7 @@ export type { CalendarHeatmapProps, HeatmapStatus } from './components/CalendarH
 export type { HoldToCompleteProps } from './components/HoldToComplete';
 export type { IconProps, IconName, IconSize } from './components/Icon';
 export type { InputProps } from './components/Input';
-export type { TerminalProps } from './components/Terminal';
+export type { TerminalProps, TerminalLabels } from './components/Terminal';
 export type { TabsProps, TabItem } from './components/Tabs';
 export type { BadgeProps } from './components/Badge';
 export type { SwitchProps } from './components/Switch';
@@ -156,6 +156,7 @@ export type { RetroEffectsProps, PowerState, RetroEffectsPreset, RetroEffectsGlo
 export type { TimelineNodeProps, TimelineNodeShape, TimelineNodeVariant } from './components/TimelineNode';
 export type {
   TimelineContainerProps,
+  TimelineContainerLabels,
   TimelineEntryData,
   TimelineEntry,
   TimelineEntryRenderContext,
@@ -164,7 +165,7 @@ export type {
   DateBucket,
   ZoomLevel,
 } from './components/TimelineContainer';
-export type { TimelineFeedProps, TimelineCategory } from './components/TimelineFeed';
+export type { TimelineFeedProps, TimelineFilterLabels, TimelineCategory } from './components/TimelineFeed';
 export type { TimelinePageProps } from './components/TimelinePage';
 export type {
   DosDialogProps,
@@ -185,13 +186,13 @@ export type { LightboxProps } from './components/Lightbox';
 export type { StatProps, StatGoodDirection, StatTrendLabels, StatVerdict } from './components/Stat';
 export type { FilterBarProps, FilterBarItem } from './components/FilterBar';
 export type { TagProps, TagGroupProps } from './components/Tag';
-export type { InlineExpandProps, InlineExpandSource } from './components/InlineExpand';
+export type { InlineExpandProps, InlineExpandLabels, InlineExpandSource } from './components/InlineExpand';
 export type { SeparatorProps } from './components/Separator';
 export type { SectionHeadingProps } from './components/SectionHeading';
 export type { EmptyStateProps } from './components/EmptyState';
 export type { ChecklistRowProps } from './components/ChecklistRow';
 export type { CopyButtonProps } from './components/CopyButton';
-export type { SelectProps, SelectOption } from './components/Select';
+export type { SelectProps, SelectLabels, SelectOption } from './components/Select';
 export type {
   LedgerRowProps,
   LedgerRowModeProps,
@@ -209,10 +210,10 @@ export type { StepperProps, StepperStep, StepperLabels } from './components/Step
 export type { TextareaProps, TextareaResize, TextareaLabels } from './components/Textarea';
 export type { LabeledProgressProps } from './components/LabeledProgress';
 export type { TextScrambleProps } from './components/TextScramble';
-export type { NavProps, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components/Nav';
+export type { NavProps, NavLabels, NavItem, NavActionItem, NavEntry, NavLinkProps, NavLinkComponent } from './components/Nav';
 export type { ChatMessageProps, ChatHistoryProps, ChatMessageEntry, ChatInputProps, ChatContainerProps } from './components/Chat';
 export type { FooterProps, FooterLink } from './components/Footer';
-export type { HeaderProps, HeaderContext, HeaderCategory, HeaderReturnTo } from './components/Header';
+export type { HeaderProps, HeaderLabels, HeaderContext, HeaderCategory, HeaderReturnTo } from './components/Header';
 export type { ConnectorProps, ConnectorTarget } from './components/Connector';
 export type { InlineLinkProps } from './components/InlineLink';
 export type { DosFigureProps, DosFigurePin } from './components/DosFigure';

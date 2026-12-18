@@ -4,7 +4,7 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { DesktopNav, MobileNav } from '../../Nav';
 import { Logo, Mark } from '../../Brand';
 import { Yolk } from '../../Yolk';
-import type { NavEntry, NavProps } from '../../Nav';
+import type { NavEntry, NavLabels, NavProps } from '../../Nav';
 import { HeaderContextRow } from './HeaderContextRow';
 import './Header.css';
 
@@ -30,6 +30,14 @@ export interface HeaderReturnTo {
 export interface HeaderContext {
   categories: HeaderCategory[];
   returnTo?: HeaderReturnTo;
+}
+
+/** The strings of Header and its built-in Nav; pass any of them in `labels` to translate. */
+export interface HeaderLabels extends NavLabels {
+  /** Text of the skip link (`skipLinkTarget`). Default 'Skip to content'. */
+  skip: string;
+  /** Name of the category navigation in the `context` row. Default 'Categories'. */
+  categories: string;
 }
 
 export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
@@ -154,6 +162,8 @@ export interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
    * schemes render no anchor.
    */
   skipLinkTarget?: string;
+  /** Strings, to translate; missing keys keep the English default. */
+  labels?: Partial<HeaderLabels>;
   /** Custom branding content — replaces brandName (and `brand`) when provided */
   children?: React.ReactNode;
   /** Additional CSS class name */
@@ -185,6 +195,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
   contained = false,
   end,
   skipLinkTarget,
+  labels,
   children,
   className,
   style,
@@ -251,6 +262,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
       activeCue={activeCue}
       variant={variant}
       linkComponent={linkComponent}
+      labels={labels}
       className={stacked ? 'eidotter-header__nav-row' : undefined}
     />
   ) : null;
@@ -285,6 +297,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
             activeCue={activeCue}
             variant={variant}
             linkComponent={linkComponent}
+            labels={labels}
           />
         )}
       </ActionsGroup>
@@ -296,12 +309,13 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(({
       context={context!}
       linkComponent={linkComponent}
       activeHref={activeHref}
+      categoriesLabel={labels?.categories}
     />
   ) : false;
 
   const skipLink = safeSkipTarget ? (
     <a href={safeSkipTarget} className="eidotter-header__skip">
-      Skip to content
+      {labels?.skip ?? 'Skip to content'}
     </a>
   ) : null;
 

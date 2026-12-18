@@ -174,7 +174,7 @@ const FeedModeOnLoadMoreExample = () => {
     <div>
       <div
         style={{
-          color: 'var(--color-cga-amber)',
+          color: 'var(--color-semantic-text-brand)',
           fontFamily: 'var(--typography-font-family-primary)',
           fontSize: 'var(--typography-font-size-text-sm)',
           marginBottom: 'var(--spacing-4)',
@@ -276,7 +276,7 @@ const ControlledExample = () => {
   return (
     <div>
       <div style={{
-        color: 'var(--color-cga-amber)',
+        color: 'var(--color-semantic-text-brand)',
         fontFamily: 'var(--typography-font-family-primary)',
         fontSize: 'var(--typography-font-size-text-sm)',
         marginBottom: 'var(--spacing-4)',
@@ -387,7 +387,7 @@ export const CustomRenderEntry: Story = {
           <div
             style={{
               fontSize: 'var(--typography-font-size-text-md)',
-              color: 'var(--color-cga-amber)',
+              color: 'var(--color-semantic-text-brand)',
             }}
           >
             {entry.title}

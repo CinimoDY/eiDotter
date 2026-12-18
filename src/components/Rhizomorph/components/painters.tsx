@@ -1,7 +1,7 @@
 import React from 'react';
-import { alphaFor, colourTable, LUT_N, widthMul } from './geometry';
+import { alphaFor, widthMul } from './geometry';
 import type { Connector, Strand } from './geometry';
-import { domeGradient, membranePath, shine, tint, yolkRadius } from '../../../utils/yolkGeometry';
+import { armLut, domeGradient, lutAt, membranePath, shine, tint, yolkRadius } from '../../../utils/yolkGeometry';
 
 /**
  * The one seam between what the Rhizomorph draws and how it is drawn.
@@ -104,7 +104,7 @@ export const smoothPainter: RhizomorphPainter = {
    * table's entry for its position. The group carries the fade.
    */
   Strand: ({ strand: a, emph }) => {
-    const lut = colourTable(a.from, a.to);
+    const lut = armLut(a.from, a.to);
     const wMul = widthMul(emph);
     const alpha = alphaFor(emph);
     const pts = a.samples;
@@ -123,7 +123,7 @@ export const smoothPainter: RhizomorphPainter = {
           data-s={Math.round(q.s)}
           data-len={fmt(r.s - q.s)}
           style={{
-            stroke: lut[Math.min(LUT_N - 1, Math.floor(q.c * LUT_N))],
+            stroke: lutAt(lut, q.c),
             // Nested lines: from the border width at the tags to --rhizomorph-nested-width between them.
             strokeWidth:
               q.k == null

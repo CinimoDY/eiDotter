@@ -6,6 +6,8 @@ import type { TimelineEntryData, TimelineRenderEntry, ZoomLevel, DateBucket } fr
 import { useDrillDown } from './useDrillDown';
 import { useSelection } from './useSelection';
 import { groupEntriesByZoom, filterBucketsByPeriod } from './timelineUtils';
+import { DEFAULT_TIMELINE_LABELS } from './labels';
+import type { TimelineContainerLabels } from './labels';
 import { ZoomControls } from './ZoomControls';
 import { TimelineAxis } from './TimelineAxis';
 import { TimelineContent } from './TimelineContent';
@@ -99,6 +101,9 @@ export interface TimelineContainerProps extends React.HTMLAttributes<HTMLDivElem
    * and append to `entries`, or for analytics.
    */
   onLoadMore?: (visibleCount: number) => void;
+
+  /** Strings, to translate; missing keys keep the English default. */
+  labels?: Partial<TimelineContainerLabels>;
 }
 
 /**
@@ -126,8 +131,10 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
   renderEntry,
   pageSize = 10,
   onLoadMore,
+  labels,
   ...props
 }) => {
+  const text = useMemo(() => ({ ...DEFAULT_TIMELINE_LABELS, ...labels }), [labels]);
   const isStatic = mode === 'static';
   const isFeed = mode === 'feed';
   const isVerticalFeed = isStatic || isFeed;
@@ -193,9 +200,9 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
     if (!canZoomIn) return;
     drillDown(bucket.periodStart, bucket.label);
     setAnnouncement(
-      `Showing ${zoomLevel === 'year' ? 'months' : zoomLevel === 'month' ? 'days' : 'hours'} in ${bucket.label}`,
+      text.showing(zoomLevel === 'year' ? 'month' : zoomLevel === 'month' ? 'day' : 'hour', bucket.label),
     );
-  }, [canZoomIn, drillDown, zoomLevel]);
+  }, [canZoomIn, drillDown, zoomLevel, text]);
 
   // Generic zoom-in has no inherent target (unlike drill-up, which pops the
   // stack), so the [+] control and Ctrl/Cmd+= drill into the first bucket of the
@@ -261,7 +268,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
       } else if (isMod && e.key === '0') {
         e.preventDefault();
         reset();
-        setAnnouncement('Showing all years');
+        setAnnouncement(text.showingAll);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         deselect();
@@ -270,7 +277,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isVerticalFeed, isMasterDetail, keyboardShortcuts, handleZoomIn, drillUp, reset, deselect]);
+  }, [isVerticalFeed, isMasterDetail, keyboardShortcuts, handleZoomIn, drillUp, reset, deselect, text]);
 
   // Bucket click triggers drill-down
   const handleBucketClick = useCallback(
@@ -359,7 +366,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
         props.className,
       )}
       role="region"
-      aria-label={props['aria-label'] ?? 'Timeline'}
+      aria-label={props['aria-label'] ?? text.timeline}
       tabIndex={isVerticalFeed || isMasterDetail ? undefined : 0}
     >
       {/* Screen reader announcements for drill-down navigation */}
@@ -369,6 +376,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
 
       {!isVerticalFeed && !isMasterDetail && (
         <ZoomControls
+          labels={text}
           zoomLevel={zoomLevel}
           canZoomIn={canZoomIn}
           canZoomOut={canZoomOut}
@@ -389,12 +397,12 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
       <div ref={contentRef}>
         {entries.length === 0 ? (
           <div className="eidotter-timeline-container__empty" role="status">
-            <p>C:\TIMELINE&gt; No entries found.</p>
+            <p>C:\TIMELINE&gt; {text.empty}</p>
             <p>_</p>
           </div>
         ) : isStatic ? (
           <TimelineAxis>
-            <div className="eidotter-timeline-container__static" role="list" aria-label="Timeline">
+            <div className="eidotter-timeline-container__static" role="list" aria-label={text.timeline}>
               {sortedEntries.map((entry) => {
                 const defaultRender = () => (
                   <TimelineEntryCard entry={entry} isSelected={false} isExpanded={true} />
@@ -414,7 +422,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
           </TimelineAxis>
         ) : isFeed ? (
           <TimelineAxis>
-            <div className="eidotter-timeline-container__feed" role="list" aria-label="Timeline">
+            <div className="eidotter-timeline-container__feed" role="list" aria-label={text.timeline}>
               {visibleEntries.map((entry) => {
                 const isSelected = selectedEntryId === entry.id;
                 const defaultRender = () => (
@@ -452,14 +460,15 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
                 type="button"
                 className="eidotter-timeline-container__load-more"
                 onClick={handleLoadMore}
-                aria-label={`Load more entries (showing ${visibleCount} of ${sortedEntries.length})`}
+                aria-label={text.loadMoreStatus(visibleCount, sortedEntries.length)}
               >
-                LOAD MORE...
+                {text.loadMore}
               </button>
             )}
           </TimelineAxis>
         ) : isMasterDetail ? (
           <MasterDetailLayout
+            labels={text}
             entries={sortedEntries}
             selectedEntryId={selectedEntryId}
             onSelect={select}
@@ -470,7 +479,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
         ) : buckets.length === 0 && currentPeriod ? (
           <TimelineAxis>
             <div className="eidotter-timeline-container__empty" role="status">
-              <p>C:\TIMELINE&gt; No entries in {breadcrumbs[breadcrumbs.length - 1]?.label ?? 'this period'}.</p>
+              <p>C:\TIMELINE&gt; {text.emptyPeriod(breadcrumbs[breadcrumbs.length - 1]?.label)}</p>
               <p>_</p>
             </div>
           </TimelineAxis>

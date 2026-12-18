@@ -142,15 +142,15 @@ export const AllTrackStyles: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>block (default)</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>block (default)</div>
         <Progress value={60} trackStyle="block" showLabel />
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>bordered</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>bordered</div>
         <Progress value={60} trackStyle="bordered" showLabel />
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>gradient</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>gradient</div>
         <Progress value={60} trackStyle="gradient" showLabel />
       </div>
     </div>
@@ -199,15 +199,15 @@ export const CustomBlocks: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>10 blocks</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>10 blocks</div>
         <Progress value={50} blocks={10} showLabel />
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>20 blocks (default)</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>20 blocks (default)</div>
         <Progress value={50} blocks={20} showLabel />
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>40 blocks</div>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>40 blocks</div>
         <Progress value={50} blocks={40} showLabel />
       </div>
     </div>
@@ -235,7 +235,7 @@ export const FullWidth: Story = {
   name: 'Full Width',
   render: () => (
     <div style={{ width: '400px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
+      <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
         fullWidth — bar fills container, label stays adjacent
       </div>
       <Progress value={73} fullWidth showLabel />
@@ -250,13 +250,13 @@ export const FullWidthComparison: Story = {
   render: () => (
     <div style={{ width: '500px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
           default (inline, sized by blocks)
         </div>
         <Progress value={60} showLabel />
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', marginBottom: '4px', fontFamily: 'monospace', fontSize: '12px' }}>
           fullWidth (fills container, label adjacent)
         </div>
         <Progress value={60} fullWidth showLabel />
@@ -271,16 +271,16 @@ export const DOSShowcase: Story = {
   name: 'DOS Showcase',
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: 'monospace' }}>
-      <div style={{ color: '#AAAAAA', fontSize: '14px' }}>PKZIP style</div>
+      <div style={{ color: 'var(--color-semantic-text-muted)', fontSize: '14px' }}>PKZIP style</div>
       <Progress value={73} trackStyle="bordered" showLabel />
 
-      <div style={{ color: '#AAAAAA', fontSize: '14px', marginTop: '8px' }}>Norton Commander style</div>
+      <div style={{ color: 'var(--color-semantic-text-muted)', fontSize: '14px', marginTop: '8px' }}>Norton Commander style</div>
       <Progress value={45} trackStyle="block" showLabel glow />
 
-      <div style={{ color: '#AAAAAA', fontSize: '14px', marginTop: '8px' }}>Defrag gradient</div>
+      <div style={{ color: 'var(--color-semantic-text-muted)', fontSize: '14px', marginTop: '8px' }}>Defrag gradient</div>
       <Progress value={62} trackStyle="gradient" blocks={40} showLabel />
 
-      <div style={{ color: '#AAAAAA', fontSize: '14px', marginTop: '8px' }}>Scanning...</div>
+      <div style={{ color: 'var(--color-semantic-text-muted)', fontSize: '14px', marginTop: '8px' }}>Scanning...</div>
       <Progress indeterminate showLabel />
     </div>
   ),

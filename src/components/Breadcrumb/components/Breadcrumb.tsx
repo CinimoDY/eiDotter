@@ -32,6 +32,8 @@ export interface BreadcrumbProps {
   }>;
   /** Additional CSS class name */
   className?: string;
+  /** Accessible name of the navigation landmark. Default 'Breadcrumb'. */
+  'aria-label'?: string;
 }
 
 const linkClasses = 'eidotter-breadcrumb__link inline-flex items-center gap-1 text-dos-text-accent opacity-70 no-underline';
@@ -47,6 +49,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   separator = '/',
   linkComponent: LinkComponent,
   className,
+  'aria-label': ariaLabel = 'Breadcrumb',
 }) => {
   const renderLink = (item: BreadcrumbItem, isBackTarget: boolean) => {
     const linkContent = (
@@ -96,7 +99,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
 
   return (
     <nav
-      aria-label="Breadcrumb"
+      aria-label={ariaLabel}
       className={cn(
         'font-dos text-dos-text-base uppercase tracking-[0.1em]',
         'eidotter-breadcrumb',

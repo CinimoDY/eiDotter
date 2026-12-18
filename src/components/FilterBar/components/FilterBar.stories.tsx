@@ -106,7 +106,7 @@ const ControlledExample = () => {
         showAll
         aria-label="Filter by type"
       />
-      <p style={{ color: '#AAAAAA', fontSize: '12px', fontFamily: 'monospace' }}>
+      <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '12px', fontFamily: 'monospace' }}>
         Active: {activeIds.length > 0 ? activeIds.join(', ') : '(all)'}
       </p>
     </div>
@@ -132,19 +132,19 @@ export const AllSizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Small
         </p>
         <FilterBar items={itemsWithCounts} size="small" aria-label="Small filter" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Medium
         </p>
         <FilterBar items={itemsWithCounts} size="medium" aria-label="Medium filter" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Large
         </p>
         <FilterBar items={itemsWithCounts} size="large" aria-label="Large filter" />

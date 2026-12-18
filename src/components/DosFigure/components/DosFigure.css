@@ -159,6 +159,9 @@
 /* light: the CGA primitive reaches 3.3:1 here. */
 :is([data-theme="light"], .theme-light) .eidotter-dos-figure__caption { color: var(--color-semantic-text-muted); }
 
+/* light: over the dark subject the translucent ground leaves the tag at 3.3:1. */
+:is([data-theme="light"], .theme-light) .eidotter-dos-figure__resolution { background-color: var(--color-semantic-background-primary); }
+
 /* =============================================================================
  * Accessibility
  * ========================================================================== */

@@ -89,7 +89,7 @@ export const Closeable: Story = {
             </Tag>
           ))}
           {tags.length === 0 && (
-            <span style={{ color: '#5F340E', fontFamily: 'monospace', fontSize: '12px' }}>
+            <span style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px' }}>
               All tags removed
             </span>
           )}
@@ -172,7 +172,7 @@ export const WithColors: Story = {
     };
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px' }}>
           PARA categories with CGA colors (outlined)
         </div>
         <TagGroup>
@@ -182,7 +182,7 @@ export const WithColors: Story = {
             </Tag>
           ))}
         </TagGroup>
-        <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px', marginTop: '8px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px', marginTop: '8px' }}>
           PARA categories with CGA colors (filled)
         </div>
         <TagGroup>
@@ -202,7 +202,7 @@ export const TagGroupStory: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div>
-        <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
           tight
         </div>
         <TagGroup gap="tight">
@@ -210,7 +210,7 @@ export const TagGroupStory: Story = {
         </TagGroup>
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
           normal (default)
         </div>
         <TagGroup gap="normal">
@@ -218,7 +218,7 @@ export const TagGroupStory: Story = {
         </TagGroup>
       </div>
       <div>
-        <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
+        <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px', marginBottom: '4px' }}>
           loose
         </div>
         <TagGroup gap="loose">
@@ -243,7 +243,7 @@ export const Interactive: Story = {
               </Tag>
             ))}
           </TagGroup>
-          <div style={{ color: '#AAAAAA', fontFamily: 'monospace', fontSize: '12px' }}>
+          <div style={{ color: 'var(--color-semantic-text-muted)', fontFamily: 'monospace', fontSize: '12px' }}>
             Showing: {active}
           </div>
         </div>
@@ -279,7 +279,7 @@ export const TimelineEntry: Story = {
           <div style={{ color: 'var(--color-semantic-text-primary)', fontSize: '14px', marginBottom: '8px' }}>
             Released eiDotter v0.6.0
           </div>
-          <div style={{ color: '#AAAAAA', fontSize: '11px', marginBottom: '8px' }}>
+          <div style={{ color: 'var(--color-semantic-text-muted)', fontSize: '11px', marginBottom: '8px' }}>
             2026-02-08 22:00
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

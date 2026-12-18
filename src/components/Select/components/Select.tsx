@@ -30,6 +30,22 @@ export interface SelectOption {
 
 type SelectSize = 'sm' | 'md' | 'lg' | 'small' | 'medium' | 'large';
 
+/** Accessible names inside Select; pass any of them in `labels` to translate. */
+export interface SelectLabels {
+  /** The arrow button of a searchable single select. Default 'Show options'. */
+  showOptions: string;
+  /** The filter field of a searchable multi select. Default 'Filter options'. */
+  filterOptions: string;
+  /** The option list of a multi select without a `label` or `aria-label`. Default 'Options'. */
+  options: string;
+}
+
+const DEFAULT_LABELS: SelectLabels = {
+  showOptions: 'Show options',
+  filterOptions: 'Filter options',
+  options: 'Options',
+};
+
 interface SelectBaseProps {
   /** Options to render. */
   options: SelectOption[];
@@ -57,6 +73,8 @@ interface SelectBaseProps {
   searchPlaceholder?: string;
   /** Message shown when filtering matches nothing. */
   emptyMessage?: React.ReactNode;
+  /** Accessible names, to translate; missing keys keep the English default. */
+  labels?: Partial<SelectLabels>;
   /** Form field name (a hidden native input is emitted for form submission). */
   name?: string;
   /** Id applied to the focusable control (for external `<label htmlFor>`). */
@@ -215,6 +233,7 @@ const SearchableSelect: React.FC<SingleSelectProps> = ({
   id,
   className,
   emptyMessage = DEFAULT_EMPTY,
+  labels,
   'aria-label': ariaLabel,
 }) => {
   const isInvalid = variant === 'error';
@@ -243,7 +262,7 @@ const SearchableSelect: React.FC<SingleSelectProps> = ({
           placeholder={placeholder}
           className="eidotter-select__input flex-1 min-w-0 bg-transparent text-inherit outline-none"
         />
-        <AriaButton className="eidotter-select__arrow-btn" aria-label="Show options">
+        <AriaButton className="eidotter-select__arrow-btn" aria-label={labels?.showOptions ?? DEFAULT_LABELS.showOptions}>
           <span aria-hidden="true" className="eidotter-select__arrow">
             ▼
           </span>
@@ -303,6 +322,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   searchable,
   searchPlaceholder = 'FILTER…',
   emptyMessage = DEFAULT_EMPTY,
+  labels,
   'aria-label': ariaLabel,
 }) => {
   const isInvalid = variant === 'error';
@@ -394,11 +414,11 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
             placeholder={searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Filter options"
+            aria-label={labels?.filterOptions ?? DEFAULT_LABELS.filterOptions}
           />
         )}
         <AriaListBox
-          aria-label={ariaLabel || label || 'Options'}
+          aria-label={ariaLabel || label || (labels?.options ?? DEFAULT_LABELS.options)}
           selectionMode="multiple"
           selectedKeys={selectedSet}
           onSelectionChange={handleChange}

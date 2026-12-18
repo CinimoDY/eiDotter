@@ -60,7 +60,7 @@ const CloseGlyph = ({ onPress }: { onPress?: () => void }) => (
 export const Default: Story = {
   render: () => (
     <DialogDemo head={{ title: 'SYSTEM MESSAGE' }}>
-      <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>
+      <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>
         C:\&gt; All drives checked. No errors found.
       </p>
     </DialogDemo>
@@ -86,7 +86,7 @@ export const WithFooterAndClose: Story = {
               </div>
             }
           >
-            <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>
+            <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>
               All data on drive A: will be lost. Proceed with format?
             </p>
           </DosDialog>
@@ -101,7 +101,7 @@ export const WithFooterAndClose: Story = {
 export const TopPlacement: Story = {
   render: () => (
     <DialogDemo placement="top" size="lg" head={{ title: 'JUMP TO' }}>
-      <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>Anchored near the top of the viewport.</p>
+      <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>Anchored near the top of the viewport.</p>
     </DialogDemo>
   ),
 };
@@ -112,7 +112,7 @@ export const Sizes: Story = {
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {(['sm', 'md', 'lg', 'full'] as const).map((size) => (
         <DialogDemo key={size} label={`SIZE ${size.toUpperCase()}`} size={size} head={{ title: `SIZE ${size}` }}>
-          <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>size=&quot;{size}&quot;</p>
+          <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>size=&quot;{size}&quot;</p>
         </DialogDemo>
       ))}
     </div>
@@ -123,7 +123,7 @@ export const Sizes: Story = {
 export const NoMarker: Story = {
   render: () => (
     <DialogDemo head={{ title: 'PLAIN STRIP', marker: false }}>
-      <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>The marker is optional.</p>
+      <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>The marker is optional.</p>
     </DialogDemo>
   ),
 };
@@ -132,7 +132,7 @@ export const NoMarker: Story = {
 export const OpenOnLoad: Story = {
   render: () => (
     <DialogDemo startOpen head={{ title: 'SYSTEM MESSAGE' }} footer={<span>F1 HELP · ESC CLOSE</span>}>
-      <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>
+      <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>
         The shell: brand border, amber glow, title strip, body, footer rule.
       </p>
     </DialogDemo>
@@ -158,7 +158,7 @@ export const Inline: Story = {
         </div>
       }
     >
-      <p style={{ margin: 0, color: 'var(--color-cga-light-gray)' }}>
+      <p style={{ margin: 0, color: 'var(--color-semantic-text-secondary)' }}>
         All data on drive A: will be lost. Proceed with format?
       </p>
     </DosDialog>
