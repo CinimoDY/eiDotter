@@ -20,6 +20,8 @@ export interface ChatContainerProps {
   assistantPrefix?: string;
   /** Placeholder text for the input field */
   placeholder?: string;
+  /** Accessible name of the input field. Default 'Chat input'. */
+  inputLabel?: string;
   /** Whether the input is disabled */
   disabled?: boolean;
   /** Additional CSS class name */
@@ -46,6 +48,7 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
   userPrefix,
   assistantPrefix,
   placeholder,
+  inputLabel,
   disabled = false,
   className,
   ...props
@@ -70,6 +73,7 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
         onSend={onSend}
         prompt={inputPrompt}
         placeholder={placeholder}
+        inputLabel={inputLabel}
         disabled={disabled}
       />
     </div>

@@ -25,6 +25,19 @@ export interface InlineExpandSource {
   favicon?: string;
 }
 
+/** The strings InlineExpand speaks; pass any of them in `labels` to translate. */
+export interface InlineExpandLabels {
+  /** Name of the collapse button after the content. Default 'Collapse'. */
+  collapse: string;
+  /** Name of a source link. Default `<title> (opens external website)`. */
+  source: (title: string) => string;
+}
+
+const DEFAULT_LABELS: InlineExpandLabels = {
+  collapse: 'Collapse',
+  source: (title) => `${title} (opens external website)`,
+};
+
 export interface InlineExpandProps {
   /**
    * Trigger text or element displayed inline — the clickable toggle
@@ -50,6 +63,10 @@ export interface InlineExpandProps {
    * Optional citation sources rendered after expanded content
    */
   sources?: InlineExpandSource[];
+  /**
+   * Strings, to translate; missing keys keep the English default
+   */
+  labels?: Partial<InlineExpandLabels>;
   /**
    * Additional CSS class names
    */
@@ -82,9 +99,11 @@ export const InlineExpand: React.FC<InlineExpandProps> = ({
   expanded,
   onToggle,
   sources = [],
+  labels,
   className,
   ...props
 }) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   // Tracks the current fallback stage per source URL:
   // undefined = try primary; 'google' = primary failed, try Google Favicons; 'icon' = both failed
@@ -159,7 +178,7 @@ export const InlineExpand: React.FC<InlineExpandProps> = ({
               className="eidotter-inline-expand__collapse"
               aria-expanded={true}
               aria-controls={contentId}
-              aria-label="Collapse"
+              aria-label={text.collapse}
               onPress={handleCollapseFromTrailing}
             >
               [-]
@@ -174,7 +193,7 @@ export const InlineExpand: React.FC<InlineExpandProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={source.title}
-                      aria-label={`${source.title} (opens external website)`}
+                      aria-label={text.source(source.title)}
                     >
                       {(() => {
                         const stage = faviconFallbacks[source.url];

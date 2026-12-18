@@ -29,6 +29,8 @@ export interface FooterProps {
     className?: string;
     children: React.ReactNode;
   }>;
+  /** Accessible name of the links' navigation landmark. Default 'Footer links'. */
+  linksLabel?: string;
   /** Optional content between separator and links */
   children?: React.ReactNode;
   /** Additional CSS class name */
@@ -49,6 +51,7 @@ export const Footer: React.FC<FooterProps & React.HTMLAttributes<HTMLElement>> =
   copyright,
   links,
   linkComponent,
+  linksLabel = 'Footer links',
   children,
   className,
   ...props
@@ -69,7 +72,7 @@ export const Footer: React.FC<FooterProps & React.HTMLAttributes<HTMLElement>> =
       <div className="h-px bg-dos-border-default mb-4" role="separator" />
       {children && <div className="mb-3">{children}</div>}
       {resolvedLinks.length > 0 && (
-        <nav className="flex justify-center items-center flex-wrap gap-2 mb-2" aria-label="Footer links">
+        <nav className="flex justify-center items-center flex-wrap gap-2 mb-2" aria-label={linksLabel}>
           {resolvedLinks.map((link, index) => {
             // Unsafe hrefs (javascript, data, vbscript, …) render the label without an anchor.
             const safeHref = isSafeHref(link.href) ? link.href : undefined;

@@ -13,6 +13,8 @@ export interface ChatInputProps {
   prompt?: string;
   /** Placeholder text when input is empty */
   placeholder?: string;
+  /** Accessible name of the text field. Default 'Chat input'. */
+  inputLabel?: string;
   /** Whether the input is disabled */
   disabled?: boolean;
   /** Additional CSS class name */
@@ -29,6 +31,7 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
   onSend,
   prompt = '>',
   placeholder,
+  inputLabel = 'Chat input',
   disabled = false,
   className,
   ...props
@@ -83,7 +86,7 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          aria-label="Chat input"
+          aria-label={inputLabel}
         />
         <span className="eidotter-chat-input__cursor" aria-hidden="true">_</span>
       </div>

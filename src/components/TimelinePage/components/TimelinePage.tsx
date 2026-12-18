@@ -4,7 +4,8 @@ import React, { useMemo, useState } from 'react';
 import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import type { NavProps } from '../../Nav';
-import type { TimelineCategory } from '../../TimelineFeed';
+import { DEFAULT_TIMELINE_FILTER_LABELS } from '../../TimelineFeed/components/TimelineFeed';
+import type { TimelineCategory, TimelineFilterLabels } from '../../TimelineFeed';
 import type { TimelineEntryData, TimelineImage } from '../../TimelineContainer';
 import './TimelinePage.css';
 
@@ -28,6 +29,8 @@ export interface TimelinePageProps extends Omit<React.HTMLAttributes<HTMLElement
   preview?: boolean;
   /** Custom link component for entry titles that carry an `article` href. */
   linkComponent?: NavProps['linkComponent'];
+  /** Strings of the filter, to translate; missing keys keep the English default. */
+  labels?: Partial<TimelineFilterLabels>;
 }
 
 const defaultCategoryOf = (entry: TimelineEntryData): string | undefined => entry.tags?.[0];
@@ -70,9 +73,11 @@ export function TimelinePage({
   brand,
   preview = true,
   linkComponent,
+  labels,
   className,
   ...rest
 }: TimelinePageProps) {
+  const text = { ...DEFAULT_TIMELINE_FILTER_LABELS, ...labels };
   const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
   const isControlled = activeCategory !== undefined;
   const [internal, setInternal] = useState<string | null>(defaultCategory);
@@ -125,14 +130,14 @@ export function TimelinePage({
         <div className="eidotter-blog__filter">
           {brand && <div className="eidotter-blog__brand">{brand}</div>}
           {categories && categories.length > 0 && (
-            <div className="eidotter-blog__chips" role="group" aria-label="Filter by category">
+            <div className="eidotter-blog__chips" role="group" aria-label={text.filter}>
               <button
                 type="button"
                 className={cn('eidotter-blog__chip', active === null && 'eidotter-blog__chip--active')}
                 aria-pressed={active === null}
                 onClick={() => setActive(null)}
               >
-                all
+                {text.all}
               </button>
               {categories.map((c) => (
                 <button
@@ -149,7 +154,7 @@ export function TimelinePage({
               ))}
               {active !== null && (
                 <span className="eidotter-blog__count">
-                  {visible.length} of {entries.length}
+                  {text.count(visible.length, entries.length)}
                 </span>
               )}
             </div>

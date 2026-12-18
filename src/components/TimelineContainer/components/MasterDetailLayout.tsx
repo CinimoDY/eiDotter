@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { cn } from '../../../utils/cn';
 import type { TimelineEntryData, TimelineRenderEntry } from './types';
+import type { TimelineContainerLabels } from './labels';
 import { TimelineNode } from '../../TimelineNode/components/TimelineNode';
 import { TimelineEntryCard } from './TimelineEntryCard';
 import '../../../styles/keyframes.css';
@@ -21,6 +22,7 @@ export interface MasterDetailLayoutProps {
   renderEntry?: TimelineRenderEntry;
   /** Date formatter shared with the orchestrator. */
   formatDate: (iso: string) => string;
+  labels: TimelineContainerLabels;
 }
 
 /**
@@ -43,6 +45,7 @@ export const MasterDetailLayout: React.FC<MasterDetailLayoutProps> = ({
   onDeselect,
   renderEntry,
   formatDate,
+  labels,
 }) => {
   const selectedEntry = entries.find((e) => e.id === selectedEntryId) ?? null;
   const railRef = useRef<HTMLElement>(null);
@@ -114,7 +117,7 @@ export const MasterDetailLayout: React.FC<MasterDetailLayoutProps> = ({
       <nav
         ref={railRef}
         className="eidotter-timeline-md__rail"
-        aria-label="Timeline entries"
+        aria-label={labels.entries}
         onKeyDown={handleRailKeyDown}
       >
         <ul className="eidotter-timeline-md__rail-list">
@@ -150,7 +153,7 @@ export const MasterDetailLayout: React.FC<MasterDetailLayoutProps> = ({
         ref={detailRef}
         className="eidotter-timeline-md__detail"
         role="region"
-        aria-label="Entry detail"
+        aria-label={labels.detail}
         tabIndex={-1}
       >
         {selectedEntry ? (
@@ -160,7 +163,7 @@ export const MasterDetailLayout: React.FC<MasterDetailLayoutProps> = ({
               className="eidotter-timeline-md__back"
               onClick={onDeselect}
             >
-              &lsaquo; BACK
+              &lsaquo; {labels.back}
             </button>
             <div key={selectedEntry.id} className="eidotter-timeline-md__detail-body">
               {renderDetailBody(selectedEntry)}
@@ -168,7 +171,7 @@ export const MasterDetailLayout: React.FC<MasterDetailLayoutProps> = ({
           </>
         ) : (
           <div className="eidotter-timeline-md__detail-empty" role="status">
-            <p>C:\TIMELINE&gt; Select an entry to read.</p>
+            <p>C:\TIMELINE&gt; {labels.selectEntry}</p>
             <p>_</p>
           </div>
         )}

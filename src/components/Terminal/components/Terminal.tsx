@@ -6,6 +6,31 @@ import '../../../styles/keyframes.css';
 import './Terminal.css';
 import { Icon } from '../../Icon/components/Icon';
 
+/** The names Terminal gives its window and controls; pass any of them in `labels` to translate. */
+export interface TerminalLabels {
+  /** Name of the window. Default `<title> terminal window`. */
+  window: (title: string) => string;
+  /** Name of the minimized window. Default `Restore <title> window`. */
+  restoreMinimized: (title: string) => string;
+  /** Default 'Minimize window'. */
+  minimize: string;
+  /** Default 'Maximize window'. */
+  maximize: string;
+  /** The maximize button while the window is maximized. Default 'Restore window'. */
+  restore: string;
+  /** Default 'Close window'. */
+  close: string;
+}
+
+const DEFAULT_LABELS: TerminalLabels = {
+  window: (title) => `${title} terminal window`,
+  restoreMinimized: (title) => `Restore ${title} window`,
+  minimize: 'Minimize window',
+  maximize: 'Maximize window',
+  restore: 'Restore window',
+  close: 'Close window',
+};
+
 export interface TerminalProps {
   /** Size variant. Use sm/md/lg — small/medium/large are @deprecated aliases. */
   size?: 'sm' | 'md' | 'lg' | 'small' | 'medium' | 'large';
@@ -64,6 +89,8 @@ export interface TerminalProps {
    * Whether the terminal should auto-focus on mount
    */
   autoFocus?: boolean;
+  /** Accessible names, to translate; missing keys keep the English default. */
+  labels?: Partial<TerminalLabels>;
 }
 
 export const Terminal: React.FC<TerminalProps> = ({
@@ -81,7 +108,9 @@ export const Terminal: React.FC<TerminalProps> = ({
   onFocus,
   className = '',
   autoFocus = false,
+  labels,
 }) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const sizeMap: Partial<Record<string, string>> = { sm: 'small', md: 'medium', lg: 'large' };
   const normalizedSize = sizeMap[size] ?? size;
   const [windowState, setWindowState] = useState(state);
@@ -126,7 +155,7 @@ export const Terminal: React.FC<TerminalProps> = ({
       <AriaButton
         className={`terminal terminal--minimized ${className}`.trim()}
         onPress={handleFocus}
-        aria-label={`Restore ${title} window`}
+        aria-label={text.restoreMinimized(title)}
       >
         <div className="terminal__taskbar-item">
           <Icon name="App" size="S" />
@@ -142,7 +171,7 @@ export const Terminal: React.FC<TerminalProps> = ({
       className={`terminal terminal--${normalizedSize} terminal--${windowState} ${isMaximized ? 'terminal--maximized' : ''} ${className}`.trim()}
       tabIndex={0}
       role="group"
-      aria-label={`${title} terminal window`}
+      aria-label={text.window(title)}
       onFocus={handleFocus}
       onKeyDown={handleKeyDown}
     >
@@ -157,7 +186,7 @@ export const Terminal: React.FC<TerminalProps> = ({
               <AriaButton
                 className="terminal__control terminal__control--minimize"
                 onPress={handleMinimize}
-                aria-label="Minimize window"
+                aria-label={text.minimize}
               >
                 <Icon name="Cancel" size="S" />
               </AriaButton>
@@ -166,7 +195,7 @@ export const Terminal: React.FC<TerminalProps> = ({
               <AriaButton
                 className="terminal__control terminal__control--maximize"
                 onPress={handleMaximize}
-                aria-label={isMaximized ? "Restore window" : "Maximize window"}
+                aria-label={isMaximized ? text.restore : text.maximize}
               >
                 <Icon name={isMaximized ? "Fullscreen" : "Add"} size="S" />
               </AriaButton>
@@ -175,7 +204,7 @@ export const Terminal: React.FC<TerminalProps> = ({
               <AriaButton
                 className="terminal__control terminal__control--close"
                 onPress={handleClose}
-                aria-label="Close window"
+                aria-label={text.close}
               >
                 <Icon name="Close" size="S" />
               </AriaButton>

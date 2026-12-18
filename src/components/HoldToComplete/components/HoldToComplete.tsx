@@ -23,6 +23,8 @@ export interface HoldToCompleteProps {
   disabled?: boolean;
   /** Accessible label for the control. */
   'aria-label'?: string;
+  /** Accessible name of the progress ring. Default 'Hold progress'. */
+  progressLabel?: string;
   /** Additional CSS class name. */
   className?: string;
   /** The tile content. */
@@ -51,6 +53,7 @@ export const HoldToComplete = forwardRef<HTMLDivElement, HoldToCompleteProps>(
       ringScale = 0.72,
       disabled = false,
       'aria-label': ariaLabel,
+      progressLabel = 'Hold progress',
       className,
       children,
     },
@@ -228,7 +231,7 @@ export const HoldToComplete = forwardRef<HTMLDivElement, HoldToCompleteProps>(
               value={progress * 100}
               size={Math.floor(tileSize * ringScale)}
               color={ringColor}
-              aria-label="Hold progress"
+              aria-label={progressLabel}
             />
           </div>
         )}
