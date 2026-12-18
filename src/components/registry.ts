@@ -1421,20 +1421,6 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.36.0', type: 'added', description: 'Initial LabeledProgress' },
     ],
   },
-  YolkIntro: {
-    origin: 'eidotter-home',
-    consumers: ['eidotter-home', 'rizomorf', 'dmnctech', 'dmnc-online'],
-    since: '0.53.0',
-    originNote: 'The minimal page intro: the yolk leaves the menu, writes one line about the page, takes it back and travels home. Built on eidotter.com on 2026-12-17 and copied to the other sites; moved here so they share one source.',
-    variants: {
-      'long:false': { description: 'The quick pace every page gets (about 2.1 s)' },
-      'long:true': { description: 'The slower pace for the page whose line is the site\'s message (about 3.2 s)' },
-    },
-    platforms: { react: { path: 'src/components/YolkIntro', status: 'canonical' } },
-    changelog: [
-      { version: '0.53.0', type: 'added', description: 'Initial YolkIntro: path, hint, long, inlineScript; introSeenScript and introNoScriptCss for a layout.' },
-    ],
-  },
   Rhizomorph: {
     origin: 'eidotter',
     consumers: [],

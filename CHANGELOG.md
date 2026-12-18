@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
+## [0.54.0] - 2026-12-18
+
+Visible minor: readable text under `light` and `cga-amber`, labels for sites in other languages, and fixes in the chat and prompt components. The first npm release after 0.52.0; it includes everything listed under 0.53.0. Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 
 ### Added
 - **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
@@ -32,10 +34,9 @@ Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 
 ## [0.53.0] - 2026-12-18
 
-Visible minor: the `YolkIntro` component, readable `Button` text under `light`, and timeline rail titles that wrap. Nothing is breaking. Upgrade guide: [migrations/0.53.0.md](./migrations/0.53.0.md).
+Not published to npm on its own; its changes are in 0.54.0. Visible minor: readable `Button` text under `light`, and timeline rail titles that wrap. Nothing is breaking. Upgrade guide: [migrations/0.53.0.md](./migrations/0.53.0.md).
 
 ### Added
-- **`YolkIntro`: the minimal page intro.** The yolk leaves its place in the menu (the Rhizomorph's node, or a Header with `brand="yolk"`), writes one line that says what the page is about, takes it back and travels home while the page appears. Props: `path`, `hint` (default: the document title without the site's name), `long`, `inlineScript`. Once per tab for each path; any input ends it; never under reduced motion; decorative. `introSeenScript` and `introNoScriptCss` are exported for a layout whose router swaps pages in place. It was built on eidotter.com and copied to rizomorf, dmnc.tech and dmnc.online; those copies can now import it.
 - **`LegalPage` `titleLevel` (`1 | 2`, default `1`).** Pass `2` when the legal page is shown inside a page that already has its `<h1>`, so the page keeps one top-level heading. The title carries the class `eidotter-legal-page__title`, which the hero styles now target instead of `h1`.
 
 ### Changed

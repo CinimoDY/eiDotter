@@ -1,7 +1,6 @@
 /**
  * README.md and llms.txt name every component directory exported from
- * src/index.ts and state their number. Both drifted: README said 63 and 73,
- * and YolkIntro was in neither.
+ * src/index.ts and state their number. Both drifted once.
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
