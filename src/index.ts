@@ -99,7 +99,6 @@ export { DosFigure } from './components/DosFigure';
 export { CmdPalette } from './components/CmdPalette';
 export { Logo, Wordmark, BrandLockup, Mark } from './components/Brand';
 export { Yolk } from './components/Yolk';
-export { YolkIntro, introSeenScript, introNoScriptCss } from './components/YolkIntro';
 export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS, armWidth, armColour } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
@@ -220,7 +219,6 @@ export type { DosFigureProps, DosFigurePin } from './components/DosFigure';
 export type { CmdPaletteProps, CmdPaletteItem } from './components/CmdPalette';
 export type { LogoProps, WordmarkProps, BrandLockupProps, MarkProps, MarkArmsConfig } from './components/Brand';
 export type { YolkProps, MorphId as YolkState } from './components/Yolk';
-export type { YolkIntroProps } from './components/YolkIntro';
 export type { RhizomorphProps, RhizomorphItem, RhizomorphMotion } from './components/Rhizomorph';
 export type { AITextProps } from './components/AIText';
 export type { SkeletonProps, SkeletonVariant } from './components/Skeleton';
@@ -258,4 +256,4 @@ export type {
 // NOTE: keep in sync with package.json on release — this constant sat at
 // 0.30.0 through eight releases (caught in DMNC-1373); consumers must not
 // trust it as ground truth, `npm view eidotter version` is.
-export const version = '0.53.0';
+export const version = '0.54.0';
