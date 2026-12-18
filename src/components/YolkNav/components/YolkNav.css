@@ -121,12 +121,12 @@
   position: relative;
   list-style: none;
   margin: 0;
-  /* Room at the end for a line that goes down past the rows. */
-  padding: 0 16px 0 0;
+  /* (48 - 32) / 2: the first row stands in line with the yolk. */
+  padding: 8px 0 0;
   display: flex;
   flex-wrap: wrap;
-  /* Between two rows there is room for every line that runs under the first. */
-  gap: calc(var(--yolk-nav-items) * 3.6px) 28px;
+  /* 12px: the labels' 44px hit areas do not overlap. */
+  gap: 12px;
   visibility: hidden;
 }
 .eidotter-yolk-nav[data-open] .eidotter-yolk-nav__list {
@@ -136,19 +136,44 @@
 .eidotter-yolk-nav__item {
   margin: 0;
   min-width: 0;
+  max-width: 100%;
+  /* The engine reads the arm's colour here: the label's own changes when it is filled. */
+  color: var(--yolk-nav-item);
 }
 
+/* Drawn as the outlined Tag (lg), as Rhizomorph's items are. */
 .eidotter-yolk-nav__label {
+  position: relative;
   box-sizing: border-box;
   display: block;
-  min-height: 48px;
-  padding: 10px 4px 14px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--yolk-nav-item);
+  border-radius: var(--border-radius-sm, 2px);
+  /* Opaque: the bundle runs behind it. */
+  background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
-  font-weight: var(--typography-font-weight-body-bold);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-decoration: none;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out;
+}
+/* The hit area is 44px tall. */
+.eidotter-yolk-nav__label::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.eidotter-yolk-nav__label[aria-current],
+a.eidotter-yolk-nav__label:is(:hover, :focus-visible) {
+  background: var(--yolk-nav-item);
+  color: var(--color-semantic-background-primary);
+}
+/* The filled one inverts the other way. */
+a.eidotter-yolk-nav__label[aria-current]:hover {
+  background: var(--color-semantic-background-primary);
+  color: var(--yolk-nav-item);
 }
 
 .eidotter-yolk-nav :is(button, a):focus-visible {
@@ -168,7 +193,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .eidotter-yolk-nav__end,
-  .eidotter-yolk-nav__away {
+  .eidotter-yolk-nav__away,
+  .eidotter-yolk-nav__label {
     transition: none;
   }
 }
@@ -188,9 +214,8 @@
   flex-wrap: nowrap;
   /* As wide as its text: the current item's line goes on from where the label ends. */
   align-items: flex-start;
-  gap: 0;
-  /* The arms run down and turn in this space. */
-  padding: 0 0 0 62px;
+  /* The bundle can be seen between the yolk and the first label. */
+  padding: 16px 32px 0 0;
 }
 
 /* The options ---------------------------------------------------------- */
@@ -240,8 +265,7 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;
-    gap: 0;
-    padding: 0 0 0 62px;
+    padding: 24px 0 8px;
   }
   .eidotter-yolk-nav .eidotter-yolk-nav__end {
     position: absolute;
@@ -279,7 +303,7 @@
   }
 }
 
-/* System colours have no arms: the labels are links, the current one underlined. */
+/* System colours have no arms and no fill: the current label is underlined. */
 @media (forced-colors: active) {
   .eidotter-yolk-nav__lines,
   .eidotter-yolk-nav__edge {

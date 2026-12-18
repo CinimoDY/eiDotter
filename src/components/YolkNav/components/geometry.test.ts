@@ -2,8 +2,8 @@ import { armLines, lengthOf, line, rowsOf } from './geometry';
 import type { Edges, Pt } from './geometry';
 
 const last = (pts: Pt[]) => pts[pts.length - 1];
-/** Labels 48px high; a row every 80px. */
-const row = (xs: [number, number][], t = 0): Edges[] => xs.map(([l, r]) => ({ l, r, t, b: t + 48 }));
+/** Labels 32px high. */
+const row = (xs: [number, number][], t = 0): Edges[] => xs.map(([l, r]) => ({ l, r, t, b: t + 32 }));
 const page: Edges = { l: 0, r: 900, t: 220, b: 2000 };
 
 describe('line', () => {
@@ -24,36 +24,43 @@ describe('rowsOf', () => {
 });
 
 describe('horizontal lines', () => {
-  const boxes = [...row([[80, 180], [210, 320]]), ...row([[80, 170], [200, 300]], 80)];
+  const boxes = [...row([[78, 180], [192, 320], [332, 450]], 8), ...row([[78, 170], [182, 300]], 52)];
 
-  it('every line ends under its own label and crosses no label text', () => {
-    const { arms } = armLines({ boxes, current: 1, vertical: false, page });
-    arms.forEach((pts, i) => {
-      expect(last(pts).x).toBeCloseTo(boxes[i].r);
-      expect(last(pts).y).toBeGreaterThanOrEqual(boxes[i].b - 8);
-      for (const p of pts) {
-        for (const b of boxes) expect(p.x > b.l && p.x < b.r && p.y > b.t + 6 && p.y < b.b - 10).toBe(false);
-      }
+  it('one bundle runs straight through the first row and each strand ends at its label', () => {
+    const { arms, width } = armLines({ boxes, current: -1, vertical: false });
+    arms.slice(0, 3).forEach((pts, i) => {
+      expect(last(pts).x).toBeCloseTo(boxes[i].l);
+      const straight = pts.filter((p) => p.x >= 62).map((p) => p.y);
+      expect(Math.max(...straight) - Math.min(...straight)).toBeLessThan(0.5);
     });
+    expect(last(arms[0]).y - last(arms[1]).y).toBeCloseTo(width);
+    expect(last(arms[1]).y).toBeCloseTo(24);
   });
 
-  it('lines under one label lie side by side', () => {
-    const { arms } = armLines({ boxes: row([[80, 180], [210, 320], [350, 450]]), current: -1, vertical: false });
-    const ys = arms.map((pts) => pts.find((p) => p.x > 100)!.y).sort((a, b) => a - b);
-    expect(ys[1] - ys[0]).toBeGreaterThan(3.2);
-    expect(ys[2] - ys[1]).toBeGreaterThan(3.2);
+  it('draws no strand to a wrapped row', () => {
+    expect(armLines({ boxes, current: -1, vertical: false }).arms.slice(3)).toEqual([[], []]);
   });
 
-  it('the current line goes on along the top of the content, from either row', () => {
-    const low = armLines({ boxes, current: 2, vertical: false, page }).join;
-    expect(last(low)).toEqual({ x: expect.closeTo(page.r), y: expect.closeTo(page.t) });
-    const high = armLines({ boxes, current: 0, vertical: false, page }).join;
-    expect(last(high)).toEqual({ x: expect.closeTo(page.l), y: expect.closeTo(page.t) });
-    for (const p of high) for (const b of boxes.slice(2)) expect(p.x > b.l && p.x < b.r && p.y > b.t && p.y < b.b - 8).toBe(false);
+  it('the bundle stays inside the labels, however many there are', () => {
+    const many = row(Array.from({ length: 14 }, (_, i): [number, number] => [78 + i * 100, 166 + i * 100]), 8);
+    const ys = armLines({ boxes: many, current: -1, vertical: false }).arms.map((pts) => last(pts).y);
+    expect(Math.min(...ys)).toBeGreaterThan(16);
+    expect(Math.max(...ys)).toBeLessThan(32);
+  });
+
+  it('the current line goes straight down and along the top of the content', () => {
+    const { join } = armLines({ boxes, current: 3, vertical: false, page });
+    expect(join[0]).toEqual({ x: 79, y: 84 });
+    expect(last(join)).toEqual({ x: expect.closeTo(page.r), y: expect.closeTo(page.t) });
+  });
+
+  it('from an upper row it is only drawn when no label is below', () => {
+    expect(armLines({ boxes, current: 2, vertical: false, page }).join[0]).toEqual({ x: 333, y: 40 });
+    expect(armLines({ boxes, current: 1, vertical: false, page }).join).toEqual([]);
   });
 
   it('does not fold back when the content starts right below', () => {
-    const { join } = armLines({ boxes: row([[80, 180]]), current: 0, vertical: false, page: { ...page, t: 56 } });
+    const { join } = armLines({ boxes: row([[78, 180]], 8), current: 0, vertical: false, page: { ...page, t: 64 } });
     join.slice(1).forEach((p, i) => expect(p.y).toBeGreaterThanOrEqual(join[i].y - 0.01));
   });
 
@@ -65,18 +72,19 @@ describe('horizontal lines', () => {
 });
 
 describe('vertical lines', () => {
-  const boxes = [0, 1, 2].map((i) => ({ l: 62, r: 160, t: 56 + i * 48, b: 104 + i * 48 }));
+  const boxes = [0, 1, 2].map((i) => ({ l: 0, r: 120, t: 72 + i * 44, b: 104 + i * 44 }));
   const beside: Edges = { l: 232, r: 900, t: 0, b: 1800 };
 
-  it('every line stops where its label starts', () => {
+  it('the bundle runs down through the labels and each strand ends at its own', () => {
     armLines({ boxes, current: 1, vertical: true, page: beside }).arms.forEach((pts, i) => {
-      expect(Math.max(...pts.map((p) => p.x))).toBeLessThan(boxes[i].l);
-      expect(last(pts).y).toBeCloseTo(boxes[i].t + 24);
+      expect(last(pts).y).toBeCloseTo(boxes[i].t);
+      expect(Math.abs(last(pts).x - 24)).toBeLessThan(8);
     });
   });
 
   it('the current line becomes the left edge of the content', () => {
     const { join, edge } = armLines({ boxes, current: 1, vertical: true, page: beside });
+    expect(join[0]).toEqual({ x: 120, y: 132 });
     expect(last(join).x).toBeCloseTo(232);
     expect(edge).toEqual({ x: 232, t: expect.closeTo(last(join).y), b: 1800 });
     expect(lengthOf(join)).toBeGreaterThan(60);

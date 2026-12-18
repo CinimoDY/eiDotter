@@ -85,9 +85,9 @@ export interface YolkNavHandle {
 }
 
 export interface YolkNavProps {
-  /** The menu, one level. Made for 2 to 8 items; a horizontal menu wraps into rows. */
+  /** The menu, one level. A horizontal menu that does not fit wraps into rows. */
   items: YolkNavItem[];
-  /** Current route; the matching link gets `aria-current="page"` and its line runs on to the content. */
+  /** Current route; the matching link gets `aria-current="page"` the filled label and a line on to the content. */
   activeHref?: string;
   /** As Nav: `'exact'` (default) or `'prefix'` (a section stays marked on its detail pages). */
   activeMatch?: 'exact' | 'prefix';
@@ -136,8 +136,9 @@ const isElsewhere = (item: YolkNavItem) => !!item.target || /^(?:[a-z][a-z0-9+.-
 
 /**
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
- * button. Arms grow from it to the menu's labels, it brings in the page's
- * title, and the current item's line becomes the edge of the content.
+ * button. The menu's labels stand in line with it and a bundle of arms runs
+ * through them, as in Rhizomorph. It brings in the page's title, and the
+ * current item's line becomes the edge of the content.
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
@@ -239,7 +240,6 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       className={cn('eidotter-yolk-nav', className)}
       data-menu={firstRuns}
       data-wait=""
-      style={{ '--yolk-nav-items': items.length } as React.CSSProperties}
     >
       <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
       <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />

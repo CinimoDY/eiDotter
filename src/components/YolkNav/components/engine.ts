@@ -8,7 +8,7 @@
  * at any time and nothing jumps.
  */
 import { armLut, armWidth, clamp, lerp, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
-import { armLines, HAND_ANGLES, handAt, lengthOf, line, STRAND } from './geometry';
+import { armLines, HAND_ANGLES, handAt, JOIN, lengthOf, line } from './geometry';
 import type { ArmLines, Edges, Pt } from './geometry';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
@@ -127,6 +127,8 @@ export function createEngine(o: EngineOptions) {
   const still = () => reduced || motion.matches;
   const compact = () => narrow.matches;
   const vertical = () => compact() || orientation === 'vertical';
+  /** Which way the bundle leaves the yolk. */
+  const ahead = () => (vertical() ? Math.PI / 2 : 0);
   const p: Pose = { ...REST };
   /** Where a page has put the yolk, on top of its place in the header. */
   const away = { ...HOME };
@@ -207,7 +209,7 @@ export function createEngine(o: EngineOptions) {
     root.toggleAttribute('data-away', Math.hypot(away.x, away.y) > 48);
     const pulls = [];
     // The arms leave from the header, so the body only reaches for them there.
-    if (armPull > 0 && home) pulls.push({ a: vertical() ? Math.PI / 2 : 0.5, k: 0.95 * armPull * (1 - p.block) });
+    if (armPull > 0 && home) pulls.push({ a: ahead(), k: 0.95 * armPull * (1 - p.block) });
     if (push.m > 0) pulls.push({ a: Math.atan2(push.y - C, push.x - C), k: 0.95 * push.m * (1 - p.block) });
     if (hand.m > 0 && home) HAND_ANGLES.forEach((a) => pulls.push({ a, k: 0.6 * hand.m }));
     const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet, ph: s * (lively ? 1.3 : 0.75) }, pulls });
@@ -239,7 +241,7 @@ export function createEngine(o: EngineOptions) {
       const r0 = R * 1.12;
       const r1 = r0 + p.ray * (i % 2 ? 6 : 9);
       // No ray where the arms leave.
-      const atArms = home && Math.cos(a - (vertical() ? Math.PI / 2 : 0.5)) > 0.86;
+      const atArms = home && Math.cos(a - ahead()) > 0.86;
       set(l, { opacity: atArms ? 1 - armPull : 1, x1: C + Math.cos(a) * r0, y1: Y + C + Math.sin(a) * r0, x2: C + Math.cos(a) * r1, y2: Y + C + Math.sin(a) * r1 });
     });
     set(rays, { opacity: clamp(p.ray * 2, 0, 1) });
@@ -311,7 +313,7 @@ export function createEngine(o: EngineOptions) {
   let items: Item[] = [];
   let boxes: Edges[] = [];
   let page: Edges | null = null;
-  let lines: ArmLines = { arms: [], join: [], edge: null };
+  let lines: ArmLines = { arms: [], width: 0, join: [], edge: null };
   /** The join's share of the way along the content's edge. */
   let joinShare = 1;
   let joinM = 0;
@@ -345,7 +347,7 @@ export function createEngine(o: EngineOptions) {
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
     ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: [1, 2, 3].map((n) => token(`arm-${n}`, '#ffb000')) };
     items.forEach((it) => {
-      it.lut = armLut(ink.root, hex(win.getComputedStyle(it.label).color, ink.root), vertical() ? 0.2 : 0.12);
+      it.lut = armLut(ink.root, hex(win.getComputedStyle(it.li).color, ink.root), 0.12);
     });
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
@@ -370,7 +372,7 @@ export function createEngine(o: EngineOptions) {
     edgeEl.hidden = !edge;
     if (edge) {
       // Ten times as wide and scaled down: a plain width would be rounded to whole pixels, and look thicker than the line it continues.
-      Object.assign(edgeEl.style, { left: `${edge.x - STRAND / 2}px`, top: `${edge.t}px`, height: `${edge.b - edge.t}px`, width: `${STRAND * 10}px` });
+      Object.assign(edgeEl.style, { left: `${edge.x - JOIN / 2}px`, top: `${edge.t}px`, height: `${edge.b - edge.t}px`, width: `${JOIN * 10}px` });
     }
     paintMenu();
   }
@@ -429,11 +431,11 @@ export function createEngine(o: EngineOptions) {
       const it = items[i];
       const back = 0.6 * Math.max(0, -it.e);
       const lut = back > 0.01 ? it.lut.map((x) => mixOklab(x, ink.ground, back)) : it.lut;
-      const w = STRAND * (1 + 0.6 * Math.max(0, it.e));
+      const w = lines.width * (1 + 0.6 * Math.max(0, it.e));
       if (lines.arms[i]) stroke(lines.arms[i], it.m, lut, () => w);
       if (!isActive(i) || !lines.join.length) return;
       const tip = lut[lut.length - 1];
-      stroke(lines.join, clamp(joinM / joinShare, 0, 1), [tip], () => STRAND);
+      stroke(lines.join, clamp(joinM / joinShare, 0, 1), [tip], () => JOIN);
       edgeEl.style.background = tip;
       edgeEl.style.transform = `scale(0.1, ${joinShare < 1 ? clamp((joinM - joinShare) / (1 - joinShare), 0, 1) : 0})`;
     });

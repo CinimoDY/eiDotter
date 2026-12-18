@@ -99,7 +99,7 @@ const meta: Meta<typeof YolkNav> = {
     docs: {
       description: {
         component:
-          'A site header with one yolk, and the yolk is the menu button. It types the page title beside itself, an arm pushes the title to its place, and the menu grows. ' +
+          'A site header with one yolk, and the yolk is the menu button. It types the page title beside itself, an arm pushes the title to its place, and the menu grows: labels in line with the yolk, with one bundle of arms running through them. ' +
           'The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'One level of items; for a menu with nested levels use `Rhizomorph`.',
       },
@@ -115,7 +115,7 @@ export const Page: Story = { render: () => <Site /> };
 /** The visitor can choose this in the yolk's options. The site can also start with it. */
 export const Vertical: Story = { render: () => <Site defaultOrientation="vertical" start="/components" /> };
 
-/** Eight items. On a narrow window the horizontal menu wraps into rows. */
+/** Eight items. In a narrow window the horizontal menu wraps, and only the first row is on the bundle. */
 export const EightItems: Story = { render: () => <Site items={MANY} start="/components" /> };
 
 /** Eight items in the vertical menu, beside a long page. */
