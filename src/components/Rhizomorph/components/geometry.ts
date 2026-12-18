@@ -22,7 +22,7 @@
  *   down to the content: 2px, in the tag's colour.
  */
 
-import { clamp, ease, lerp, W8 } from '../../../utils/yolkGeometry';
+import { clamp, ease, HOLD, lerp, W8 } from '../../../utils/yolkGeometry';
 
 export interface Box {
   l: number;

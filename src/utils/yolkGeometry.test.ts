@@ -106,10 +106,10 @@ describe('arms', () => {
     expect(armColour(0.35, '#ffb000', '#55ffff')).toBe('#ffb000');
     expect(armColour(1, '#ffb000', '#55ffff')).toBe('#55ffff');
     expect(armColour(0.675, '#ffb000', '#55ffff')).toMatch(/^#[0-9a-f]{6}$/);
-    expect(armColour(0.675, 'var(--a)', 'var(--b)')).toBe('color-mix(in oklab, var(--a), var(--b) 50%)');
+    expect(armColour(0.675, 'var(--color-cga-amber)', 'var(--color-cga-cyan)')).toBe('color-mix(in oklab, var(--color-cga-amber), var(--color-cga-cyan) 50%)');
   });
 
   it('the colour table is armColour at even steps', () => {
-    expect(armLut('var(--a)', 'var(--b)')[12]).toBe(armColour(12 / (LUT_N - 1), 'var(--a)', 'var(--b)'));
+    expect(armLut('var(--color-cga-amber)', 'var(--color-cga-cyan)')[12]).toBe(armColour(12 / (LUT_N - 1), 'var(--color-cga-amber)', 'var(--color-cga-cyan)'));
   });
 });
