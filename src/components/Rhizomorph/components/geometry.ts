@@ -18,6 +18,9 @@
  *   items are threaded by one line.
  * - Only the first visual line of each level is threaded; wrapped lines are
  *   plain rows (a strand to a wrapped item would be a tooth).
+ * - Where the levels do not lie under their opened tag (a level beside the
+ *   content, the opened path on a phone), they hang from the node: one spine
+ *   straight down from it, and a branch to the first tag of each line.
  * - Optionally (`join="line"`) the current page's tag runs on straight
  *   down to the content: 2px, in the tag's colour.
  */
@@ -47,6 +50,12 @@ export interface MeasuredLevel {
   /** CSS colour the strands start from: amber for level 1, the opened tag's colour below. */
   colour: string;
   items: MeasuredItem[];
+  /**
+   * What a lower level hangs from: its opened tag's bottom edge (default), the
+   * node, or the side of its opened tag (the row above the content, when its
+   * parent stands in the column beside it).
+   */
+  hang?: 'tag' | 'node' | 'side';
 }
 
 /** One sample along a strand (position, colour position, half-width). */
@@ -311,6 +320,45 @@ export function clipUnderTags(samples: ArmSample[], boxes: Box[], border = 1): A
   return out;
 }
 
+/** On one line through `points`, with corners of radius ≤ 8. */
+function bentPath(points: Array<[number, number]>): StrandPath {
+  const raw: Array<[number, number]> = [points[0]];
+  points.slice(1).forEach(([x, y], i) => {
+    const next = points[i + 2];
+    const [px, py] = points[i];
+    const inLen = Math.hypot(x - px, y - py);
+    const outLen = next ? Math.hypot(next[0] - x, next[1] - y) : 0;
+    const r = Math.min(8, inLen / 2, outLen / 2);
+    if (r < 0.5) {
+      raw.push([x, y]);
+      return;
+    }
+    const a: [number, number] = [x - ((x - px) / inLen) * r, y - ((y - py) / inLen) * r];
+    const b: [number, number] = [x + ((next[0] - x) / outLen) * r, y + ((next[1] - y) / outLen) * r];
+    for (let j = 0; j <= 5; j++) {
+      const t = j / 5;
+      raw.push([lerp(lerp(a[0], x, t), lerp(x, b[0], t), t), lerp(lerp(a[1], y, t), lerp(y, b[1], t), t)]);
+    }
+  });
+  const pts: StrandPath['pts'] = [{ x: raw[0][0], y: raw[0][1], s: 0 }];
+  for (const [x, y] of raw.slice(1)) {
+    const q = pts[pts.length - 1];
+    const len = Math.hypot(x - q.x, y - q.y);
+    const n = Math.max(1, Math.ceil(len / 5));
+    for (let j = 1; j <= n; j++) pts.push({ x: lerp(q.x, x, j / n), y: lerp(q.y, y, j / n), s: q.s + (len * j) / n });
+  }
+  const L = Math.max(pts[pts.length - 1].s, 1);
+  return { pts, L, sB: L, horiz: false };
+}
+
+/** The spine down from the node and its branch to an item: amber, as wide as a strand, then the item's colour and border width. */
+function spineSamples(path: StrandPath, branch: number, border: number): ArmSample[] {
+  return path.pts.map((p) => {
+    const u = ease(clamp((p.s - (path.L - branch)) / Math.max(branch, 1), 0, 1));
+    return { x: p.x, y: p.y, s: p.s, c: u, h: lerp(STRAND_HALF, border / 2, u) };
+  });
+}
+
 /** The items on the first visual line of a level (others wrapped below). */
 export function firstLine(items: MeasuredItem[], lineY?: number): MeasuredItem[] {
   if (items.length === 0) return [];
@@ -351,6 +399,47 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
   const reach = new Map<string, number>();
 
   for (const lv of sorted) {
+    if (lv.hang === 'node' || lv.hang === 'side') {
+      const parent = all.find((it) => it.key === lv.parentKey);
+      lv.items.forEach((it, i) => {
+        const x = it.box.l + border / 2;
+        const y = cy(it.box);
+        const before = lv.items[i - 1] ?? (lv.hang === 'node' ? parent : undefined);
+        const inLine = before && Math.abs(cy(before.box) - y) < SAME_LINE && before.box.r <= it.box.l;
+        let path: StrandPath;
+        let samples: ArmSample[];
+        let dist = 0;
+        if (inLine) {
+          path = bentPath([[before.box.r - border / 2, y], [x, y]]);
+          samples = nestedSamples(path, border);
+          dist = reach.get(before.key) ?? before.box.l;
+        } else if (lv.hang === 'node') {
+          const top = ncy + R * 0.9;
+          if (y <= top || x <= ncx) return;
+          path = bentPath([[ncx, top], [ncx, y], [x, y]]);
+          samples = spineSamples(path, x - ncx, border);
+        } else {
+          // Out of the column, along the gutter, to the start of the line.
+          const gutter = it.box.l - 14;
+          if (!parent || gutter <= parent.box.r) return;
+          path = bentPath([[parent.box.r - border / 2, cy(parent.box)], [gutter, cy(parent.box)], [gutter, y], [x, y]]);
+          samples = nestedSamples(path, border);
+          dist = reach.get(parent.key) ?? 0;
+        }
+        strands.push({
+          id: `strand-${lv.depth}-${it.key}`,
+          level: lv.depth,
+          itemKey: it.key,
+          from: !inLine && lv.hang === 'node' ? base : it.colour,
+          to: it.colour,
+          samples: clipUnderTags(samples, all.map((o) => o.box), border),
+          dist,
+          length: path.L,
+        });
+        reach.set(it.key, dist + path.L);
+      });
+      continue;
+    }
     let line: MeasuredItem[];
     let paths: StrandPath[];
     let base0 = 0;
@@ -406,7 +495,22 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
 
   if (join) {
     const item = all.find((it) => it.key === join.itemKey);
-    if (item) {
+    const y = item ? cy(item.box) : 0;
+    if (item && join.content.l >= item.box.r && y > join.content.t && y < join.content.b) {
+      // The content stands beside its item: straight across, on to its border.
+      connectors.push({
+        id: 'join',
+        level: 99,
+        points: [
+          [item.box.r, y],
+          [join.content.l, y],
+        ],
+        colour: item.colour,
+        width: 2,
+        dist: reach.get(item.key) ?? 0,
+        length: join.content.l - item.box.r,
+      });
+    } else if (item) {
       const x = item.box.l + 14; // 14px in from the tag's left edge
       const top = item.box.b;
       const bottom = join.content.t;

@@ -29,6 +29,8 @@ export interface RhizomorphPainter {
      * fades out over its last 8px so the strands emerge from under it.
      */
     junction?: { half: number; rEnd: number } | null;
+    /** A level hangs from the node: the body sags towards it. */
+    hangs?: boolean;
   }>;
   /** One strand, at an emphasis (−0.45 … 1). */
   Strand: React.FC<{ strand: Strand; emph: number }>;
@@ -47,18 +49,20 @@ export const JUNCTION_REACH = 22;
 const fmt = (v: number) => (Math.round(v * 100) / 100).toString();
 
 export const smoothPainter: RhizomorphPainter = {
-  Node: ({ pulls, uid, bodyRef, domeRef, tintRef, junction }) => {
+  Node: ({ pulls, uid, bodyRef, domeRef, tintRef, junction, hangs }) => {
     // The yolk, drawn from the one shared source (`src/utils/yolkGeometry.ts`, also used
     // by the Yolk): body, firm yolk, tint and shine.
     const g = domeGradient();
     const sh = shine();
     const ti = tint();
+    const bumps = hangs ? [{ a: Math.PI / 2, h: yolkRadius() * 0.35, sig: 0.4 }] : [];
     const body = junction
       ? membranePath({
           pulls: pullsOf(pulls),
+          bumps,
           junctions: [{ a: 0, e0: junction.half, r0: yolkRadius(), rEnd: junction.rEnd }],
         })
-      : membranePath({ pulls: pullsOf(pulls) });
+      : membranePath({ pulls: pullsOf(pulls), bumps });
     const fadeTo = 24 + (junction?.rEnd ?? 0);
     return (
       <>
