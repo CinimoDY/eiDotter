@@ -183,7 +183,7 @@ export const Terminal: React.FC<TerminalProps> = ({
           </div>
         )}
       </div>
-      <div className="terminal__content" role="main">
+      <div className="terminal__content">
         {children || (
           <div className="terminal__default-content">
             <div className="terminal__prompt">

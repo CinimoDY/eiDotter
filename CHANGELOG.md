@@ -28,6 +28,7 @@ Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwi
 - **`ChatHistory` scrolls only itself and follows a streaming reply.** It called `scrollIntoView`, so loading a page with a chat further down scrolled the whole page to it, and a reply that grew while streaming ran out of view. The log now follows new messages and a growing reply, stops when the reader scrolls up, and resumes at the end or with the next user message. The scroll is not animated under reduced motion.
 - **`npm run create-component <Name>` works again.** It crashed on every run (`require is not defined`). It now writes a component, styles on existing tokens, stories, a test and the index files in the current pattern, without prompts, and prints the lines to add elsewhere. Repository tooling only.
 - **`Section` (Accordion) keeps its expanded and hover fills in a Tailwind v4 app** that loads eidotter in a cascade layer, the recommended setup. The header carried `bg-transparent` and `text-inherit`, which the app's own utilities layer applied over the fills. An override that puts the fills back can be deleted.
+- **`Terminal` no longer adds a `main` landmark.** Its content had `role="main"`, so a page with a Terminal inside its own `<main>` had two, and one more for each further Terminal. A test that finds the Terminal content by that role needs another query.
 
 ## [0.52.0] - 2026-12-08
 
