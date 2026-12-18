@@ -1,7 +1,7 @@
 import React from 'react';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CommandPrompt } from './CommandPrompt';
 
@@ -24,6 +24,17 @@ describe('CommandPrompt', () => {
     render(<CommandPrompt prompt="$" onCommand={mockOnCommand} />);
 
     expect(screen.getByText('$')).toBeInTheDocument();
+  });
+
+  it('does not run the command while an IME composition is confirmed', () => {
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+    fireEvent.change(input, { target: { value: 'にほんご' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+
+    expect(mockOnCommand).not.toHaveBeenCalled();
+    expect(input).toHaveValue('にほんご');
   });
 
   it('calls onCommand when Enter is pressed with text', async () => {

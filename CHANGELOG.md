@@ -23,6 +23,7 @@ Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwi
 ### Fixed
 - **Timeline master-detail rail.** A long entry title wraps onto a second line instead of being cut off at 16rem with an ellipsis (a third line is still cut). The open entry now answers the pointer: its border thickens inward on hover. Found on eidotter.com, where "v0.52: Fluid body size" read "Fluid body …".
 - **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.
+- **Enter during an IME composition.** In `ChatInput`, `CommandPrompt` and `CmdPalette`, the Enter that confirms a Japanese, Chinese or Korean candidate sent the unfinished text or opened a result. It now only confirms the candidate.
 
 ## [0.52.0] - 2026-12-08
 

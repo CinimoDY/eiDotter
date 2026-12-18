@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
 import './CommandPrompt.css';
 
@@ -60,7 +61,7 @@ export const CommandPrompt: React.FC<CommandPromptProps> = ({
   }, [autoFocus]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && value.trim() && !disabled) {
+    if (e.key === 'Enter' && value.trim() && !disabled && !isComposing(e)) {
       onCommand(value.trim());
       setValue('');
     }

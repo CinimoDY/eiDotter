@@ -100,6 +100,17 @@ describe('CmdPalette', () => {
     expect(screen.getByRole('option', { name: /DIR/i })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('Enter that confirms an IME composition opens nothing', () => {
+    const onSelect = jest.fn();
+    render(<Harness initialOpen onSelect={onSelect} />);
+    const input = screen.getByRole('combobox');
+
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(input).toBeInTheDocument();
+  });
+
   it('Enter calls onSelect for the current item and closes the palette', async () => {
     const user = userEvent.setup();
     const onSelect = jest.fn();
