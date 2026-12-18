@@ -1332,6 +1332,95 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Yolk: size, state (rest and seven animated states), title, variant, monoColour, arms, animated, progress, optical, keyline (automatic ink contour under the light themes), junction' },
     ],
   },
+  AIText: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.24.1',
+    originNote: 'Inline marker for AI-drafted text: a magenta gradient from provenance.css and a screen-reader prefix',
+    platforms: { react: { path: 'src/components/AIText', status: 'canonical' } },
+    changelog: [
+      { version: '0.24.1', type: 'added', description: 'Initial AIText' },
+    ],
+  },
+  LegalPage: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.22.0',
+    originNote: 'Layout for legal pages (title, date, intro, back link, body) with reusable German clause components',
+    platforms: { react: { path: 'src/components/LegalPage', status: 'canonical' } },
+    changelog: [
+      { version: '0.53.0', type: 'added', description: 'titleLevel: an h2 title on a page that has its own h1' },
+      { version: '0.44.0', type: 'added', description: 'embedded: renders inside the page column of the site' },
+      { version: '0.22.0', type: 'added', description: 'Initial LegalPage' },
+    ],
+  },
+  SectionHeading: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.35.0',
+    originNote: 'Section label: an uppercase h3 with an optional count',
+    variants: {
+      'tone:default': { description: 'Accent text', since: '0.35.0' },
+      'tone:error': { description: 'Error text role', since: '0.35.0' },
+      'tone:warning': { description: 'Warning text role', since: '0.35.0' },
+      'tone:info': { description: 'Info text role', since: '0.35.0' },
+    },
+    platforms: { react: { path: 'src/components/SectionHeading', status: 'canonical' } },
+    changelog: [
+      { version: '0.35.0', type: 'added', description: 'Initial SectionHeading' },
+    ],
+  },
+  EmptyState: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.35.0',
+    originNote: 'Zero state: title, optional description and action',
+    variants: {
+      'tone:default': { description: 'Accent text', since: '0.35.0' },
+      'tone:error': { description: 'Error text role', since: '0.35.0' },
+      'tone:warning': { description: 'Warning text role', since: '0.35.0' },
+      'tone:info': { description: 'Info text role', since: '0.35.0' },
+    },
+    platforms: { react: { path: 'src/components/EmptyState', status: 'canonical' } },
+    changelog: [
+      { version: '0.35.0', type: 'added', description: 'Initial EmptyState' },
+    ],
+  },
+  ChecklistRow: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.36.0',
+    originNote: 'Checklist row: a [x] toggle with label, note, leading and trailing slots',
+    variants: {
+      'labelTone:default': { description: 'Primary text', since: '0.36.0' },
+      'labelTone:muted': { description: 'Muted text, struck through', since: '0.36.0' },
+      'labelTone:error': { description: 'Error text role', since: '0.36.0' },
+    },
+    platforms: { react: { path: 'src/components/ChecklistRow', status: 'canonical' } },
+    changelog: [
+      { version: '0.36.0', type: 'added', description: 'Initial ChecklistRow' },
+    ],
+  },
+  CopyButton: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.36.0',
+    originNote: 'Copies a string and shows [OK]',
+    platforms: { react: { path: 'src/components/CopyButton', status: 'canonical' } },
+    changelog: [
+      { version: '0.36.0', type: 'added', description: 'Initial CopyButton' },
+    ],
+  },
+  LabeledProgress: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.36.0',
+    originNote: 'Progress bar with a leading label and a trailing value with its own suffix',
+    platforms: { react: { path: 'src/components/LabeledProgress', status: 'canonical' } },
+    changelog: [
+      { version: '0.36.0', type: 'added', description: 'Initial LabeledProgress' },
+    ],
+  },
   YolkIntro: {
     origin: 'eidotter-home',
     consumers: ['eidotter-home', 'rizomorf', 'dmnctech', 'dmnc-online'],
