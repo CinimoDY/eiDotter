@@ -105,6 +105,10 @@
   color: var(--color-cga-light-gray);
 }
 
+/* light: the CGA primitive reaches 3.3:1 here. */
+:is([data-theme="light"], .theme-light) .eidotter-notification--gray,
+:is([data-theme="light"], .theme-light) .eidotter-notification__text { color: var(--color-semantic-text-muted); }
+
 
 /* --- Action buttons (link-style) --- */
 

@@ -30,6 +30,7 @@ Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwi
 - **`Section` (Accordion) keeps its expanded and hover fills in a Tailwind v4 app** that loads eidotter in a cascade layer, the recommended setup. The header carried `bg-transparent` and `text-inherit`, which the app's own utilities layer applied over the fills. An override that puts the fills back can be deleted.
 - **`Terminal` no longer adds a `main` landmark.** Its content had `role="main"`, so a page with a Terminal inside its own `<main>` had two, and one more for each further Terminal. A test that finds the Terminal content by that role needs another query.
 - **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
+- **Alert, Notification and DosFigure text is readable under the `light` theme.** Alert error and success text, the supporting text and the figure caption used CGA primitives meant for a dark ground (2.0 to 3.3:1 on the light page). They now use the theme's error, success and muted text colours, at least 4.5:1. Other themes are unchanged.
 
 ## [0.52.0] - 2026-12-08
 

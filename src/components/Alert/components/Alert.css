@@ -76,6 +76,13 @@
   color: var(--color-cga-light-gray);
 }
 
+/* light: the CGA primitives above are tuned for a dark ground and reach
+   2.0-3.3:1 here, so the theme's own text roles take over. */
+:is([data-theme="light"], .theme-light) .eidotter-alert--error { color: var(--color-semantic-text-error); }
+:is([data-theme="light"], .theme-light) .eidotter-alert--success { color: var(--color-semantic-text-success); }
+:is([data-theme="light"], .theme-light) .eidotter-alert--gray,
+:is([data-theme="light"], .theme-light) .eidotter-alert__text { color: var(--color-semantic-text-muted); }
+
 /* --- Action buttons (link-style) --- */
 
 .eidotter-alert__action {
