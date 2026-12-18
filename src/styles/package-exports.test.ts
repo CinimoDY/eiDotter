@@ -73,6 +73,15 @@ describe("package.json exports snapshot", () => {
     expect(pkg.files).toContain("src/styles/theme.*.css");
   });
 
+  it("./display-theme is the emitted theme helper file, and it is shipped", () => {
+    expect(pkg.exports["./display-theme"]).toEqual({
+      types: "./dist/utils/displayTheme.d.ts",
+      import: "./dist/utils/displayTheme.js",
+    });
+    expect(existsSync(resolve(repoRoot, "src/utils/displayTheme.ts"))).toBe(true);
+    expect(pkg.files).toContain("dist/utils");
+  });
+
   it("./favicon.svg is exported, shipped in files, and the Storybook copy matches", () => {
     expect(pkg.exports["./favicon.svg"]).toBe("./public/favicon.svg");
     expect(pkg.files).toContain("public/favicon.svg");

@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwise tooling only.
+Three accessibility fixes found on the eidotter.com gallery (DMNC-1740), and the theme helpers on their own import path.
 
 ### Added
-- **`eidotter/display-theme`: the theme helpers on their own** (`resolveDisplayTheme`, `displayMenuItems`, `syncThemeColor` and their types). They were only in the `.` barrel, so a site that imported its components one by one still shipped all of eidotter for these three functions. rizomorf.com went from 314 to 179 kB of first-load JavaScript without the barrel. The barrel exports are unchanged.
+- **`eidotter/display-theme`: the theme helpers on their own** (`resolveDisplayTheme`, `displayMenuItems`, `syncThemeColor` and their types). They were only in the `.` barrel, so a site that imported its components one by one still shipped all of eidotter for these three functions. Without the barrel, dmnc.online went from 224 to 140 kB of gzipped JavaScript. The barrel exports are unchanged.
 - **`LegalPage` `titleLevel` (`1 | 2`, default `1`).** Pass `2` when the legal page is shown inside a page that already has its `<h1>`, so the page keeps one top-level heading. The title carries the class `eidotter-legal-page__title`, which the hero styles now target instead of `h1`.
 
 ### Fixed

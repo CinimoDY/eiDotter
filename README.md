@@ -114,7 +114,7 @@ on interactive components automatically, so they cross the client boundary corre
 presentational primitives stay server-renderable.
 
 The `.` barrel also works in client code, but one value import from it ships every component
-(about 230 kB gzipped). For a site, import per component in client files too; the display theme
+(dmnc.online went from 224 to 140 kB gzipped without it). For a site, import per component in client files too; the display theme
 helpers are at `eidotter/display-theme`. Type-only imports from the barrel cost nothing.
 
 ## Upgrading
