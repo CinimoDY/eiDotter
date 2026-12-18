@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`eidotter/display-theme`: the theme helpers on their own** (`resolveDisplayTheme`, `displayMenuItems`, `syncThemeColor` and their types). They were only in the `.` barrel, so a site that imported its components one by one still shipped all of eidotter for these three functions. Without the barrel, dmnc.online went from 224 to 140 kB of gzipped JavaScript. The barrel exports are unchanged.
+
 ### Fixed
 - **`Nav`: the mobile panel's id is unique.** Every `MobileNav` used the id `eidotter-mobile-nav-panel`, so a page with two Headers repeated it and the second MENU button named the first panel. The id is generated now. If your CSS or scripts use the old id, select `.eidotter-nav__panel` instead.
 
