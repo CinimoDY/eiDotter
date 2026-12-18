@@ -31,6 +31,7 @@ describe("package.json exports snapshot", () => {
        "./brand",
        "./brand/*",
        "./components/*",
+       "./display-theme",
        "./favicon.svg",
        "./fonts.css",
        "./icons",

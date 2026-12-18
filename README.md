@@ -111,8 +111,11 @@ import 'eidotter/styles'; // CSS still ships once, app-wide (unchanged)
 
 `eidotter/components/<Name>` (PascalCase, matching the component) carries `'use client'`
 on interactive components automatically, so they cross the client boundary correctly while
-presentational primitives stay server-renderable. The `.` barrel remains the right default
-for client apps and `'use client'` files.
+presentational primitives stay server-renderable.
+
+The `.` barrel also works in client code, but one value import from it ships every component
+(about 230 kB gzipped). For a site, import per component in client files too; the display theme
+helpers are at `eidotter/display-theme`. Type-only imports from the barrel cost nothing.
 
 ## Upgrading
 
