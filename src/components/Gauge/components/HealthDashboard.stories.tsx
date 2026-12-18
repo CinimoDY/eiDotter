@@ -93,7 +93,8 @@ function Dashboard() {
 }
 
 const meta = {
-  title: 'Compositions/HealthDashboard',
+  id: 'compositions-healthdashboard',
+  title: 'Data and time/HealthDashboard',
   component: Dashboard,
   parameters: {
     layout: 'fullscreen',

@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as FilterBarStories from './FilterBar.stories';
 
-<Meta title="Docs/FilterBar" />
+<Meta of={FilterBarStories} name="Guide" />
 
 # FilterBar
 
@@ -10,8 +11,6 @@ Multi-select toggle toolbar for faceted filtering.
 FilterBar renders a horizontal row of toggle buttons following the WAI-ARIA toolbar
 pattern with roving tabindex. Users can activate multiple filters simultaneously.
 Designed for filter UIs in timeline and content management views.
-
-> **Interactive demos**: See the [FilterBar stories](/story/components-filterbar--default) for live interactive examples.
 
 ## Basic usage
 

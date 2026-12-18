@@ -60,7 +60,8 @@ function GlanceStrip({ tiles }: { tiles: GlanceTile[] }) {
 }
 
 const meta = {
-  title: 'Compositions/GlanceStrip',
+  id: 'compositions-glancestrip',
+  title: 'Data and time/GlanceStrip',
   component: GlanceStrip,
   parameters: {
     layout: 'centered',

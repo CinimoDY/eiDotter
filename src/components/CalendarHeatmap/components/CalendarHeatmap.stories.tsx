@@ -4,7 +4,8 @@ import { CalendarHeatmap, type HeatmapStatus } from './CalendarHeatmap';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/CalendarHeatmap',
+  id: 'components-calendarheatmap',
+  title: 'Data and time/CalendarHeatmap',
   component: CalendarHeatmap,
   parameters: {
     layout: 'centered',

@@ -18,7 +18,8 @@ const commandItems: CmdPaletteItem[] = [
 ];
 
 const meta = {
-  title: 'Components/CmdPalette',
+  id: 'components-cmdpalette',
+  title: 'Menus and actions/CmdPalette',
   component: CmdPalette,
   parameters: {
     layout: 'fullscreen',

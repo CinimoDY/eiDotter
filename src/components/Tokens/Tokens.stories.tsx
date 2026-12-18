@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../styles/tokens.css';
 
 const meta = {
-  title: 'Design System/Color Tokens',
+  id: 'design-system-color-tokens',
+  title: 'Foundations/Color Tokens',
   parameters: {
     layout: 'fullscreen',
     // Deliberately renders the full palette incl. low-contrast entries — excluded from the axe CI gate (DMNC-1011, per the 2026-05-05 baseline's noise filter).

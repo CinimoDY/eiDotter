@@ -13,7 +13,8 @@ import { Switch } from '../Switch';
 import { Tabs } from '../Tabs';
 
 const meta = {
-  title: 'Design System/Token Playground',
+  id: 'design-system-token-playground',
+  title: 'Foundations/Token Playground',
   parameters: {
     layout: 'fullscreen',
     // Deliberately renders the full palette incl. low-contrast entries — excluded from the axe CI gate (DMNC-1011, per the 2026-05-05 baseline's noise filter).

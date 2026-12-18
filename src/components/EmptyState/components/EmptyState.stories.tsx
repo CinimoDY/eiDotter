@@ -3,7 +3,8 @@ import { EmptyState } from './EmptyState';
 import { Button } from '../../Button';
 
 const meta = {
-  title: 'Components/EmptyState',
+  id: 'components-emptystate',
+  title: 'Status/EmptyState',
   component: EmptyState,
   parameters: {
     layout: 'padded',

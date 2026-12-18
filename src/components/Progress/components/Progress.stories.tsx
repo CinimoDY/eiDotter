@@ -4,7 +4,8 @@ import { Progress } from './Progress';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Progress',
+  id: 'components-progress',
+  title: 'Status/Progress',
   component: Progress,
   parameters: {
     layout: 'centered',

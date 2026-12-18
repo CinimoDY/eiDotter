@@ -4,7 +4,8 @@ import { Input } from './Input';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Input',
+  id: 'components-input',
+  title: 'Selection and input/Input',
   component: Input,
   parameters: {
     layout: 'centered',

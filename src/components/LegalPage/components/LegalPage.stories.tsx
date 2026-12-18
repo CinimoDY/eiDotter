@@ -16,7 +16,8 @@ import {
 } from './clauses';
 
 const meta = {
-  title: 'Components/LegalPage',
+  id: 'components-legalpage',
+  title: 'Content/LegalPage',
   component: LegalPage,
   parameters: {
     layout: 'fullscreen',

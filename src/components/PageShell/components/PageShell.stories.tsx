@@ -9,7 +9,8 @@ import { Button } from '../../Button';
 import { Card } from '../../Card';
 
 const meta = {
-  title: 'Components/PageShell',
+  id: 'components-pageshell',
+  title: 'Layout and organization/PageShell',
   component: PageShell,
   parameters: {
     layout: 'fullscreen',

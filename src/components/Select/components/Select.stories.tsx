@@ -4,7 +4,8 @@ import { Select } from './Select';
 import type { SelectOption } from './Select';
 
 const meta = {
-  title: 'Components/Select',
+  id: 'components-select',
+  title: 'Selection and input/Select',
   component: Select,
   parameters: {
     layout: 'centered',

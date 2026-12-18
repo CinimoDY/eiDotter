@@ -23,7 +23,8 @@ const contextCategories = [
 ];
 
 const meta = {
-  title: 'Components/Header',
+  id: 'components-header',
+  title: 'Layout and organization/Header',
   component: Header,
   parameters: {
     layout: 'fullscreen',

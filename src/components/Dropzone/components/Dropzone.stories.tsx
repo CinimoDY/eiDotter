@@ -61,7 +61,8 @@ function ProductImages({ labels, german = false }: { labels?: Partial<DropzoneLa
 }
 
 const meta = {
-  title: 'Components/Dropzone',
+  id: 'components-dropzone',
+  title: 'Selection and input/Dropzone',
   component: Dropzone,
   tags: ['autodocs'],
   parameters: {

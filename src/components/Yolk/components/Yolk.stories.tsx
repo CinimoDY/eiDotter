@@ -40,7 +40,8 @@ const pad = (node: React.ReactNode) => <div style={{ padding: 24, maxWidth: '100
 const tierLabel = (t: OpticalTier) => ({ sm: 'small (16–24)', md: 'medium (32–48)', full: 'full (64+)' })[t];
 
 const meta = {
-  title: 'Brand/Yolk',
+  id: 'brand-yolk',
+  title: 'Brand and effects/Yolk',
   component: Yolk,
   parameters: {
     layout: 'fullscreen',

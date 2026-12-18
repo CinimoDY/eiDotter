@@ -5,7 +5,8 @@ import { ForcedButton } from '../../../fixtures/ButtonStates';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Button',
+  id: 'components-button',
+  title: 'Menus and actions/Button',
   component: Button,
   parameters: {
     layout: 'centered',

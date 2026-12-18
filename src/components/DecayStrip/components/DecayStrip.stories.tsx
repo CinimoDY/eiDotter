@@ -28,7 +28,8 @@ const doseItems: DecayStripItem[] = [
 ];
 
 const meta = {
-  title: 'Components/DecayStrip',
+  id: 'components-decaystrip',
+  title: 'Data and time/DecayStrip',
   component: DecayStrip,
   parameters: {
     layout: 'centered',

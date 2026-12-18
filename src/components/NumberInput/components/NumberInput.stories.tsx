@@ -8,7 +8,8 @@ import { NumberInput } from './NumberInput';
 const stack: React.CSSProperties = { display: 'grid', gap: 'var(--spacing-6, 24px)', width: '20rem', maxWidth: '100%' };
 
 const meta = {
-  title: 'Components/NumberInput',
+  id: 'components-numberinput',
+  title: 'Selection and input/NumberInput',
   component: NumberInput,
   tags: ['autodocs'],
   parameters: {

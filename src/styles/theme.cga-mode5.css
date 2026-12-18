@@ -76,3 +76,41 @@
   --shadow-glow-md: 0px 0px 20px 0px #00FFFF80;
   --shadow-glow-lg: 0px 0px 30px 0px #00FFFF80;
 }
+
+/* Inside a page that has another theme. */
+:where(:root) [data-theme="cga-mode5"], :where(:root) .theme-cga-mode5 {
+  --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+  --effects-overlay: rgba(8, 5, 0, 0.8);
+  --effects-scanline-light: rgba(255, 176, 0, 0.05);
+  --effects-scanline-dark: rgba(255, 176, 0, 0.02);
+  --effects-vignette-glow: rgba(255, 176, 0, 0.12);
+  --effects-vignette-edge: rgba(8, 5, 0, 0.3);
+  --effects-vignette-corner: rgba(8, 5, 0, 0.5);
+  --effects-screen-tint: rgba(255, 176, 0, 0.1);
+  --effects-phosphor-glow: rgba(255, 176, 0, 0.12);
+  --effects-bloom-outer: rgba(255, 176, 0, 0.05);
+  --effects-bloom-center: rgba(255, 176, 0, 0.03);
+  --effects-crt-background: #060300;
+  --color-semantic-text-tertiary: var(--color-cga-amber-dim);
+  --color-semantic-text-brand: var(--color-cga-amber);
+  --color-semantic-text-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-text-on-brand: var(--color-cga-black);
+  --color-semantic-text-error: var(--color-cga-true-red-bright);
+  --color-semantic-text-warning: var(--color-cga-amber);
+  --color-semantic-text-success: var(--color-cga-true-green);
+  --color-semantic-text-info: var(--color-cga-true-cyan);
+  --color-semantic-text-white: var(--color-cga-true-white);
+  --color-semantic-background-tertiary: var(--color-cga-dark-gray);
+  --color-semantic-background-brand: var(--color-cga-amber);
+  --color-semantic-background-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-background-brand-dim: var(--color-cga-amber-dim);
+  --color-semantic-background-error: var(--color-cga-true-red);
+  --color-semantic-background-success: var(--color-cga-true-green);
+  --color-semantic-border-brand: var(--color-cga-amber);
+  --color-semantic-border-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-border-brand-dim: var(--color-cga-amber-dim);
+  --color-semantic-border-error: var(--color-cga-true-red);
+  --color-semantic-border-success: var(--color-cga-true-green);
+  --color-semantic-glow-error: var(--color-cga-red-glow);
+  --focus-ring-color: var(--color-cga-yellow);
+}

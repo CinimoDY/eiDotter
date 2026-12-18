@@ -43,6 +43,14 @@ export function themeSelector(theme) {
   return selectorFor(themeRuleNames(theme));
 }
 
+/** The theme on an element inside the page, not on the page itself. `:where` keeps the weight of a plain theme rule. */
+export function nestedThemeSelector(theme) {
+  return themeSelector(theme)
+    .split(', ')
+    .map((s) => `:where(:root) ${s}`)
+    .join(', ');
+}
+
 /** The selector list for a variant's own rule: the variant name only. */
 export function variantSelector(variant) {
   return selectorFor([variant]);

@@ -5,7 +5,8 @@ import { componentRegistry } from '@/components/registry';
 import { fixtureSeries, FIXTURE_NOTICE } from '../../../fixtures/health';
 
 const meta = {
-  title: 'Components/SeriesBars',
+  id: 'components-seriesbars',
+  title: 'Data and time/SeriesBars',
   component: SeriesBars,
   parameters: {
     layout: 'centered',

@@ -15,7 +15,8 @@ import type { TimelineEntryData } from '../../TimelineContainer';
  * (`activeHref`) and culls the timeline.
  */
 const meta: Meta = {
-  title: 'Patterns/Nav as Course',
+  id: 'patterns-nav-as-course',
+  title: 'Navigation and search/Nav as Course',
   parameters: {
     layout: 'fullscreen',
     backgrounds: { default: 'dos', values: [{ name: 'dos', value: '#000000' }] },

@@ -15,7 +15,8 @@ import '../../../styles/dos-utilities.css';
  * swap it out.
  */
 const meta = {
-  title: 'Design System/Skeleton',
+  id: 'design-system-skeleton',
+  title: 'Status/Skeleton',
   component: Skeleton,
   parameters: {
     layout: 'padded',

@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as CheckboxStories from './Checkbox.stories';
 
-<Meta title="Docs/Checkbox" />
+<Meta of={CheckboxStories} name="Guide" />
 
 # Checkbox
 
@@ -10,8 +11,6 @@ DOS-styled boolean toggle using DOS bracket notation `[X]` with phosphor glow.
 The Checkbox replaces the native browser checkbox with a text-based DOS representation.
 Unchecked renders as `[ ]` and checked renders as `[X]` with an accent-colored phosphor
 text-shadow glow. It works controlled or uncontrolled.
-
-> **Interactive demos**: See the [Checkbox stories](/story/components-checkbox--all-states) for live interactive examples.
 
 ## Display
 
@@ -122,7 +121,7 @@ Pass `name` and `value` for HTML form submission:
 | `--spacing-2` | Gap between box and label |
 | `--typography-font-family-primary` | DOS font family |
 | `--typography-font-family-fallback` | Fallback font family |
-| `--typography-font-size-text-md` | Base font size |
+| `--typography-font-size-text-base` | Base font size |
 
 ## Origin
 

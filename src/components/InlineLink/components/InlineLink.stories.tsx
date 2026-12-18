@@ -5,7 +5,8 @@ import { InlineExpand } from '../../InlineExpand/components/InlineExpand';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/InlineLink',
+  id: 'components-inlinelink',
+  title: 'Navigation and search/InlineLink',
   component: InlineLink,
   parameters: {
     layout: 'padded',

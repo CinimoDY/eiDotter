@@ -4,7 +4,8 @@ import { HoldToComplete } from './HoldToComplete';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/HoldToComplete',
+  id: 'components-holdtocomplete',
+  title: 'Menus and actions/HoldToComplete',
   component: HoldToComplete,
   parameters: {
     layout: 'centered',

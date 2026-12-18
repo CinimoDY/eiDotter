@@ -3,7 +3,8 @@ import { Separator } from './Separator';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Separator',
+  id: 'components-separator',
+  title: 'Layout and organization/Separator',
   component: Separator,
   parameters: {
     layout: 'centered',

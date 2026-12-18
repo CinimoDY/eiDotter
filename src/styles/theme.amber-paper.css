@@ -110,6 +110,11 @@
   --effects-crt-background: #ffb000; /** CRT screen background, amber ground. */
 }
 
+/* Inside a page that has another theme. */
+:where(:root) [data-theme="amber-paper"], :where(:root) [data-theme="dos-86-light"], :where(:root) .theme-amber-paper, :where(:root) .theme-dos-86-light {
+  --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+}
+
 [data-theme="dos-86-light"], .theme-dos-86-light {
   --color-semantic-arm-1: #00407a; /** Arm colour 1 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
   --color-semantic-arm-2: #004d26; /** Arm colour 2 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
