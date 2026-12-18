@@ -73,7 +73,7 @@
 }
 
 /* Inside a page that has another theme. */
-:where(:root) [data-theme="cga-mode4-p0"], :where(:root) .theme-cga-mode4-p0 {
+[data-theme="cga-mode4-p0"]:where(:root :not(body)), .theme-cga-mode4-p0:where(:root :not(body)) {
   --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
   --effects-overlay: rgba(8, 5, 0, 0.8);
   --effects-scanline-light: rgba(255, 176, 0, 0.05);

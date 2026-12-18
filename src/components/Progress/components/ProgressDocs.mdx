@@ -48,6 +48,10 @@ Color variants for the filled portion:
 The bar and its label are the body size at every `size` (16px on a phone, up to 18px on a wide
 screen). The prop is kept so older code still works.
 
+## Indeterminate mode
+
+When progress amount is unknown, a scanning block (`▓█▓`) bounces across the track:
+
 ```tsx
 <Progress indeterminate showLabel />
 ```

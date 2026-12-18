@@ -837,11 +837,12 @@ async function buildThemeVariants(themeName) {
 }
 
 /**
- * Makes every theme complete when it is set on an element inside a page that has
+ * Makes every theme's tokens complete when it is set on an element inside a page that has
  * another theme. A theme file holds only what differs from `:root`; the rest would
  * be inherited from the page's theme. So the theme's rule is followed by one for that
  * case, which repeats the base declarations it leaves out: those that some other theme
- * changes, and those that refer to one of them. On the page itself it never applies.
+ * changes, and those that refer to one of them. On the page itself (html or body) it
+ * never applies. Component CSS that asks for a theme by selector is not covered.
  */
 function completeNestedThemes() {
   const declarations = (css) =>
