@@ -7,32 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwise tooling only.
+Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 
 ### Added
-- **`YolkIntro`: the minimal page intro.** The yolk leaves its place in the menu (the Rhizomorph's node, or a Header with `brand="yolk"`), writes one line that says what the page is about, takes it back and travels home while the page appears. Props: `path`, `hint` (default: the document title without the site's name), `long`, `inlineScript`. Once per tab for each path; any input ends it; never under reduced motion; decorative. `introSeenScript` and `introNoScriptCss` are exported for a layout whose router swaps pages in place. It was built on eidotter.com and copied to rizomorf, dmnc.tech and dmnc.online; those copies can now import it.
-- **`LegalPage` `titleLevel` (`1 | 2`, default `1`).** Pass `2` when the legal page is shown inside a page that already has its `<h1>`, so the page keeps one top-level heading. The title carries the class `eidotter-legal-page__title`, which the hero styles now target instead of `h1`.
+- **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
 
 ### Fixed
-- **`Stat`: the trend's `aria-label` sat on a `<span>` with no role**, which ARIA does not allow (axe `aria-prohibited-attr`). The span now has `role="img"`; its accessible name is unchanged. This adds one attribute to the markup of a `Stat` with `trend` and neither `goodDirection` nor `trendLabels`; a consumer that snapshots that markup updates the snapshot.
-- **`Button` secondary, tertiary and ghost text under `light`.** The label used the brand fill colour (`background.brand`), 1.55:1 on the button's own surface. It now uses the brand text colour (`text.brand`), which is darker under `light`. The two tokens have the same value in every other theme, so nothing else changes.
-
-### Changed
-- **Storybook 11 (DMNC-1736).** `storybook` and the `@storybook/*` addons are on 11.0, `@storybook/addon-designs` on 13.0. The Storybook config needed no change.
-- **The accessibility gate no longer uses `@storybook/test-runner` (DMNC-1736).** Storybook 11 does not support the test runner. `npm run test-a11y` now runs `scripts/test-a11y.mjs`, a Playwright script that reads the built Storybook's `index.json` and checks each story on its own page: the `noOverflowAt` / `noHeaderEndClip` layout guard, the `stable` guard, and the axe scan with the same tags, allowlist (`.storybook/a11y-known-failures.json`), environment variables and report lines as before. `.storybook/test-runner.ts` is gone. On the same build it visits the same 723 stories and reports the same violations as the old runner.
-
-### Fixed
-- **Timeline master-detail rail.** A long entry title wraps onto a second line instead of being cut off at 16rem with an ellipsis (a third line is still cut). The open entry now answers the pointer: its border thickens inward on hover. Found on eidotter.com, where "v0.52: Fluid body size" read "Fluid body …".
 - **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.
 - **Enter during an IME composition.** In `ChatInput`, `CommandPrompt` and `CmdPalette`, the Enter that confirms a Japanese, Chinese or Korean candidate sent the unfinished text or opened a result. It now only confirms the candidate.
 - **`ChatHistory` scrolls only itself and follows a streaming reply.** It called `scrollIntoView`, so loading a page with a chat further down scrolled the whole page to it, and a reply that grew while streaming ran out of view. The log now follows new messages and a growing reply, stops when the reader scrolls up, and resumes at the end or with the next user message. The scroll is not animated under reduced motion.
 - **`npm run create-component <Name>` works again.** It crashed on every run (`require is not defined`). It now writes a component, styles on existing tokens, stories, a test and the index files in the current pattern, without prompts, and prints the lines to add elsewhere. Repository tooling only.
 - **`Section` (Accordion) keeps its expanded and hover fills in a Tailwind v4 app** that loads eidotter in a cascade layer, the recommended setup. The header carried `bg-transparent` and `text-inherit`, which the app's own utilities layer applied over the fills. An override that puts the fills back can be deleted.
 - **`Terminal` no longer adds a `main` landmark.** Its content had `role="main"`, so a page with a Terminal inside its own `<main>` had two, and one more for each further Terminal. A test that finds the Terminal content by that role needs another query.
-- **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
 - **Alert, Notification and DosFigure text is readable under the `light` theme.** Alert error and success text, the supporting text and the figure caption used CGA primitives meant for a dark ground (2.0 to 3.3:1 on the light page). They now use the theme's error, success and muted text colours, at least 4.5:1. Other themes are unchanged.
 - **Resting tabs, filters and breadcrumb links are readable under the `light` theme.** They were brand text at 70% opacity (2.8 to 3.0:1); they are now muted text at full strength and take the brand colour on hover. Other themes are unchanged.
 - **`CopyButton` says when a copy fails.** A refused copy left the button unchanged; it now shows `[!!]` with the name "Copy failed" for the same 1.5 seconds. `failedLabel` and `failedTitle` change the texts.
+
+## [0.53.0] - 2026-12-18
+
+Visible minor: the `YolkIntro` component, readable `Button` text under `light`, and timeline rail titles that wrap. Nothing is breaking. Upgrade guide: [migrations/0.53.0.md](./migrations/0.53.0.md).
+
+### Added
+- **`YolkIntro`: the minimal page intro.** The yolk leaves its place in the menu (the Rhizomorph's node, or a Header with `brand="yolk"`), writes one line that says what the page is about, takes it back and travels home while the page appears. Props: `path`, `hint` (default: the document title without the site's name), `long`, `inlineScript`. Once per tab for each path; any input ends it; never under reduced motion; decorative. `introSeenScript` and `introNoScriptCss` are exported for a layout whose router swaps pages in place. It was built on eidotter.com and copied to rizomorf, dmnc.tech and dmnc.online; those copies can now import it.
+- **`LegalPage` `titleLevel` (`1 | 2`, default `1`).** Pass `2` when the legal page is shown inside a page that already has its `<h1>`, so the page keeps one top-level heading. The title carries the class `eidotter-legal-page__title`, which the hero styles now target instead of `h1`.
+
+### Changed
+- **Storybook 11 (DMNC-1736).** `storybook` and the `@storybook/*` addons are on 11.0, `@storybook/addon-designs` on 13.0. The Storybook config needed no change.
+- **The accessibility gate no longer uses `@storybook/test-runner` (DMNC-1736).** Storybook 11 does not support the test runner. `npm run test-a11y` now runs `scripts/test-a11y.mjs`, a Playwright script that reads the built Storybook's `index.json` and checks each story on its own page: the `noOverflowAt` / `noHeaderEndClip` layout guard, the `stable` guard, and the axe scan with the same tags, allowlist (`.storybook/a11y-known-failures.json`), environment variables and report lines as before. `.storybook/test-runner.ts` is gone. On the same build it visits the same 723 stories and reports the same violations as the old runner.
+
+### Fixed
+- **`Stat`: the trend's `aria-label` sat on a `<span>` with no role**, which ARIA does not allow (axe `aria-prohibited-attr`). The span now has `role="img"`; its accessible name is unchanged. This adds one attribute to the markup of a `Stat` with `trend` and neither `goodDirection` nor `trendLabels`; a consumer that snapshots that markup updates the snapshot.
+- **`Button` secondary, tertiary and ghost text under `light`.** The label used the brand fill colour (`background.brand`), 1.55:1 on the button's own surface. It now uses the brand text colour (`text.brand`), which is darker under `light`. The two tokens have the same value in every other theme, so nothing else changes.
+- **Timeline master-detail rail.** A long entry title wraps onto a second line instead of being cut off at 16rem with an ellipsis (a third line is still cut). The open entry now answers the pointer: its border thickens inward on hover. Found on eidotter.com, where "v0.52: Fluid body size" read "Fluid body …".
 
 ## [0.52.0] - 2026-12-08
 
