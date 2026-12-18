@@ -1,11 +1,19 @@
 import { dirname, join } from "path";
 import remarkGfm from "remark-gfm";
+import { GROUPS } from "./groups.ts";
 
 /** @type { import('@storybook/react-vite').StorybookConfig } */
 const config = {
   stories: [
+    "./Introduction.mdx",
     "../src/components/**/*.stories.@(js|jsx|ts|tsx)",
     "../src/components/**/*.mdx"
+  ],
+
+  storySorts: [
+    { order: ["Introduction", ...GROUPS.map((group) => group.name)] },
+    // A component opens on its stories; its docs page and its guide come after them.
+    (a, b) => (a.title === b.title ? Number(a.type === "docs") - Number(b.type === "docs") : 0),
   ],
 
   addons: [
@@ -29,7 +37,7 @@ const config = {
     options: {},
   },
 
-  staticDirs: ['../src/assets', { from: '../public/brand', to: '/brand-assets' }],
+  staticDirs: ['../src/assets', { from: '../src/styles/fonts', to: '/fonts' }, { from: '../public/brand', to: '/brand-assets' }],
 
   viteFinal: async (config) => {
     // PUBLISHING BOUNDARY (DMNC-1652): the built Storybook is public. Whatever

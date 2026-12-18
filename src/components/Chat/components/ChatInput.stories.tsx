@@ -3,7 +3,8 @@ import { ChatInput } from './ChatInput';
 import { componentRegistry } from '../../registry';
 
 const meta = {
-  title: 'Components/Chat/ChatInput',
+  id: 'components-chat-chatinput',
+  title: 'Content/Chat/ChatInput',
   component: ChatInput,
   parameters: {
     layout: 'padded',

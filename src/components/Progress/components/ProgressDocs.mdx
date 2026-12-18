@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as ProgressStories from './Progress.stories';
 
-<Meta title="Docs/Progress" />
+<Meta of={ProgressStories} name="Guide" />
 
 # Progress
 
@@ -10,8 +11,6 @@ DOS-themed progress bar using block characters with phosphor glow and gradient f
 The Progress component renders a text-based progress bar using Unicode block characters
 (`█` filled, `░` empty). It supports three track styles, four color variants, an
 indeterminate scanning mode, and optional phosphor glow effects.
-
-> **Interactive demos**: See the [Progress stories](/story/components-progress--default) for live interactive examples.
 
 ## Track styles
 

@@ -4,7 +4,8 @@ import { Terminal } from './Terminal';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Terminal',
+  id: 'components-terminal',
+  title: 'Layout and organization/Terminal',
   component: Terminal,
   parameters: {
     layout: 'centered',

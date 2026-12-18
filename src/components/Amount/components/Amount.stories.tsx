@@ -65,7 +65,8 @@ function Pane({ title, align, children }: { title: string; align?: 'end'; childr
 }
 
 const meta = {
-  title: 'Components/Amount',
+  id: 'components-amount',
+  title: 'Content/Amount',
   component: Amount,
   tags: ['autodocs'],
   parameters: {

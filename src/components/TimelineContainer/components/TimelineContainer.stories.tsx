@@ -71,7 +71,8 @@ const sampleEntries: TimelineEntryData[] = [
 ];
 
 const meta: Meta<typeof TimelineContainer> = {
-  title: 'Components/TimelineContainer',
+  id: 'components-timelinecontainer',
+  title: 'Data and time/TimelineContainer',
   component: TimelineContainer,
   parameters: {
     layout: 'padded',

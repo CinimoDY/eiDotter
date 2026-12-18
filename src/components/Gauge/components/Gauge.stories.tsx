@@ -5,7 +5,8 @@ import { componentRegistry } from '@/components/registry';
 import { fixtureBands, fixtureValues, FIXTURE_NOTICE } from '../../../fixtures/health';
 
 const meta = {
-  title: 'Components/Gauge',
+  id: 'components-gauge',
+  title: 'Data and time/Gauge',
   component: Gauge,
   parameters: {
     layout: 'centered',

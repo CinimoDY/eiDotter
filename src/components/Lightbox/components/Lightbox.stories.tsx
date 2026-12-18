@@ -10,7 +10,8 @@ const SAMPLE_IMAGES = [
 ];
 
 const meta: Meta<typeof Lightbox> = {
-  title: 'Components/Lightbox',
+  id: 'components-lightbox',
+  title: 'Presentation/Lightbox',
   component: Lightbox,
   parameters: { layout: 'centered' },
   tags: ['autodocs'],

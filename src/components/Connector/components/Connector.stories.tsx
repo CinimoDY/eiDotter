@@ -4,7 +4,8 @@ import { Connector } from './Connector';
 import { Mark } from '../../Brand';
 
 const meta = {
-  title: 'Components/Connector',
+  id: 'components-connector',
+  title: 'Navigation and search/Connector',
   component: Connector,
   parameters: {
     layout: 'fullscreen',

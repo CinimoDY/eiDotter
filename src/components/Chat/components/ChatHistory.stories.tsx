@@ -4,7 +4,8 @@ import { ChatHistory, ChatMessageEntry } from './ChatHistory';
 import { componentRegistry } from '../../registry';
 
 const meta = {
-  title: 'Components/Chat/ChatHistory',
+  id: 'components-chat-chathistory',
+  title: 'Content/Chat/ChatHistory',
   component: ChatHistory,
   parameters: {
     layout: 'padded',

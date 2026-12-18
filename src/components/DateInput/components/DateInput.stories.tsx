@@ -26,7 +26,8 @@ function Controlled() {
 }
 
 const meta = {
-  title: 'Components/DateInput',
+  id: 'components-dateinput',
+  title: 'Selection and input/DateInput',
   component: DateInput,
   tags: ['autodocs'],
   parameters: {

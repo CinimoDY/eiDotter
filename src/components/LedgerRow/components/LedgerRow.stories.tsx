@@ -9,7 +9,8 @@ import { Frame } from '../../../fixtures/storyLayout';
 import './LedgerRow.demo.css';
 
 const meta = {
-  title: 'Components/LedgerRow',
+  id: 'components-ledgerrow',
+  title: 'Content/LedgerRow',
   component: LedgerRow,
   parameters: {
     layout: 'padded',

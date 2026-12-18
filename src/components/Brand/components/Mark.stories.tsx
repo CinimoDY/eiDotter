@@ -4,7 +4,8 @@ import { Mark } from './Mark';
 import { Badge } from '../../Badge';
 
 const meta = {
-  title: 'Brand/Mark',
+  id: 'brand-mark',
+  title: 'Brand and effects/Mark',
   component: Mark,
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof Mark>;

@@ -4,7 +4,8 @@ import { ChecklistRow } from './ChecklistRow';
 import { Badge } from '../../Badge';
 
 const meta = {
-  title: 'Components/ChecklistRow',
+  id: 'components-checklistrow',
+  title: 'Selection and input/ChecklistRow',
   component: ChecklistRow,
   parameters: {
     layout: 'padded',

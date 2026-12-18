@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as StatStories from './Stat.stories';
 
-<Meta title="Docs/Stat" />
+<Meta of={StatStories} name="Guide" />
 
 # Stat
 
@@ -10,8 +11,6 @@ DOS-styled metric display with optional trend indicators and CGA colors.
 The Stat component shows a metric in a vertical layout: a label, a large value, and an
 optional trend indicator with direction and magnitude. Use it in dashboards, analytics
 panels, and data summaries.
-
-> **Interactive demos**: See the [Stat stories](/story/components-stat--default) for live interactive examples.
 
 ## Trends
 

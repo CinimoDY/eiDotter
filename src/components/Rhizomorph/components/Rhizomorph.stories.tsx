@@ -212,7 +212,8 @@ function Pane({ title, note, children }: { title: string; note?: string; childre
 // ─── Meta ───────────────────────────────────────────────────────────────────
 
 const meta = {
-  title: 'Components/Rhizomorph',
+  id: 'components-rhizomorph',
+  title: 'Navigation and search/Rhizomorph',
   component: Rhizomorph,
   parameters: {
     layout: 'fullscreen',

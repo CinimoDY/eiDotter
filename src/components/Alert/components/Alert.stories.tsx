@@ -4,7 +4,8 @@ import { Alert } from './Alert';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Alert',
+  id: 'components-alert',
+  title: 'Status/Alert',
   component: Alert,
   parameters: {
     layout: 'centered',

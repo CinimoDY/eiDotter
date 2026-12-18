@@ -16,7 +16,8 @@ import '../../../styles/provenance.css';
  * directly so downstream diff tools can stamp / unwrap automatically.
  */
 const meta = {
-  title: 'Design System/AIText',
+  id: 'design-system-aitext',
+  title: 'Content/AIText',
   component: AIText,
   parameters: {
     layout: 'padded',

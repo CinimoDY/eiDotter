@@ -4,7 +4,8 @@ import { Checkbox } from './Checkbox';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Checkbox',
+  id: 'components-checkbox',
+  title: 'Selection and input/Checkbox',
   component: Checkbox,
   parameters: {
     layout: 'centered',

@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Footer, defaultLegalLinks } from './Footer';
 
 const meta = {
-  title: 'Components/Footer',
+  id: 'components-footer',
+  title: 'Layout and organization/Footer',
   component: Footer,
   parameters: {
     layout: 'fullscreen',

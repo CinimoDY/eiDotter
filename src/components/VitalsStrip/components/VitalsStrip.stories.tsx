@@ -6,7 +6,8 @@ import { componentRegistry } from '@/components/registry';
 import { fixtureBands, fixtureValues, FIXTURE_NOTICE } from '../../../fixtures/health';
 
 const meta = {
-  title: 'Components/VitalsStrip',
+  id: 'components-vitalsstrip',
+  title: 'Data and time/VitalsStrip',
   component: VitalsStrip,
   parameters: {
     layout: 'centered',

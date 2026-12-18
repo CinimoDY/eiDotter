@@ -7,7 +7,8 @@ import { Badge } from '../../Badge';
 import { Button } from '../../Button';
 
 const meta = {
-  title: 'Components/DisplayMenu',
+  id: 'components-displaymenu',
+  title: 'Menus and actions/DisplayMenu',
   component: DisplayMenu,
   parameters: {
     layout: 'fullscreen',

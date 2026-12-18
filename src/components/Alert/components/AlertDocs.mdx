@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as AlertStories from './Alert.stories';
 
-<Meta title="Docs/Alert" />
+<Meta of={AlertStories} name="Guide" />
 
 # Alert
 
@@ -9,8 +10,6 @@ DOS-styled dismissible notification with CRT phosphor entrance animation.
 
 The Alert displays contextual feedback messages with type-specific CGA colors and icons.
 It pops in with the shared `eidotter-pop-in` animation (see Entrance animation below).
-
-> **Interactive demos**: See the [Alert stories](/story/components-alert--default) for live interactive examples.
 
 ## Types
 

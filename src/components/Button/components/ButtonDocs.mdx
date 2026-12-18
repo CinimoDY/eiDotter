@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as ButtonStories from './Button.stories';
 
-<Meta title="Docs/Button" />
+<Meta of={ButtonStories} name="Guide" />
 
 # Button
 
@@ -9,8 +10,6 @@ DOS-styled action trigger with CRT phosphor interaction states.
 
 The Button has four variants mapped to action intent. It uses CGA colors and phosphor
 glow animations modeled on a cold CRT monitor warming up.
-
-> **Interactive demos**: See the [Button stories](/story/components-button--all-variants) for live interactive examples.
 
 ## Variants
 
@@ -151,7 +150,7 @@ Link buttons change colour and thicken their underline to 2px on hover, with
 no box-shadow or spring easing. This keeps them light enough for inline use.
 A pressed link keeps its text glow.
 
-> **Interactive comparison**: See the [PhosphorStates story](/story/components-button--phosphor-states) to compare all variants.
+> **Interactive comparison**: See the [PhosphorStates story](?path=/story/components-button--phosphor-states) to compare all variants.
 
 ## Accessibility
 

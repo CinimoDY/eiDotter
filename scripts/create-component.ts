@@ -46,7 +46,8 @@ import { componentRegistry } from '@/components/registry';
 import { ${name} } from './${name}';
 
 const meta = {
-  title: 'Components/${name}',
+  id: 'components-${name.toLowerCase()}',
+  title: 'Content/${name}', // the sidebar group, from .storybook/groups.ts
   component: ${name},
   parameters: {
     layout: 'padded',

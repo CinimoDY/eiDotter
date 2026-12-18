@@ -5,7 +5,8 @@ import { Badge } from '../../Badge';
 import { FixtureScreen } from '../../../fixtures/review';
 
 const meta = {
-  title: 'Components/Bench',
+  id: 'components-bench',
+  title: 'Layout and organization/Bench',
   component: Bench,
   parameters: {
     layout: 'padded',

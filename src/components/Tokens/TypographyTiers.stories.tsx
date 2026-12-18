@@ -5,7 +5,8 @@ import '../../styles/fonts.css';
 import '../../styles/dos-utilities.css';
 
 const meta = {
-  title: 'Design System/Typography — Two Tiers',
+  id: 'design-system-typography-two-tiers',
+  title: 'Foundations/Typography — Two Tiers',
   parameters: {
     layout: 'fullscreen',
     a11y: { disable: true },

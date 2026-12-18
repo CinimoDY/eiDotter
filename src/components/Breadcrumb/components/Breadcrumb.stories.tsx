@@ -8,7 +8,8 @@ import { componentRegistry } from '@/components/registry';
 import '../../../styles/provenance.css';
 
 const meta: Meta<typeof Breadcrumb> = {
-  title: 'Components/Breadcrumb',
+  id: 'components-breadcrumb',
+  title: 'Navigation and search/Breadcrumb',
   component: Breadcrumb,
   parameters: {
     layout: 'centered',

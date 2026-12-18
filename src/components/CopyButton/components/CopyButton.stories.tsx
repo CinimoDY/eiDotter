@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CopyButton } from './CopyButton';
 
 const meta = {
-  title: 'Components/CopyButton',
+  id: 'components-copybutton',
+  title: 'Menus and actions/CopyButton',
   component: CopyButton,
   parameters: {
     layout: 'centered',

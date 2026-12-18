@@ -4,7 +4,8 @@ import { IconButton } from './IconButton';
 import type { IconName } from '../../Icon/components/Icon';
 
 const meta = {
-  title: 'Components/IconButton',
+  id: 'components-iconbutton',
+  title: 'Menus and actions/IconButton',
   component: IconButton,
   parameters: {
     layout: 'centered',
