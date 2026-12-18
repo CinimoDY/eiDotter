@@ -11,6 +11,7 @@ Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 
 ### Added
 - **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
+- **`eidotter/display-theme`: the theme helpers on their own** (`resolveDisplayTheme`, `displayMenuItems`, `syncThemeColor` and their types). They were only in the `.` barrel, so a site that imported its components one by one still shipped all of eidotter for these three functions. Without the barrel, dmnc.online went from 224 to 140 kB of gzipped JavaScript. The barrel exports are unchanged.
 
 ### Fixed
 - **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.

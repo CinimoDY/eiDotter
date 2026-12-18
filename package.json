@@ -25,6 +25,10 @@
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.js"
     },
+    "./display-theme": {
+      "types": "./dist/utils/displayTheme.d.ts",
+      "import": "./dist/utils/displayTheme.js"
+    },
     "./styles": "./dist/eidotter.css",
     "./utilities": "./src/styles/dos-utilities.css",
     "./tailwind.preset": "./tailwind.preset.cjs",
