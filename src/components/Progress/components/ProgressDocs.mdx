@@ -45,17 +45,8 @@ Color variants for the filled portion:
 
 ## Sizes
 
-The size sets the font size of the block characters:
-
-| Size | Font Size | Use Case |
-|------|----------|----------|
-| `small` | xs (10px) | Inline, compact |
-| `medium` | base (14px) | Default |
-| `large` | lg (18px) | Hero, dashboard |
-
-## Indeterminate mode
-
-When progress amount is unknown, a scanning block (`▓█▓`) bounces across the track:
+The bar and its label are the body size at every `size` (16px on a phone, up to 18px on a wide
+screen). The prop is kept so older code still works.
 
 ```tsx
 <Progress indeterminate showLabel />
@@ -106,7 +97,7 @@ Control the number of character cells (default 20, range 3-80):
 | `max` | `number` | `100` | Maximum value |
 | `indeterminate` | `boolean` | `false` | Show scanning animation instead of fixed fill |
 | `variant` | `'default' \| 'success' \| 'warning' \| 'error'` | `'default'` | Fill color variant |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Bar font size |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | No visible effect since 0.46 |
 | `trackStyle` | `'block' \| 'bordered' \| 'gradient'` | `'block'` | Track display style |
 | `blocks` | `number` | `20` | Character cell count (3-80) |
 | `showLabel` | `boolean` | `false` | Show percentage label |
@@ -121,9 +112,7 @@ Control the number of character cells (default 20, range 3-80):
 | Token | Purpose |
 |-------|---------|
 | `--typography-font-family-primary` | DOS font family |
-| `--typography-font-size-text-xs` | Small size |
-| `--typography-font-size-text-md` | Medium size |
-| `--typography-font-size-text-lg` | Large size |
+| `--typography-font-size-text-base` | Bar and label font size |
 | `--color-semantic-text-primary` | Filled blocks and label text |
 | `--color-cga-brown` | Empty blocks (warm dormant phosphor) |
 | `--color-semantic-border-default` | Track border and bracket color |

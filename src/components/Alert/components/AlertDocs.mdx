@@ -31,16 +31,19 @@ Each type maps to a semantic role and has its own CGA color and icon:
 
 ## Sizes
 
-| Size | Max Width | Padding | Layout | Content Area |
-|------|-----------|---------|--------|--------------|
-| `large` | 1020px | 16px | Column (stacked) | Title + description visible |
-| `small` | 350px | 0 8px | Row (inline) | Title only, content hidden |
+| Size | Max width | Use |
+|------|-----------|-----|
+| `floating` | 1216px | A card in the page |
+| `full-width` | none | A banner across the page |
+
+The older names `sm`, `lg`, `small` and `large` all give `floating`. The alert puts its icon, text and
+close button in a row or a column by the width of its container, not by `size`.
 
 ```tsx
-<Alert size="large" type="info" title="Large Alert">
-  Description text is visible in the large variant.
+<Alert size="floating" color="default" title="A card in the page">
+  The description shows at both sizes.
 </Alert>
-<Alert size="small" type="info" title="Compact Alert" />
+<Alert size="full-width" color="warning" title="A banner across the page" />
 ```
 
 ## States
@@ -95,9 +98,9 @@ The "Click here" link gains a `text-shadow: 0 0 6px currentColor` glow on hover.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `type` | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` | Alert type determining color and icon |
-| `size` | `'small' \| 'large'` | `'large'` | Size variant controlling layout and max width |
+| `size` | `'floating' \| 'full-width'` | `'floating'` | Maximum width |
 | `title` | `string` | — | Title text displayed in the alert header |
-| `children` | `ReactNode` | — | Description content (hidden in small size) |
+| `children` | `ReactNode` | — | Description content |
 | `onClose` | `() => void` | — | Close button click handler (renders close button when provided) |
 | `onClickHere` | `() => void` | — | Action link click handler (renders "Click here" link when provided) |
 | `className` | `string` | `''` | Additional CSS classes |
