@@ -14,13 +14,17 @@ export interface CopyButtonProps {
   title?: string;
   /** Accessible name + tooltip after copying. @default 'Copied!' */
   copiedTitle?: string;
+  /** Label shown briefly when the browser refuses the copy. @default '[!!]' */
+  failedLabel?: string;
+  /** Accessible name + tooltip after a failed copy. @default 'Copy failed' */
+  failedTitle?: string;
   /** Additional CSS class name. */
   className?: string;
 }
 
 /**
  * DOS-styled copy-to-clipboard button — shows `[cp]`, flips to `[OK]` for ~1.5s
- * after a successful copy. Uses the async Clipboard API with a `execCommand`
+ * after a successful copy, or to `[!!]` when the browser refuses it. Uses the async Clipboard API with a `execCommand`
  * fallback. Ported from a private consumer (DMNC-858); English default labels (was
  * German) and `text-dos-link` semantic roles.
  */
@@ -30,15 +34,17 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
   copiedLabel = '[OK]',
   title = 'Copy to clipboard',
   copiedTitle = 'Copied!',
+  failedLabel = '[!!]',
+  failedTitle = 'Copy failed',
   className,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<'copied' | 'failed' | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const markCopied = useCallback(() => {
-    setCopied(true);
+  const showResult = useCallback((ok: boolean) => {
+    setResult(ok ? 'copied' : 'failed');
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setCopied(false), 1500);
+    timerRef.current = setTimeout(() => setResult(null), 1500);
   }, []);
 
   const fallbackCopy = useCallback((): boolean => {
@@ -60,20 +66,23 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
 
   const copy = useCallback(() => {
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(value).then(markCopied).catch(() => {
-        if (fallbackCopy()) markCopied();
-      });
-    } else if (fallbackCopy()) {
-      markCopied();
+      navigator.clipboard.writeText(value).then(
+        () => showResult(true),
+        () => showResult(fallbackCopy()),
+      );
+    } else {
+      showResult(fallbackCopy());
     }
-  }, [value, markCopied, fallbackCopy]);
+  }, [value, showResult, fallbackCopy]);
+
+  const currentTitle = result === 'copied' ? copiedTitle : result === 'failed' ? failedTitle : title;
 
   return (
     <button
       type="button"
       onClick={copy}
-      title={copied ? copiedTitle : title}
-      aria-label={copied ? copiedTitle : title}
+      title={currentTitle}
+      aria-label={currentTitle}
       className={cn(
         'eidotter-copy-button',
         'font-dos text-dos-text-base px-1',
@@ -81,7 +90,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
         className,
       )}
     >
-      {copied ? copiedLabel : label}
+      {result === 'copied' ? copiedLabel : result === 'failed' ? failedLabel : label}
     </button>
   );
 };
