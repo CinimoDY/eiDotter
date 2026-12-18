@@ -37,6 +37,36 @@ describe('CommandPrompt', () => {
     expect(input).toHaveValue('にほんご');
   });
 
+  it('recalls earlier commands with the arrow keys and returns to the line being typed', async () => {
+    const user = userEvent.setup();
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+
+    await user.type(input, 'dir{Enter}ver{Enter}ver{Enter}he');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('ver');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('dir');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('dir');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(input).toHaveValue('he');
+    await user.keyboard('{ArrowDown}');
+    expect(input).toHaveValue('he');
+
+    await user.keyboard('{ArrowUp}{ArrowUp}{Enter}');
+    expect(mockOnCommand).toHaveBeenLastCalledWith('dir');
+  });
+
+  it('leaves the arrow keys alone without a history', () => {
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+    fireEvent.change(input, { target: { value: 'di' } });
+
+    expect(fireEvent.keyDown(input, { key: 'ArrowUp' })).toBe(true);
+    expect(input).toHaveValue('di');
+  });
+
   it('calls onCommand when Enter is pressed with text', async () => {
     const user = userEvent.setup();
     render(<CommandPrompt onCommand={mockOnCommand} />);

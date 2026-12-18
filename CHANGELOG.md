@@ -29,6 +29,7 @@ Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwi
 - **`npm run create-component <Name>` works again.** It crashed on every run (`require is not defined`). It now writes a component, styles on existing tokens, stories, a test and the index files in the current pattern, without prompts, and prints the lines to add elsewhere. Repository tooling only.
 - **`Section` (Accordion) keeps its expanded and hover fills in a Tailwind v4 app** that loads eidotter in a cascade layer, the recommended setup. The header carried `bg-transparent` and `text-inherit`, which the app's own utilities layer applied over the fills. An override that puts the fills back can be deleted.
 - **`Terminal` no longer adds a `main` landmark.** Its content had `role="main"`, so a page with a Terminal inside its own `<main>` had two, and one more for each further Terminal. A test that finds the Terminal content by that role needs another query.
+- **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
 
 ## [0.52.0] - 2026-12-08
 
