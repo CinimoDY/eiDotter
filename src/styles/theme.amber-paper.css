@@ -74,6 +74,11 @@
   --color-semantic-border-brand-dim: #7a4500; /** Dim brand border, mid brown (3:1+ on ground). */
   --color-semantic-border-error: #020003; /** Monochrome error border, ink. */
   --color-semantic-border-success: #020003; /** Monochrome success border, ink. */
+  --color-semantic-arm-1: #2c1203; /** Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-2: #2c1203; /** Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-3: #2c1203; /** Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-4: #2c1203; /** Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-root: #2c1203; /** Where an arm leaves the yolk. The yolk itself stays amber; on this ground the line starts in the theme's ink. */
   --color-semantic-link-default: #2c1203; /** Link, deep brown (9.6:1); distinguished by underline, not hue. */
   --color-semantic-link-hover: #020003; /** Link hover, ink. */
   --color-semantic-link-active: #5f340e; /** Link active, dark brown. */
@@ -106,5 +111,10 @@
 }
 
 [data-theme="dos-86-light"], .theme-dos-86-light {
+  --color-semantic-arm-1: #00407a; /** Arm colour 1 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
+  --color-semantic-arm-2: #004d26; /** Arm colour 2 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
+  --color-semantic-arm-3: #7a0060; /** Arm colour 3 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
+  --color-semantic-arm-4: #8a1500; /** Arm colour 4 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
+  --color-semantic-arm-root: #2a1a00; /** Where an arm leaves the yolk: the keyline ink. */
   --typography-font-family-primary: var(--typography-font-family-body); /** Same declaration as theme.dos-86.tokens.json: the component text family points at the body face (JetBrains Mono Nerd Font), so toggling LIGHT on a dos-86 site does not change text width. Headings, display numbers and the brand keep the display face. */
 }

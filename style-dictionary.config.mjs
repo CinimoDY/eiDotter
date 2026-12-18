@@ -440,6 +440,7 @@ StyleDictionary.registerFormat({
       link:        { prefix: 'link', defaultKey: 'default' },
       status:      { prefix: '' },          // no category prefix in utility name
       alert:       { prefix: 'alert' },
+      arm:         { prefix: 'arm' },
     };
     // aiDraftGlow lives in color.semantic.text but isn't a Tailwind utility
     // (per its own $description: "Used in text-shadow only; no Tailwind utility").

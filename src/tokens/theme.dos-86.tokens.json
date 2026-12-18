@@ -51,6 +51,13 @@
         "success":  { "$value": "{color.cga.brightGreen}", "$description": "DMNC-1643: honest green border, the DOS-86 success role." },
         "error":    { "$value": "{color.cga.brightRed}", "$description": "DMNC-1643: honest red border, the DOS-86 error role." }
       },
+      "arm": {
+        "root": { "$value": "{color.cga.amber}", "$description": "Where an arm leaves the yolk: the brand amber." },
+        "1": { "$value": "{color.cga.brightCyan}", "$description": "Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "2": { "$value": "{color.cga.brightGreen}", "$description": "Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "3": { "$value": "{color.cga.brightMagenta}", "$description": "Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "4": { "$value": "{color.cga.brightRed}", "$description": "Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." }
+      },
       "link": {
         "default": { "$value": "{color.cga.amber}" },
         "hover":   { "$value": "{color.cga.amberBright}" },

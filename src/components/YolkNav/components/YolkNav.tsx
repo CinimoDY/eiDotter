@@ -1,0 +1,307 @@
+'use client';
+
+import React, { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { cn } from '../../../utils/cn';
+import { isSafeHref } from '../../../utils/isSafeHref';
+import { resolveActiveHref } from '../../Nav';
+import type { NavLinkComponent } from '../../Nav';
+import { createEngine } from './engine';
+import type { YolkAct, YolkEngine, YolkNavOrientation, YolkPlace } from './engine';
+import { handAt, HAND_ANGLES } from './geometry';
+import { YolkArt } from './YolkArt';
+import './YolkNav.css';
+
+export type { YolkAct, YolkNavOrientation, YolkPlace, YolkPose } from './engine';
+
+/** One entry of the menu. A `NavItem` fits. */
+export interface YolkNavItem {
+  label: string;
+  href: string;
+  /**
+   * CSS custom property for the label and its line, as Tag's and Rhizomorph's
+   * `color` (e.g. `'--color-cga-bright-cyan'`). Default: the theme's four arm
+   * colours in turn (`--color-semantic-arm-1` to `-4`).
+   */
+  color?: string;
+  /** For a link that opens elsewhere, as on `<a>`. `_blank` gets `rel="noopener noreferrer"` by default. */
+  target?: string;
+  rel?: string;
+}
+
+/** An element of the page: a CSS selector (looked up again when the page changes), a ref or a function. */
+export type YolkNavTarget = string | React.RefObject<HTMLElement | null> | (() => HTMLElement | null);
+
+/** The strings of YolkNav; pass any of them in `labels` to translate. */
+export interface YolkNavLabels {
+  /** Name of the yolk, the menu button. Default 'Menu'. */
+  menu: string;
+  /** Name of the navigation landmark. Default 'Main navigation'. */
+  nav: string;
+  /** Description of the menu button, for screen readers. */
+  help: string;
+  /** Name of the group of options. Default 'Yolk options'. */
+  options: string;
+  /** The options: what each one switches to or does. */
+  horizontal: string;
+  vertical: string;
+  sunglasses: string;
+  sun: string;
+  walk: string;
+}
+
+const DEFAULT_LABELS: YolkNavLabels = {
+  menu: 'Menu',
+  nav: 'Main navigation',
+  help: 'Press the down arrow for more options.',
+  options: 'Yolk options',
+  horizontal: 'Horizontal menu',
+  vertical: 'Vertical menu',
+  sunglasses: 'Sunglasses',
+  sun: 'Sun',
+  walk: 'Walk',
+};
+
+/** What a page can ask of the yolk, through `ref`. */
+export interface YolkNavHandle {
+  /** Let the yolk do something once. Nothing happens under reduced motion. */
+  play: (act: YolkAct) => void;
+  /**
+   * Draw the yolk somewhere else, for example along a scroll story: call it on
+   * every scroll step. The button, its focus ring and the start of the arms
+   * stay in the header, and a press on the yolk still opens the menu at once.
+   * A press on the yolk takes it home; the next `place` fetches it again.
+   * Under reduced motion it stays in the header.
+   */
+  place: (place: YolkPlace) => void;
+  /** Call it back to its place in the header. */
+  comeHome: () => void;
+  /** Bring the title in once more. */
+  replayTitle: () => void;
+}
+
+export interface YolkNavProps {
+  /** The menu, one level. Made for 2 to 8 items; a horizontal menu wraps into rows. */
+  items: YolkNavItem[];
+  /** Current route; the matching link gets `aria-current="page"` and its line runs on to the content. */
+  activeHref?: string;
+  /** As Nav: `'exact'` (default) or `'prefix'` (a section stays marked on its detail pages). */
+  activeMatch?: 'exact' | 'prefix';
+  /** Router link component, the same contract as Nav. Links with a `target` and links to another site are plain `<a>`. */
+  linkComponent?: NavLinkComponent;
+  /**
+   * The page's own `<h1>`. The yolk types it beside itself and an arm pushes
+   * it to its place, on the first page and whenever the heading changes. Give
+   * the heading `data-yolk-title`, so it is hidden from the first paint until
+   * then (never without JavaScript, never under reduced motion).
+   */
+  titleTarget?: YolkNavTarget;
+  /** The page's content. The current item's line becomes its edge: along the top, or down the left side for a vertical menu. */
+  contentTarget?: YolkNavTarget;
+  /** `false`: the title stays where it is. Default `true`. */
+  titleAnimation?: boolean;
+  /** Which way the menu runs. On a phone (under 720px) it is always vertical. Controlled; use with `onOrientationChange`. */
+  orientation?: 'horizontal' | 'vertical';
+  /** Which way the menu runs at first. Default `'horizontal'`. */
+  defaultOrientation?: 'horizontal' | 'vertical';
+  /** The visitor chose the other layout. Store it to keep their choice. */
+  onOrientationChange?: (orientation: YolkNavOrientation) => void;
+  /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
+  defaultOpen?: boolean;
+  /** The menu started to open or to close. */
+  onOpenChange?: (open: boolean) => void;
+  /** Something exciting is running on the page: the yolk gets livelier until this is `false` again. */
+  lively?: boolean;
+  /** Trailing slot, for the page's one display control. */
+  end?: React.ReactNode;
+  /** Force the still version regardless of the system setting, which is always honoured. */
+  reducedMotion?: boolean;
+  labels?: Partial<YolkNavLabels>;
+  className?: string;
+}
+
+const find = (t: YolkNavTarget | undefined): HTMLElement | null => {
+  if (!t || typeof document === 'undefined') return null;
+  if (typeof t === 'string') return document.querySelector<HTMLElement>(t);
+  return typeof t === 'function' ? t() : t.current;
+};
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const armToken = (n: number) => `--color-semantic-arm-${n}`;
+const isElsewhere = (item: YolkNavItem) => !!item.target || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href);
+
+/**
+ * YolkNav: a site's header with one yolk in it, and the yolk is the menu
+ * button. Arms grow from it to the menu's labels, it brings in the page's
+ * title, and the current item's line becomes the edge of the content.
+ *
+ * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
+ * arrow opens its options; arrow keys move through them and Escape goes back.
+ * A press and hold or a right click opens the options too.
+ */
+export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
+  {
+    items,
+    activeHref,
+    activeMatch = 'exact',
+    linkComponent,
+    titleTarget,
+    contentTarget,
+    titleAnimation = true,
+    orientation,
+    defaultOrientation = 'horizontal',
+    onOrientationChange,
+    defaultOpen = true,
+    onOpenChange,
+    lively = false,
+    end,
+    reducedMotion = false,
+    labels,
+    className,
+  },
+  ref,
+) {
+  const uid = useId().replace(/[^\w-]/g, '_');
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const root = useRef<HTMLDivElement>(null);
+  const engine = useRef<YolkEngine | null>(null);
+  const [chosen, setChosen] = useState(defaultOrientation);
+  const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const runs = orientation ?? chosen;
+  // Only for the first render; from then on the engine turns the menu, between closing and opening it.
+  const [firstRuns] = useState(runs);
+
+  const marked = resolveActiveHref(items, activeHref, activeMatch);
+  const current = items.findIndex((i) => i.href === marked);
+
+  const latest = useRef({ titleTarget, contentTarget, onOpenChange, onOrientationChange });
+  useBrowserLayoutEffect(() => {
+    latest.current = { titleTarget, contentTarget, onOpenChange, onOrientationChange };
+  });
+
+  useBrowserLayoutEffect(() => {
+    const made = createEngine({
+      root: root.current!,
+      orientation: runs,
+      defaultOpen,
+      animateTitle: titleAnimation,
+      reducedMotion,
+      lively,
+      current,
+      title: () => find(latest.current.titleTarget),
+      content: () => find(latest.current.contentTarget),
+      onOpen: (next) => {
+        setOpen(next);
+        latest.current.onOpenChange?.(next);
+      },
+      onCompact: setCompact,
+      onOrientation: (next) => {
+        setChosen(next);
+        latest.current.onOrientationChange?.(next);
+      },
+    });
+    engine.current = made;
+    return () => {
+      made.destroy();
+      engine.current = null;
+    };
+    // The engine is made once; the effects below tell it what changed.
+  }, []);
+
+  useBrowserLayoutEffect(() => engine.current?.update(current));
+  useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
+  useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
+  useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);
+
+  useImperativeHandle(ref, () => ({
+    play: (act) => engine.current?.play(act),
+    place: (at) => engine.current?.place(at),
+    comeHome: () => engine.current?.comeHome(),
+    replayTitle: () => engine.current?.replayTitle(),
+  }), []);
+
+  // A phone always has the vertical menu, so it gets a third trick instead of the layout.
+  const options = [
+    compact ? ['sun', text.sun] : ['layout', runs === 'horizontal' ? text.vertical : text.horizontal],
+    ['sunglasses', text.sunglasses],
+    ['walk', text.walk],
+  ];
+
+  return (
+    <div
+      ref={root}
+      className={cn('eidotter-yolk-nav', className)}
+      data-menu={firstRuns}
+      data-wait=""
+      style={{ '--yolk-nav-items': items.length } as React.CSSProperties}
+    >
+      <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
+      <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />
+      <button
+        type="button"
+        data-part="button"
+        className="eidotter-yolk-nav__button"
+        aria-label={text.menu}
+        aria-expanded={open}
+        aria-controls={`${uid}-menu`}
+        aria-describedby={`${uid}-help`}
+      >
+        <YolkArt id={`${uid}-dome`} />
+      </button>
+      <span id={`${uid}-help`} hidden>{text.help}</span>
+      <div data-part="hand" className="eidotter-yolk-nav__hand" role="group" aria-label={text.options} hidden>
+        {options.map(([id, label], i) => (
+          <button
+            key={HAND_ANGLES[i]}
+            type="button"
+            data-option={id}
+            className="eidotter-yolk-nav__option"
+            style={{
+              left: `${handAt(i).x.toFixed(1)}px`,
+              top: `${handAt(i).y.toFixed(1)}px`,
+              '--yolk-nav-item': `var(${armToken(i + 1)})`,
+            } as React.CSSProperties}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <nav data-part="nav" className="eidotter-yolk-nav__nav" aria-label={text.nav}>
+        <ul data-part="list" id={`${uid}-menu`} className="eidotter-yolk-nav__list">
+          {items.map((item, i) => {
+            const props = {
+              className: 'eidotter-yolk-nav__label',
+              'aria-current': i === current ? ('page' as const) : undefined,
+            };
+            const Link = linkComponent && !isElsewhere(item) ? linkComponent : null;
+            return (
+              <li
+                key={`${item.href}-${i}`}
+                className="eidotter-yolk-nav__item"
+                style={{ '--yolk-nav-item': `var(${item.color ?? armToken((i % 4) + 1)})` } as React.CSSProperties}
+              >
+                {!isSafeHref(item.href) ? (
+                  <span {...props}>{item.label}</span>
+                ) : Link ? (
+                  <Link href={item.href} {...props}>{item.label}</Link>
+                ) : (
+                  <a
+                    href={item.href}
+                    target={item.target}
+                    rel={item.rel ?? (item.target === '_blank' ? 'noopener noreferrer' : undefined)}
+                    {...props}
+                  >
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      {end != null && <div className="eidotter-yolk-nav__end">{end}</div>}
+    </div>
+  );
+});
+
+YolkNav.displayName = 'YolkNav';

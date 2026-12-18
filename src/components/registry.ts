@@ -1443,6 +1443,19 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.48.0', type: 'added', description: 'Initial Rhizomorph: items (links and branches, NavItem fits), activeHref, activeMatch, activeCue, linkComponent, label, homeHref/homeLabel, join (none default), motion (defaults RHIZOMORPH_MOTION_DEFAULTS), reducedMotion, initialOpen, markClosedCurrent (on), junction (fluid default)' },
     ],
   },
+  YolkNav: {
+    origin: 'eidotter',
+    consumers: [],
+    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the current item\'s line becomes the edge of the content. YolkPage renders title and content too. One level; Rhizomorph is the nested menu',
+    variants: {
+      'orientation:horizontal': { description: 'A row of labels under which the lines run; wraps (default)' },
+      'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
+      'activeMatch:exact': { description: 'Marks the link whose href equals activeHref (default)' },
+      'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages' },
+    },
+    platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
+    changelog: [],
+  },
   Pager: {
     origin: 'eidotter',
     consumers: [],

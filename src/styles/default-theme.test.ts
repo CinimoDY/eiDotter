@@ -184,6 +184,8 @@ describe('dos-86: Pure Amber with honest functional colours', () => {
   // links, focus ring, brand, card surface, AI provenance, glows) must stay
   // exactly Pure Amber.
   const FUNCTIONAL = [
+    // YolkNav's arms: each links one item, so they carry the honest hues.
+    ...['1', '2', '3', '4'].map((k) => `color-semantic-arm-${k}`),
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-text-${k}`),
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-status-${k}`),
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-alert-${k}`),

@@ -54,6 +54,11 @@
   --color-semantic-border-focus: #ffff00;
   --color-semantic-border-hover: #ff0000;
   --color-semantic-border-disabled: #00ff00;
+  --color-semantic-arm-1: #00ff00; /** Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-2: #ff0000; /** Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-3: #00ff00; /** Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-4: #ffff00; /** Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-root: #ffff00; /** Where an arm leaves the yolk. The yolk itself stays amber; on this ground the line starts in the theme's ink. */
   --color-semantic-link-default: #00ff00;
   --color-semantic-link-hover: #ffff00;
   --color-semantic-link-active: #ff0000;

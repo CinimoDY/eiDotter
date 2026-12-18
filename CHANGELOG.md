@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`YolkNav`: a site header with one yolk, and the yolk is the menu button.** Arms grow from it to the menu's labels, in a row or in a column beside the page; on phones always in a column. The yolk types the page's title beside itself and an arm pushes it to its place, and the current item's line runs on as the edge of the content. A press answers at once, whatever is moving. Press and hold, a right click or the down arrow open three options: the other layout, sunglasses, a walk. The title and content are the page's own, found by `titleTarget` and `contentTarget`; the heading is visible without JavaScript. The `ref` offers `play()`, `place()` (the page draws the yolk elsewhere, for example along a scroll story), `comeHome()` and `replayTitle()`. Under reduced motion everything is in its place at once. One level of items; `Rhizomorph` stays the menu with nested levels.
+- **`YolkPage`**: `YolkNav` with its page. It renders the title and the content and moves them aside for a vertical menu.
+- **Arm colours**: `--color-semantic-arm-root` and `--color-semantic-arm-1` to `-4`, in every theme, at least 4.5:1 on the page.
+
 ## [0.54.0] - 2026-12-18
 
 Visible minor: readable text under `light` and `cga-amber`, labels for sites in other languages, and fixes in the chat and prompt components. The first npm release after 0.52.0; it includes everything listed under 0.53.0. Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).

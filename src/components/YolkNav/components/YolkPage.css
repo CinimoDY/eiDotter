@@ -1,0 +1,69 @@
+/* YolkPage: a YolkNav with its page. */
+
+.eidotter-yolk-page {
+  container: eidotter-yolk-page / inline-size;
+  color: var(--color-semantic-text-primary);
+}
+
+.eidotter-yolk-page__content {
+  min-width: 0;
+  min-height: 300px;
+  margin-top: 24px;
+  padding: 40px 0 24px;
+  transition: opacity 200ms ease-out;
+}
+.eidotter-yolk-page__content[tabindex='-1']:focus {
+  outline: none;
+}
+/* While the options are open the page steps back. */
+.eidotter-yolk-nav[data-hand] + .eidotter-yolk-page__content {
+  opacity: 0.3;
+}
+
+.eidotter-yolk-page__title {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 20px;
+  color: var(--color-semantic-text-brand);
+  font-family: var(--typography-font-family-heading);
+  font-size: clamp(2.125rem, 5.6vw, 4rem);
+  font-weight: var(--typography-font-weight-regular);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (min-width: 720px) {
+  /* The menu stands beside the page, whose left edge is the current item's line. */
+  .eidotter-yolk-page:has(> .eidotter-yolk-nav[data-menu='vertical']) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+  .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content {
+    min-height: 330px;
+    margin-top: 0;
+    padding: 0 0 24px 32px;
+  }
+  .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content > .eidotter-yolk-page__title {
+    max-width: calc(100% - 112px);
+  }
+  /* The end slot keeps its place at the page's top right. */
+  .eidotter-yolk-page > .eidotter-yolk-nav[data-menu='vertical'] > .eidotter-yolk-nav__end {
+    position: absolute;
+    top: 2px;
+    right: calc(232px - 100cqi);
+  }
+}
+
+@media (max-width: 719px) {
+  .eidotter-yolk-page__content {
+    margin-top: 0;
+    padding: 24px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-yolk-page__content {
+    transition: none;
+  }
+}
