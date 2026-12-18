@@ -90,6 +90,11 @@ describe('Stat', () => {
       expect(screen.getByLabelText('Trend: increasing, +10%')).toBeInTheDocument();
     });
 
+    it('trend label sits on an element with a role, so the label is allowed', () => {
+      render(<Stat label="Label" value="Value" trend="up" trendValue="+10%" />);
+      expect(screen.getByRole('img', { name: 'Trend: increasing, +10%' })).toBeInTheDocument();
+    });
+
     it('trend aria-label works without trendValue', () => {
       render(<Stat label="Label" value="Value" trend="down" />);
       expect(screen.getByLabelText('Trend: decreasing')).toBeInTheDocument();
