@@ -51,7 +51,7 @@ The failure mode is silent at the repo level: CI never runs the affected scripts
 
 - Writing any new `scripts/` entrypoint: default to `tsx` in the npm script.
 - Debugging `ERR_MODULE_NOT_FOUND` from a script whose import path looks correct: check the runner before checking the path.
-- Migrating existing ts-node scripts: only `sync-to-figma.ts` needs the swap for import reasons; `create-component.ts` additionally has a latent `require('readline')` that throws under ESM when reached (see PLAN-adoption-manifest.md, local).
+- Migrating existing ts-node scripts: only `sync-to-figma.ts` needs the swap for import reasons; `create-component` runs through tsx since December 2026 (its `require('readline')` threw under ESM).
 
 ## Examples
 

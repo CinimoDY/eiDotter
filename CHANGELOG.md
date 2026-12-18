@@ -26,6 +26,7 @@ Three accessibility fixes found on the eidotter.com gallery (DMNC-1740); otherwi
 - **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.
 - **Enter during an IME composition.** In `ChatInput`, `CommandPrompt` and `CmdPalette`, the Enter that confirms a Japanese, Chinese or Korean candidate sent the unfinished text or opened a result. It now only confirms the candidate.
 - **`ChatHistory` scrolls only itself and follows a streaming reply.** It called `scrollIntoView`, so loading a page with a chat further down scrolled the whole page to it, and a reply that grew while streaming ran out of view. The log now follows new messages and a growing reply, stops when the reader scrolls up, and resumes at the end or with the next user message. The scroll is not animated under reduced motion.
+- **`npm run create-component <Name>` works again.** It crashed on every run (`require is not defined`). It now writes a component, styles on existing tokens, stories, a test and the index files in the current pattern, without prompts, and prints the lines to add elsewhere. Repository tooling only.
 
 ## [0.52.0] - 2026-12-08
 

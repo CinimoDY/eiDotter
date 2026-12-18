@@ -107,7 +107,7 @@
     "build-storybook": "node scripts/build-storybook.mjs",
     "check-storybook-output": "node scripts/check-storybook-output.mjs docs",
     "test": "jest",
-    "create-component": "ts-node scripts/create-component.ts",
+    "create-component": "tsx scripts/create-component.cli.ts",
     "sync-to-figma": "ts-node scripts/sync-to-figma.ts",
     "export-figcli-design-md": "ts-node scripts/figcli/export-design-md.ts",
     "sync-figma-to-swift": "ts-node scripts/sync-figma-to-swift.ts",
