@@ -51,6 +51,16 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button')).toHaveTextContent('[OK]');
   });
 
+  it('says so when the browser refuses the copy', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true, writable: true });
+    render(<CopyButton value="x" />);
+    const btn = screen.getByRole('button');
+    fireEvent.click(btn);
+    await waitFor(() => expect(btn).toHaveTextContent('[!!]'));
+    expect(btn).toHaveAccessibleName('Copy failed');
+  });
+
   it('carries the stable hook class', () => {
     render(<CopyButton value="x" />);
     expect(screen.getByRole('button')).toHaveClass('eidotter-copy-button');

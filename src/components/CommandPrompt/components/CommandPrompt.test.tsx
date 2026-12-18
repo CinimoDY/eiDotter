@@ -1,7 +1,7 @@
 import React from 'react';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CommandPrompt } from './CommandPrompt';
 
@@ -24,6 +24,47 @@ describe('CommandPrompt', () => {
     render(<CommandPrompt prompt="$" onCommand={mockOnCommand} />);
 
     expect(screen.getByText('$')).toBeInTheDocument();
+  });
+
+  it('does not run the command while an IME composition is confirmed', () => {
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+    fireEvent.change(input, { target: { value: 'にほんご' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+
+    expect(mockOnCommand).not.toHaveBeenCalled();
+    expect(input).toHaveValue('にほんご');
+  });
+
+  it('recalls earlier commands with the arrow keys and returns to the line being typed', async () => {
+    const user = userEvent.setup();
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+
+    await user.type(input, 'dir{Enter}ver{Enter}ver{Enter}he');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('ver');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('dir');
+    await user.keyboard('{ArrowUp}');
+    expect(input).toHaveValue('dir');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(input).toHaveValue('he');
+    await user.keyboard('{ArrowDown}');
+    expect(input).toHaveValue('he');
+
+    await user.keyboard('{ArrowUp}{ArrowUp}{Enter}');
+    expect(mockOnCommand).toHaveBeenLastCalledWith('dir');
+  });
+
+  it('leaves the arrow keys alone without a history', () => {
+    render(<CommandPrompt onCommand={mockOnCommand} />);
+    const input = screen.getByRole('textbox', { name: 'Command input' });
+    fireEvent.change(input, { target: { value: 'di' } });
+
+    expect(fireEvent.keyDown(input, { key: 'ArrowUp' })).toBe(true);
+    expect(input).toHaveValue('di');
   });
 
   it('calls onCommand when Enter is pressed with text', async () => {

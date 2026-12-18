@@ -156,6 +156,9 @@
   line-height: var(--typography-line-height-text-md, 1.5rem);
 }
 
+/* light: the CGA primitive reaches 3.3:1 here. */
+:is([data-theme="light"], .theme-light) .eidotter-dos-figure__caption { color: var(--color-semantic-text-muted); }
+
 /* =============================================================================
  * Accessibility
  * ========================================================================== */

@@ -171,4 +171,9 @@ describe('Terminal', () => {
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(terminal).toHaveClass('terminal--active');
   });
+
+  it('adds no main landmark, so a page keeps its own', () => {
+    render(<Terminal>content</Terminal>);
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  });
 }); 

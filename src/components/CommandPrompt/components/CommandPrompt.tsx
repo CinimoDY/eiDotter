@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
 import './CommandPrompt.css';
 
@@ -38,6 +39,7 @@ export interface CommandPromptProps {
  * Features:
  * - Configurable prompt string (e.g., "C:\>", "$")
  * - Enter key triggers onCommand callback
+ * - Arrow up and down recall the commands entered before, as DOSKEY did
  * - Blinking cursor for DOS feel
  * - Auto-focus support
  * - WCAG 2.1 AA compliant
@@ -52,6 +54,10 @@ export const CommandPrompt: React.FC<CommandPromptProps> = ({
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const historyRef = useRef<string[]>([]);
+  /** Index into the history; its length is the line being typed. */
+  const positionRef = useRef(0);
+  const draftRef = useRef('');
 
   useEffect(() => {
     if (autoFocus && inputRef.current) {
@@ -60,9 +66,22 @@ export const CommandPrompt: React.FC<CommandPromptProps> = ({
   }, [autoFocus]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && value.trim() && !disabled) {
-      onCommand(value.trim());
+    if (disabled || isComposing(e)) return;
+    const history = historyRef.current;
+
+    if (e.key === 'Enter' && value.trim()) {
+      const command = value.trim();
+      if (history[history.length - 1] !== command) history.push(command);
+      positionRef.current = history.length;
+      onCommand(command);
       setValue('');
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const next = positionRef.current + (e.key === 'ArrowUp' ? -1 : 1);
+      if (next < 0 || next > history.length) return;
+      e.preventDefault();
+      if (positionRef.current === history.length) draftRef.current = value;
+      positionRef.current = next;
+      setValue(next === history.length ? draftRef.current : history[next]);
     }
   };
 

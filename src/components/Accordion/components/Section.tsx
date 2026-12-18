@@ -56,7 +56,7 @@ export const Section: React.FC<SectionProps> = ({
       )}
     >
       <AriaButton
-        className="eidotter-section__header w-full flex justify-between items-center px-4 py-2 bg-transparent border-0 text-inherit font-[inherit] cursor-pointer text-left"
+        className="eidotter-section__header w-full flex justify-between items-center px-4 py-2 border-0 font-[inherit] cursor-pointer text-left"
         onPress={handleToggle}
         aria-expanded={isExpanded}
       >

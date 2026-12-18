@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import { cn } from '../../../utils/cn';
+import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
 import './ChatInput.css';
 
@@ -43,7 +44,7 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
   }, [value]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey && !disabled) {
+    if (e.key === 'Enter' && !e.shiftKey && !disabled && !isComposing(e)) {
       e.preventDefault();
       const trimmed = value.trim();
       if (trimmed) {

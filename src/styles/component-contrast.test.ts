@@ -173,6 +173,34 @@ describe('component contrast pairings, every theme', () => {
     });
   });
 
+  describe('message text under light', () => {
+    const light = themes.find((t) => t.name === 'light')!.decls;
+    it.each([
+      ['Alert/components/Alert.css', '.theme-light) .eidotter-alert--error', 'color-semantic-text-error'],
+      ['Alert/components/Alert.css', '.theme-light) .eidotter-alert--success', 'color-semantic-text-success'],
+      ['Alert/components/Alert.css', '.theme-light) .eidotter-alert__text', 'color-semantic-text-muted'],
+      ['Notification/components/Notification.css', '.theme-light) .eidotter-notification__text', 'color-semantic-text-muted'],
+      ['DosFigure/components/DosFigure.css', '.theme-light) .eidotter-dos-figure__caption', 'color-semantic-text-muted'],
+    ])('%s: %s uses --%s, 4.5:1 on both surfaces', (file, selector, token) => {
+      expect(ruleBody(componentCss(file), selector)).toContain(`color: var(--${token})`);
+      expect(ratio(light, token, 'color-semantic-background-primary')).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(light, token, 'color-semantic-background-secondary')).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  describe('resting tabs, filters and breadcrumbs under light', () => {
+    const light = themes.find((t) => t.name === 'light')!.decls;
+    it.each([
+      ['Tabs/components/Tabs.css', '.theme-light) .eidotter-tabs__tab', 'color-semantic-text-muted'],
+      ['FilterBar/components/FilterBar.css', '.theme-light) .eidotter-filter-bar__item', 'color-semantic-text-muted'],
+      ['Breadcrumb/components/Breadcrumb.css', '.theme-light) .eidotter-breadcrumb__link', 'color-semantic-text-muted'],
+    ])('%s: %s uses --%s, 4.5:1 on both surfaces', (file, selector, token) => {
+      expect(ruleBody(componentCss(file), selector)).toContain(`color: var(--${token})`);
+      expect(ratio(light, token, 'color-semantic-background-primary')).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(light, token, 'color-semantic-background-secondary')).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
   describe('IconButton focus ring', () => {
     it('is a 2px border-focus outline', () => {
       const body = ruleBody(componentCss('IconButton/components/IconButton.css'), '.eidotter-icon-button[data-focus-visible]');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ChatHistory, ChatMessageEntry } from './ChatHistory';
 
 const mockMessages: ChatMessageEntry[] = [
@@ -98,5 +98,78 @@ describe('ChatHistory', () => {
     );
 
     expect(screen.getByText('$')).toBeInTheDocument();
+  });
+
+  describe('following the end', () => {
+    const scrollTo = jest.fn();
+    const originalScrollTo = Element.prototype.scrollTo;
+    const reply = (content: string): ChatMessageEntry => ({ id: '2', role: 'assistant', content });
+    const question: ChatMessageEntry = { id: '1', role: 'user', content: 'hello' };
+
+    beforeEach(() => {
+      scrollTo.mockClear();
+      Element.prototype.scrollTo = scrollTo;
+    });
+    afterEach(() => {
+      Element.prototype.scrollTo = originalScrollTo;
+    });
+
+    /** A 100px log with 500px of messages, scrolled to `top`. */
+    const scrollLogTo = (top: number) => {
+      const log = screen.getByRole('log');
+      Object.defineProperty(log, 'scrollHeight', { configurable: true, value: 500 });
+      Object.defineProperty(log, 'clientHeight', { configurable: true, value: 100 });
+      log.scrollTop = top;
+      fireEvent.scroll(log);
+    };
+
+    it('follows a streaming reply as it grows', () => {
+      const { rerender } = render(<ChatHistory messages={[question, reply('a')]} isStreaming />);
+      scrollLogTo(400);
+      scrollTo.mockClear();
+
+      rerender(<ChatHistory messages={[question, reply('a b')]} isStreaming />);
+
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'auto' });
+    });
+
+    it('leaves a reader who scrolled up alone, until they are back at the end', () => {
+      const { rerender } = render(<ChatHistory messages={[question, reply('a')]} isStreaming />);
+      scrollLogTo(400);
+      scrollLogTo(200);
+      scrollTo.mockClear();
+
+      rerender(<ChatHistory messages={[question, reply('a b')]} isStreaming />);
+      rerender(<ChatHistory messages={[question, reply('a b'), { ...reply('c'), id: '3' }]} />);
+      expect(scrollTo).not.toHaveBeenCalled();
+
+      scrollLogTo(400);
+      rerender(<ChatHistory messages={[question, reply('a b'), { ...reply('c d'), id: '3' }]} />);
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+    });
+
+    it("returns to the end with the reader's own message", () => {
+      const { rerender } = render(<ChatHistory messages={[question, reply('a')]} />);
+      scrollLogTo(400);
+      scrollLogTo(200);
+      scrollTo.mockClear();
+
+      rerender(<ChatHistory messages={[question, reply('a'), { ...question, id: '3' }]} />);
+
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'smooth' });
+    });
+
+    it('does not animate the scroll under reduced motion', () => {
+      (window.matchMedia as jest.Mock).mockReturnValueOnce({ matches: true });
+      render(<ChatHistory messages={[question]} />);
+      expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
+    });
+
+    it("still calls the consumer's onScroll", () => {
+      const onScroll = jest.fn();
+      render(<ChatHistory messages={[question]} onScroll={onScroll} />);
+      scrollLogTo(400);
+      expect(onScroll).toHaveBeenCalledTimes(1);
+    });
   });
 });

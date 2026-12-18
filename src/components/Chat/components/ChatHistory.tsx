@@ -2,8 +2,12 @@
 
 import React, { useRef, useEffect } from 'react';
 import { cn } from '../../../utils/cn';
+import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
 import './ChatHistory.css';
 import { ChatMessage } from './ChatMessage';
+
+/** Distance from the end, in px, that still counts as reading the end. */
+const END_SLACK = 24;
 
 /** Data shape for a single chat message */
 export interface ChatMessageEntry {
@@ -33,6 +37,10 @@ export interface ChatHistoryProps {
 /**
  * Scrollable chat message history with auto-scroll and screen reader support.
  *
+ * The log follows new messages and a streaming reply as it grows, until the
+ * reader scrolls up; back at the end, or with the reader's own next message,
+ * following resumes. Only the log scrolls, never the page around it.
+ *
  * Uses `role="log"` for accessible announcement of new messages.
  * Follows the data-driven list pattern (TimelineList precedent).
  */
@@ -42,13 +50,38 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
   userPrefix,
   assistantPrefix,
   className,
+  onScroll,
   ...props
 }) => {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const followingRef = useRef(true);
+  const lastTopRef = useRef(0);
+
+  const count = messages.length;
+  const last = messages[count - 1];
+  const shownCountRef = useRef(0);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView?.({ behavior: 'smooth' });
-  }, [messages.length, isStreaming]);
+    const log = logRef.current;
+    const isNewMessage = count !== shownCountRef.current;
+    shownCountRef.current = count;
+    if (isNewMessage && last?.role === 'user') followingRef.current = true;
+    if (!log || !followingRef.current) return;
+    log.scrollTo?.({
+      top: log.scrollHeight,
+      behavior: isNewMessage && !prefersReducedMotion() ? 'smooth' : 'auto',
+    });
+  }, [count, last?.role, last?.content]);
+
+  // Only a move upwards stops following: the smooth scroll to a new message
+  // passes through positions that are not the end either.
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const log = event.currentTarget;
+    if (log.scrollHeight - log.scrollTop - log.clientHeight <= END_SLACK) followingRef.current = true;
+    else if (log.scrollTop < lastTopRef.current) followingRef.current = false;
+    lastTopRef.current = log.scrollTop;
+    onScroll?.(event);
+  };
 
   const classes = cn(
     'flex-1 overflow-y-auto font-dos p-2 min-h-0',
@@ -58,7 +91,7 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
 
   if (messages.length === 0) {
     return (
-      <div className={classes} role="log" aria-live="polite" tabIndex={0} {...props}>
+      <div className={classes} role="log" aria-live="polite" tabIndex={0} onScroll={onScroll} {...props}>
         <div className="flex items-center justify-center h-full min-h-16">
           <span className="text-dos-text-muted font-dos text-dos-text-base">Awaiting input...</span>
         </div>
@@ -67,7 +100,15 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
   }
 
   return (
-    <div className={classes} role="log" aria-live="polite" tabIndex={0} {...props}>
+    <div
+      ref={logRef}
+      className={classes}
+      role="log"
+      aria-live="polite"
+      tabIndex={0}
+      onScroll={handleScroll}
+      {...props}
+    >
       <div className="flex flex-col">
         {messages.map((msg, index) => {
           const isLastAssistant =
@@ -86,7 +127,6 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
             />
           );
         })}
-        <div ref={bottomRef} />
       </div>
     </div>
   );

@@ -7,10 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
+
 ### Added
+- **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
 - **`eidotter/display-theme`: the theme helpers on their own** (`resolveDisplayTheme`, `displayMenuItems`, `syncThemeColor` and their types). They were only in the `.` barrel, so a site that imported its components one by one still shipped all of eidotter for these three functions. Without the barrel, dmnc.online went from 224 to 140 kB of gzipped JavaScript. The barrel exports are unchanged.
 
 ### Fixed
+- **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.
+- **Enter during an IME composition.** In `ChatInput`, `CommandPrompt` and `CmdPalette`, the Enter that confirms a Japanese, Chinese or Korean candidate sent the unfinished text or opened a result. It now only confirms the candidate.
+- **`ChatHistory` scrolls only itself and follows a streaming reply.** It called `scrollIntoView`, so loading a page with a chat further down scrolled the whole page to it, and a reply that grew while streaming ran out of view. The log now follows new messages and a growing reply, stops when the reader scrolls up, and resumes at the end or with the next user message. The scroll is not animated under reduced motion.
+- **`npm run create-component <Name>` works again.** It crashed on every run (`require is not defined`). It now writes a component, styles on existing tokens, stories, a test and the index files in the current pattern, without prompts, and prints the lines to add elsewhere. Repository tooling only.
+- **`Section` (Accordion) keeps its expanded and hover fills in a Tailwind v4 app** that loads eidotter in a cascade layer, the recommended setup. The header carried `bg-transparent` and `text-inherit`, which the app's own utilities layer applied over the fills. An override that puts the fills back can be deleted.
+- **`Terminal` no longer adds a `main` landmark.** Its content had `role="main"`, so a page with a Terminal inside its own `<main>` had two, and one more for each further Terminal. A test that finds the Terminal content by that role needs another query.
+- **Alert, Notification and DosFigure text is readable under the `light` theme.** Alert error and success text, the supporting text and the figure caption used CGA primitives meant for a dark ground (2.0 to 3.3:1 on the light page). They now use the theme's error, success and muted text colours, at least 4.5:1. Other themes are unchanged.
+- **Resting tabs, filters and breadcrumb links are readable under the `light` theme.** They were brand text at 70% opacity (2.8 to 3.0:1); they are now muted text at full strength and take the brand colour on hover. Other themes are unchanged.
+- **`CopyButton` says when a copy fails.** A refused copy left the button unchanged; it now shows `[!!]` with the name "Copy failed" for the same 1.5 seconds. `failedLabel` and `failedTitle` change the texts.
 - **`Nav`: the mobile panel's id is unique.** Every `MobileNav` used the id `eidotter-mobile-nav-panel`, so a page with two Headers repeated it and the second MENU button named the first panel. The id is generated now. If your CSS or scripts use the old id, select `.eidotter-nav__panel` instead.
 
 ## [0.53.0] - 2026-12-18

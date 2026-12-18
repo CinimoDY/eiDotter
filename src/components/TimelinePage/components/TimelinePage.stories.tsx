@@ -32,7 +32,7 @@ const categories = [
 
 export const Default: Story = {
   render: (args) => (
-    <div style={{ padding: 40, background: '#000', minHeight: '100vh' }}>
+    <div style={{ padding: 40, background: 'var(--color-semantic-background-primary)', minHeight: '100vh' }}>
       <TimelinePage {...args} />
     </div>
   ),
@@ -41,7 +41,7 @@ export const Default: Story = {
 
 export const NoFilter: Story = {
   render: (args) => (
-    <div style={{ padding: 40, background: '#000', minHeight: '100vh' }}>
+    <div style={{ padding: 40, background: 'var(--color-semantic-background-primary)', minHeight: '100vh' }}>
       <TimelinePage {...args} />
     </div>
   ),

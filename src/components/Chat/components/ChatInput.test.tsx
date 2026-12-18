@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChatInput } from './ChatInput';
 
@@ -50,6 +50,20 @@ describe('ChatInput', () => {
 
     expect(mockOnSend).not.toHaveBeenCalled();
     expect(textarea).toHaveValue('line1\nline2');
+  });
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229 (Safari)', { keyCode: 229 }],
+  ])('does not send while an IME composition is confirmed: %s', (_name, init) => {
+    render(<ChatInput onSend={mockOnSend} />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Chat input' });
+    fireEvent.change(textarea, { target: { value: 'にほんご' } });
+    fireEvent.keyDown(textarea, { key: 'Enter', ...init });
+
+    expect(mockOnSend).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue('にほんご');
   });
 
   it('does not send empty input', async () => {

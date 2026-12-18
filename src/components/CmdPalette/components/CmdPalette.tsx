@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { DosDialog } from '../../DosDialog/components/DosDialog';
 import { cn } from '../../../utils/cn';
+import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
 import './CmdPalette.css';
 
@@ -230,6 +231,8 @@ export const CmdPalette = forwardRef<HTMLElement, CmdPaletteProps>(({
   }, [onOpenChange]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Arrow keys and Enter belong to the IME's candidate list meanwhile.
+    if (isComposing(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelected(i => Math.min(i + 1, Math.max(0, results.length - 1)));
