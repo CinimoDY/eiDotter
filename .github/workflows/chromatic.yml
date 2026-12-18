@@ -3,8 +3,8 @@ name: Chromatic
 # Visual regression via Chromatic (DMNC-1010).
 # Requires the CHROMATIC_PROJECT_TOKEN repo secret — create a project at
 # https://www.chromatic.com, link this repo, and add the token under
-# Settings → Secrets and variables → Actions. Until the secret exists,
-# the job skips itself (it does not fail).
+# Settings → Secrets and variables → Actions, then set the repo variable
+# CHROMATIC_ENABLED to "true" there. Until then no machine starts.
 on:
   push:
     branches: [ main ]
@@ -13,6 +13,7 @@ on:
 
 jobs:
   chromatic:
+    if: vars.CHROMATIC_ENABLED == 'true'
     runs-on: ubuntu-latest
     env:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
