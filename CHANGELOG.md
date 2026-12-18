@@ -11,6 +11,9 @@ Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 
 ### Added
 - **`CommandPrompt` recalls earlier commands** with arrow up and down, as DOSKEY did, and returns to the line being typed. The history lives as long as the component; a command repeated in a row is kept once.
+- **Labels for the fixed English strings in twelve components.** A German page can now name every control: `labels` on `Nav`, `Header`, `Terminal`, `Select`, `InlineExpand`, `TimelineContainer`, `TimelineFeed` and `TimelinePage`; `linksLabel` on `Footer`, `inputLabel` on `ChatInput` and `ChatContainer`, `progressLabel` on `HoldToComplete`, `aria-label` on `CommandPrompt` and `Breadcrumb`. Every default is the string used so far, so nothing changes without them. Timeline dates stay in US English.
+- **`armWidth(t)` and `armColour(t, from, to)`**: the width and the colour of a Rhizomorph arm at a point along it, for a site that draws its own arms. Exported from `eidotter` and from `eidotter/components/Rhizomorph`; pure functions that also run on the server.
+- **The accessibility gate runs under every theme.** `npm run test-a11y -- --theme <name>` loads every story under that theme, and CI runs all nine. The list of known failures is the same for all of them and did not grow.
 
 ### Fixed
 - **`AIText` showed its screen-reader prefix.** `AIText.css` was never imported, so the package shipped without it and "AI-assisted:" was visible before every marked phrase. A site that carries its own `.eidotter-ai-text__sr-only` rule can delete it. A test now fails when a component stylesheet is not imported by shipped code.
@@ -22,6 +25,8 @@ Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 - **Alert, Notification and DosFigure text is readable under the `light` theme.** Alert error and success text, the supporting text and the figure caption used CGA primitives meant for a dark ground (2.0 to 3.3:1 on the light page). They now use the theme's error, success and muted text colours, at least 4.5:1. Other themes are unchanged.
 - **Resting tabs, filters and breadcrumb links are readable under the `light` theme.** They were brand text at 70% opacity (2.8 to 3.0:1); they are now muted text at full strength and take the brand colour on hover. Other themes are unchanged.
 - **`CopyButton` says when a copy fails.** A refused copy left the button unchanged; it now shows `[!!]` with the name "Copy failed" for the same 1.5 seconds. `failedLabel` and `failedTitle` change the texts.
+- **Muted text under `cga-amber` is readable.** `text.muted` was CGA brown `#AA5500`, 3.93:1 on the screen and 2.20:1 on a card; it is now `#D39E69`, the same hue lightened, at 8.70:1 and 4.88:1. Resting tabs, filters and breadcrumb links use it at full strength instead of amber at 70%.
+- **More readable text under the `light` theme.** Text tags with a `color` mix it with the theme's ink (the CGA colours were 1.7 to 3.3:1 as text; the border keeps the colour), the checked mark in `Checkbox` has no glow, the resolution tag in `DosFigure` has a solid ground, and a stale value in `Gauge` and `VitalsStrip` is dimmed less.
 
 ## [0.53.0] - 2026-12-18
 
