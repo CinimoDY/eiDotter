@@ -840,7 +840,8 @@ export function createEngine(o: EngineOptions) {
     if (still() || win.performance.now() - calledAt < 900) return;
     const next = placedPose(at);
     if (!placed) {
-      takeOver(false);
+      // The page may have opened or closed the menu while the title was coming in.
+      takeOver(!hand.open && !switching);
       const now: Placed = { ...p, ...away };
       for (const k of Object.keys(next) as (keyof Placed)[]) lag[k] = now[k] - next[k];
       const m = ++tok.lag;

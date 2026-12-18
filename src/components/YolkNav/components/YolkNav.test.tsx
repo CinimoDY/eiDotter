@@ -152,6 +152,22 @@ describe('YolkNav', () => {
     expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'page'], [true, 'page']]);
   });
 
+  it('placing the yolk while the title comes in brings the menu to where the page wants it', async () => {
+    const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(box);
+    const ref = createRef<YolkNavHandle>();
+    render(
+      <>
+        <YolkNav ref={ref} items={ITEMS} titleTarget="#t" />
+        <h1 id="t" data-yolk-title="" style={{ visibility: 'hidden' }}>Title</h1>
+      </>,
+    );
+    await waitFor(() => expect(state().playing).toBe(true));
+    expect(state()).toMatchObject({ open: false, wanted: true });
+    act(() => ref.current!.place({ x: 40, y: 300 }));
+    expect(state()).toMatchObject({ playing: false, open: true, placed: true });
+  });
+
   it('under reduced motion it stays in the header', async () => {
     matching('prefers-reduced-motion');
     const ref = createRef<YolkNavHandle>();
