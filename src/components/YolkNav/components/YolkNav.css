@@ -296,10 +296,13 @@ a.eidotter-yolk-nav__label[aria-current]:hover {
   }
 }
 /* On a phone the menu starts closed, so it takes no room while waiting. */
+@keyframes eidotter-yolk-wait-room {
+  from { height: 0; overflow: hidden; }
+  to { height: auto; overflow: visible; }
+}
 @media (scripting: enabled) and (max-width: 719px) {
   .eidotter-yolk-nav[data-wait] .eidotter-yolk-nav__nav {
-    height: 0;
-    overflow: hidden;
+    animation: eidotter-yolk-wait-room 2.5s step-end both;
   }
 }
 

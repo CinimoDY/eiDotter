@@ -71,7 +71,7 @@ describe('YolkNav', () => {
   });
 
   it('opens its options with the down arrow; arrows move, Escape returns to the yolk', async () => {
-    await show();
+    await show({ reducedMotion: false });
     const group = document.querySelector<HTMLElement>('[data-part="hand"]')!;
     expect(group).not.toBeVisible();
     yolk().focus();
@@ -108,7 +108,7 @@ describe('YolkNav', () => {
 
   it('a phone has the vertical menu, closed, and a third trick in place of the layout', async () => {
     matching('max-width: 719px');
-    await show();
+    await show({ reducedMotion: false });
     expect(root().dataset.menu).toBe('vertical');
     expect(yolk()).toHaveAttribute('aria-expanded', 'false');
     fireEvent.contextMenu(yolk());
@@ -196,8 +196,69 @@ describe('YolkNav', () => {
     expect(title.style.transform).toBe('');
   });
 
+  it('without motion it offers only what still does something', async () => {
+    const { unmount } = await show();
+    fireEvent.contextMenu(yolk());
+    expect(within(screen.getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Vertical menu']);
+    unmount();
+    matching('max-width: 719px');
+    await show();
+    expect(yolk()).not.toHaveAccessibleDescription();
+    fireEvent.contextMenu(yolk());
+    expect(root()).not.toHaveAttribute('data-hand');
+  });
+
+  it('gives the focus to the yolk when the menu closes around a link', async () => {
+    await show();
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    act(() => screen.getByRole('link', { name: 'Components' }).focus());
+    fireEvent.click(yolk());
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-open'));
+    expect(yolk()).toHaveFocus();
+  });
+
+  it('ends in the layout asked for last', async () => {
+    const { rerender } = await show({ orientation: 'horizontal' });
+    const ask = (orientation: 'horizontal' | 'vertical') => rerender(<YolkNav items={ITEMS} reducedMotion orientation={orientation} />);
+    ask('vertical');
+    ask('horizontal');
+    await waitFor(() => expect(state().switching).toBe(false));
+    expect(state().orientation).toBe('horizontal');
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+  });
+
+  it('keeps a place it was given before it started', async () => {
+    let ready = () => {};
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((ok) => { ready = ok; }) } });
+    try {
+      const ref = createRef<YolkNavHandle>();
+      render(<YolkNav ref={ref} items={ITEMS} />);
+      act(() => ref.current!.place({ x: 40, y: 300 }));
+      expect(state()).toMatchObject({ started: false, placed: false, open: false });
+      await act(async () => ready());
+      await waitFor(() => expect(state()).toMatchObject({ started: true, placed: true }));
+    } finally {
+      Reflect.deleteProperty(document, 'fonts');
+    }
+  });
+
+  it('a new current page does not open the menu over the title', async () => {
+    const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(box);
+    const page = (activeHref: string) => (
+      <>
+        <YolkNav items={ITEMS} titleTarget="#t" activeHref={activeHref} />
+        <h1 id="t" data-yolk-title="" style={{ visibility: 'hidden' }}>Title</h1>
+      </>
+    );
+    const { rerender } = render(page('/principles'));
+    await waitFor(() => expect(state().playing).toBe(true));
+    rerender(page('/components'));
+    expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
+  });
+
   it('translates every string', async () => {
-    await show({ labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
+    await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
     const button = screen.getByRole('button', { name: 'Menü' });
     expect(button).toHaveAccessibleDescription('Mehr mit Pfeil nach unten.');
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();

@@ -113,7 +113,7 @@ async function extractComponentMetadata(componentPath: string, componentName: st
     states: extractStates(componentSource, storiesSource),
     types: extractTypes(componentSource, storiesSource), 
     props: extractProps(componentSource),
-    storybookUrl: `https://storybook.eidotter.com/?path=/story/${extractId(storiesSource)}--default`
+    storybookUrl: `https://storybook.eidotter.com/?path=/docs/${extractId(storiesSource)}--docs`
   };
 
   return metadata;

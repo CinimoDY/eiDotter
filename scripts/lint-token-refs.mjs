@@ -49,6 +49,9 @@ const tokensCss = readFileSync(resolve(ROOT, 'src/styles/tokens.css'), 'utf8');
 
 const declaredVars = new Set();
 
+// Override hooks: read with a token as fallback, declared only by a site.
+const OVERRIDE_HOOKS = /^--terminal-/;
+
 // (a) tokens.css + component CSS files declare via `--xxx:` at the start of a line.
 const cssSourceFiles = globSync('src/**/*.css', { cwd: ROOT, nodir: true });
 for (const relPath of cssSourceFiles) {
@@ -117,7 +120,7 @@ for (const relPath of files) {
   // Check A: var(--*) references. Capture var name only; ignore fallbacks.
   for (const match of content.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) {
     const [full, name] = match;
-    if (!declaredVars.has(name)) {
+    if (!declaredVars.has(name) && !OVERRIDE_HOOKS.test(name)) {
       violations.push({
         file: relPath,
         kind: 'css-var',

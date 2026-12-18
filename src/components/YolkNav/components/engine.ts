@@ -56,7 +56,8 @@ export interface EngineOptions {
   title: () => HTMLElement | null;
   content: () => HTMLElement | null;
   onOpen: (open: boolean, reason: YolkOpenReason) => void;
-  onCompact: (compact: boolean) => void;
+  /** On a phone, or without motion, there are other options. */
+  onMode: (compact: boolean, still: boolean) => void;
   onOrientation: (next: YolkNavOrientation) => void;
 }
 
@@ -143,6 +144,11 @@ export function createEngine(o: EngineOptions) {
   let started = false;
   let playing = false;
   let switching = false;
+  let walking = false;
+  /** The layout asked for last; `orientation` follows once the old menu has closed. */
+  let asked = orientation;
+  /** A page can place the yolk before it has started. */
+  let early: YolkPlace | null = null;
   let onScreen = true;
   let alone = 0;
   /** How much it breathes: 1 at rest, 0 once it has fallen still. */
@@ -352,7 +358,7 @@ export function createEngine(o: EngineOptions) {
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
     const tall = Math.max(170, ...boxes.map((b) => b.b + 40), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
-    const w = Math.round(Math.max(at.width, page?.r ?? 0));
+    const w = Math.round(Math.max(at.width, page?.r ?? 0, title?.r ?? 0));
     const h = Math.round(Math.min(1600, tall));
     const dpr = Math.min(3, win.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -480,7 +486,10 @@ export function createEngine(o: EngineOptions) {
       joinM = lerp(j0, goal, soft(clamp((now - (want ? each + last - 200 : 0)) / (want ? tail + 200 : 220), 0, 1)));
       paintMenu();
     });
-    if (!want) delete root.dataset.open;
+    if (want) return;
+    // A hidden link cannot keep the focus; the yolk is what opens the menu again.
+    if (list.contains(doc.activeElement)) button.focus({ preventScroll: true });
+    delete root.dataset.open;
   }
   const menuTo = (want: boolean, quick = false) => void grow(want, quick).catch(ignore);
 
@@ -490,6 +499,7 @@ export function createEngine(o: EngineOptions) {
   function takeOver(menu = true) {
     win.clearTimeout(timer);
     placed = null;
+    walking = false;
     const m = ++tok.pose;
     if (playing) {
       playing = false;
@@ -539,7 +549,7 @@ export function createEngine(o: EngineOptions) {
     const letters = Math.max(1, h1Text.length);
     const n = N;
     const x0 = 86;
-    const space = Math.max(root.offsetWidth, page?.r ?? 0);
+    const space = Math.max(root.offsetWidth, page?.r ?? 0, n.x + n.w);
     const k0 = clamp((space - x0 - 84) / n.w, 0.1, 0.6);
     Object.assign(T, { x: x0 - n.x, y: C - (n.h * k0) / 2 - n.y, k: k0, c: 0 });
     paintTitle();
@@ -587,6 +597,7 @@ export function createEngine(o: EngineOptions) {
     };
     await Promise.all(wanted ? [back, menu()] : [back]);
     playing = false;
+    if (open !== wanted) menuTo(wanted, true);
   }
 
   /** A page has arrived: find its title and content, and bring the title in. */
@@ -596,6 +607,7 @@ export function createEngine(o: EngineOptions) {
     if (compact() && !first) wanted = false;
     win.clearTimeout(timer);
     placed = null;
+    walking = false;
     const m = ++tok.pose;
     ++tok.title;
     dropTitle();
@@ -624,6 +636,8 @@ export function createEngine(o: EngineOptions) {
       await to(REST, 320, m);
       schedule();
     } catch (e) {
+      // Something else took the menu while it opened at the end.
+      if (m === tok.pose) playing = false;
       ignore(e);
     }
   }
@@ -693,11 +707,13 @@ export function createEngine(o: EngineOptions) {
   };
   async function act(name: YolkAct) {
     // Nothing to see when every move is instant.
-    if (still()) return;
+    if (!started || still()) return;
     const m = takeOver(name !== 'walk');
+    walking = name === 'walk';
     try {
       await home(m);
       await ACTS[name](m);
+      walking = false;
       await to(REST, 260, m);
       schedule();
     } catch (e) {
@@ -740,7 +756,7 @@ export function createEngine(o: EngineOptions) {
 
   /** The page opens or closes the menu. While the yolk is using the space, the menu follows when it is done. */
   function setOpen(want: boolean) {
-    const busy = !placed && (playing || switching || hand.open || p.leg > 0 || open !== wanted);
+    const busy = !placed && (playing || switching || hand.open || walking || p.leg > 0 || open !== wanted);
     wanted = want;
     if (!started || busy || open === want) return;
     reason = 'page';
@@ -751,7 +767,7 @@ export function createEngine(o: EngineOptions) {
   const hand = { m: 0, open: false };
   const handButtons = () => [...handBox.querySelectorAll<HTMLButtonElement>('button')];
   function openHand(focus = false) {
-    if (hand.open) return;
+    if (hand.open || !handButtons().length) return;
     const m = takeOver(false);
     hand.open = true;
     handBox.hidden = false;
@@ -790,11 +806,13 @@ export function createEngine(o: EngineOptions) {
       return;
     }
     settle();
-    o.onOrientation(orientation === 'horizontal' ? 'vertical' : 'horizontal');
+    o.onOrientation(asked === 'horizontal' ? 'vertical' : 'horizontal');
   }
 
   async function switchTo(next: YolkNavOrientation) {
-    if (next === orientation) return;
+    if (next === asked) return;
+    asked = next;
+    if (switching) return;
     if (!started || compact()) {
       orientation = next;
       measure();
@@ -808,7 +826,7 @@ export function createEngine(o: EngineOptions) {
     if (off.signal.aborted) return;
     // The page moves over to make room; the title keeps its place for a moment and then follows.
     const was = h1?.getBoundingClientRect();
-    orientation = next;
+    orientation = asked;
     items.forEach((i) => { i.m = 0; });
     joinM = 0;
     measure();
@@ -836,6 +854,10 @@ export function createEngine(o: EngineOptions) {
     wake();
   }
   function place(at: YolkPlace) {
+    if (!started) {
+      early = at;
+      return;
+    }
     // Under reduced motion it stays in the header. Just after a press too: the opening menu can scroll the page by itself.
     if (still() || win.performance.now() - calledAt < 900) return;
     const next = placedPose(at);
@@ -877,6 +899,7 @@ export function createEngine(o: EngineOptions) {
     down = true;
     button.setPointerCapture?.(e.pointerId);
     holdTimer = win.setTimeout(() => {
+      if (!handButtons().length) return;
       held = true;
       openHand();
     }, 420);
@@ -901,7 +924,7 @@ export function createEngine(o: EngineOptions) {
     e.preventDefault();
     win.clearTimeout(holdTimer);
     // A long press on a touch screen also arrives here; its release must not count as a click.
-    held = down;
+    held = down && handButtons().length > 0;
     openHand(e.button === 0 && !down);
   });
   on(button, 'keydown', (e: KeyboardEvent) => {
@@ -1019,7 +1042,7 @@ export function createEngine(o: EngineOptions) {
     if (content && Math.abs(content.getBoundingClientRect().top - root.getBoundingClientRect().top - page.t) > 0.5) refresh();
   }, { passive: true });
   on(narrow, 'change', () => {
-    o.onCompact(compact());
+    o.onMode(compact(), still());
     wanted = o.defaultOpen && !compact();
     if (hand.open) closeHand();
     if (!started) return;
@@ -1027,6 +1050,7 @@ export function createEngine(o: EngineOptions) {
     measure();
   });
   on(motion, 'change', () => {
+    o.onMode(compact(), still());
     if (!started) return;
     settle();
     wake();
@@ -1048,7 +1072,7 @@ export function createEngine(o: EngineOptions) {
   }
 
   async function start() {
-    o.onCompact(compact());
+    o.onMode(compact(), still());
     const fonts = doc.fonts?.ready;
     // The title is measured in its own typeface, but nobody waits long for a font.
     if (fonts && !still()) await Promise.race([fonts, new Promise((ok) => win.setTimeout(ok, 1200))]);
@@ -1057,7 +1081,10 @@ export function createEngine(o: EngineOptions) {
     delete root.dataset.wait;
     seen?.observe(svg);
     watch();
-    await arrive(true);
+    const arrived = arrive(true);
+    if (early) place(early);
+    early = null;
+    await arrived;
   }
 
   setItems(current);
@@ -1074,7 +1101,8 @@ export function createEngine(o: EngineOptions) {
       if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
       else if (moved) {
         if (compact()) wanted = false;
-        if (open !== wanted || open) menuTo(wanted, true);
+        // At the end of the title the menu opens by itself.
+        if (!playing && (open !== wanted || open)) menuTo(wanted, true);
       }
       watch();
     },
@@ -1093,13 +1121,19 @@ export function createEngine(o: EngineOptions) {
     setReducedMotion(next: boolean) {
       if (next === reduced) return;
       reduced = next;
+      o.onMode(compact(), still());
       if (started) settle();
     },
     play: (name: YolkAct) => void act(name),
     setOpen,
     place,
-    comeHome: () => settle(),
-    replayTitle: () => void arrive(false),
+    comeHome() {
+      early = null;
+      if (started) settle();
+    },
+    replayTitle() {
+      if (started) void arrive(false);
+    },
     destroy() {
       off.abort();
       win.clearTimeout(timer);

@@ -1448,7 +1448,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     consumers: [],
     originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the current item\'s line becomes the edge of the content. YolkPage renders title and content too. One level; Rhizomorph is the nested menu',
     variants: {
-      'orientation:horizontal': { description: 'A row of labels under which the lines run; wraps (default)' },
+      'orientation:horizontal': { description: 'A row of labels the lines run through; wraps (default)' },
       'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
       'activeMatch:exact': { description: 'Marks the link whose href equals activeHref (default)' },
       'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages' },

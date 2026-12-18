@@ -111,7 +111,7 @@
 }
 
 /* Inside a page that has another theme. */
-:where(:root) [data-theme="amber-paper"], :where(:root) [data-theme="dos-86-light"], :where(:root) .theme-amber-paper, :where(:root) .theme-dos-86-light {
+[data-theme="amber-paper"]:where(:root :not(body)), [data-theme="dos-86-light"]:where(:root :not(body)), .theme-amber-paper:where(:root :not(body)), .theme-dos-86-light:where(:root :not(body)) {
   --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
 }
 

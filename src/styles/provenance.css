@@ -53,8 +53,23 @@
  * ========================================================================== */
 
 /* Theme-aware gradient stops. Default = amber/dark; light themes override the
-   two helper vars so the same single gradient rule reads on a white background. */
-:root {
+   two helper vars so the same single gradient rule reads on a white background.
+   The dark themes are named too: one can stand inside a light page. */
+:root,
+[data-theme="dos-86"],
+[data-theme="pure-amber"],
+[data-theme="amber-mono"],
+[data-theme="cga-amber"],
+[data-theme="cga-mode4-p0"],
+[data-theme="cga-mode4-p1"],
+[data-theme="cga-mode5"],
+.theme-dos-86,
+.theme-pure-amber,
+.theme-amber-mono,
+.theme-cga-amber,
+.theme-cga-mode4-p0,
+.theme-cga-mode4-p1,
+.theme-cga-mode5 {
   --ai-marker-from: var(--color-semantic-text-ai-gradient-from);
   --ai-marker-to: var(--color-semantic-text-ai-gradient-to);
 }

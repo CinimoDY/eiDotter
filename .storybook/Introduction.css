@@ -102,7 +102,6 @@
   border: 2px solid var(--color-semantic-border-default);
   border-radius: 0;
   background: var(--color-semantic-background-primary);
-  /* Roles that every theme declares itself: the others would come from the page around the card. */
   color: var(--color-semantic-text-primary);
   font: inherit;
   font-family: var(--typography-font-family-primary);

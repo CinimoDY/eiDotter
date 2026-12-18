@@ -23,21 +23,21 @@ export interface YolkPageProps extends Omit<YolkNavProps, 'titleTarget' | 'conte
  * elsewhere uses YolkNav alone and points it at its own heading and content.
  */
 export const YolkPage = forwardRef<YolkNavHandle, YolkPageProps>(function YolkPage(
-  { title, contentAs: Content = 'main', contentId, children, className, titleAnimation = true, ...nav },
+  { title, contentAs: Content = 'main', contentId, children, className, titleAnimation = true, reducedMotion = false, ...nav },
   ref,
 ) {
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLElement>(null);
   return (
     <div className={cn('eidotter-yolk-page', className)}>
-      <YolkNav ref={ref} {...nav} titleAnimation={titleAnimation} titleTarget={heading} contentTarget={content} />
+      <YolkNav ref={ref} {...nav} titleAnimation={titleAnimation} reducedMotion={reducedMotion} titleTarget={heading} contentTarget={content} />
       <Content
         ref={content as React.RefObject<HTMLDivElement>}
         id={contentId}
         tabIndex={contentId ? -1 : undefined}
         className="eidotter-yolk-page__content"
       >
-        <h1 ref={heading} className="eidotter-yolk-page__title" data-yolk-title={titleAnimation ? '' : undefined}>{title}</h1>
+        <h1 ref={heading} className="eidotter-yolk-page__title" data-yolk-title={titleAnimation && !reducedMotion ? '' : undefined}>{title}</h1>
         {children}
       </Content>
     </div>

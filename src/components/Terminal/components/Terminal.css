@@ -1,24 +1,24 @@
-:root {
-  --terminal-bg: var(--color-semantic-background-primary);
-  --terminal-border: var(--color-semantic-text-disabled);
-  --terminal-border-active: var(--color-semantic-text-secondary);
-  --terminal-title-bg: var(--color-semantic-background-secondary);
-  --terminal-title-text: var(--color-semantic-text-on-accent);
-  --terminal-title-bg-inactive: var(--color-semantic-background-secondary);
-  --terminal-title-text-inactive: var(--color-semantic-text-brand);
-  --terminal-text: var(--color-semantic-text-brand);
-  --terminal-control-bg: var(--color-semantic-background-brand);
-  --terminal-control-symbol: var(--color-semantic-background-primary);
-}
-
 .terminal {
+  /* Read here, not on :root, so a terminal in a themed part of the page takes
+     that theme. Set --terminal-* anywhere above it to override. */
+  --_bg: var(--terminal-bg, var(--color-semantic-background-primary));
+  --_border: var(--terminal-border, var(--color-semantic-text-disabled));
+  --_border-active: var(--terminal-border-active, var(--color-semantic-text-secondary));
+  --_title-bg: var(--terminal-title-bg, var(--color-semantic-background-secondary));
+  --_title-text: var(--terminal-title-text, var(--color-semantic-text-on-accent));
+  --_title-bg-inactive: var(--terminal-title-bg-inactive, var(--color-semantic-background-secondary));
+  --_title-text-inactive: var(--terminal-title-text-inactive, var(--color-semantic-text-brand));
+  --_text: var(--terminal-text, var(--color-semantic-text-brand));
+  --_control-bg: var(--terminal-control-bg, var(--color-semantic-background-brand));
+  --_control-symbol: var(--terminal-control-symbol, var(--color-semantic-background-primary));
+
   /* Legacy bitmap pattern: the terminal keeps the display face in every theme.
      Pointing the component text family at the heading family here also keeps
      content that uses font-dos (Chat components) on it (DMNC-1643). */
   --typography-font-family-primary: var(--typography-font-family-heading);
-  background-color: var(--terminal-bg);
-  border: 2px solid var(--terminal-border);
-  color: var(--terminal-text);
+  background-color: var(--_bg);
+  border: 2px solid var(--_border);
+  color: var(--_text);
   font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
   display: flex;
   flex-direction: column;
@@ -29,14 +29,14 @@
 }
 
 .terminal--active {
-  border-color: var(--terminal-border-active);
+  border-color: var(--_border-active);
 }
 
 /* Keyboard focus — a visible ring at normal contrast. `outline` (not
    box-shadow) is used so it composes with the base drop-shadow instead of
    replacing it. Pointer focus stays ring-free via :focus-visible. */
 .terminal:focus-visible {
-  border-color: var(--terminal-border-active);
+  border-color: var(--_border-active);
   outline: 2px solid var(--color-semantic-border-focus);
   outline-offset: 2px;
 }
@@ -46,12 +46,12 @@
 }
 
 .terminal--inactive {
-    border-color: var(--terminal-border);
+    border-color: var(--_border);
 }
 
 .terminal--inactive .terminal__title-bar {
-  background-color: var(--terminal-title-bg-inactive);
-  color: var(--terminal-title-text-inactive);
+  background-color: var(--_title-bg-inactive);
+  color: var(--_title-text-inactive);
 }
 
 .terminal--small {
@@ -84,8 +84,8 @@
 }
 
 .terminal__title-bar {
-  background-color: var(--terminal-title-bg);
-  color: var(--terminal-title-text);
+  background-color: var(--_title-bg);
+  color: var(--_title-text);
   padding: 2px 4px;
   display: flex;
   justify-content: space-between;
@@ -106,8 +106,8 @@
 }
 
 .terminal__control {
-  background-color: var(--terminal-control-bg);
-  border: 1px solid var(--terminal-control-symbol);
+  background-color: var(--_control-bg);
+  border: 1px solid var(--_control-symbol);
   width: 20px;
   height: 20px;
   margin-left: 2px;
@@ -115,7 +115,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--terminal-control-symbol);
+  color: var(--_control-symbol);
 }
 
 .terminal__control:active {
@@ -142,7 +142,7 @@
 }
 
 .terminal__cursor {
-  background-color: var(--terminal-text);
+  background-color: var(--_text);
   /* DOS underscore cursor: a thick line on the baseline, not a block */
   display: inline-block;
   width: 8px;
@@ -168,7 +168,7 @@
 .terminal__taskbar-item {
     display: inline-flex;
     align-items: center;
-    background-color: var(--terminal-control-bg);
+    background-color: var(--_control-bg);
     border: 1px solid var(--color-semantic-background-primary);
     padding: 2px 8px;
     cursor: default;

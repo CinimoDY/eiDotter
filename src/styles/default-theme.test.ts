@@ -68,7 +68,7 @@ describe('Pure Amber answers to amber-mono (DMNC-1643 alias)', () => {
   it('lists both names and both classes in the selectors of its rule and of the nested one', () => {
     const rules = [...stripComments(css).matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
     const names = ['[data-theme="pure-amber"]', '[data-theme="amber-mono"]', '.theme-pure-amber', '.theme-amber-mono'];
-    expect(rules).toEqual([names.join(', '), names.map((n) => `:where(:root) ${n}`).join(', ')]);
+    expect(rules).toEqual([names.join(', '), names.map((n) => `${n}:where(:root :not(body))`).join(', ')]);
   });
 
   describe('computed custom properties (jsdom cascade)', () => {

@@ -87,7 +87,7 @@ export interface YolkNavHandle {
 export interface YolkNavProps {
   /** The menu, one level. A horizontal menu that does not fit wraps into rows. */
   items: YolkNavItem[];
-  /** Current route; the matching link gets `aria-current="page"` the filled label and a line on to the content. */
+  /** Current route; the matching link gets `aria-current="page"`, the filled label and a line on to the content. */
   activeHref?: string;
   /** As Nav: `'exact'` (default) or `'prefix'` (a section stays marked on its detail pages). */
   activeMatch?: 'exact' | 'prefix';
@@ -97,7 +97,8 @@ export interface YolkNavProps {
    * The page's own `<h1>`. The yolk types it beside itself and an arm pushes
    * it to its place, on the first page and whenever the heading changes. Give
    * the heading `data-yolk-title`, so it is hidden from the first paint until
-   * then (never without JavaScript, never under reduced motion).
+   * then (never without JavaScript, never under the system's reduced motion;
+   * with the `reducedMotion` prop, leave the attribute out).
    */
   titleTarget?: YolkNavTarget;
   /** The page's content. The current item's line becomes its edge: along the top, or down the left side for a vertical menu. */
@@ -172,7 +173,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   const engine = useRef<YolkEngine | null>(null);
   const [chosen, setChosen] = useState(defaultOrientation);
   const [open, setOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
+  const [{ compact, still }, setMode] = useState({ compact: false, still: false });
   const runs = orientation ?? chosen;
   // Only for the first render; from then on the engine turns the menu, between closing and opening it.
   const [firstRuns] = useState(runs);
@@ -186,6 +187,8 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   });
 
   useBrowserLayoutEffect(() => {
+    // A new engine starts closed (React can mount the same nav again).
+    setOpen(false);
     const made = createEngine({
       root: root.current!,
       orientation: runs,
@@ -200,7 +203,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         setOpen(next);
         latest.current.onOpenChange?.(next, reason);
       },
-      onCompact: setCompact,
+      onMode: (nextCompact, nextStill) => setMode({ compact: nextCompact, still: nextStill }),
       onOrientation: (next) => {
         setChosen(next);
         latest.current.onOrientationChange?.(next);
@@ -227,12 +230,10 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     replayTitle: () => engine.current?.replayTitle(),
   }), []);
 
-  // A phone always has the vertical menu, so it gets a third trick instead of the layout.
-  const options = [
-    compact ? ['sun', text.sun] : ['layout', runs === 'horizontal' ? text.vertical : text.horizontal],
-    ['sunglasses', text.sunglasses],
-    ['walk', text.walk],
-  ];
+  // A phone always has the vertical menu, so it gets a third trick instead of the layout. Without motion there are no tricks.
+  const layoutOption = ['layout', runs === 'horizontal' ? text.vertical : text.horizontal];
+  const tricks = [['sunglasses', text.sunglasses], ['walk', text.walk]];
+  const options = still ? (compact ? [] : [layoutOption]) : [compact ? ['sun', text.sun] : layoutOption, ...tricks];
 
   return (
     <div
@@ -250,7 +251,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         aria-label={text.menu}
         aria-expanded={open}
         aria-controls={`${uid}-menu`}
-        aria-describedby={`${uid}-help`}
+        aria-describedby={options.length ? `${uid}-help` : undefined}
       >
         <span className="eidotter-yolk-nav__away" aria-hidden="true">{text.menu}</span>
         <YolkArt id={`${uid}-dome`} />
