@@ -302,6 +302,13 @@ export const HOLD = 0.35;
 export const halfWidth = (t: number, tip: number) =>
   t < 0.5 ? lerp(W8.base, W8.mid, ease(t / 0.5)) : lerp(W8.mid, tip, ease((t - 0.5) / 0.5));
 
+/**
+ * The width (px) of an arm at `t`, 0 at the yolk to 1 at the tip: 5, 3.2 in
+ * the middle, 3.6 at the tip. For a site that draws its own arms: cut the
+ * curve into short strokes and give each the width at its place.
+ */
+export const armWidth = (t: number) => halfWidth(clamp(t, 0, 1), W8.tip);
+
 // OKLab colour mixing.
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -345,15 +352,20 @@ export function mixOklab(from: string, to: string, u: number): string {
   return `color-mix(in oklab, ${from}, ${to} ${Math.round(u * 1000) / 10}%)`;
 }
 
-/** The colour table: amber held for `hold`, then a smoothstep into the tag's colour. */
-export function armLut(from: string, to: string, hold = HOLD): string[] {
-  return Array.from({ length: LUT_N }, (_, i) => {
-    const t = i / (LUT_N - 1);
-    let u = clamp((t - hold) / (1 - hold), 0, 1);
-    u = u * u * (3 - 2 * u);
-    return mixOklab(from, to, u);
-  });
+/**
+ * The colour of an arm at `t`, 0 at the yolk to 1 at the tip: `from` (amber)
+ * held for the first 35% (`hold`), then a smoothstep into `to`, mixed in
+ * OKLab. Two hex colours give a hex colour; anything else, such as
+ * `var(--…)`, gives a `color-mix(in oklab, …)`.
+ */
+export function armColour(t: number, from: string, to: string, hold = HOLD): string {
+  const u = clamp((t - hold) / (1 - hold), 0, 1);
+  return mixOklab(from, to, u * u * (3 - 2 * u));
 }
+
+/** The colour table: `armColour` at `LUT_N` even steps. */
+export const armLut = (from: string, to: string, hold = HOLD): string[] =>
+  Array.from({ length: LUT_N }, (_, i) => armColour(i / (LUT_N - 1), from, to, hold));
 
 /** The table entry for a colour position 0…1. */
 export const lutAt = (lut: string[], c: number) => lut[Math.min(LUT_N - 1, Math.max(0, Math.floor(c * LUT_N)))];

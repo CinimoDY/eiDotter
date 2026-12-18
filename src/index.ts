@@ -100,7 +100,7 @@ export { CmdPalette } from './components/CmdPalette';
 export { Logo, Wordmark, BrandLockup, Mark } from './components/Brand';
 export { Yolk } from './components/Yolk';
 export { YolkIntro, introSeenScript, introNoScriptCss } from './components/YolkIntro';
-export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS } from './components/Rhizomorph';
+export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS, armWidth, armColour } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
 export {

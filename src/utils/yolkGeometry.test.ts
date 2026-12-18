@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { membranePath, membranePoints, openBulge, yolkRadius } from './yolkGeometry';
+import { armColour, armLut, armWidth, LUT_N, membranePath, membranePoints, openBulge, yolkRadius } from './yolkGeometry';
 import type { Junction, MembraneOptions } from './yolkGeometry';
 
 const R = yolkRadius();
@@ -94,5 +94,22 @@ describe('fluid junction: geometry', () => {
 
   it('without junctions the outline is the plain body (unchanged)', () => {
     expect(membranePath({ pulls: [{ a: 0, k: 1 }] })).toBe(membranePath({ pulls: [{ a: 0, k: 1 }], junctions: [] }));
+  });
+});
+
+describe('arms', () => {
+  it('armWidth runs 5, 3.2, 3.6 and stays in range outside 0 to 1', () => {
+    expect([0, 0.5, 1, -1, 2].map(armWidth)).toEqual([5, 3.2, 3.6, 5, 3.6]);
+  });
+
+  it('armColour holds the first colour for 35%, then runs into the second', () => {
+    expect(armColour(0.35, '#ffb000', '#55ffff')).toBe('#ffb000');
+    expect(armColour(1, '#ffb000', '#55ffff')).toBe('#55ffff');
+    expect(armColour(0.675, '#ffb000', '#55ffff')).toMatch(/^#[0-9a-f]{6}$/);
+    expect(armColour(0.675, 'var(--a)', 'var(--b)')).toBe('color-mix(in oklab, var(--a), var(--b) 50%)');
+  });
+
+  it('the colour table is armColour at even steps', () => {
+    expect(armLut('var(--a)', 'var(--b)')[12]).toBe(armColour(12 / (LUT_N - 1), 'var(--a)', 'var(--b)'));
   });
 });
