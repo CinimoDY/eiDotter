@@ -155,7 +155,7 @@ export const VitalsStrip = forwardRef<HTMLDivElement, VitalsStripProps>(
                   <span className="eidotter-vitals-strip__reading min-w-0 max-w-full whitespace-nowrap overflow-hidden text-ellipsis">
                     {/* Stale dims the large number only; the small unit keeps full contrast. */}
                     {stale ? (
-                      <span className="eidotter-vitals-strip__stale">{valueText}</span>
+                      <span className="eidotter-vitals-strip__reading--stale">{valueText}</span>
                     ) : stateText !== null ? (
                       // State words are prose, not a reading: body size, not display size.
                       <span className="eidotter-vitals-strip__state text-dos-text-base">{stateText}</span>
