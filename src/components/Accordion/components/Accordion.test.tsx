@@ -124,6 +124,12 @@ describe('Section', () => {
       expect(button).toHaveAttribute('aria-expanded', 'true');
     });
   });
+
+  it('keeps its fills in an app whose utilities outrank eidotter (Tailwind v4 layers)', () => {
+    render(<Section title="Layered">Content</Section>);
+    expect(screen.getByRole('button')).not.toHaveClass('bg-transparent');
+    expect(screen.getByRole('button')).not.toHaveClass('text-inherit');
+  });
 });
 
 describe('AccordionFill', () => {

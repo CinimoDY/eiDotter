@@ -43,6 +43,15 @@
   padding: 16px;
 }
 
+/* The resting look is here and not in utilities on the element: an app that
+   loads eidotter in a cascade layer below its own utilities (the recommended
+   Tailwind v4 setup) would otherwise let its `bg-transparent` beat the fills
+   below. */
+.eidotter-section__header {
+  background-color: transparent;
+  color: inherit;
+}
+
 /* Hover/active states */
 .eidotter-section--hover .eidotter-section__header,
 .eidotter-section__header:hover {
