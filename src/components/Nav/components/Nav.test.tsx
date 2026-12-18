@@ -112,8 +112,17 @@ describe('MobileNav', () => {
   it('panel has aria-controls linking trigger to panel', () => {
     render(<MobileNav items={items} />);
     const trigger = screen.getByLabelText('Open menu');
-    expect(trigger).toHaveAttribute('aria-controls', 'eidotter-mobile-nav-panel');
-    expect(screen.getByLabelText('Mobile navigation')).toHaveAttribute('id', 'eidotter-mobile-nav-panel');
+    const panel = screen.getByLabelText('Mobile navigation');
+    expect(panel.id).not.toBe('');
+    expect(trigger).toHaveAttribute('aria-controls', panel.id);
+  });
+
+  it('two menus on one page each control their own panel', () => {
+    render(<><MobileNav items={items} /><MobileNav items={items} /></>);
+    const triggers = screen.getAllByLabelText('Open menu');
+    const panels = screen.getAllByLabelText('Mobile navigation');
+    expect(panels[0].id).not.toBe(panels[1].id);
+    triggers.forEach((trigger, i) => expect(trigger).toHaveAttribute('aria-controls', panels[i].id));
   });
 
   // DMNC-1061 — overlay a11y

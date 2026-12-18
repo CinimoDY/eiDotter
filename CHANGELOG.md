@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **`Nav`: the mobile panel's id is unique.** Every `MobileNav` used the id `eidotter-mobile-nav-panel`, so a page with two Headers repeated it and the second MENU button named the first panel. The id is generated now. If your CSS or scripts use the old id, select `.eidotter-nav__panel` instead.
+
 ## [0.53.0] - 2026-12-18
 
 Visible minor: the `YolkIntro` component, readable `Button` text under `light`, and timeline rail titles that wrap. Nothing is breaking. Upgrade guide: [migrations/0.53.0.md](./migrations/0.53.0.md).
