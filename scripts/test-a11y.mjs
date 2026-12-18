@@ -28,14 +28,19 @@
  * be read, fails; nothing is skipped silently. The run prints a summary and
  * exits 1 on any failure.
  *
+ * `--theme <name>` loads every story under that theme, the way the Storybook
+ * toolbar does. The allowlist is the same for every theme. The stability
+ * check is skipped then: it switches themes itself, starting from the default.
+ *
  * Usage: node scripts/test-a11y.mjs [--url http://127.0.0.1:6007] [--workers 2]
- *        [--only <story id substring>]
+ *        [--only <story id substring>] [--theme <name>]
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { configureAxe, getViolations, injectAxe } from 'axe-playwright';
+import { THEME_VARIANTS } from './lib/theme-aliases.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -46,7 +51,7 @@ const RENDER_TIMEOUT_MS = 30_000;
 
 /** @param {string[]} argv */
 export function parseArgs(argv) {
-  const args = { url: 'http://127.0.0.1:6007', workers: 2, only: undefined };
+  const args = { url: 'http://127.0.0.1:6007', workers: 2, only: undefined, theme: undefined };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => {
@@ -58,12 +63,26 @@ export function parseArgs(argv) {
     if (arg === '--url') args.url = value();
     else if (arg === '--workers') args.workers = Number(value());
     else if (arg === '--only') args.only = value();
+    else if (arg === '--theme') args.theme = value();
     else throw new Error(`test-a11y: unknown argument ${arg}`);
   }
   if (!Number.isInteger(args.workers) || args.workers < 1) {
     throw new Error('test-a11y: --workers must be a positive whole number');
   }
   return args;
+}
+
+/** Fails on a theme eidotter does not have: its scan would show the bare defaults and prove nothing. */
+export function assertTheme(theme) {
+  const variants = Object.values(THEME_VARIANTS).flat().map((v) => v.name ?? v);
+  if (variants.includes(theme) || existsSync(resolve(root, `src/styles/theme.${theme}.css`))) return;
+  throw new Error(`test-a11y: no theme "${theme}"`);
+}
+
+/** The address of one story, under `theme` when one is given. */
+export function storyUrl(base, storyId, theme) {
+  const url = new URL(`iframe.html?id=${encodeURIComponent(storyId)}&viewMode=story`, base).toString();
+  return theme ? `${url}&globals=theme:${encodeURIComponent(theme)}` : url;
 }
 
 /**
@@ -160,7 +179,8 @@ async function readParameters(storyId) {
     throw new Error('the preview returned no parameters');
   }
   // Functions and DOM nodes cannot cross into Node; the checks need only data.
-  return JSON.parse(JSON.stringify(story.parameters, (_k, v) => (typeof v === 'function' ? undefined : v)));
+  const parameters = JSON.parse(JSON.stringify(story.parameters, (_k, v) => (typeof v === 'function' ? undefined : v)));
+  return { parameters, pinnedTheme: story.storyGlobals?.theme, appliedTheme: document.documentElement.dataset.theme };
 }
 
 /**
@@ -168,7 +188,7 @@ async function readParameters(storyId) {
  * Throws on the first failing check; returns the report line otherwise
  * (`null` when the story has `a11y.disable`).
  */
-async function checkStory(page, story, parameters, knownFailures, failOnViolation) {
+async function checkStory(page, story, parameters, { knownFailures, failOnViolation, theme }) {
   const label = `"${story.title} › ${story.name}"`;
 
   // 1. Layout guard (DMNC-1617): no sideways scroll at the listed widths.
@@ -209,7 +229,7 @@ async function checkStory(page, story, parameters, knownFailures, failOnViolatio
   // listed themes and after the click. Themes are applied the way the
   // Storybook toolbar does (data-theme on <html> and the wrapper).
   const stable = parameters.stable;
-  if (stable?.watch?.length) {
+  if (stable?.watch?.length && !theme) {
     const boxes = () =>
       page.evaluate(
         (selectors) =>
@@ -304,6 +324,7 @@ async function fetchIndex(url) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.theme) assertTheme(args.theme);
   const reportPath = process.env.A11Y_REPORT_PATH ?? 'solutions/best-practices/storybook-a11y-baseline-2026-05-05.json';
   const failOnViolation = Boolean(process.env.A11Y_FAIL_ON_VIOLATION);
   const knownFailures = JSON.parse(readFileSync(resolve(root, '.storybook/a11y-known-failures.json'), 'utf-8'));
@@ -320,6 +341,9 @@ async function main() {
       (selection.untagged.length ? `, ${selection.untagged.length} stories without the test tag (not tested)` : '') +
       `. ${failOnViolation ? 'Failing on new violations.' : 'Report only (A11Y_FAIL_ON_VIOLATION not set).'}`,
   );
+  if (args.theme) {
+    console.log(`test-a11y: --theme ${args.theme}`);
+  }
   if (args.only) console.log(`test-a11y: --only ${args.only}: ${stories.length} stories`);
   if (stories.length === 0) throw new Error('test-a11y: no stories selected');
 
@@ -338,15 +362,18 @@ async function main() {
         const story = queue.shift();
         const label = `${story.title} › ${story.name}`;
         try {
-          const url = new URL(`iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`, args.url).toString();
-          await page.goto(url, { waitUntil: 'load' });
+          await page.goto(storyUrl(args.url, story.id, args.theme), { waitUntil: 'load' });
           await waitForRender(page, story.id).catch((error) => {
             throw new Error(`render: "${label}" did not render: ${firstLine(error)}`);
           });
-          const parameters = await page.evaluate(readParameters, story.id).catch((error) => {
+          const { parameters, pinnedTheme, appliedTheme } = await page.evaluate(readParameters, story.id).catch((error) => {
             throw new Error(`parameters: could not read the parameters of "${label}": ${firstLine(error)}`);
           });
-          const line = await checkStory(page, story, parameters, knownFailures, failOnViolation);
+          // A story may pin its own theme (story-level `globals`).
+          if (args.theme && appliedTheme !== (pinnedTheme ?? args.theme)) {
+            throw new Error(`theme: "${label}" rendered under "${appliedTheme}", not "${args.theme}"`);
+          }
+          const line = await checkStory(page, story, parameters, { knownFailures, failOnViolation, theme: args.theme });
           if (line) appendReport(line);
           results.push({ story, ok: true, scanned: Boolean(line) });
         } catch (error) {
