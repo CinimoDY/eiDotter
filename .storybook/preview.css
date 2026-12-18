@@ -21,7 +21,7 @@ body {
 .sbdocs,
 .docs-story {
   background-color: var(--color-semantic-background-primary, #020003) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 .sbdocs-content {
@@ -30,7 +30,7 @@ body {
 
 .sbdocs-title,
 .sbdocs-subtitle {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* Docs text elements — amber on dark */
@@ -39,7 +39,7 @@ body {
 .sbdocs td,
 .sbdocs th,
 .sbdocs label {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 .sbdocs code {
@@ -47,7 +47,7 @@ body {
 }
 
 .sbdocs a {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
   text-decoration: underline;
 }
 
@@ -57,7 +57,7 @@ body {
 .sbdocs h4,
 .sbdocs h5,
 .sbdocs h6 {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* ==========================================================================
@@ -71,7 +71,7 @@ body {
 .sbdocs p > span,
 .sbdocs li > span,
 .sbdocs label > span {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* ==========================================================================
@@ -105,11 +105,11 @@ table tr {
 table:not(.eidotter-date-input__grid) th {
   background-color: var(--color-semantic-background-secondary, #0a0a0a) !important;
   border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 table td {
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* Controls column — inputs, selects, buttons inside the table */
@@ -118,7 +118,7 @@ table select,
 table textarea,
 table button {
   background-color: var(--color-semantic-background-secondary, #0a0a0a) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
   border-color: var(--color-semantic-border-default, #3a3a3a) !important;
 }
 
@@ -131,13 +131,13 @@ table code,
 [class*="argType"],
 table td > span > span {
   background-color: var(--color-cga-green, #411f06) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
   border-color: var(--color-cga-brown, #5f340e) !important;
 }
 
 table td code {
   background-color: var(--color-cga-green, #411f06) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* ==========================================================================
@@ -163,7 +163,7 @@ table td code {
 .docblock-code-toggle,
 .os-content {
   background-color: var(--color-semantic-background-primary, #020003) !important;
-  color: var(--color-cga-amber, #ffb000) !important;
+  color: var(--color-semantic-text-brand, #ffb000) !important;
 }
 
 /* Catch-all: transparent wrappers in docs */

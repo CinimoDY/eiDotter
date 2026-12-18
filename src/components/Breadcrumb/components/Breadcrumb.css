@@ -15,12 +15,12 @@
 
 /* light: accent text dimmed to 70% reaches 3.0:1, so a resting link is muted
    text at full strength. */
-:is([data-theme="light"], .theme-light) .eidotter-breadcrumb__link {
+:is([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-breadcrumb__link {
   color: var(--color-semantic-text-muted);
   opacity: 1;
 }
 
-:is([data-theme="light"], .theme-light) .eidotter-breadcrumb__link:hover {
+:is([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-breadcrumb__link:hover {
   color: var(--color-semantic-text-brand);
 }
 

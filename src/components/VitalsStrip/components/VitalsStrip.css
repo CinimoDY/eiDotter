@@ -72,3 +72,7 @@
     border-color: CanvasText;
   }
 }
+
+/* A stale reading is dimmed; light needs more ink for 3:1 at display size. */
+.eidotter-vitals-strip__stale { opacity: 0.6; }
+:is([data-theme="light"], .theme-light) .eidotter-vitals-strip__stale { opacity: 0.8; }

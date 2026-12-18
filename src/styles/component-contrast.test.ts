@@ -188,16 +188,20 @@ describe('component contrast pairings, every theme', () => {
     });
   });
 
-  describe('resting tabs, filters and breadcrumbs under light', () => {
-    const light = themes.find((t) => t.name === 'light')!.decls;
+  // 70% brand text is 2.8 to 3.0:1 under light and 3.9:1 on cga-amber's surface.
+  describe.each(['light', 'cga-amber'])('resting tabs, filters and breadcrumbs under %s', (name) => {
+    const theme = themes.find((t) => t.name === name)!.decls;
     it.each([
-      ['Tabs/components/Tabs.css', '.theme-light) .eidotter-tabs__tab', 'color-semantic-text-muted'],
-      ['FilterBar/components/FilterBar.css', '.theme-light) .eidotter-filter-bar__item', 'color-semantic-text-muted'],
-      ['Breadcrumb/components/Breadcrumb.css', '.theme-light) .eidotter-breadcrumb__link', 'color-semantic-text-muted'],
-    ])('%s: %s uses --%s, 4.5:1 on both surfaces', (file, selector, token) => {
-      expect(ruleBody(componentCss(file), selector)).toContain(`color: var(--${token})`);
-      expect(ratio(light, token, 'color-semantic-background-primary')).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(light, token, 'color-semantic-background-secondary')).toBeGreaterThanOrEqual(4.5);
+      ['Tabs/components/Tabs.css', '.eidotter-tabs__tab'],
+      ['FilterBar/components/FilterBar.css', '.eidotter-filter-bar__item'],
+      ['Breadcrumb/components/Breadcrumb.css', '.eidotter-breadcrumb__link'],
+    ])('%s: %s is muted text, 4.5:1 on both surfaces', (file, selector) => {
+      const css = componentCss(file);
+      // One rule lists both themes.
+      expect(css).toContain(`([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) ${selector} {`);
+      expect(ruleBody(css, `.theme-cga-amber) ${selector}`)).toContain('color: var(--color-semantic-text-muted)');
+      expect(ratio(theme, 'color-semantic-text-muted', 'color-semantic-background-primary')).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(theme, 'color-semantic-text-muted', 'color-semantic-background-secondary')).toBeGreaterThanOrEqual(4.5);
     });
   });
 

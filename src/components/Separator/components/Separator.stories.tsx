@@ -33,9 +33,9 @@ export const Horizontal: Story = {
   decorators: [
     (Story) => (
       <div style={{ width: '300px' }}>
-        <p style={{ color: '#FFB000', marginBottom: '8px' }}>Content above</p>
+        <p style={{ color: 'var(--color-semantic-text-brand)', marginBottom: '8px' }}>Content above</p>
         <Story />
-        <p style={{ color: '#FFB000', marginTop: '8px' }}>Content below</p>
+        <p style={{ color: 'var(--color-semantic-text-brand)', marginTop: '8px' }}>Content below</p>
       </div>
     ),
   ],
@@ -48,9 +48,9 @@ export const Vertical: Story = {
   decorators: [
     (Story) => (
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '40px' }}>
-        <span style={{ color: '#FFB000' }}>Left</span>
+        <span style={{ color: 'var(--color-semantic-text-brand)' }}>Left</span>
         <Story />
-        <span style={{ color: '#FFB000' }}>Right</span>
+        <span style={{ color: 'var(--color-semantic-text-brand)' }}>Right</span>
       </div>
     ),
   ],

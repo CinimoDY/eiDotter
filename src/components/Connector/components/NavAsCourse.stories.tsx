@@ -80,7 +80,7 @@ function NavAsCourseDemo() {
   }, []);
 
   return (
-    <div style={{ background: '#000', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--color-semantic-background-primary)', minHeight: '100vh' }}>
       <div ref={headerWrapRef} style={{ position: 'relative' }}>
         <Header
           brandName="eiDotter"

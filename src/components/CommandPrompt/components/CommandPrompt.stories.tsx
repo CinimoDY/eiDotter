@@ -109,8 +109,8 @@ export const Interactive: Story = {
     return (
       <div style={{ width: '400px', fontFamily: '"Perfect DOS VGA 437", monospace' }}>
         <div style={{
-          background: '#000',
-          color: '#AAAAAA',
+          background: 'var(--color-semantic-background-primary)',
+          color: 'var(--color-semantic-text-muted)',
           padding: '16px',
           minHeight: '200px'
         }}>

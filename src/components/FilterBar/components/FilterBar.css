@@ -30,12 +30,12 @@
 
 /* light: brand text dimmed to 70% reaches 2.8-3.0:1, so a resting item is
    muted text at full strength and takes the brand colour on hover. */
-:where([data-theme="light"], .theme-light) .eidotter-filter-bar__item {
+:where([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-filter-bar__item {
   color: var(--color-semantic-text-muted);
   opacity: 1;
 }
 
-:where([data-theme="light"], .theme-light) .eidotter-filter-bar__item:hover:not(:disabled):not(.eidotter-filter-bar__item--active) {
+:where([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-filter-bar__item:hover:not(:disabled):not(.eidotter-filter-bar__item--active) {
   color: var(--color-semantic-text-brand);
 }
 

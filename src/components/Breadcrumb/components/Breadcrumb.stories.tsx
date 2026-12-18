@@ -196,18 +196,20 @@ export const InsideAIBlock: Story = {
       }
     });
 
-    // 2. Own-accent check — the first link must keep the component's own accent,
-    //    not a layout-inherited colour. Probe with a live element in the same scope.
+    // 2. Own-colour check — the first link must keep the component's own colour,
+    //    not a layout-inherited one: the accent, or muted text where the dimmed
+    //    accent is too faint. Probe with a live element in the same scope.
     const firstLink = links[0] as HTMLElement;
     const probe = document.createElement('span');
-    probe.style.color = 'var(--color-semantic-text-accent)';
+    const dimmed = firstLink.closest('[data-theme="light"], [data-theme="cga-amber"]');
+    probe.style.color = dimmed ? 'var(--color-semantic-text-muted)' : 'var(--color-semantic-text-accent)';
     firstLink.parentElement?.appendChild(probe);
-    const accent = getComputedStyle(probe).color;
+    const own = getComputedStyle(probe).color;
     const linkColor = getComputedStyle(firstLink).color;
     probe.remove();
-    if (linkColor !== accent) {
+    if (linkColor !== own) {
       throw new Error(
-        `DMNC-1193: breadcrumb link colour ${linkColor} != component accent ${accent} — its own colour was stomped`,
+        `DMNC-1193: breadcrumb link colour ${linkColor} != the component's own ${own} — its own colour was stomped`,
       );
     }
 

@@ -154,7 +154,7 @@ export const AllButtonVariants: Story = {
 
 export const ThemePropagation: Story = {
   render: () => (
-    <div data-theme="cga-mode4-p1" style={{ padding: '2rem' }}>
+    <div data-theme="cga-mode4-p1" style={{ padding: '2rem', background: 'var(--color-semantic-background-primary)' }}>
       <p style={{ color: 'var(--color-semantic-text-primary)', marginBottom: '1rem' }}>
         This section uses <code>cga-mode4-p1</code> theme. The Modal portal
         should inherit these theme tokens.

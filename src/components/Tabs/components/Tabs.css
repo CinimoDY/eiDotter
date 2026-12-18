@@ -27,12 +27,12 @@
 
 /* light: brand text dimmed to 70% reaches 2.8-3.0:1, so a resting item is
    muted text at full strength and takes the brand colour on hover. */
-:where([data-theme="light"], .theme-light) .eidotter-tabs__tab {
+:where([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-tabs__tab {
   color: var(--color-semantic-text-muted);
   opacity: 1;
 }
 
-:where([data-theme="light"], .theme-light) .eidotter-tabs__tab:hover:not([data-disabled]):not(.eidotter-tabs__tab--active) {
+:where([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-tabs__tab:hover:not([data-disabled]):not(.eidotter-tabs__tab--active) {
   color: var(--color-semantic-text-brand);
 }
 

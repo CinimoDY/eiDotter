@@ -37,6 +37,12 @@
   color: var(--color-semantic-text-on-brand);
 }
 
+/* light: the tag colours are made for dark grounds (1.7 to 3.3:1 as text
+   here), so the word mixes in the theme's ink. Border and dot keep the colour. */
+:where([data-theme="light"], .theme-light) :is(.eidotter-tag--default, .eidotter-tag--outlined, .eidotter-tag--bare)[style*="--tag-color"] .eidotter-tag__content {
+  color: color-mix(in oklab, var(--tag-color) 50%, var(--color-semantic-text-primary));
+}
+
 /* Bare: a coloured word with no box. */
 .eidotter-tag--bare {
   background-color: transparent;

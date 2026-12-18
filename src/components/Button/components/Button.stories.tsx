@@ -171,7 +171,7 @@ export const PhosphorStates: Story = {
   render: () => (
     <div style={{
       display: 'flex', flexDirection: 'column', gap: '24px', padding: '32px',
-      background: 'var(--color-cga-black, #020003)', borderRadius: '4px',
+      background: 'var(--color-semantic-background-primary)', borderRadius: '4px',
     }}>
       <div style={{
         fontFamily: 'var(--typography-font-family-primary, monospace)',

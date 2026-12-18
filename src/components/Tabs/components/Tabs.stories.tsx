@@ -112,7 +112,7 @@ const ControlledExample = () => {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
-      <p style={{ color: '#AAAAAA', fontSize: '12px' }}>
+      <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '12px' }}>
         Active tab: {activeTab}
       </p>
     </div>
@@ -128,13 +128,13 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Underline variant
         </p>
         <Tabs tabs={defaultTabs} variant="underline" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Pills variant
         </p>
         <Tabs tabs={defaultTabs} variant="pills" />
@@ -148,19 +148,19 @@ export const AllSizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Small
         </p>
         <Tabs tabs={pomodoroTabs} size="small" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Medium
         </p>
         <Tabs tabs={pomodoroTabs} size="medium" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Large
         </p>
         <Tabs tabs={pomodoroTabs} size="large" />
@@ -173,7 +173,7 @@ export const AllSizes: Story = {
 export const PomodoroTimerTabs: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <p style={{ color: '#AAAAAA', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
         Pomodoro Timer Mode Selection
       </p>
       <Tabs
@@ -190,7 +190,7 @@ export const PomodoroTimerTabs: Story = {
 export const NavigationTabs: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <p style={{ color: '#AAAAAA', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+      <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
         App Navigation
       </p>
       <Tabs
@@ -208,19 +208,19 @@ export const PillsAllSizes: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Small pills
         </p>
         <Tabs tabs={defaultTabs} variant="pills" size="small" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Medium pills
         </p>
         <Tabs tabs={defaultTabs} variant="pills" size="medium" />
       </div>
       <div>
-        <p style={{ color: '#AAAAAA', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <p style={{ color: 'var(--color-semantic-text-muted)', fontSize: '10px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           Large pills
         </p>
         <Tabs tabs={defaultTabs} variant="pills" size="large" />
