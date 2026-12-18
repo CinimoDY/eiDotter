@@ -65,11 +65,10 @@ const pickBaselineKeys = (m: Record<string, string>) =>
 describe('Pure Amber answers to amber-mono (DMNC-1643 alias)', () => {
   const css = read('theme.pure-amber.css');
 
-  it('is one rule whose selector lists both names and both classes', () => {
+  it('lists both names and both classes in the selectors of its rule and of the nested one', () => {
     const rules = [...stripComments(css).matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
-    expect(rules).toEqual([
-      '[data-theme="pure-amber"], [data-theme="amber-mono"], .theme-pure-amber, .theme-amber-mono',
-    ]);
+    const names = ['[data-theme="pure-amber"]', '[data-theme="amber-mono"]', '.theme-pure-amber', '.theme-amber-mono'];
+    expect(rules).toEqual([names.join(', '), names.map((n) => `:where(:root) ${n}`).join(', ')]);
   });
 
   describe('computed custom properties (jsdom cascade)', () => {
@@ -174,6 +173,43 @@ describe('the default is dos-86 (DMNC-1643 PR E)', () => {
   });
 });
 
+describe('a theme inside a page that has another theme', () => {
+  const THEMES = [
+    'dos-86', 'pure-amber', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'light', 'amber-paper', 'dos-86-light',
+  ];
+  const file = (theme: string) => `theme.${theme === 'dos-86-light' ? 'amber-paper' : theme}.css`;
+  const el = (theme: string, parent: HTMLElement) => {
+    const div = document.createElement('div');
+    div.dataset.theme = theme;
+    return parent.appendChild(div);
+  };
+  let style: HTMLStyleElement;
+  beforeAll(() => {
+    style = document.createElement('style');
+    style.textContent = ['tokens.css', ...new Set(THEMES.map(file))].map(read).join('\n');
+    document.head.appendChild(style);
+  });
+  afterAll(() => {
+    style.remove();
+    document.body.replaceChildren();
+  });
+
+  it.each(THEMES)('%s looks the same in every other theme as on the page itself', (theme) => {
+    // What the theme looks like on the page: its own rules, without the nested one, over :root.
+    const page = { ...parse(read('tokens.css')) };
+    for (const m of stripComments(read(file(theme))).matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if (m[1].includes(`[data-theme="${theme}"]`) && !m[1].includes(':where(')) Object.assign(page, parse(m[2]));
+    }
+    const varying = Object.keys(Object.assign({}, ...THEMES.map((t) => parse(read(file(t))))));
+    for (const outer of THEMES) {
+      const inner = el(theme, el(outer, document.body));
+      const css = getComputedStyle(inner);
+      const differs = varying.filter((name) => css.getPropertyValue(`--${name}`).trim() !== page[name]);
+      expect({ outer, differs }).toEqual({ outer, differs: [] });
+    }
+  });
+});
+
 describe('dos-86: Pure Amber with honest functional colours', () => {
   const pure = resolvedTheme('theme.pure-amber.css');
   const dos86 = resolvedTheme('theme.dos-86.css');
@@ -205,7 +241,8 @@ describe('dos-86: Pure Amber with honest functional colours', () => {
   ];
 
   it('declares the same custom properties as Pure Amber, plus only the focus-ring colour', () => {
-    const own = (f: string) => Object.keys(parse(read(f))).sort();
+    // The theme's own rule; the nested one after it repeats base values.
+    const own = (f: string) => Object.keys(parse(read(f).split('}')[0])).sort();
     const extra = own('theme.dos-86.css').filter((k) => !own('theme.pure-amber.css').includes(k));
     // PR F adds the component text family (pointed at the body face). The fluid
     // body size is in the base tokens since DMNC-1739, so no theme declares it.

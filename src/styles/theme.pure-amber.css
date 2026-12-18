@@ -74,3 +74,38 @@
   --color-semantic-alert-error: var(--color-cga-red);
   --color-semantic-glow-error: var(--color-cga-amber-glow); /** DMNC-1059: destructive hover-glow is amber under the default amber-mono theme (not red). */
 }
+
+/* Inside a page that has another theme. */
+:where(:root) [data-theme="pure-amber"], :where(:root) [data-theme="amber-mono"], :where(:root) .theme-pure-amber, :where(:root) .theme-amber-mono {
+  --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+  --shadow-glow-xs: 0px 0px 8px 0px #FFB00080;
+  --shadow-glow-sm: 0px 0px 10px 0px #FFB00080;
+  --shadow-glow-md: 0px 0px 20px 0px #FFB00080;
+  --shadow-glow-lg: 0px 0px 30px 0px #FFB00080;
+  --effects-overlay: rgba(8, 5, 0, 0.8);
+  --effects-scanline-light: rgba(255, 176, 0, 0.05);
+  --effects-scanline-dark: rgba(255, 176, 0, 0.02);
+  --effects-vignette-glow: rgba(255, 176, 0, 0.12);
+  --effects-vignette-edge: rgba(8, 5, 0, 0.3);
+  --effects-vignette-corner: rgba(8, 5, 0, 0.5);
+  --effects-screen-tint: rgba(255, 176, 0, 0.1);
+  --effects-phosphor-glow: rgba(255, 176, 0, 0.12);
+  --effects-bloom-outer: rgba(255, 176, 0, 0.05);
+  --effects-bloom-center: rgba(255, 176, 0, 0.03);
+  --effects-crt-background: #060300;
+  --color-semantic-text-tertiary: var(--color-cga-amber-dim);
+  --color-semantic-text-brand: var(--color-cga-amber);
+  --color-semantic-text-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-text-on-brand: var(--color-cga-black);
+  --color-semantic-text-warning: var(--color-cga-amber);
+  --color-semantic-text-white: var(--color-cga-true-white);
+  --color-semantic-background-tertiary: var(--color-cga-dark-gray);
+  --color-semantic-background-brand: var(--color-cga-amber);
+  --color-semantic-background-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-background-brand-dim: var(--color-cga-amber-dim);
+  --color-semantic-background-success: var(--color-cga-true-green);
+  --color-semantic-border-brand: var(--color-cga-amber);
+  --color-semantic-border-brand-bright: var(--color-cga-amber-bright);
+  --color-semantic-border-brand-dim: var(--color-cga-amber-dim);
+  --focus-ring-color: var(--color-cga-yellow);
+}
