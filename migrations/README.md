@@ -41,6 +41,8 @@ node_modules/eidotter/migrations/0.46.0.md
 node_modules/eidotter/migrations/0.47.0.md
 node_modules/eidotter/migrations/0.48.0.md
 node_modules/eidotter/migrations/0.51.0.md
+node_modules/eidotter/migrations/0.52.0.md
+node_modules/eidotter/migrations/0.53.0.md
 ```
 
 It is also exported, so tooling can resolve a guide by path:
@@ -59,3 +61,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.48.0](./0.48.0.md) | Breaking: PageShell without a width cap (`maxWidth="1200px"` keeps it) and `NavProps['items']` / `HeaderProps['items']` as `NavEntry`; Button hover without glow; Tag `selected` as a fill and close as the right-hand segment; Nav current page as a fill; adopt `Amount`, `Pager`, link modes, Stat verdict words, Notification Undo |
 | [0.51.0](./0.51.0.md) | Fluid body size (16px to 18px with the viewport) under `dos-86` and `dos-86-light`; every other theme keeps 16px; opt out by setting the body size variable back to `1rem` |
 | [0.52.0](./0.52.0.md) | Fluid body size under every theme and the bare `:root`; pixel-face themes leave the 16px cell at wider viewports; opt out on `:root` or per theme |
+| [0.53.0](./0.53.0.md) | Secondary, tertiary and ghost `Button` text is darker under `light`; timeline rail titles wrap; the `Stat` trend gets a role; adopt `YolkIntro` and `LegalPage` `titleLevel` |
