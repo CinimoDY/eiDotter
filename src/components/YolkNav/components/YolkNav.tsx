@@ -6,12 +6,12 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
 import { createEngine } from './engine';
-import type { YolkAct, YolkEngine, YolkNavOrientation, YolkPlace } from './engine';
+import type { YolkAct, YolkEngine, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
 import { handAt, HAND_ANGLES } from './geometry';
 import { YolkArt } from './YolkArt';
 import './YolkNav.css';
 
-export type { YolkAct, YolkNavOrientation, YolkPlace, YolkPose } from './engine';
+export type { YolkAct, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
 
 /** One entry of the menu. A `NavItem` fits. */
 export interface YolkNavItem {
@@ -33,7 +33,7 @@ export type YolkNavTarget = string | React.RefObject<HTMLElement | null> | (() =
 
 /** The strings of YolkNav; pass any of them in `labels` to translate. */
 export interface YolkNavLabels {
-  /** Name of the yolk, the menu button. Default 'Menu'. */
+  /** Name of the yolk, the menu button; shown in its place while a page has the yolk elsewhere. Default 'Menu'. */
   menu: string;
   /** Name of the navigation landmark. Default 'Main navigation'. */
   nav: string;
@@ -73,6 +73,11 @@ export interface YolkNavHandle {
    * Under reduced motion it stays in the header.
    */
   place: (place: YolkPlace) => void;
+  /**
+   * Open or close the menu, for example to close it when the yolk leaves the
+   * header. While the title comes in or the yolk walks, it follows afterwards.
+   */
+  setOpen: (open: boolean) => void;
   /** Call it back to its place in the header. */
   comeHome: () => void;
   /** Bring the title in once more. */
@@ -107,8 +112,8 @@ export interface YolkNavProps {
   onOrientationChange?: (orientation: YolkNavOrientation) => void;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
-  /** The menu started to open or to close. */
-  onOpenChange?: (open: boolean) => void;
+  /** The menu started to open or to close: by a press on the yolk, by the page's `setOpen`, or by itself. */
+  onOpenChange?: (open: boolean, reason: YolkOpenReason) => void;
   /** Something exciting is running on the page: the yolk gets livelier until this is `false` again. */
   lively?: boolean;
   /** Trailing slot, for the page's one display control. */
@@ -190,9 +195,9 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       current,
       title: () => find(latest.current.titleTarget),
       content: () => find(latest.current.contentTarget),
-      onOpen: (next) => {
+      onOpen: (next, reason) => {
         setOpen(next);
-        latest.current.onOpenChange?.(next);
+        latest.current.onOpenChange?.(next, reason);
       },
       onCompact: setCompact,
       onOrientation: (next) => {
@@ -216,6 +221,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   useImperativeHandle(ref, () => ({
     play: (act) => engine.current?.play(act),
     place: (at) => engine.current?.place(at),
+    setOpen: (next) => engine.current?.setOpen(next),
     comeHome: () => engine.current?.comeHome(),
     replayTitle: () => engine.current?.replayTitle(),
   }), []);
@@ -246,6 +252,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         aria-controls={`${uid}-menu`}
         aria-describedby={`${uid}-help`}
       >
+        <span className="eidotter-yolk-nav__away" aria-hidden="true">{text.menu}</span>
         <YolkArt id={`${uid}-dome`} />
       </button>
       <span id={`${uid}-help`} hidden>{text.help}</span>

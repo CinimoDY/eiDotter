@@ -44,7 +44,7 @@ describe('YolkNav', () => {
     await waitFor(() => expect(root()).not.toHaveAttribute('data-open'));
     fireEvent.click(yolk());
     await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
-    expect(onOpenChange.mock.calls.map(([o]) => o)).toEqual([true, false, true]);
+    expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'press'], [true, 'press']]);
   });
 
   it('waits for a press with defaultOpen={false}', async () => {
@@ -128,6 +128,28 @@ describe('YolkNav', () => {
     fireEvent.click(yolk());
     await waitFor(() => expect(state().away).toEqual({ x: 0, y: 0, k: 1 }));
     expect(state().placed).toBe(false);
+  });
+
+  it('the page can close the menu while the yolk is away, and open it again', async () => {
+    const ref = createRef<YolkNavHandle>();
+    const onOpenChange = jest.fn();
+    render(<YolkNav ref={ref} items={ITEMS} onOpenChange={onOpenChange} />);
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]), { timeout: 4000 });
+    act(() => {
+      ref.current!.setOpen(false);
+      ref.current!.place({ x: 40, y: 300 });
+    });
+    await waitFor(() => expect(root()).toHaveAttribute('data-away'));
+    await waitFor(() => expect(state().m).toEqual([0, 0, 0]));
+    expect(yolk()).toHaveAttribute('aria-expanded', 'false');
+    expect(state().placed).toBe(true);
+    act(() => {
+      ref.current!.comeHome();
+      ref.current!.setOpen(true);
+    });
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-away'));
+    expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'page'], [true, 'page']]);
   });
 
   it('under reduced motion it stays in the header', async () => {

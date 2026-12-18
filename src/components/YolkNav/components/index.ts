@@ -1,4 +1,4 @@
 export { YolkNav } from './YolkNav';
-export type { YolkNavProps, YolkNavItem, YolkNavTarget, YolkNavLabels, YolkNavHandle, YolkNavOrientation, YolkAct, YolkPlace, YolkPose } from './YolkNav';
+export type { YolkNavProps, YolkNavItem, YolkNavTarget, YolkNavLabels, YolkNavHandle, YolkNavOrientation, YolkOpenReason, YolkAct, YolkPlace, YolkPose } from './YolkNav';
 export { YolkPage } from './YolkPage';
 export type { YolkPageProps } from './YolkPage';

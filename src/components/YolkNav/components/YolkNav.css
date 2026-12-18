@@ -52,6 +52,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
+  font: inherit;
   cursor: pointer;
   touch-action: none;
   -webkit-touch-callout: none;
@@ -65,6 +66,22 @@
   height: 48px;
   overflow: visible;
   transform-origin: 50% 50%;
+}
+
+/* The button keeps its place when a page has the yolk elsewhere, and says what it is. */
+.eidotter-yolk-nav__away {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-semantic-text-brand);
+  font: inherit;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.eidotter-yolk-nav[data-away] .eidotter-yolk-nav__away {
+  opacity: 1;
 }
 
 .eidotter-yolk-nav__ink {
@@ -150,7 +167,8 @@
   opacity: 0.3;
 }
 @media (prefers-reduced-motion: reduce) {
-  .eidotter-yolk-nav__end {
+  .eidotter-yolk-nav__end,
+  .eidotter-yolk-nav__away {
     transition: none;
   }
 }

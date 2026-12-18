@@ -130,37 +130,51 @@ export const ReducedMotion: Story = { render: () => <Site reducedMotion start="/
 /**
  * YolkNav alone, in a sticky header, pointed at the page's own heading and
  * content by selector. While the page scrolls through the story, the page
- * places the yolk; its button stays in the header.
+ * closes the menu and places the yolk; its button stays in the header.
  */
 export const HeaderAlone: Story = {
   render: function HeaderAlone() {
     const yolk = useRef<YolkNavHandle>(null);
     const scene = useRef<HTMLElement>(null);
+    const away = useRef(false);
+    const pressed = useRef({ y: -Infinity, time: 0 });
     useProbe();
     useEffect(() => {
       const on = () => {
         const s = scene.current!;
         const t = (window.scrollY - s.offsetTop + window.innerHeight * 0.6) / s.offsetHeight;
         if (t <= 0 || t >= 1) {
-          if (away) yolk.current?.comeHome();
-          away = false;
+          if (away.current) {
+            yolk.current?.comeHome();
+            if (window.innerWidth >= 720) yolk.current?.setOpen(true);
+          }
+          away.current = false;
           return;
         }
-        away = true;
+        // After a press the visitor has the menu until they scroll on.
+        // On a phone the opening menu moves the page itself, so count from where it settles.
+        if (performance.now() - pressed.current.time < 900) pressed.current.y = window.scrollY;
+        if (Math.abs(window.scrollY - pressed.current.y) < 80) return;
+        pressed.current.y = -Infinity;
+        if (!away.current) yolk.current?.setOpen(false);
+        away.current = true;
         const arc = Math.sin(Math.PI * t);
         yolk.current?.place({
           x: arc * Math.min(420, window.innerWidth * 0.45), y: arc * 260, scale: 1 + arc,
           pose: { eyes: 1, look: { x: 1 - 2 * t, y: 0.5 }, sunglasses: t > 0.4 && t < 0.7 ? 1 : 0 },
         });
       };
-      let away = false;
       window.addEventListener('scroll', on, { passive: true });
       return () => window.removeEventListener('scroll', on);
     }, []);
     return (
       <div>
         <header style={{ position: 'sticky', top: 0, zIndex: 2, padding: '12px 16px 0', background: 'var(--color-semantic-background-primary)' }}>
-          <YolkNav ref={yolk} items={ITEMS} titleTarget="#own-title" contentTarget="#own-content" linkComponent={StoryLink} activeHref="/principles" />
+          <YolkNav ref={yolk} items={ITEMS} onOpenChange={(_, reason) => {
+            if (reason !== 'press') return;
+            pressed.current = { y: window.scrollY, time: performance.now() };
+            away.current = false;
+          }} titleTarget="#own-title" contentTarget="#own-content" linkComponent={StoryLink} activeHref="/principles" />
         </header>
         <main id="own-content" style={{ padding: '72px 16px 24px' }}>
           <h1 id="own-title" data-yolk-title="" className="eidotter-yolk-page__title">The page&apos;s own heading</h1>

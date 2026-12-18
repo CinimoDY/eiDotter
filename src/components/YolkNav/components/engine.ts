@@ -15,6 +15,9 @@ export type YolkNavOrientation = 'horizontal' | 'vertical';
 /** What the yolk can do on its own. */
 export type YolkAct = 'look' | 'sunglasses' | 'sun' | 'walk';
 
+/** Why the menu moved: a press on the yolk, the page's `setOpen`, or the yolk by itself. */
+export type YolkOpenReason = 'press' | 'page' | 'auto';
+
 /** The yolk's pose while a page places it. Everything is 0 (off) to 1 unless noted. */
 export interface YolkPose {
   eyes?: number;
@@ -52,7 +55,7 @@ export interface EngineOptions {
   current: number;
   title: () => HTMLElement | null;
   content: () => HTMLElement | null;
-  onOpen: (open: boolean) => void;
+  onOpen: (open: boolean, reason: YolkOpenReason) => void;
   onCompact: (compact: boolean) => void;
   onOrientation: (next: YolkNavOrientation) => void;
 }
@@ -134,6 +137,7 @@ export function createEngine(o: EngineOptions) {
   /** Where the menu is heading, and where the visitor wants it. They differ while the yolk uses the space. */
   let open = false;
   let wanted = o.defaultOpen && !narrow.matches;
+  let reason: YolkOpenReason = 'auto';
   let started = false;
   let playing = false;
   let switching = false;
@@ -200,6 +204,7 @@ export function createEngine(o: EngineOptions) {
     const quiet = life * (lively ? 1.8 : 1) * (1 - p.block);
     const breath = Math.sin((s * 2 * Math.PI) / (lively ? 2.6 : 4.6)) * 0.014 * quiet;
     const home = !away.x && !away.y;
+    root.toggleAttribute('data-away', Math.hypot(away.x, away.y) > 48);
     const pulls = [];
     // The arms leave from the header, so the body only reaches for them there.
     if (armPull > 0 && home) pulls.push({ a: vertical() ? Math.PI / 2 : 0.5, k: 0.95 * armPull * (1 - p.block) });
@@ -449,8 +454,8 @@ export function createEngine(o: EngineOptions) {
   /** Open or close the menu from wherever it is. `quick` is the answer to a click. */
   async function grow(want: boolean, quick = false) {
     const m = ++tok.menu;
+    if (want !== open) o.onOpen(want, reason);
     open = want;
-    o.onOpen(want);
     if (want) {
       root.dataset.open = '';
       measure();
@@ -717,7 +722,9 @@ export function createEngine(o: EngineOptions) {
   function toggleMenu() {
     wanted = !open;
     calledAt = win.performance.now();
+    reason = 'press';
     const m = takeOver();
+    reason = 'auto';
     if (hand.open) closeHand();
     const glance = wanted ? { eye: 1, ly: vertical() ? 1 : 0.3, lx: vertical() ? 0.3 : 1 } : { eye: 0 };
     (async () => {
@@ -727,6 +734,16 @@ export function createEngine(o: EngineOptions) {
       await to(REST, 320, m);
       schedule();
     })().catch(ignore);
+  }
+
+  /** The page opens or closes the menu. While the yolk is using the space, the menu follows when it is done. */
+  function setOpen(want: boolean) {
+    const busy = !placed && (playing || switching || hand.open || p.leg > 0 || open !== wanted);
+    wanted = want;
+    if (!started || busy || open === want) return;
+    reason = 'page';
+    menuTo(want, true);
+    reason = 'auto';
   }
 
   const hand = { m: 0, open: false };
@@ -1076,6 +1093,7 @@ export function createEngine(o: EngineOptions) {
       if (started) settle();
     },
     play: (name: YolkAct) => void act(name),
+    setOpen,
     place,
     comeHome: () => settle(),
     replayTitle: () => void arrive(false),
@@ -1095,6 +1113,7 @@ export function createEngine(o: EngineOptions) {
       items.forEach((i) => { i.label.style.opacity = ''; });
       delete root.dataset.open;
       delete root.dataset.hand;
+      delete root.dataset.away;
       root.dataset.wait = '';
       handBox.hidden = true;
     },
