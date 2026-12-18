@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main ]
 
+# A newer push to a PR cancels the run it replaces; runs on main always finish.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04  # playwright 1.60 chromium has no ubuntu 26.04 build; ubuntu-latest moved there 2026-11

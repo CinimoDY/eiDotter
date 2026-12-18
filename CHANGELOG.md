@@ -27,6 +27,7 @@ Upgrade guide: [migrations/0.54.0.md](./migrations/0.54.0.md).
 - **`CopyButton` says when a copy fails.** A refused copy left the button unchanged; it now shows `[!!]` with the name "Copy failed" for the same 1.5 seconds. `failedLabel` and `failedTitle` change the texts.
 - **Muted text under `cga-amber` is readable.** `text.muted` was CGA brown `#AA5500`, 3.93:1 on the screen and 2.20:1 on a card; it is now `#D39E69`, the same hue lightened, at 8.70:1 and 4.88:1. Resting tabs, filters and breadcrumb links use it at full strength instead of amber at 70%.
 - **More readable text under the `light` theme.** Text tags with a `color` mix it with the theme's ink (the CGA colours were 1.7 to 3.3:1 as text; the border keeps the colour), the checked mark in `Checkbox` has no glow, the resolution tag in `DosFigure` has a solid ground, and a stale value in `Gauge` and `VitalsStrip` is dimmed less.
+- **`Nav`: the mobile panel's id is unique.** Every `MobileNav` used the id `eidotter-mobile-nav-panel`, so a page with two Headers repeated it and the second MENU button named the first panel. The id is generated now. If your CSS or scripts use the old id, select `.eidotter-nav__panel` instead.
 
 ## [0.53.0] - 2026-12-18
 

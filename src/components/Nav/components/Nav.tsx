@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useId, useRef } from 'react';
 import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { IconButton } from '../../IconButton/components/IconButton';
@@ -254,6 +254,7 @@ export const MobileNav: React.FC<NavProps> = ({
 }) => {
   const text = { ...DEFAULT_LABELS, ...labels };
   const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
   const LinkTag = linkComponent || 'a';
   const markedHref = resolveActiveHref(items, activeHref, activeMatch);
 
@@ -319,7 +320,7 @@ export const MobileNav: React.FC<NavProps> = ({
         className="eidotter-nav__menu-trigger"
         aria-label={isOpen ? text.close : text.open}
         aria-expanded={isOpen}
-        aria-controls="eidotter-mobile-nav-panel"
+        aria-controls={panelId}
       >
         {text.menu}
       </button>
@@ -334,7 +335,7 @@ export const MobileNav: React.FC<NavProps> = ({
 
       <nav
         ref={panelRef}
-        id="eidotter-mobile-nav-panel"
+        id={panelId}
         className={cn(
           'eidotter-nav__panel',
           isOpen && 'eidotter-nav__panel--open',
