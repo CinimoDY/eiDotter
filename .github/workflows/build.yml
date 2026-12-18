@@ -94,9 +94,11 @@ jobs:
     - name: Install Playwright browser (axe gate)
       run: npx playwright install --with-deps chromium
 
+    # Not python's http.server: it drops connections under this load and stories
+    # then fail as "storyMissing".
     - name: Axe a11y regression gate
       run: |
-        python3 -m http.server 6007 --directory docs --bind 127.0.0.1 &
+        npx vite preview --outDir docs --port 6007 --strictPort --host 127.0.0.1 &
         npx wait-on tcp:127.0.0.1:6007
         npm run test-a11y
       env:
@@ -140,7 +142,7 @@ jobs:
 
     - name: Axe a11y regression gate (${{ matrix.theme }})
       run: |
-        python3 -m http.server 6007 --directory docs --bind 127.0.0.1 &
+        npx vite preview --outDir docs --port 6007 --strictPort --host 127.0.0.1 &
         npx wait-on tcp:127.0.0.1:6007
         npm run test-a11y -- --theme ${{ matrix.theme }}
       env:

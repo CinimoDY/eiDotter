@@ -2,26 +2,37 @@
 
 eiDotter aims for **WCAG 2.1 Level AA** conformance with documented exceptions. This page is the conformance statement: what we claim, where we know we fall short, and how to report new issues.
 
-> **Status:** Phase 1 audit complete (2026-05-05); all five identified defects remediated and re-verified (2026-05-18). The amber-mono default theme passes contrast at AA for every valid token usage; secondary themes have known gaps documented below.
+> **Status:** every Storybook story is checked by axe-core in CI, in all nine themes, on every pull request (since 0.54.0; the default theme only since June 2026). The manual audit of 2026-05-05 is the last one done by hand; its five findings are fixed.
 
 ## Conformance claim
 
-eiDotter v0.22.x targets WCAG 2.1 Level AA. The audit covered:
+eiDotter targets WCAG 2.1 Level AA. What backs that up:
 
-- **Token color contrast** — every semantic foreground/background pair across all five themes. See [`solutions/best-practices/token-contrast-baseline-2026-05-05.md`](./solutions/best-practices/token-contrast-baseline-2026-05-05.md).
-- **Storybook axe-core scan** — 325 stories run against WCAG 2.0 + 2.1 AA tags. See [`solutions/best-practices/storybook-a11y-baseline-2026-05-05.md`](./solutions/best-practices/storybook-a11y-baseline-2026-05-05.md).
-- **Keyboard interaction** — every interactive component, both React Aria-backed and hand-rolled. See [`solutions/best-practices/keyboard-audit-2026-05-05.md`](./solutions/best-practices/keyboard-audit-2026-05-05.md).
-- **Reduced motion + high contrast** — sampled 10 visually-active components for `prefers-reduced-motion` and `prefers-contrast` overrides. See [`solutions/best-practices/motion-contrast-spot-check-2026-05-05.md`](./solutions/best-practices/motion-contrast-spot-check-2026-05-05.md).
+- **axe-core scan, automated** (WCAG 2.0 and 2.1, A and AA tags): every story in `dos-86` (the default), `pure-amber`, `amber-paper`, `dos-86-light`, `light`, `cga-amber`, `cga-mode4-p0`, `cga-mode4-p1` and `cga-mode5`. The known exceptions are listed below.
+- **Token and component contrast tests, automated:** `src/styles/tokens.test.ts` and `src/styles/component-contrast.test.ts` compute the ratios of the colour pairs the components draw, per theme.
+- **Keyboard interaction, by hand (2026-05-05):** every interactive component of that time. See [`solutions/best-practices/keyboard-audit-2026-05-05.md`](./solutions/best-practices/keyboard-audit-2026-05-05.md). Components added since have keyboard tests but no separate audit.
+- **Reduced motion and high contrast, by hand (2026-05-05):** 10 visually active components. See [`solutions/best-practices/motion-contrast-spot-check-2026-05-05.md`](./solutions/best-practices/motion-contrast-spot-check-2026-05-05.md).
 
-Out of scope for Phase 1, deferred to a follow-up audit:
+The baselines of that audit are kept for comparison: [token contrast](./solutions/best-practices/token-contrast-baseline-2026-05-05.md) and [axe scan](./solutions/best-practices/storybook-a11y-baseline-2026-05-05.md).
 
-- Screen-reader output verification (NVDA on Windows, VoiceOver on macOS) — current dev environment is Linux.
+An automated scan finds only part of all accessibility problems. Not covered so far:
+
+- Screen-reader output verification (NVDA on Windows, VoiceOver on macOS).
 - Live high-contrast / reduced-motion verification with browser DevTools forced settings (only static analysis was performed).
-- The remaining 27 components beyond the 10-component spot check for high-contrast glow neutralization.
+- High-contrast glow neutralization in the components beyond the 10 of the spot check.
 
-## Known issues
+## Known exceptions
 
-The Phase 1 audit identified five defects. **All five are now fixed** in the remediation follow-up to the Phase 1 baseline. Figures below are verified before → after results from re-running the same axe scan and `scripts/check-contrast.mjs` against the fix.
+Eight stories are pinned in `.storybook/a11y-known-failures.json`. No others
+fail, in any theme.
+
+- **Pending and disabled states** are dimmed below 4.5:1 on purpose: `ChecklistRow` and `LedgerRow` with `pending`, `CommandPrompt` with `disabled`. WCAG 1.4.3 exempts disabled controls; a pending row is our own choice.
+- **The `ei` in the wordmark** (four `Brand/Lockup` stories) is dimmer than 4.5:1 in the dark amber themes. WCAG 1.4.3 exempts logotypes.
+- **A `Tag` that is both a button and closeable** nests its close button inside the tag's button role (axe `nested-interactive`), in every theme.
+
+## Findings of the 2026-05-05 audit
+
+The audit identified five defects. **All five are now fixed** in the remediation follow-up to the Phase 1 baseline. Figures below are verified before → after results from re-running the same axe scan and `scripts/check-contrast.mjs` against the fix.
 
 ### 1. `<Icon>` `aria-prohibited-attr` — ✅ Fixed
 
@@ -57,7 +68,7 @@ Inline links in `LegalPage` body prose relied on color alone (WCAG 2.1 SC 1.4.1)
 In `cga-amber`, `text-primary` (`#adaaa5`) on `background-secondary` was **3.07:1** — failed AA Body.
 
 - **Fix:** `cga.darkGray` (the `background-secondary` source token) darkened `#5A5852` → `#3A3935`.
-- **Result:** `scripts/check-contrast.mjs` reports `text-primary → background-secondary` at **4.99:1** — passes WCAG AA Body. `amber-mono` was already unaffected.
+- **Result:** `scripts/check-contrast.mjs` reports `text-primary → background-secondary` at **4.99:1** — passes WCAG AA Body. `pure-amber` (then `amber-mono`) was already unaffected. In 0.54.0 the theme's `text-muted` went from `#AA5500` (2.20:1 here) to `#D39E69` (4.88:1).
 - **Mode 4 / Mode 5 themes** define `text-muted` as an `rgba(...)` value; effective contrast depends on the underlying background and was not computed automatically. Treat `text-muted` as decoration in those themes pending a follow-up fix.
 
 ### Disabled tokens — exempt by WCAG
@@ -87,7 +98,7 @@ node scripts/check-contrast.mjs --json                 # machine-readable
 
 # Storybook axe scan
 npm run build-storybook
-( cd docs && python3 -m http.server 6007 ) &
+npx vite preview --outDir docs --port 6007 --strictPort --host 127.0.0.1 &
 A11Y_REPORT_PATH=solutions/best-practices/storybook-a11y-baseline-2026-05-05.ndjson \
   npm run test-a11y
 ```
@@ -96,23 +107,24 @@ Without `A11Y_FAIL_ON_VIOLATION`, axe violations are only reported. The scan sti
 exits 1 when a story does not render, when its parameters cannot be read, or when a
 layout or stability guard fails (see below).
 
-## CI regression gate (since 2026-06-10, DMNC-1011)
+## CI regression gate
 
-`build.yml` runs the same axe scan against the built Storybook on every PR with
-`A11Y_FAIL_ON_VIOLATION=1`. In that mode, `scripts/test-a11y.mjs` fails any
-story with a violation **not** pinned in `.storybook/a11y-known-failures.json`
-— the ratchet of pre-existing violations (47 stories, mostly amber-aesthetic
-`color-contrast` tensions) being worked off under DMNC-1012. Shrink that file
-as entries get fixed; never grow it without a tracking issue.
+`build.yml` scans the built Storybook on every pull request with
+`A11Y_FAIL_ON_VIOLATION=1`: the `build` job in the default theme, the
+`a11y-themes` jobs in the eight others. A story fails with any violation that
+is **not** in `.storybook/a11y-known-failures.json`. That list is the same for
+every theme; shrink it as entries get fixed and never grow it without a
+tracking issue.
 
 Run the gate locally:
 
 ```bash
 npm run build-storybook
-( cd docs && python3 -m http.server 6007 ) &
+npx vite preview --outDir docs --port 6007 --strictPort --host 127.0.0.1 &
 A11Y_FAIL_ON_VIOLATION=1 A11Y_REPORT_PATH=/tmp/a11y-gate.jsonl npm run test-a11y
+A11Y_FAIL_ON_VIOLATION=1 npm run test-a11y -- --theme light      # another theme
 ```
 
 ---
 
-*Last audit: 2026-05-05. Next planned audit: when remediation PRs land or at v0.24.0, whichever is sooner.*
+*Last audit by hand: 2026-05-05. This page describes 0.54.0.*
