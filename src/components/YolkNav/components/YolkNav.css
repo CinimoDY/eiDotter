@@ -1,0 +1,318 @@
+/* YolkNav: the yolk, its arms and the menu.
+ *
+ * `data-menu` (horizontal | vertical), `data-open`, `data-hand` and `data-wait`
+ * on the root belong to the engine. Coordinates in engine.ts and geometry.ts
+ * count from the root's top left corner, where the 48px yolk sits: no padding
+ * or border on the root.
+ *
+ * 719px is the one breakpoint (COMPACT in engine.ts). It asks the viewport, not
+ * a container: this is a page's header, and the vertical menu is narrow itself.
+ */
+
+.eidotter-yolk-nav {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  min-height: 64px;
+  min-width: 0;
+  font-family: var(--typography-font-family-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base);
+  font-synthesis: none;
+}
+
+.eidotter-yolk-nav__lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* The content's left edge, below what the canvas draws. */
+.eidotter-yolk-nav__edge {
+  position: absolute;
+  pointer-events: none;
+  transform: scale(0.1, 0);
+  transform-origin: 0 0;
+}
+
+/* The yolk ------------------------------------------------------------- */
+
+.eidotter-yolk-nav__button {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.eidotter-yolk-nav__yolk {
+  display: block;
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+
+/* The button keeps its place when a page has the yolk elsewhere, and says what it is. */
+.eidotter-yolk-nav__away {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-semantic-text-brand);
+  font: inherit;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.eidotter-yolk-nav[data-away] .eidotter-yolk-nav__away {
+  opacity: 1;
+}
+
+.eidotter-yolk-nav__ink {
+  /* Near-black in every theme, as the yolk is amber in every theme. */
+  fill: var(--color-semantic-text-on-light);
+}
+
+.eidotter-yolk-nav__legs {
+  fill: none;
+  stroke: var(--color-semantic-arm-root);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.eidotter-yolk-nav__prompt {
+  font-family: var(--typography-font-family-body);
+  font-size: 20px;
+  font-weight: var(--typography-font-weight-body-bold);
+}
+
+/* Light grounds: the amber body needs an ink contour there (as Yolk). */
+:is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light)
+  .eidotter-yolk-nav__body {
+  stroke: var(--color-semantic-text-on-light);
+  stroke-width: 1.1px;
+}
+
+/* The menu ------------------------------------------------------------- */
+
+.eidotter-yolk-nav__nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.eidotter-yolk-nav__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  /* (48 - 32) / 2: the first row stands in line with the yolk. */
+  padding: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  /* 12px: the labels' 44px hit areas do not overlap. */
+  gap: 12px;
+  visibility: hidden;
+}
+.eidotter-yolk-nav[data-open] .eidotter-yolk-nav__list {
+  visibility: visible;
+}
+
+.eidotter-yolk-nav__item {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  /* The engine reads the arm's colour here: the label's own changes when it is filled. */
+  color: var(--yolk-nav-item);
+}
+
+/* Drawn as the outlined Tag (lg), as Rhizomorph's items are. */
+.eidotter-yolk-nav__label {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--yolk-nav-item);
+  border-radius: var(--border-radius-sm, 2px);
+  /* Opaque: the bundle runs behind it. */
+  background: var(--color-semantic-background-primary);
+  color: var(--yolk-nav-item);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transition: background-color var(--duration-fast, 100ms) ease-out, color var(--duration-fast, 100ms) ease-out;
+}
+/* The hit area is 44px tall. */
+.eidotter-yolk-nav__label::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.eidotter-yolk-nav__label[aria-current],
+a.eidotter-yolk-nav__label:is(:hover, :focus-visible) {
+  background: var(--yolk-nav-item);
+  color: var(--color-semantic-background-primary);
+}
+/* The filled one inverts the other way. */
+a.eidotter-yolk-nav__label[aria-current]:hover {
+  background: var(--color-semantic-background-primary);
+  color: var(--yolk-nav-item);
+}
+
+.eidotter-yolk-nav :is(button, a):focus-visible {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: 2px;
+}
+
+.eidotter-yolk-nav__end {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  transition: opacity 200ms ease-out;
+}
+/* While the options are open everything else steps back (YolkPage does the same with the page). */
+.eidotter-yolk-nav[data-hand] .eidotter-yolk-nav__end {
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-yolk-nav__end,
+  .eidotter-yolk-nav__away,
+  .eidotter-yolk-nav__label {
+    transition: none;
+  }
+}
+
+/* Vertical: a column beside the page. */
+.eidotter-yolk-nav[data-menu='vertical'] {
+  flex-direction: column;
+  gap: 8px;
+  width: 232px;
+}
+.eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__nav {
+  flex: none;
+  width: 100%;
+}
+.eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  /* As wide as its text: the current item's line goes on from where the label ends. */
+  align-items: flex-start;
+  /* The bundle can be seen between the yolk and the first label. */
+  padding: 16px 32px 0 0;
+}
+
+/* The options ---------------------------------------------------------- */
+
+.eidotter-yolk-nav__hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  opacity: 0;
+}
+
+.eidotter-yolk-nav__option {
+  position: absolute;
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--yolk-nav-item);
+  border-radius: 0;
+  background: var(--color-semantic-background-primary);
+  color: var(--yolk-nav-item);
+  font: inherit;
+  font-weight: var(--typography-font-weight-body-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: none;
+}
+.eidotter-yolk-nav__option:is(:hover, [data-over], :focus-visible) {
+  background: var(--yolk-nav-item);
+  color: var(--color-semantic-background-primary);
+}
+
+/* Phones: always the vertical menu, and the page moves down for it. ----- */
+
+@media (max-width: 719px) {
+  .eidotter-yolk-nav,
+  .eidotter-yolk-nav[data-menu='vertical'] {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+  .eidotter-yolk-nav .eidotter-yolk-nav__nav {
+    flex: none;
+    width: 100%;
+  }
+  .eidotter-yolk-nav .eidotter-yolk-nav__list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 24px 0 8px;
+  }
+  .eidotter-yolk-nav .eidotter-yolk-nav__end {
+    position: absolute;
+    right: 0;
+    top: 2px;
+  }
+}
+
+/* Before the script runs ------------------------------------------------ */
+
+/* Without JavaScript the menu is simply there. With it, menu and title wait for
+   the yolk, and appear on their own if it has not come after 2.5s. */
+.eidotter-yolk-nav[data-wait] .eidotter-yolk-nav__list {
+  visibility: visible;
+}
+@keyframes eidotter-yolk-wait {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@media (scripting: enabled) {
+  .eidotter-yolk-nav[data-wait] .eidotter-yolk-nav__list {
+    animation: eidotter-yolk-wait 2.5s step-end both;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-yolk-title]:not([data-yolk-ready]) {
+    animation: eidotter-yolk-wait 2.5s step-end both;
+  }
+}
+/* On a phone the menu starts closed, so it takes no room while waiting. */
+@keyframes eidotter-yolk-wait-room {
+  from { height: 0; overflow: hidden; }
+  to { height: auto; overflow: visible; }
+}
+@media (scripting: enabled) and (max-width: 719px) {
+  .eidotter-yolk-nav[data-wait] .eidotter-yolk-nav__nav {
+    animation: eidotter-yolk-wait-room 2.5s step-end both;
+  }
+}
+
+/* System colours have no arms and no fill: the current label is underlined. */
+@media (forced-colors: active) {
+  .eidotter-yolk-nav__lines,
+  .eidotter-yolk-nav__edge {
+    display: none;
+  }
+  .eidotter-yolk-nav__label[aria-current] {
+    text-decoration: underline;
+  }
+}

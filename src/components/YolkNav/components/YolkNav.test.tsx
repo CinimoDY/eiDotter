@@ -1,0 +1,286 @@
+import React, { createRef, StrictMode } from 'react';
+import { renderToString } from 'react-dom/server';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { engines } from './engine';
+import { YolkNav } from './YolkNav';
+import type { YolkNavHandle, YolkNavProps } from './YolkNav';
+import { YolkPage } from './YolkPage';
+
+const ITEMS = [
+  { label: 'Principles', href: '/principles' },
+  { label: 'Components', href: '/components' },
+  { label: 'Source', href: 'https://example.com/source', target: '_blank' },
+];
+
+const media = window.matchMedia as jest.Mock;
+const matching = (...queries: string[]) =>
+  media.mockImplementation((query: string) => ({ matches: queries.some((q) => query.includes(q)), media: query, addEventListener: jest.fn(), removeEventListener: jest.fn() }));
+
+beforeEach(() => {
+  matching();
+  jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+});
+afterEach(() => jest.restoreAllMocks());
+
+const yolk = () => screen.getByRole('button', { name: 'Menu' });
+const root = () => document.querySelector<HTMLElement>('.eidotter-yolk-nav')!;
+const state = () => engines.get(root())!.state();
+/** Rendered still: every move takes one frame. */
+const show = async (props: Partial<YolkNavProps> = {}) => {
+  const view = render(<YolkNav items={ITEMS} reducedMotion {...props} />);
+  await waitFor(() => expect(state().started).toBe(true));
+  return view;
+};
+
+describe('YolkNav', () => {
+  it('opens by itself, and the yolk closes and opens the menu it names', async () => {
+    const onOpenChange = jest.fn();
+    await show({ onOpenChange });
+    await waitFor(() => expect(yolk()).toHaveAttribute('aria-expanded', 'true'));
+    expect(document.getElementById(yolk().getAttribute('aria-controls')!)).toBe(screen.getByRole('list'));
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().m).toEqual([0, 0, 0]));
+    expect(yolk()).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-open'));
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'press'], [true, 'press']]);
+  });
+
+  it('waits for a press with defaultOpen={false}', async () => {
+    await show({ defaultOpen: false });
+    expect(yolk()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('marks the current page, also by section', async () => {
+    const { rerender } = await show({ activeHref: '/components' });
+    expect(screen.getByText('Components')).toHaveAttribute('aria-current', 'page');
+    rerender(<YolkNav items={ITEMS} reducedMotion activeHref="/principles/type" activeMatch="prefix" />);
+    expect(screen.getByText('Principles')).toHaveAttribute('aria-current', 'page');
+    expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+  });
+
+  it('gives inner links to the router and leaves links elsewhere plain; an unsafe href is no link', async () => {
+    const Link = ({ href, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href} data-router="" {...rest} />;
+    await show({ items: [...ITEMS, { label: 'Bad', href: 'javascript:alert(1)' }], linkComponent: Link });
+    expect(screen.getByText('Principles')).toHaveAttribute('data-router');
+    const source = screen.getByText('Source');
+    expect(source).not.toHaveAttribute('data-router');
+    expect(source).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('Bad').tagName).toBe('SPAN');
+  });
+
+  it('opens its options with the down arrow; arrows move, Escape returns to the yolk', async () => {
+    await show({ reducedMotion: false });
+    const group = document.querySelector<HTMLElement>('[data-part="hand"]')!;
+    expect(group).not.toBeVisible();
+    yolk().focus();
+    fireEvent.keyDown(yolk(), { key: 'ArrowDown' });
+    const options = within(screen.getByRole('group', { name: 'Yolk options' })).getAllByRole('button');
+    expect(options.map((o) => o.textContent)).toEqual(['Vertical menu', 'Sunglasses', 'Walk']);
+    expect(options[0]).toHaveFocus();
+    fireEvent.keyDown(options[0], { key: 'ArrowUp' });
+    expect(options[2]).toHaveFocus();
+    fireEvent.keyDown(options[2], { key: 'Escape' });
+    expect(yolk()).toHaveFocus();
+    await waitFor(() => expect(group).not.toBeVisible());
+    // The menu had made room for the options.
+    await waitFor(() => expect(yolk()).toHaveAttribute('aria-expanded', 'true'));
+  });
+
+  it('switches the layout, by itself or through the page', async () => {
+    const onOrientationChange = jest.fn();
+    const { rerender } = await show({ onOrientationChange });
+    const choose = () => {
+      fireEvent.contextMenu(yolk());
+      fireEvent.click(screen.getByRole('button', { name: 'Vertical menu' }));
+    };
+    choose();
+    expect(onOrientationChange).toHaveBeenCalledWith('vertical');
+    await waitFor(() => expect(root().dataset.menu).toBe('vertical'));
+    rerender(<YolkNav items={ITEMS} reducedMotion orientation="horizontal" onOrientationChange={onOrientationChange} />);
+    await waitFor(() => expect(root().dataset.menu).toBe('horizontal'));
+    // Controlled: it asks, and stays until the page answers.
+    choose();
+    expect(onOrientationChange).toHaveBeenCalledTimes(2);
+    expect(state().orientation).toBe('horizontal');
+  });
+
+  it('a phone has the vertical menu, closed, and a third trick in place of the layout', async () => {
+    matching('max-width: 719px');
+    await show({ reducedMotion: false });
+    expect(root().dataset.menu).toBe('vertical');
+    expect(yolk()).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.contextMenu(yolk());
+    expect(screen.getByRole('button', { name: 'Sun' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /menu$/i, hidden: false })).toBe(yolk());
+  });
+
+  it('a page can place the yolk and call it home; a press calls it too', async () => {
+    const ref = createRef<YolkNavHandle>();
+    render(<YolkNav ref={ref} items={ITEMS} />);
+    await waitFor(() => expect(state().started).toBe(true));
+    act(() => ref.current!.place({ x: 40, y: 300, scale: 2, pose: { eyes: 1 } }));
+    await waitFor(() => expect(state().away).toEqual({ x: 40, y: 300, k: 2 }));
+    act(() => ref.current!.comeHome());
+    await waitFor(() => expect(state().away).toEqual({ x: 0, y: 0, k: 1 }));
+    act(() => ref.current!.place({ x: 40, y: 300 }));
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().away).toEqual({ x: 0, y: 0, k: 1 }));
+    expect(state().placed).toBe(false);
+  });
+
+  it('the page can close the menu while the yolk is away, and open it again', async () => {
+    const ref = createRef<YolkNavHandle>();
+    const onOpenChange = jest.fn();
+    render(<YolkNav ref={ref} items={ITEMS} onOpenChange={onOpenChange} />);
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]), { timeout: 4000 });
+    act(() => {
+      ref.current!.setOpen(false);
+      ref.current!.place({ x: 40, y: 300 });
+    });
+    await waitFor(() => expect(root()).toHaveAttribute('data-away'));
+    await waitFor(() => expect(state().m).toEqual([0, 0, 0]));
+    expect(yolk()).toHaveAttribute('aria-expanded', 'false');
+    expect(state().placed).toBe(true);
+    act(() => {
+      ref.current!.comeHome();
+      ref.current!.setOpen(true);
+    });
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-away'));
+    expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'page'], [true, 'page']]);
+  });
+
+  it('placing the yolk while the title comes in brings the menu to where the page wants it', async () => {
+    const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(box);
+    const ref = createRef<YolkNavHandle>();
+    render(
+      <>
+        <YolkNav ref={ref} items={ITEMS} titleTarget="#t" />
+        <h1 id="t" data-yolk-title="" style={{ visibility: 'hidden' }}>Title</h1>
+      </>,
+    );
+    await waitFor(() => expect(state().playing).toBe(true));
+    expect(state()).toMatchObject({ open: false, wanted: true });
+    act(() => ref.current!.place({ x: 40, y: 300 }));
+    expect(state()).toMatchObject({ playing: false, open: true, placed: true });
+  });
+
+  it('under reduced motion it stays in the header', async () => {
+    matching('prefers-reduced-motion');
+    const ref = createRef<YolkNavHandle>();
+    render(<YolkNav ref={ref} items={ITEMS} />);
+    await waitFor(() => expect(state().started).toBe(true));
+    act(() => {
+      ref.current!.place({ x: 40, y: 300 });
+      ref.current!.play('walk');
+    });
+    expect(state().placed).toBe(false);
+    expect(state().p.dx).toBe(0);
+  });
+
+  it('works under strict mode and leaves the heading as it was', async () => {
+    const { unmount } = render(
+      <StrictMode>
+        <YolkNav items={ITEMS} titleTarget="#t" reducedMotion />
+        <h1 id="t" data-yolk-title="">Title</h1>
+      </StrictMode>,
+    );
+    const title = screen.getByRole('heading');
+    await waitFor(() => expect(title).toHaveAttribute('data-yolk-ready'));
+    await waitFor(() => expect(yolk()).toHaveAttribute('aria-expanded', 'true'));
+    unmount();
+    expect(title).not.toHaveAttribute('data-yolk-ready');
+    expect(title.style.transform).toBe('');
+  });
+
+  it('without motion it offers only what still does something', async () => {
+    const { unmount } = await show();
+    fireEvent.contextMenu(yolk());
+    expect(within(screen.getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Vertical menu']);
+    unmount();
+    matching('max-width: 719px');
+    await show();
+    expect(yolk()).not.toHaveAccessibleDescription();
+    fireEvent.contextMenu(yolk());
+    expect(root()).not.toHaveAttribute('data-hand');
+  });
+
+  it('gives the focus to the yolk when the menu closes around a link', async () => {
+    await show();
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    act(() => screen.getByRole('link', { name: 'Components' }).focus());
+    fireEvent.click(yolk());
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-open'));
+    expect(yolk()).toHaveFocus();
+  });
+
+  it('ends in the layout asked for last', async () => {
+    const { rerender } = await show({ orientation: 'horizontal' });
+    const ask = (orientation: 'horizontal' | 'vertical') => rerender(<YolkNav items={ITEMS} reducedMotion orientation={orientation} />);
+    ask('vertical');
+    ask('horizontal');
+    await waitFor(() => expect(state().switching).toBe(false));
+    expect(state().orientation).toBe('horizontal');
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+  });
+
+  it('keeps a place it was given before it started', async () => {
+    let ready = () => {};
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((ok) => { ready = ok; }) } });
+    try {
+      const ref = createRef<YolkNavHandle>();
+      render(<YolkNav ref={ref} items={ITEMS} />);
+      act(() => ref.current!.place({ x: 40, y: 300 }));
+      expect(state()).toMatchObject({ started: false, placed: false, open: false });
+      await act(async () => ready());
+      await waitFor(() => expect(state()).toMatchObject({ started: true, placed: true }));
+    } finally {
+      Reflect.deleteProperty(document, 'fonts');
+    }
+  });
+
+  it('a new current page does not open the menu over the title', async () => {
+    const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
+    jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(box);
+    const page = (activeHref: string) => (
+      <>
+        <YolkNav items={ITEMS} titleTarget="#t" activeHref={activeHref} />
+        <h1 id="t" data-yolk-title="" style={{ visibility: 'hidden' }}>Title</h1>
+      </>
+    );
+    const { rerender } = render(page('/principles'));
+    await waitFor(() => expect(state().playing).toBe(true));
+    rerender(page('/components'));
+    expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
+  });
+
+  it('translates every string', async () => {
+    await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
+    const button = screen.getByRole('button', { name: 'Menü' });
+    expect(button).toHaveAccessibleDescription('Mehr mit Pfeil nach unten.');
+    expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
+    fireEvent.contextMenu(button);
+    expect(within(screen.getByRole('group', { name: 'Optionen' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Senkrecht', 'Sonnenbrille', 'Spaziergang']);
+  });
+});
+
+describe('YolkPage', () => {
+  it('has title, menu and content in the server HTML', () => {
+    const html = renderToString(<YolkPage items={ITEMS} title="Themes" activeHref="/principles" contentId="main"><p>Text</p></YolkPage>);
+    expect(html).toContain('>Themes</h1>');
+    expect(html).toContain('<p>Text</p>');
+    expect(html).toContain('href="/components"');
+    expect(html).toMatch(/<main id="main" tabindex="-1"/);
+  });
+
+  it('renders a div where the app has its own main, and follows a new title', async () => {
+    const { rerender } = render(<YolkPage items={ITEMS} title="One" contentAs="div" reducedMotion />);
+    expect(screen.queryByRole('main')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('data-yolk-ready'));
+    rerender(<YolkPage items={ITEMS} title="Two" contentAs="div" reducedMotion />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Two');
+  });
+});

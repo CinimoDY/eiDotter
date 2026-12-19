@@ -200,6 +200,13 @@
           "$description": "Monochrome success border, ink."
         }
       },
+      "arm": {
+        "root": { "$value": "#2C1203", "$description": "Where an arm leaves the yolk. The yolk itself stays amber; on this ground the line starts in the theme's ink." },
+        "1": { "$value": "#2C1203", "$description": "Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "2": { "$value": "#2C1203", "$description": "Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "3": { "$value": "#2C1203", "$description": "Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "4": { "$value": "#2C1203", "$description": "Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." }
+      },
       "link": {
         "default": {
           "$value": "#2C1203",

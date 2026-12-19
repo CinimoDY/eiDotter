@@ -1,0 +1,1162 @@
+/**
+ * Everything in a YolkNav that moves. No React: it is given the nav's elements
+ * and changes their attributes, styles and one canvas.
+ *
+ * Four things move on their own: the yolk's pose, the menu, the title and the
+ * hand. Each has a token; a new move takes the token and the old one stops.
+ * Every move starts from the current value, so any of them can be interrupted
+ * at any time and nothing jumps.
+ */
+import { armLut, armWidth, clamp, lerp, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
+import { armLines, HAND_ANGLES, handAt, JOIN, lengthOf, line } from './geometry';
+import type { ArmLines, Edges, Pt } from './geometry';
+
+export type YolkNavOrientation = 'horizontal' | 'vertical';
+/** What the yolk can do on its own. */
+export type YolkAct = 'look' | 'sunglasses' | 'sun' | 'walk';
+
+/** Why the menu moved: a press on the yolk, the page's `setOpen`, or the yolk by itself. */
+export type YolkOpenReason = 'press' | 'page' | 'auto';
+
+/** The yolk's pose while a page places it. Everything is 0 (off) to 1 unless noted. */
+export interface YolkPose {
+  eyes?: number;
+  /** Where it looks: -1 (left, up) to 1 (right, down). */
+  look?: { x: number; y: number };
+  sunglasses?: number;
+  sun?: number;
+  legs?: number;
+  /** The walk's phase in radians; one step of one leg is π. */
+  step?: number;
+  moonwalk?: number;
+  /** Lean, in degrees. */
+  turn?: number;
+  /** The block with the prompt. */
+  prompt?: number;
+}
+
+/** Where a page draws the yolk. Its button and the start of the arms stay in the header. */
+export interface YolkPlace {
+  /** Px from its place in the header. */
+  x: number;
+  y: number;
+  /** Size, 1 = 48px. Default 1. */
+  scale?: number;
+  pose?: YolkPose;
+}
+
+export interface EngineOptions {
+  root: HTMLElement;
+  orientation: YolkNavOrientation;
+  defaultOpen: boolean;
+  animateTitle: boolean;
+  reducedMotion: boolean;
+  lively: boolean;
+  current: number;
+  title: () => HTMLElement | null;
+  content: () => HTMLElement | null;
+  onOpen: (open: boolean, reason: YolkOpenReason) => void;
+  /** On a phone, or without motion, there are other options. */
+  onMode: (compact: boolean, still: boolean) => void;
+  onOrientation: (next: YolkNavOrientation) => void;
+}
+
+export type YolkEngine = ReturnType<typeof createEngine>;
+/** The engine of a nav's root element, for tests and stories. */
+export const engines = new WeakMap<Element, { state: () => ReturnType<YolkEngine['state']> }>();
+
+/** Below this the menu is always vertical and starts closed. YolkNav.css has the same number. */
+export const COMPACT = '(max-width: 719px)';
+
+const REST = { block: 0, sx: 1, sy: 1, rot: 0, dx: 0, eye: 0, lx: 0, ly: 0, gl: 0, ray: 0, leg: 0, step: 0, moon: 0, round: 0 };
+type Pose = typeof REST;
+const HOME = { x: 0, y: 0, k: 1 };
+type Placed = Pose & typeof HOME;
+const PROMPT = { w: 66, h: 34 };
+/** Px the walking yolk moves per radian, so the standing foot stays put. */
+const STRIDE = (5.5 * 2) / Math.PI;
+const R = yolkRadius();
+
+class Stop extends Error {}
+const ignore = (e: unknown) => {
+  if (!(e instanceof Stop)) throw e;
+};
+const soft = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+/** Slow at both ends with no hurry in the middle. */
+const glide = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
+
+const placedPose = ({ x, y, scale = 1, pose = {} }: YolkPlace): Placed => ({
+  ...REST, x, y, k: scale,
+  eye: pose.eyes ?? 0, lx: pose.look?.x ?? 0, ly: pose.look?.y ?? 0, gl: pose.sunglasses ?? 0, ray: pose.sun ?? 0, round: pose.sun ?? 0,
+  leg: pose.legs ?? 0, step: pose.step ?? 0, moon: pose.moonwalk ?? 0, rot: pose.turn ?? 0, block: pose.prompt ?? 0,
+});
+
+export function createEngine(o: EngineOptions) {
+  const { root } = o;
+  const doc = root.ownerDocument;
+  const win = doc.defaultView!;
+  const part = <T extends Element>(name: string) => root.querySelector(`[data-part="${name}"]`) as T;
+  const button = part<HTMLButtonElement>('button');
+  const svg = part<SVGSVGElement>('yolk');
+  const body = part<SVGPathElement>('body');
+  const figure = part<SVGGElement>('figure');
+  const face = part<SVGGElement>('face');
+  const shineEl = part<SVGCircleElement>('shine');
+  const eyes = [...part('eyes').children];
+  const glasses = part<SVGGElement>('glasses');
+  const rays = part<SVGGElement>('rays');
+  const rayEls = [...rays.children];
+  const legs = part<SVGGElement>('legs');
+  const legEls = [...legs.children];
+  const prompt = part<SVGTextElement>('prompt');
+  const nav = part<HTMLElement>('nav');
+  const list = part<HTMLElement>('list');
+  const handBox = part<HTMLElement>('hand');
+  const edgeEl = part<HTMLElement>('edge');
+  const canvas = part<HTMLCanvasElement>('lines');
+  const ctx = canvas.getContext('2d');
+
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = win.matchMedia(COMPACT);
+  const off = new AbortController();
+  const on = (t: EventTarget, names: string, f: (e: never) => void, more: AddEventListenerOptions = {}) =>
+    names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
+
+  // ── state ──
+  let { orientation, lively, current } = o;
+  let reduced = o.reducedMotion;
+  const still = () => reduced || motion.matches;
+  const compact = () => narrow.matches;
+  const vertical = () => compact() || orientation === 'vertical';
+  /** Which way the bundle leaves the yolk. */
+  const ahead = () => (vertical() ? Math.PI / 2 : 0);
+  const p: Pose = { ...REST };
+  /** Where a page has put the yolk, on top of its place in the header. */
+  const away = { ...HOME };
+  let placed: Placed | null = null;
+  let calledAt = -Infinity;
+  const lag: Partial<Record<keyof Placed, number>> = {};
+  let lagLeft = 0;
+  /** Where the menu is heading, and where the visitor wants it. They differ while the yolk uses the space. */
+  let open = false;
+  let wanted = o.defaultOpen && !narrow.matches;
+  let reason: YolkOpenReason = 'auto';
+  let started = false;
+  let playing = false;
+  let switching = false;
+  let walking = false;
+  /** The layout asked for last; `orientation` follows once the old menu has closed. */
+  let asked = orientation;
+  /** A page can place the yolk before it has started. */
+  let early: YolkPlace | null = null;
+  let onScreen = true;
+  let alone = 0;
+  /** How much it breathes: 1 at rest, 0 once it has fallen still. */
+  let life = 1;
+
+  // ── time ──
+  type Channel = 'pose' | 'menu' | 'title' | 'hand' | 'lag';
+  const tok: Record<Channel, number> = { pose: 0, menu: 0, title: 0, hand: 0, lag: 0 };
+  let raf = 0;
+  let running = 0;
+  const run = (ch: Channel, mine: number, dur: number, f: (t: number) => void) =>
+    new Promise<void>((ok, no) => {
+      const len = still() ? 0 : dur;
+      const t0 = win.performance.now();
+      running++;
+      const tick = (now: number) => {
+        if (mine !== tok[ch]) {
+          running--;
+          no(new Stop());
+          return;
+        }
+        const t = len ? clamp((now - t0) / len, 0, 1) : 1;
+        f(t);
+        if (t < 1) win.requestAnimationFrame(tick);
+        else {
+          running--;
+          ok();
+        }
+      };
+      win.requestAnimationFrame(tick);
+      wake();
+    });
+  const to = (want: Partial<Pose>, dur: number, m: number) => {
+    const from = { ...p };
+    return run('pose', m, dur, (t) => {
+      for (const k of Object.keys(want) as (keyof Pose)[]) p[k] = lerp(from[k], want[k]!, soft(t));
+    });
+  };
+  const wait = (n: number, m: number) => run('pose', m, n, () => {});
+  const blink = async (m: number) => {
+    await to({ eye: 0.08 }, 90, m);
+    await to({ eye: 1 }, 130, m);
+  };
+
+  const restLife = () => (still() || !onScreen || (alone >= 3 && !lively) ? 0 : 1);
+  /** Draw the next frame, and go on for as long as something moves. */
+  function wake() {
+    if (!raf && !off.signal.aborted) raf = win.requestAnimationFrame(frame);
+  }
+  function frame(now: number) {
+    raf = 0;
+    const want = restLife();
+    life = !onScreen || still() ? want : Math.abs(want - life) < 0.01 ? want : life + (want - life) * 0.04;
+    draw(now);
+    if (running || easing || life > 0 || want > 0) wake();
+  }
+
+  // ── the yolk ──
+  function draw(now: number) {
+    const s = now / 1000;
+    const quiet = life * (lively ? 1.8 : 1) * (1 - p.block);
+    const breath = Math.sin((s * 2 * Math.PI) / (lively ? 2.6 : 4.6)) * 0.014 * quiet;
+    const home = !away.x && !away.y;
+    root.toggleAttribute('data-away', Math.hypot(away.x, away.y) > 48);
+    const pulls = [];
+    // The arms leave from the header, so the body only reaches for them there.
+    if (armPull > 0 && home) pulls.push({ a: ahead(), k: 0.95 * armPull * (1 - p.block) });
+    if (push.m > 0) pulls.push({ a: Math.atan2(push.y - C, push.x - C), k: 0.95 * push.m * (1 - p.block) });
+    if (hand.m > 0 && home) HAND_ANGLES.forEach((a) => pulls.push({ a, k: 0.6 * hand.m }));
+    const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet, ph: s * (lively ? 1.3 : 0.75) }, pulls });
+    const cx = C + p.block * (PROMPT.w / 2 - 20);
+    const d = pts.map(([x, y]) => {
+      const a = Math.atan2(y - C, x - C);
+      const r = Math.min(PROMPT.w / 2 / Math.max(1e-6, Math.abs(Math.cos(a))), PROMPT.h / 2 / Math.max(1e-6, Math.abs(Math.sin(a))));
+      return `${lerp(x, cx + r * Math.cos(a), p.block).toFixed(2)} ${lerp(y, C + r * Math.sin(a), p.block).toFixed(2)}`;
+    });
+    body.setAttribute('d', `M${d.join('L')}Z`);
+    svg.style.transform = p.dx || !home || away.k !== 1 ? `translate(${p.dx + away.x}px, ${away.y}px) scale(${away.k})` : '';
+    // It stands on the ground: squash and lean turn about its underside.
+    const foot = 40;
+    const Y = -p.leg * 9 - p.leg * Math.abs(Math.sin(p.step)) * 1.4 * (1 - p.moon);
+    figure.setAttribute('transform', `translate(${C} ${Y + foot}) rotate(${p.rot}) scale(${p.sx * (1 - breath * 0.5)} ${p.sy * (1 + breath)}) translate(${-C} ${-foot})`);
+    const set = (e: Element, attrs: Record<string, number>) => {
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    };
+    set(face, { opacity: clamp(1 - p.block * 2.2, 0, 1) });
+    face.setAttribute('transform', `translate(${p.lx * 2.6} ${p.ly * 2.2})`);
+    set(shineEl, { opacity: 1 - 0.75 * p.eye });
+    eyes.forEach((e, i) => set(e, {
+      cx: C + (i ? 3.5 : -3.5) + p.lx * 1.5, cy: C - 0.3 + p.ly * 1.3, rx: 1.45, ry: Math.max(0, 2.5 * p.eye), opacity: p.eye > 0.04 ? 1 : 0,
+    }));
+    set(glasses, { opacity: clamp(p.gl * 3, 0, 1) * (1 - p.block) });
+    glasses.setAttribute('transform', `translate(${p.lx * 3} ${lerp(-17, 0, p.gl) + p.ly * 2})`);
+    rayEls.forEach((l, i) => {
+      const a = (i * Math.PI) / 4 + p.ray * 0.2;
+      const r0 = R * 1.12;
+      const r1 = r0 + p.ray * (i % 2 ? 6 : 9);
+      // No ray where the arms leave.
+      const atArms = home && Math.cos(a - ahead()) > 0.86;
+      set(l, { opacity: atArms ? 1 - armPull : 1, x1: C + Math.cos(a) * r0, y1: Y + C + Math.sin(a) * r0, x2: C + Math.cos(a) * r1, y2: Y + C + Math.sin(a) * r1 });
+    });
+    set(rays, { opacity: clamp(p.ray * 2, 0, 1) });
+    legEls.forEach((l, i) => {
+      const ph = p.step + i * Math.PI;
+      const hx = C + (i ? 1 : -1) * lerp(4.5, 1.5, p.moon);
+      // In the moonwalk a foot moves evenly, so the one on its toe stays exactly where it stands.
+      const swing = lerp(Math.sin(ph), (2 / Math.PI) * Math.asin(Math.sin(ph)), p.moon);
+      const fx = hx + swing * 5.5 * p.leg;
+      // Walking lifts the foot that swings forward. The moonwalk lifts none: one slides back flat, the other is on its toe.
+      const fy = 43 - Math.max(0, Math.cos(ph)) * 3.6 * Math.min(1, Math.abs(Math.sin(p.step)) * 3) * (1 - p.moon);
+      const heel = clamp(0.5 - Math.cos(ph) * 2.5, 0, 1) * p.moon;
+      const ax = fx + 3.4 * (1 - Math.cos(heel));
+      const ay = fy - 3.4 * Math.sin(heel);
+      l.setAttribute('d', `M${hx} ${Y + 36}L${(hx + ax) / 2 + 2.6 * heel} ${(Y + 36 + ay) / 2}L${ax} ${ay}L${fx + 3.4} ${fy}`);
+    });
+    set(legs, { opacity: p.leg > 0.15 ? 1 : 0 });
+    set(prompt, { x: cx, opacity: clamp((p.block - 0.75) * 4, 0, 1) });
+    if (p.dx !== tracedDx) trace();
+    drawLines();
+  }
+
+  // ── the title: the page's own heading, moved by one transform ──
+  let h1: HTMLElement | null = null;
+  let h1Text = '';
+  const T = { x: 0, y: 0, k: 1, c: 1 };
+  /** The title's text at its place: from the nav's corner, and within the heading's own box. */
+  let N = { x: 0, y: 0, w: 1, h: 1, left: 0, right: 0 };
+  /** The arm that pushes the title out: its tip, how far it has reached, and its bend. */
+  const push = { m: 0, x: 0, y: 0, bend: 0 };
+  function paintTitle() {
+    if (!h1) return;
+    const moved = T.x || T.y || T.k !== 1;
+    // Its own layer while it moves: Chromium otherwise leaves specks where it has been.
+    h1.style.willChange = moved || T.c < 1 ? 'transform' : '';
+    h1.style.transformOrigin = moved ? `${N.left}px 0` : '';
+    h1.style.transform = moved ? `translate(${T.x}px, ${T.y}px) scale(${T.k})` : '';
+    h1.style.clipPath = T.c < 1 ? `inset(-20% ${N.right + (1 - T.c) * N.w}px -20% 0)` : '';
+  }
+  function dropTitle() {
+    Object.assign(T, { x: 0, y: 0, k: 1, c: 1 });
+    push.m = 0;
+    paintTitle();
+  }
+  function measureTitle(el: HTMLElement) {
+    const range = doc.createRange();
+    range.selectNodeContents(el);
+    const t = range.getBoundingClientRect?.() ?? el.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const at = root.getBoundingClientRect();
+    N = { x: t.left - at.left, y: box.top - at.top, w: Math.max(1, t.width), h: box.height, left: t.left - box.left, right: box.right - t.right };
+    return t.width > 0 && box.bottom > 0 && box.top < win.innerHeight && at.bottom > 0;
+  }
+  /** The title goes from where it is to its place on the page, never in one step. */
+  function settleTitle() {
+    const m = ++tok.title;
+    const from = { ...T };
+    const arm = push.m;
+    run('title', m, 420 + Math.min(500, Math.hypot(from.x, from.y) * 1.4), (t) => {
+      const q = glide(t);
+      Object.assign(T, { x: from.x * (1 - q), y: from.y * (1 - q), k: lerp(from.k, 1, q), c: lerp(from.c, 1, clamp(t * 2, 0, 1)) });
+      push.m = arm * (1 - clamp(t * 2.5, 0, 1));
+      paintTitle();
+    }).catch(ignore);
+  }
+
+  // ── the menu's lines ──
+  interface Item { li: HTMLElement; label: HTMLElement; lut: string[]; m: number; hot: boolean; e: number }
+  let items: Item[] = [];
+  let boxes: Edges[] = [];
+  let page: Edges | null = null;
+  let lines: ArmLines = { arms: [], width: 0, join: [], edge: null };
+  /** The join's share of the way along the content's edge. */
+  let joinShare = 1;
+  let joinM = 0;
+  let armPull = 0;
+  let tracedDx = 0;
+  let easing = false;
+  let dirty = true;
+  let ink = { root: '#ffb000', ground: '#000000', hand: [] as string[] };
+
+  /** Any CSS colour as `#rrggbb`, the way the canvas reads it. */
+  const hex = (colour: string, fallback: string) => {
+    if (!ctx) return fallback;
+    ctx.fillStyle = fallback;
+    ctx.fillStyle = colour.trim();
+    return /^#[0-9a-f]{6}$/i.test(ctx.fillStyle) ? ctx.fillStyle : fallback;
+  };
+  const isActive = (i: number) => i === current;
+
+  /** Read where everything is and which colours it has. The only place that reads the page's layout. */
+  function measure() {
+    root.dataset.menu = vertical() ? 'vertical' : 'horizontal';
+    const at = root.getBoundingClientRect();
+    const rel = (e: Element): Edges => {
+      const r = e.getBoundingClientRect();
+      return { l: r.left - at.left, r: r.right - at.left, t: r.top - at.top, b: r.bottom - at.top };
+    };
+    boxes = items.map((i) => rel(i.label));
+    const content = o.content();
+    page = content && !compact() ? rel(content) : null;
+    const css = win.getComputedStyle(root);
+    const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
+    ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: [1, 2, 3].map((n) => token(`arm-${n}`, '#ffb000')) };
+    items.forEach((it) => {
+      it.lut = armLut(ink.root, hex(win.getComputedStyle(it.li).color, ink.root), 0.12);
+    });
+    // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
+    const title = h1 ? rel(h1) : null;
+    const tall = Math.max(170, ...boxes.map((b) => b.b + 40), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
+    const w = Math.round(Math.max(at.width, page?.r ?? 0, title?.r ?? 0));
+    const h = Math.round(Math.min(1600, tall));
+    const dpr = Math.min(3, win.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+    }
+    trace();
+  }
+  function trace() {
+    tracedDx = p.dx;
+    lines = armLines({ boxes, current, vertical: vertical(), dx: p.dx, page });
+    const { edge, join } = lines;
+    const bend = lengthOf(join);
+    joinShare = edge ? bend / Math.max(1, bend + Math.min(600, edge.b - edge.t)) : 1;
+    edgeEl.hidden = !edge;
+    if (edge) {
+      // Ten times as wide and scaled down: a plain width would be rounded to whole pixels, and look thicker than the line it continues.
+      Object.assign(edgeEl.style, { left: `${edge.x - JOIN / 2}px`, top: `${edge.t}px`, height: `${edge.b - edge.t}px`, width: `${JOIN * 10}px` });
+    }
+    paintMenu();
+  }
+  function paintMenu() {
+    armPull = items.length ? items.reduce((s, i) => s + i.m, 0) / items.length : 0;
+    items.forEach((it) => { it.label.style.opacity = it.m < 1 ? String(clamp((it.m - 0.6) / 0.4, 0, 1)) : ''; });
+    nav.style.height = compact() ? `${armPull * list.offsetHeight}px` : '';
+    dirty = true;
+    wake();
+  }
+
+  /** Draw the first `m` of a line, in short strokes of one colour and one width each. */
+  function stroke(pts: Pt[], m: number, lut: string[], width: (t: number) => number) {
+    const end = (pts.length - 1) * m;
+    if (!ctx || end <= 0.05) return;
+    const at = (q: number) => {
+      const i = Math.min(pts.length - 2, Math.floor(q));
+      return { x: lerp(pts[i].x, pts[i + 1].x, q - i), y: lerp(pts[i].y, pts[i + 1].y, q - i) };
+    };
+    for (let b = 0; b < lut.length; b++) {
+      // Each stroke starts a little inside the one before, so no seam shows.
+      const from = Math.max(0, (b / lut.length) * (pts.length - 1) - 0.25);
+      const till = Math.min(end, ((b + 1) / lut.length) * (pts.length - 1));
+      if (from >= end) break;
+      ctx.beginPath();
+      let q = at(from);
+      ctx.moveTo(q.x, q.y);
+      for (let i = Math.floor(from) + 1; i < till; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      q = at(till);
+      ctx.lineTo(q.x, q.y);
+      ctx.strokeStyle = lut[b];
+      ctx.lineWidth = width((b + 0.5) / lut.length);
+      ctx.lineCap = till === end ? 'round' : 'butt';
+      ctx.stroke();
+    }
+  }
+  function drawLines() {
+    const anyHot = items.some((i) => i.hot);
+    easing = false;
+    items.forEach((it) => {
+      const want = it.hot ? 1 : anyHot ? -1 : 0;
+      if (want === it.e) return;
+      it.e = still() || Math.abs(want - it.e) < 0.01 ? want : it.e + (want - it.e) * 0.16;
+      easing = easing || it.e !== want;
+      dirty = true;
+    });
+    const moving = push.m > 0 || hand.m > 0;
+    if (!ctx || (!dirty && !moving)) return;
+    dirty = moving;
+    const dpr = canvas.width / Math.max(1, parseFloat(canvas.style.width) || 1);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineJoin = 'round';
+    // The others step back towards the ground; the one you point at gets wider and lies on top.
+    [...items.keys()].sort((a, b) => items[a].e - items[b].e).forEach((i) => {
+      const it = items[i];
+      const back = 0.6 * Math.max(0, -it.e);
+      const lut = back > 0.01 ? it.lut.map((x) => mixOklab(x, ink.ground, back)) : it.lut;
+      const w = lines.width * (1 + 0.6 * Math.max(0, it.e));
+      if (lines.arms[i]) stroke(lines.arms[i], it.m, lut, () => w);
+      if (!isActive(i) || !lines.join.length) return;
+      const tip = lut[lut.length - 1];
+      stroke(lines.join, clamp(joinM / joinShare, 0, 1), [tip], () => JOIN);
+      edgeEl.style.background = tip;
+      edgeEl.style.transform = `scale(0.1, ${joinShare < 1 ? clamp((joinM - joinShare) / (1 - joinShare), 0, 1) : 0})`;
+    });
+    if (push.m > 0) {
+      const x = push.x - C;
+      const y = push.y - C;
+      const pts = line(C, C).turn(C + x / 2 + y * push.bend, C + y / 2 - x * push.bend, push.x, push.y).points();
+      stroke(pts, push.m, [ink.root], (t) => armWidth(t) * 1.6);
+    }
+    if (hand.m > 0) {
+      ink.hand.forEach((colour, i) => {
+        const q = handAt(i);
+        stroke(line(C, C).to(q.x, q.y).points(), hand.m, armLut(ink.root, colour), armWidth);
+      });
+    }
+  }
+
+  /** Open or close the menu from wherever it is. `quick` is the answer to a click. */
+  async function grow(want: boolean, quick = false) {
+    const m = ++tok.menu;
+    if (want !== open) o.onOpen(want, reason);
+    open = want;
+    if (want) {
+      root.dataset.open = '';
+      measure();
+    }
+    const from = items.map((i) => i.m);
+    const j0 = joinM;
+    const goal = want ? 1 : 0;
+    // An answer to a click moves in its first frame.
+    const curve = quick ? (t: number) => 1 - (1 - t) ** 3 : soft;
+    const each = want ? (quick ? 420 : 760) : 340;
+    const gap = want ? (quick ? 40 : 90) : 30;
+    const tail = want ? (quick ? 260 : 420) : 0;
+    const last = gap * Math.max(0, items.length - 1);
+    const total = each + last + tail;
+    await run('menu', m, total, (t) => {
+      const now = t * total;
+      items.forEach((it, i) => {
+        it.m = lerp(from[i] ?? 0, goal, curve(clamp((now - (want ? i : items.length - 1 - i) * gap) / each, 0, 1)));
+      });
+      joinM = lerp(j0, goal, soft(clamp((now - (want ? each + last - 200 : 0)) / (want ? tail + 200 : 220), 0, 1)));
+      paintMenu();
+    });
+    if (want) return;
+    // A hidden link cannot keep the focus; the yolk is what opens the menu again.
+    if (list.contains(doc.activeElement)) button.focus({ preventScroll: true });
+    delete root.dataset.open;
+  }
+  const menuTo = (want: boolean, quick = false) => void grow(want, quick).catch(ignore);
+
+  // ── taking over: whatever runs, the visitor comes first ──
+  let timer = 0;
+  /** Stop what the yolk is doing. Returns the pose token for what comes next. */
+  function takeOver(menu = true) {
+    win.clearTimeout(timer);
+    placed = null;
+    walking = false;
+    const m = ++tok.pose;
+    if (playing) {
+      playing = false;
+      settleTitle();
+    }
+    if (menu && open !== wanted) menuTo(wanted, true);
+    return m;
+  }
+  /** Back to its place: from a walk it moonwalks, faster when it is called; from where a page put it, it glides. */
+  async function home(m: number, rest: Partial<Pose> = {}) {
+    if (away.x || away.y || away.k !== 1) {
+      const from = { ...away };
+      const step = p.step;
+      await run('pose', m, clamp(Math.hypot(from.x, from.y) * 1.1, 260, 700), (t) => {
+        const q = soft(t);
+        away.x = from.x * (1 - q);
+        away.y = from.y * (1 - q);
+        away.k = lerp(from.k, 1, q);
+        p.step = step * (1 - q);
+      });
+    }
+    if (Math.abs(p.dx) > 1) {
+      await to({ ...REST, step: p.step, dx: p.dx, leg: 1, moon: 1, eye: 1, lx: 0.9 }, 120, m);
+      const from = p.step;
+      await run('pose', m, clamp(p.dx * 6, 260, 900), (t) => {
+        p.step = from * (1 - glide(t));
+        p.dx = p.step * STRIDE;
+      });
+    }
+    await to({ ...REST, ...rest }, 240, m);
+  }
+  const settle = (m = takeOver()) => void home(m).then(schedule).catch(ignore);
+
+  // ── the title as a prompt ──
+  async function titleAct(m: number, first: boolean) {
+    if (first) {
+      await to({ ...REST, eye: 1 }, 320, m);
+      await to({ lx: 1 }, 420, m);
+      await wait(260, m);
+      await blink(m);
+    } else await home(m);
+    await to({ sy: 0.84, sx: 1.1, eye: 0, lx: 0 }, first ? 320 : 220, m);
+    await to({ block: 1, sx: 1, sy: 1 }, first ? 620 : 460, m);
+    await wait(160, m);
+    // Beside the prompt, smaller, on one centre line with it.
+    if (h1) measureTitle(h1);
+    const letters = Math.max(1, h1Text.length);
+    const n = N;
+    const x0 = 86;
+    const space = Math.max(root.offsetWidth, page?.r ?? 0, n.x + n.w);
+    const k0 = clamp((space - x0 - 84) / n.w, 0.1, 0.6);
+    Object.assign(T, { x: x0 - n.x, y: C - (n.h * k0) / 2 - n.y, k: k0, c: 0 });
+    paintTitle();
+    await run('pose', m, first ? 620 : 480, (t) => {
+      T.c = Math.round(t * letters) / letters;
+      paintTitle();
+    });
+    await wait(first ? 1100 : 750, m);
+    // The prompt becomes the yolk again and reaches for the title.
+    Object.assign(push, { x: x0 - 10, y: C, bend: 0 });
+    await to({ block: 0, sy: 1.04, sx: 0.98, eye: 1, lx: 1 }, 620, m);
+    await run('pose', m, 460, (t) => {
+      push.m = soft(t);
+      p.sx = lerp(0.98, 1, t);
+      p.sy = lerp(1.04, 1, t);
+    });
+    // It pushes: the tip swings round the yolk to the title's place and the title rides on it.
+    const beside = vertical() && !compact();
+    const a0 = { x: -10, y: (n.h * k0) / 2 };
+    const a1 = beside ? { x: -12, y: n.h / 2 } : { x: 24, y: -4 };
+    const end = { x: n.x + a1.x - C, y: n.y + a1.y - C };
+    const r0 = x0 - 10 - C;
+    const r1 = Math.hypot(end.x, end.y);
+    const th = Math.atan2(end.y, end.x);
+    await run('pose', m, 1700, (t) => {
+      const q = glide(t);
+      const r = lerp(r0, r1, q) + 14 * Math.sin(Math.PI * q);
+      push.x = C + r * Math.cos(th * q);
+      push.y = C + r * Math.sin(th * q);
+      push.bend = 0.16 * Math.sin(Math.PI * t) * (beside ? 0.4 : 1);
+      T.k = lerp(k0, 1, q);
+      T.x = push.x - lerp(a0.x, a1.x, q) - n.x;
+      T.y = push.y - lerp(a0.y, a1.y, q) - n.y;
+      paintTitle();
+      p.lx = Math.cos(th * q);
+      p.ly = Math.sin(th * q);
+    });
+    Object.assign(T, { x: 0, y: 0, k: 1, c: 1 });
+    paintTitle();
+    await wait(140, m);
+    const back = run('pose', m, 460, (t) => { push.m = 1 - soft(t); });
+    const menu = async () => {
+      await wait(260, m);
+      await grow(true);
+    };
+    await Promise.all(wanted ? [back, menu()] : [back]);
+    playing = false;
+    if (open !== wanted) menuTo(wanted, true);
+  }
+
+  /** A page has arrived: find its title and content, and bring the title in. */
+  async function arrive(first: boolean) {
+    const next = o.title();
+    if (hand.open) closeHand();
+    if (compact() && !first) wanted = false;
+    win.clearTimeout(timer);
+    placed = null;
+    walking = false;
+    const m = ++tok.pose;
+    ++tok.title;
+    dropTitle();
+    h1 = next;
+    h1Text = next?.textContent ?? '';
+    joinM = 0;
+    measure();
+    const waiting = !!next && win.getComputedStyle(next).visibility === 'hidden';
+    const inView = !!next && measureTitle(next);
+    // On the first page the title only comes in if it has not been seen yet, so it never vanishes in front of a reader.
+    playing = o.animateTitle && !still() && inView && (!first || waiting);
+    if (playing) T.c = 0;
+    paintTitle();
+    if (next) next.dataset.yolkReady = '';
+    try {
+      if (!playing) {
+        if (still()) {
+          Object.assign(p, REST);
+          Object.assign(away, HOME);
+        } else void home(m).then(schedule).catch(ignore);
+        await grow(wanted, !first);
+        return;
+      }
+      if (open) menuTo(false);
+      await titleAct(m, first);
+      await to(REST, 320, m);
+      schedule();
+    } catch (e) {
+      // Something else took the menu while it opened at the end.
+      if (m === tok.pose) playing = false;
+      ignore(e);
+    }
+  }
+
+  // ── things it can do ──
+  const ACTS: Record<YolkAct, (m: number) => Promise<void>> = {
+    async look(m) {
+      await to({ eye: 1 }, 320, m);
+      await to({ lx: -1 }, 520, m);
+      await wait(420, m);
+      await blink(m);
+      await to({ lx: 1, ly: 0.4 }, 760, m);
+      await wait(520, m);
+      await blink(m);
+      await to({ lx: 0, ly: 0 }, 480, m);
+      await to({ eye: 0 }, 320, m);
+    },
+    async sunglasses(m) {
+      await to({ eye: 1, ly: -0.6 }, 380, m);
+      await wait(200, m);
+      await to({ gl: 1, ly: 0 }, 620, m);
+      await to({ sy: 0.94, sx: 1.04 }, 130, m);
+      await to({ sy: 1, sx: 1 }, 240, m);
+      await to({ rot: -7 }, 560, m);
+      await wait(1500, m);
+      await to({ rot: 0 }, 480, m);
+      await to({ gl: 0 }, 520, m);
+      await blink(m);
+      await to({ eye: 0 }, 300, m);
+    },
+    async sun(m) {
+      await to({ sy: 0.9, sx: 1.06 }, 380, m);
+      await to({ round: 1, sy: 1.04, sx: 1.04, ray: 1 }, 900, m);
+      await to({ eye: 1 }, 260, m);
+      await wait(700, m);
+      await blink(m);
+      await wait(900, m);
+      await to({ eye: 0, ray: 0, round: 0, sx: 1, sy: 1 }, 820, m);
+    },
+    async walk(m) {
+      if (open) await grow(false);
+      const room = Math.floor((root.offsetWidth - 60) / (STRIDE * Math.PI * 2)) * 2;
+      const there = clamp(room, 2, vertical() ? 10 : 16) * Math.PI;
+      const go = (a: number, b: number, half: number) =>
+        run('pose', m, (Math.abs(b - a) / Math.PI) * half, (t) => {
+          const q = t < 0.08 ? (t * t) / 0.16 / 0.92 : t > 0.92 ? 1 - (1 - t) ** 2 / 0.16 / 0.92 : (t - 0.04) / 0.92;
+          p.step = lerp(a, b, clamp(q, 0, 1));
+          p.dx = p.step * STRIDE;
+        });
+      await to({ eye: 1, lx: 0.9 }, 420, m);
+      await to({ sy: 0.88, sx: 1.06 }, 300, m);
+      await to({ leg: 1, sy: 1, sx: 1 }, 520, m);
+      await wait(300, m);
+      await go(0, there, 300);
+      await to({ lx: 0, ly: -0.8 }, 420, m);
+      await wait(500, m);
+      await blink(m);
+      // It keeps facing the way it came and moonwalks back.
+      await to({ lx: 0.9, ly: 0, moon: 1, rot: 5 }, 520, m);
+      await wait(160, m);
+      await go(there, 0, 380);
+      await to({ lx: 0, moon: 0, rot: 0 }, 360, m);
+      await to({ leg: 0, sy: 0.93, sx: 1.04 }, 460, m);
+      await to({ sy: 1, sx: 1, eye: 0 }, 360, m);
+      if (open !== wanted) await grow(wanted);
+    },
+  };
+  async function act(name: YolkAct) {
+    // Nothing to see when every move is instant.
+    if (!started || still()) return;
+    const m = takeOver(name !== 'walk');
+    walking = name === 'walk';
+    try {
+      await home(m);
+      await ACTS[name](m);
+      walking = false;
+      await to(REST, 260, m);
+      schedule();
+    } catch (e) {
+      ignore(e);
+    }
+  }
+
+  /** At rest: now and then it opens its eyes. After three times without a visitor it falls still. */
+  function schedule() {
+    win.clearTimeout(timer);
+    if (off.signal.aborted || still() || placed || (alone >= 3 && !lively)) return;
+    timer = win.setTimeout(() => {
+      if (doc.hidden || !onScreen || playing || switching || hand.open) {
+        schedule();
+        return;
+      }
+      alone++;
+      const pool: YolkAct[] = lively ? ['sunglasses', 'sun', 'look'] : ['look'];
+      void act(pool[alone % pool.length]);
+    }, lively ? 1500 + Math.random() * 1500 : 8000 + Math.random() * 3000);
+  }
+
+  // ── the yolk as a button: a click is the menu, at once. Press and hold for the hand ──
+  function toggleMenu() {
+    wanted = !open;
+    calledAt = win.performance.now();
+    reason = 'press';
+    const m = takeOver();
+    reason = 'auto';
+    if (hand.open) closeHand();
+    const glance = wanted ? { eye: 1, ly: vertical() ? 1 : 0.3, lx: vertical() ? 0.3 : 1 } : { eye: 0 };
+    (async () => {
+      await home(m, { ...glance, sy: 0.9, sx: 1.06 });
+      await to({ sy: 1, sx: 1 }, 160, m);
+      await wait(500, m);
+      await to(REST, 320, m);
+      schedule();
+    })().catch(ignore);
+  }
+
+  /** The page opens or closes the menu. While the yolk is using the space, the menu follows when it is done. */
+  function setOpen(want: boolean) {
+    const busy = !placed && (playing || switching || hand.open || walking || p.leg > 0 || open !== wanted);
+    wanted = want;
+    if (!started || busy || open === want) return;
+    reason = 'page';
+    menuTo(want, true);
+    reason = 'auto';
+  }
+
+  const hand = { m: 0, open: false };
+  const handButtons = () => [...handBox.querySelectorAll<HTMLButtonElement>('button')];
+  function openHand(focus = false) {
+    if (hand.open || !handButtons().length) return;
+    const m = takeOver(false);
+    hand.open = true;
+    handBox.hidden = false;
+    root.dataset.hand = '';
+    if (open) menuTo(false);
+    home(m, { eye: 1, lx: 0.7, ly: 0.6 }).catch(ignore);
+    handTo(1);
+    if (focus) handButtons()[0]?.focus();
+  }
+  function handTo(goal: number) {
+    const m = ++tok.hand;
+    const from = hand.m;
+    run('hand', m, goal ? 320 : 180, (t) => {
+      hand.m = lerp(from, goal, soft(t));
+      handBox.style.opacity = String(clamp((hand.m - 0.5) * 2, 0, 1));
+      dirty = true;
+    }).then(() => { if (!goal) handBox.hidden = true; }).catch(ignore);
+  }
+  function closeHand(back = false) {
+    if (!hand.open) return;
+    hand.open = false;
+    delete root.dataset.hand;
+    if (back || handBox.contains(doc.activeElement)) button.focus({ preventScroll: true });
+    handTo(0);
+  }
+  function dismissHand(back = false) {
+    if (!hand.open) return;
+    closeHand(back);
+    settle();
+  }
+  function choose(id: string) {
+    closeHand();
+    if (id !== 'layout') {
+      settle();
+      void act(id as YolkAct);
+      return;
+    }
+    settle();
+    o.onOrientation(asked === 'horizontal' ? 'vertical' : 'horizontal');
+  }
+
+  async function switchTo(next: YolkNavOrientation) {
+    if (next === asked) return;
+    asked = next;
+    if (switching) return;
+    if (!started || compact()) {
+      orientation = next;
+      measure();
+      return;
+    }
+    const m = takeOver(false);
+    switching = true;
+    home(m, { eye: 1 }).catch(ignore);
+    // Whatever happens while the old menu closes, the switch is made.
+    await grow(false).catch(ignore);
+    if (off.signal.aborted) return;
+    // The page moves over to make room; the title keeps its place for a moment and then follows.
+    const was = h1?.getBoundingClientRect();
+    orientation = asked;
+    items.forEach((i) => { i.m = 0; });
+    joinM = 0;
+    measure();
+    const now = h1?.getBoundingClientRect();
+    if (was && now && !still()) {
+      T.x += was.left - now.left;
+      T.y += was.top - now.top;
+      paintTitle();
+      settleTitle();
+    }
+    switching = false;
+    menuTo(wanted, true);
+    if (m !== tok.pose) return;
+    await wait(700, m).then(() => to(REST, 320, m)).then(schedule).catch(ignore);
+  }
+
+  // ── a page places the yolk ──
+  function applyPlace() {
+    if (!placed) return;
+    for (const k of Object.keys(placed) as (keyof Placed)[]) {
+      const v = placed[k] + (lag[k] ?? 0) * lagLeft;
+      if (k === 'x' || k === 'y' || k === 'k') away[k] = v;
+      else p[k] = v;
+    }
+    wake();
+  }
+  function place(at: YolkPlace) {
+    if (!started) {
+      early = at;
+      return;
+    }
+    // Under reduced motion it stays in the header. Just after a press too: the opening menu can scroll the page by itself.
+    if (still() || win.performance.now() - calledAt < 900) return;
+    const next = placedPose(at);
+    if (!placed) {
+      // The page may have opened or closed the menu while the title was coming in.
+      takeOver(!hand.open && !switching);
+      const now: Placed = { ...p, ...away };
+      for (const k of Object.keys(next) as (keyof Placed)[]) lag[k] = now[k] - next[k];
+      const m = ++tok.lag;
+      lagLeft = 1;
+      run('lag', m, 420, (t) => {
+        lagLeft = 1 - soft(t);
+        applyPlace();
+      }).catch(ignore);
+    }
+    placed = next;
+    applyPlace();
+  }
+
+  // ── listening ──
+  let holdTimer = 0;
+  let down = false;
+  let held = false;
+  let over: HTMLButtonElement | null = null;
+  const hover = (b: HTMLButtonElement | null) => {
+    if (b === over) return;
+    over?.removeAttribute('data-over');
+    b?.setAttribute('data-over', '');
+    over = b;
+  };
+  const release = () => {
+    down = false;
+    win.clearTimeout(holdTimer);
+    hover(null);
+  };
+  on(button, 'pointerdown', (e: PointerEvent) => {
+    held = false;
+    if (e.button) return;
+    down = true;
+    button.setPointerCapture?.(e.pointerId);
+    holdTimer = win.setTimeout(() => {
+      if (!handButtons().length) return;
+      held = true;
+      openHand();
+    }, 420);
+  });
+  on(button, 'pointermove', (e: PointerEvent) => {
+    if (!held || !hand.open) return;
+    const hit = doc.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('button') ?? null;
+    hover(hit && handBox.contains(hit) ? hit : null);
+  });
+  on(button, 'pointerup', () => {
+    const id = held ? over?.dataset.option : undefined;
+    release();
+    if (id) choose(id);
+    win.setTimeout(() => { held = false; });
+  });
+  on(button, 'pointercancel', release);
+  on(button, 'click', () => {
+    if (held) held = false;
+    else toggleMenu();
+  });
+  on(button, 'contextmenu', (e: MouseEvent) => {
+    e.preventDefault();
+    win.clearTimeout(holdTimer);
+    // A long press on a touch screen also arrives here; its release must not count as a click.
+    held = down && handButtons().length > 0;
+    openHand(e.button === 0 && !down);
+  });
+  on(button, 'keydown', (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    openHand(true);
+  });
+  on(handBox, 'click', (e: MouseEvent) => {
+    const id = (e.target as Element).closest<HTMLElement>('button')?.dataset.option;
+    if (id) choose(id);
+  });
+  on(handBox, 'keydown', (e: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const b = handButtons();
+    b[(b.indexOf(doc.activeElement as HTMLButtonElement) + step + b.length) % b.length].focus();
+  });
+  on(handBox, 'focusout', (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && hand.open && !handBox.contains(next) && next !== button) {
+      hand.open = false;
+      delete root.dataset.hand;
+      handTo(0);
+      settle();
+    }
+  });
+
+  let last = { x: 0, y: 0 };
+  on(win, 'pointerdown', (e: PointerEvent) => {
+    last = { x: e.clientX, y: e.clientY };
+    if (hand.open && !handBox.contains(e.target as Node) && !button.contains(e.target as Node)) dismissHand();
+  }, { capture: true });
+  // Reaching for the menu brings it, whatever the yolk is doing.
+  on(root, 'pointermove', (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || hand.open || switching || placed || open === wanted || e.buttons) return;
+    if (button.contains(e.target as Node) || Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) return;
+    settle();
+  });
+  on(win, 'keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && hand.open) {
+      dismissHand(true);
+      return;
+    }
+    if ((e.key === 'Escape' || e.key === 'Tab') && (playing || open !== wanted) && !hand.open && !switching) settle();
+  });
+  on(win, 'pointerdown keydown scroll', () => {
+    const asleep = alone >= 3;
+    alone = 0;
+    if (asleep) {
+      schedule();
+      wake();
+    }
+  }, { passive: true });
+
+  function bind(it: Item) {
+    const busy = () => playing || switching || !!placed || still() || hand.open;
+    const look = () => {
+      it.hot = true;
+      wake();
+      if (busy()) return;
+      const b = it.label.getBoundingClientRect();
+      const at = root.getBoundingClientRect();
+      const a = Math.atan2((b.top + b.bottom) / 2 - at.top - C, (b.left + b.right) / 2 - at.left - C);
+      home(takeOver(), { eye: 1, lx: Math.cos(a), ly: Math.sin(a) }).catch(ignore);
+    };
+    const leave = () => {
+      it.hot = false;
+      wake();
+      if (busy()) return;
+      const m = takeOver();
+      wait(350, m).then(() => home(m)).then(schedule).catch(ignore);
+    };
+    on(it.li, 'pointerenter focusin', look);
+    on(it.li, 'pointerleave focusout', leave);
+  }
+
+  // ── keeping up with the page ──
+  let queued = 0;
+  /** The page changed in some way: look for a new title, else only measure again. */
+  function refresh() {
+    if (queued || !started) return;
+    queued = win.requestAnimationFrame(() => {
+      queued = 0;
+      const next = o.title();
+      if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
+      else measure();
+      watch();
+    });
+  }
+  const sizes = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(refresh) : null;
+  let watched: Element[] = [];
+  function watch() {
+    const next = [root, list, o.content(), o.title()].filter((e): e is HTMLElement => !!e);
+    if (next.length === watched.length && next.every((e, i) => e === watched[i])) return;
+    sizes?.disconnect();
+    next.forEach((e) => sizes?.observe(e));
+    watched = next;
+  }
+  const seen = typeof win.IntersectionObserver === 'function'
+    ? new win.IntersectionObserver((all) => {
+      onScreen = all[all.length - 1].isIntersecting;
+      wake();
+    })
+    : null;
+  // A theme change repaints the lines.
+  const themes = new win.MutationObserver(refresh);
+  for (let e: Element | null = root.parentElement; e; e = e.parentElement) {
+    if (e.hasAttribute('data-theme') || e === doc.documentElement || e === doc.body) themes.observe(e, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+  // In a sticky header the content moves against the menu while the page scrolls.
+  on(win, 'scroll', () => {
+    if (!started || !page) return;
+    const content = o.content();
+    if (content && Math.abs(content.getBoundingClientRect().top - root.getBoundingClientRect().top - page.t) > 0.5) refresh();
+  }, { passive: true });
+  on(narrow, 'change', () => {
+    o.onMode(compact(), still());
+    wanted = o.defaultOpen && !compact();
+    if (hand.open) closeHand();
+    if (!started) return;
+    settle();
+    measure();
+  });
+  on(motion, 'change', () => {
+    o.onMode(compact(), still());
+    if (!started) return;
+    settle();
+    wake();
+  });
+
+  function setItems(nextCurrent: number) {
+    current = nextCurrent;
+    const lis = [...list.children] as HTMLElement[];
+    if (lis.length !== items.length || lis.some((li, i) => li !== items[i].li || li.firstElementChild !== items[i].label)) {
+      items = lis.map((li) => {
+        const old = items.find((i) => i.li === li);
+        const it: Item = old ?? { li, label: li, lut: [], m: started && open ? 1 : 0, hot: false, e: 0 };
+        it.label = li.firstElementChild as HTMLElement;
+        if (!old) bind(it);
+        return it;
+      });
+    }
+    if (started) measure();
+  }
+
+  async function start() {
+    o.onMode(compact(), still());
+    const fonts = doc.fonts?.ready;
+    // The title is measured in its own typeface, but nobody waits long for a font.
+    if (fonts && !still()) await Promise.race([fonts, new Promise((ok) => win.setTimeout(ok, 1200))]);
+    if (off.signal.aborted) return;
+    started = true;
+    delete root.dataset.wait;
+    seen?.observe(svg);
+    watch();
+    const arrived = arrive(true);
+    if (early) place(early);
+    early = null;
+    await arrived;
+  }
+
+  setItems(current);
+  void start();
+
+  const engine = {
+    /** The items, the current page or the targets may have changed. */
+    update(nextCurrent: number) {
+      const moved = nextCurrent !== current;
+      if (moved && started) joinM = 0;
+      setItems(nextCurrent);
+      if (!started) return;
+      const next = o.title();
+      if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
+      else if (moved) {
+        if (compact()) wanted = false;
+        // At the end of the title the menu opens by itself.
+        if (!playing && (open !== wanted || open)) menuTo(wanted, true);
+      }
+      watch();
+    },
+    setOrientation: (next: YolkNavOrientation) => void switchTo(next),
+    setLively(next: boolean) {
+      if (next === lively) return;
+      lively = next;
+      wake();
+      if (!started || placed) return;
+      if (!next) settle();
+      else if (!playing) {
+        alone = 2;
+        void act('sunglasses');
+      }
+    },
+    setReducedMotion(next: boolean) {
+      if (next === reduced) return;
+      reduced = next;
+      o.onMode(compact(), still());
+      if (started) settle();
+    },
+    play: (name: YolkAct) => void act(name),
+    setOpen,
+    place,
+    comeHome() {
+      early = null;
+      if (started) settle();
+    },
+    replayTitle() {
+      if (started) void arrive(false);
+    },
+    destroy() {
+      off.abort();
+      win.clearTimeout(timer);
+      win.clearTimeout(holdTimer);
+      win.cancelAnimationFrame(raf);
+      win.cancelAnimationFrame(queued);
+      (Object.keys(tok) as Channel[]).forEach((k) => { tok[k]++; });
+      sizes?.disconnect();
+      seen?.disconnect();
+      themes.disconnect();
+      dropTitle();
+      // As it was rendered, so a nav that is mounted again (React's strict mode) starts over.
+      if (h1) delete h1.dataset.yolkReady;
+      items.forEach((i) => { i.label.style.opacity = ''; });
+      delete root.dataset.open;
+      delete root.dataset.hand;
+      delete root.dataset.away;
+      root.dataset.wait = '';
+      handBox.hidden = true;
+    },
+    /** For tests. */
+    state: () => ({ p, away, T, push, hand, m: items.map((i) => i.m), joinM, open, wanted, playing, switching, started, placed: !!placed, idle: !raf, orientation, vertical: vertical() }),
+  };
+  engines.set(root, engine);
+  return engine;
+}

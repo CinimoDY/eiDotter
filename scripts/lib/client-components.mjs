@@ -38,7 +38,7 @@ export function sourceFiles(dir) {
 // Signals that force a client boundary. Custom hooks (useId, useTextScramble,
 // useAnimatedDismiss, useDrillDown, …) are caught by the generic `use[A-Z](` form.
 const CLIENT_SIGNALS = [
-  /\buse[A-Z][A-Za-z]*\s*\(/, // any hook call
+  /\buse[A-Z][A-Za-z]*\s*(?:<[^()]*>\s*)?\(/, // any hook call, also with a type argument
   /\bcreateContext\s*\(/,
   /from\s+['"]react-aria(-components)?['"]/,
   /from\s+['"]react-stately['"]/,

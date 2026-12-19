@@ -1,0 +1,70 @@
+{
+  "component": "YolkNav",
+  "props": [
+    {
+      "name": "activeHref",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "exact",
+      "name": "activeMatch",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "exact",
+        "prefix"
+      ]
+    },
+    {
+      "default": true,
+      "name": "titleAnimation",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "default": "horizontal",
+      "name": "defaultOrientation",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    {
+      "default": true,
+      "name": "defaultOpen",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": false,
+      "name": "lively",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": false,
+      "name": "reducedMotion",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

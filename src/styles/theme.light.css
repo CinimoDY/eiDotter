@@ -74,6 +74,11 @@
   --color-semantic-border-brand-dim: #e8d9b5; /** Dim amber border. */
   --color-semantic-border-error: #aa0000; /** Honest red border. */
   --color-semantic-border-success: #007a00; /** Green border. */
+  --color-semantic-arm-1: #00407a; /** Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-2: #004d26; /** Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-3: #7a0060; /** Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-4: #8a1500; /** Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-root: #2a1a00; /** Where an arm leaves the yolk. The yolk itself stays amber; on this ground the line starts in the theme's ink. */
   --color-semantic-link-default: #006688; /** Link — darkened cyan/blue, AA on white. */
   --color-semantic-link-hover: #004c66; /** Link hover. */
   --color-semantic-link-active: #9a5700; /** Link active — amber. */

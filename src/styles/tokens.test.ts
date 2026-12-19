@@ -665,15 +665,16 @@ describe('dos-86-light variant (DMNC-1643)', () => {
     return out;
   };
 
-  // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family only.
-  const VARIANT_DECLS = ['--typography-font-family-primary'];
+  // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family and YolkNav's arm colours only.
+  const ARMS = ['root', '1', '2', '3', '4'].map((k) => `--color-semantic-arm-${k}`);
+  const VARIANT_DECLS = ['--typography-font-family-primary', ...ARMS];
 
-  it('differs from amber-paper in the component text family only', () => {
+  it('differs from amber-paper in the component text family and the arm colours only', () => {
     const paper = declsFor('amber-paper');
     const dos86Paper = declsFor('dos-86-light');
     expect(paper.size).toBeGreaterThan(50);
     const diff = [...new Set([...paper.keys(), ...dos86Paper.keys()])].filter((k) => paper.get(k) !== dos86Paper.get(k));
-    expect(diff).toEqual(VARIANT_DECLS);
+    expect(diff.sort()).toEqual([...VARIANT_DECLS].sort());
     expect(dos86Paper.get('--typography-font-family-primary')).toBe('var(--typography-font-family-body)');
   });
 

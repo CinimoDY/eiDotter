@@ -143,6 +143,16 @@ public enum EiDotterColors {
     public static let colorSemanticBorderError = Color(red: 0.667, green: 0.000, blue: 0.000, opacity: 1.000)
     /// UTI-tier functional role (DMNC-922). Honest green border.
     public static let colorSemanticBorderSuccess = Color(red: 0.000, green: 0.667, blue: 0.000, opacity: 1.000)
+    /// Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary.
+    public static let colorSemanticArm1 = Color(red: 0.831, green: 0.627, blue: 0.188, opacity: 1.000)
+    /// Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary.
+    public static let colorSemanticArm2 = Color(red: 0.796, green: 0.584, blue: 0.161, opacity: 1.000)
+    /// Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary.
+    public static let colorSemanticArm3 = Color(red: 0.867, green: 0.690, blue: 0.188, opacity: 1.000)
+    /// Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary.
+    public static let colorSemanticArm4 = Color(red: 0.863, green: 0.663, blue: 0.204, opacity: 1.000)
+    /// Where an arm leaves the yolk: the brand amber.
+    public static let colorSemanticArmRoot = Color(red: 1.000, green: 0.690, blue: 0.000, opacity: 1.000)
     public static let colorSemanticLinkDefault = Color(red: 0.831, green: 0.627, blue: 0.188, opacity: 1.000)
     public static let colorSemanticLinkHover = Color(red: 0.729, green: 0.510, blue: 0.145, opacity: 1.000)
     public static let colorSemanticLinkActive = Color(red: 0.333, green: 0.176, blue: 0.039, opacity: 1.000)

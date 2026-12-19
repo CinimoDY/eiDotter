@@ -122,7 +122,12 @@ const preset = {
         "dos-alert-info": "var(--color-semantic-alert-info)",
         "dos-alert-success": "var(--color-semantic-alert-success)",
         "dos-alert-warning": "var(--color-semantic-alert-warning)",
-        "dos-alert-error": "var(--color-semantic-alert-error)"
+        "dos-alert-error": "var(--color-semantic-alert-error)",
+        "dos-arm-1": "var(--color-semantic-arm-1)",
+        "dos-arm-2": "var(--color-semantic-arm-2)",
+        "dos-arm-3": "var(--color-semantic-arm-3)",
+        "dos-arm-4": "var(--color-semantic-arm-4)",
+        "dos-arm-root": "var(--color-semantic-arm-root)"
       },
       "fontFamily": {
         "dos": [

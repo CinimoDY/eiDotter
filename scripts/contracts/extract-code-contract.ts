@@ -228,6 +228,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     outputPath: 'src/components/Rhizomorph/Rhizomorph.contract.json',
     variantMapNames: {},
   },
+  {
+    component: 'YolkNav',
+    sourcePath: 'src/components/YolkNav/components/YolkNav.tsx',
+    outputPath: 'src/components/YolkNav/YolkNav.contract.json',
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {
