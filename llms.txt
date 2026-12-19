@@ -188,5 +188,5 @@ Tailwind v4 apps: load eidotter's CSS in a cascade layer before your utilities. 
 
 ## Links
 - npm: https://www.npmjs.com/package/eidotter
-- Storybook: See docs/ folder
+- Storybook: http://storybook.eidotter.com/
 - Source: src/components/

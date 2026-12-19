@@ -9,8 +9,8 @@ node_modules
 /build
 storybook-static
 
-# Storybook addon bundles (may contain bundled env vars)
-docs/sb-addons/
+# Storybook output (built by CI and the deploy workflow)
+/docs/
 
 # Testing
 /coverage
@@ -71,7 +71,6 @@ blogpost_building_eidotter.md
 # Screenshots / audit artifacts
 *.png
 !src/**/*.png
-!docs/**/*.png
 !public/brand/*.png
 
 # Skill packaging artifacts

@@ -2,9 +2,9 @@
 /**
  * Publishing-boundary check for the built Storybook (DMNC-1652).
  *
- * The Storybook output is public: it is deployed to storybook.eidotter.com
- * and a copy is tracked in `docs/`. This script fails when the output carries
- * anything from the machine that built it:
+ * The Storybook output is public: it is deployed to storybook.eidotter.com.
+ * This script fails when the output carries anything from the machine that
+ * built it:
  *
  *   1. a home or workspace path (`/home/<user>/`, `/Users/<user>/`,
  *      `/mnt/<drive>/`, `C:\Users\<user>\`),
