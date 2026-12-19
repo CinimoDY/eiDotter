@@ -1,0 +1,43 @@
+{
+  "component": "RestingHand",
+  "props": [
+    {
+      "default": "Options",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": true,
+      "name": "rest",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": false,
+      "name": "wink",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": "div",
+      "name": "as",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "div",
+        "span",
+        "section",
+        "article",
+        "li"
+      ]
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

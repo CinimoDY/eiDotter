@@ -33,7 +33,7 @@ export interface PagerProps {
   last?: PagerTarget;
   /** Centre label: "March 2026", "Step 2 of 5", "Rows 51–100", or a link back to an overview. */
   position?: React.ReactNode;
-  /** Name of the `nav` landmark. Default "Pagination". */
+  /** Name of the `nav` landmark. Default `Pagination: <position>` when `position` is a string, else "Pagination". Two pagers for the same list, above and below it, need a `label` each. */
   label?: string;
   /** Default visible text per end, for other languages. */
   labels?: Partial<Record<PagerEndName, string>>;
@@ -83,7 +83,7 @@ export const Pager: React.FC<PagerProps> = ({
   first,
   last,
   position,
-  label = 'Pagination',
+  label = typeof position === 'string' ? `Pagination: ${position}` : 'Pagination',
   labels,
   disabledReason,
   linkComponent,

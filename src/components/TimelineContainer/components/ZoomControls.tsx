@@ -6,6 +6,7 @@ import { Button } from '../../Button/components/Button';
 import { Badge } from '../../Badge/components/Badge';
 import { Breadcrumb } from '../../Breadcrumb/components/Breadcrumb';
 import type { DrillDownEntry } from './useDrillDown';
+import { DEFAULT_TIMELINE_LABELS } from './labels';
 import type { TimelineContainerLabels } from './labels';
 import type { ZoomLevel } from './types';
 import './ZoomControls.css';
@@ -59,7 +60,7 @@ export const ZoomControls: React.FC<ZoomControlsProps> = ({
           currentLabel={breadcrumbs[breadcrumbs.length - 1].label}
           showBackArrow={false}
           separator=">"
-          aria-label={labels.breadcrumb}
+          aria-label={labels.breadcrumb === DEFAULT_TIMELINE_LABELS.breadcrumb ? undefined : labels.breadcrumb}
           className="timeline-zoom-controls__breadcrumb"
         />
       ) : (

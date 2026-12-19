@@ -235,6 +235,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'RestingHand',
+    sourcePath: 'src/components/RestingHand/components/RestingHand.tsx',
+    outputPath: 'src/components/RestingHand/RestingHand.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'Sprite',
     sourcePath: 'src/components/Sprite/components/Sprite.tsx',
     outputPath: 'src/components/Sprite/Sprite.contract.json',

@@ -17,6 +17,7 @@ const matching = (...queries: string[]) =>
   media.mockImplementation((query: string) => ({ matches: queries.some((q) => query.includes(q)), media: query, addEventListener: jest.fn(), removeEventListener: jest.fn() }));
 
 beforeEach(() => {
+  window.sessionStorage.clear();
   matching();
   jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
@@ -255,6 +256,56 @@ describe('YolkNav', () => {
     await waitFor(() => expect(state().playing).toBe(true));
     rerender(page('/components'));
     expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
+  });
+
+  describe('with motion', () => {
+    const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
+    const page = (activeHref: string, title: string) => (
+      <>
+        <YolkNav items={ITEMS} titleTarget="#t" activeHref={activeHref} />
+        <h1 id="t" data-yolk-title="" style={{ fontSize: 64 }}>{title}</h1>
+      </>
+    );
+    const mouse = (el: Element, x: number) => {
+      const e = new MouseEvent('pointerover', { bubbles: true, clientX: x, clientY: 1 });
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+      fireEvent(el, e);
+    };
+    beforeEach(() => jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(box));
+    const opened = () => waitFor(() => expect(state().m).toEqual([1, 1, 1]), { timeout: 4000 });
+
+    it('on the next page the title comes out of the chosen item: nothing is typed, the menu stays', async () => {
+      const { rerender } = render(page('/principles', 'Principles'));
+      await opened();
+      rerender(page('/components', 'Components'));
+      expect(state()).toMatchObject({ playing: false, open: true });
+      expect(state().T.k).toBeLessThan(1);
+      expect(state().push.tag).not.toBeNull();
+      await waitFor(() => expect(state().T).toMatchObject({ x: 0, y: 0, k: 1, c: 1, tint: 0 }), { timeout: 3000 });
+      expect(document.getElementById('t')!.style).toMatchObject({ transform: '', color: '', clipPath: '' });
+    });
+
+    it('the mouse on the title or the yolk brings a closed menu, unless the page moved under it', async () => {
+      render(page('/principles', 'Principles'));
+      await opened();
+      fireEvent.click(yolk());
+      await waitFor(() => expect(state().open).toBe(false));
+      mouse(document.getElementById('t')!, -1);
+      mouse(document.body, 5);
+      await act(() => new Promise((ok) => { setTimeout(ok, 200); }));
+      expect(state().open).toBe(false);
+      mouse(document.getElementById('t')!, 9);
+      await waitFor(() => expect(state().open).toBe(true));
+    });
+
+    it('types a title once per tab', async () => {
+      const first = render(<><YolkNav items={ITEMS} titleTarget="#t" /><h1 id="t" style={{ visibility: 'hidden' }}>Title</h1></>);
+      await waitFor(() => expect(state().playing).toBe(true));
+      first.unmount();
+      render(<><YolkNav items={ITEMS} titleTarget="#t" /><h1 id="t" style={{ visibility: 'hidden' }}>Title</h1></>);
+      await waitFor(() => expect(state().started).toBe(true));
+      expect(state().playing).toBe(false);
+    });
   });
 
   describe('with a second level', () => {

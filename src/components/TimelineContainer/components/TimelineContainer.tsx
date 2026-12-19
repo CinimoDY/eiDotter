@@ -6,7 +6,7 @@ import type { TimelineEntryData, TimelineRenderEntry, ZoomLevel, DateBucket } fr
 import { useDrillDown } from './useDrillDown';
 import { useSelection } from './useSelection';
 import { groupEntriesByZoom, filterBucketsByPeriod } from './timelineUtils';
-import { DEFAULT_TIMELINE_LABELS } from './labels';
+import { DEFAULT_TIMELINE_LABELS, spanNames } from './labels';
 import type { TimelineContainerLabels } from './labels';
 import { ZoomControls } from './ZoomControls';
 import { TimelineAxis } from './TimelineAxis';
@@ -134,7 +134,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
   labels,
   ...props
 }) => {
-  const text = useMemo(() => ({ ...DEFAULT_TIMELINE_LABELS, ...labels }), [labels]);
+  const text = useMemo(() => ({ ...DEFAULT_TIMELINE_LABELS, ...spanNames(entries), ...labels }), [entries, labels]);
   const isStatic = mode === 'static';
   const isFeed = mode === 'feed';
   const isVerticalFeed = isStatic || isFeed;

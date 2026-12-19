@@ -12,8 +12,7 @@ import '../src/styles/theme.pure-amber.css';    // Pure Amber (also answers to a
 import '../src/styles/theme.dos-86.css';        // DOS-86, the default: amber with honest functional colours (DMNC-1643)
 import '../src/styles/theme.cga-amber.css';     // CGA color + amber theme
 import '../src/styles/theme.cga-mode4-p0.css';  // CGA Mode 4 Palette 0
-import '../src/styles/theme.cga-mode4-p1.css';  // CGA Mode 4 Palette 1
-import '../src/styles/theme.cga-mode5.css';     // CGA Mode 5
+import '../src/styles/theme.cga-mode4-p1.css';  // CGA Mode 4 Palette 1 (also answers to cga-mode5)
 import '../src/styles/theme.light.css';         // Light theme (DMNC-1058)
 import '../src/styles/theme.amber-paper.css';   // Amber paper: reverse-video amber ground (DMNC-1591)
 import '../src/styles/health-patterns.css';     // Health family tone fills + patterns

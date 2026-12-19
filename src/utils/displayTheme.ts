@@ -76,7 +76,7 @@ const DEFAULT_LABELS: Required<DisplayLabels> = {
 
 // Deprecated theme names and the theme they stand for (DMNC-1643). Mirrors
 // scripts/lib/theme-aliases.mjs, which writes both names into one CSS rule.
-const THEME_ALIASES: Record<string, string> = { 'amber-mono': 'pure-amber' };
+const THEME_ALIASES: Record<string, string> = { 'amber-mono': 'pure-amber', 'cga-mode5': 'cga-mode4-p1' };
 const sameTheme = (a: string, b: string) => (THEME_ALIASES[a] ?? a) === (THEME_ALIASES[b] ?? b);
 
 function normalize(themes: DisplayThemes) {

@@ -85,7 +85,7 @@ describe('component contrast pairings, every theme', () => {
   it('covers all eight themes, dos-86 included (DMNC-1643)', () => {
     // pure-amber is the file; its deprecated alias amber-mono is the same rule.
     expect(themes.map((t) => t.name).sort()).toEqual(
-      ['amber-paper', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'dos-86', 'light', 'pure-amber'],
+      ['amber-paper', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'dos-86', 'light', 'pure-amber'],
     );
   });
 
@@ -253,5 +253,19 @@ describe('component contrast pairings, every theme', () => {
         expect(ratiosBelow('color-semantic-border-focus', bg, 3)).toEqual({});
       },
     );
+  });
+});
+
+describe('Wordmark', () => {
+  const css = stripComments(readFileSync(resolve(componentsDir, 'Brand/components/Brand.css'), 'utf-8'));
+  const token = (part: string, light: boolean) => {
+    const rules = [...css.matchAll(new RegExp(`([^{}]*)\\.eidotter-wordmark__${part}\\s*\\{\\s*color: var\\(--([\\w-]+)\\)`, 'g'))];
+    return rules.find((r) => r[1].includes('data-theme="light"') === light)![2];
+  };
+  it.each(themes.flatMap((t) => ['prefix', 'body'].map((part) => [t.name, part, t] as const)))('%s: the %s is 4.5:1 on the page and on a card', (name, part, t) => {
+    const colour = hexToRgb(resolveVar(token(part, name === 'light'), t.decls));
+    for (const ground of ['color-semantic-background-primary', 'color-semantic-background-secondary']) {
+      expect(contrast(colour, hexToRgb(resolveVar(ground, t.decls)))).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

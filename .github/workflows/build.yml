@@ -121,7 +121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [pure-amber, amber-paper, dos-86-light, light, cga-amber, cga-mode4-p0, cga-mode4-p1, cga-mode5]
+        theme: [pure-amber, amber-paper, dos-86-light, light, cga-amber, cga-mode4-p0, cga-mode4-p1]
 
     steps:
     - uses: actions/checkout@v7

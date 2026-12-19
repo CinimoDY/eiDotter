@@ -137,7 +137,7 @@ export const AllUtilities: Story = {
   ),
 };
 
-const themes = ['amber-mono', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'amber-paper'] as const;
+const themes = ['amber-mono', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'amber-paper'] as const;
 
 const ThemeSample: React.FC<{ theme: (typeof themes)[number] }> = ({ theme }) => (
   <div

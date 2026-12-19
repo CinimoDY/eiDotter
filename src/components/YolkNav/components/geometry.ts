@@ -26,10 +26,11 @@ export const strandWidth = (n: number) => Math.min(STRAND, BUNDLE / Math.max(1, 
 /** The current item's line to the content, and the content's edge. */
 export const JOIN = 2;
 
-/** Where the fingers of a resting hand lie: angles (rad) and distance (px) from the yolk's centre. */
-const HAND = [-0.05, 0.47, 1.08];
-export const HAND_ANGLES: readonly number[] = HAND;
-export const handAt = (i: number): Pt => ({ x: C + 112 * Math.cos(HAND[i]), y: C + 112 * Math.sin(HAND[i]) });
+/** The options hang from the yolk on a comb: one bundle straight down, and a tooth to the left end of each. */
+export const TOOTH = 32;
+const COMB = { first: 58, pitch: 44 };
+/** The left end of option `i`, in the middle of its height, from the yolk's centre. */
+export const optionAt = (i: number): Pt => ({ x: TOOTH, y: COMB.first + i * COMB.pitch });
 
 /** Points about 4px apart, evenly spaced, so a share of the points is the same share of the length. */
 function resample(raw: Pt[]): Pt[] {
@@ -181,4 +182,11 @@ export function armLines({ boxes, parents = [], current, vertical, dx = 0, page 
   if (below.some((o) => o.l - 32 < x) && below.some((o) => o.r > x)) return none;
   const q = Math.min(12, (page.t - b.b) / 2);
   return { ...none, join: line(x, b.b).to(x, page.t - q).turn(x, page.t, x + q, page.t).to(page.r, page.t).points() };
+}
+
+/** The strand to option `i` of `n`, from the yolk's centre at (x, y). The strands lie side by side, so none crosses another. */
+export function comb(i: number, n: number, x = C, y = C) {
+  const at = optionAt(i);
+  const lane = x + ((n - 1) / 2 - i) * STRAND;
+  return line(lane, y).to(lane, y + at.y - 10).turn(lane, y + at.y, lane + 10, y + at.y).to(x + at.x, y + at.y);
 }

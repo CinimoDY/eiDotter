@@ -96,6 +96,7 @@ export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   Yolk: 'new in 0.48; no Figma component set yet (the Foundation logomark is the previous logo)',
   Rhizomorph: 'new in 0.48; no Figma component set yet',
   YolkNav: 'no Figma component set yet',
+  RestingHand: 'no Figma component set yet',
   Sprite: 'no Figma component set yet',
 };
 

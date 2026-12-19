@@ -908,7 +908,6 @@ const themes = [
   'cga-amber',
   'cga-mode4-p0',
   'cga-mode4-p1',
-  'cga-mode5',
   'light',
   'amber-paper',
 ];

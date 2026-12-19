@@ -89,7 +89,7 @@ describe('shadcn.css — shim contract', () => {
   describe('chart ramp reads on every theme', () => {
     const THEME_BLOCKS = [
       ':root {',
-      ...['pure-amber', 'dos-86', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'light', 'amber-paper'].map(
+      ...['pure-amber', 'dos-86', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'light', 'amber-paper'].map(
         (t) => `[data-theme="${t}"]`,
       ),
     ];

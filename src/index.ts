@@ -103,6 +103,8 @@ export { YolkNav, YolkPage } from './components/YolkNav';
 export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS, armWidth, armColour } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
+export { RestingHand } from './components/RestingHand';
+export type { RestingHandProps, RestingHandOption, RestingHandPlace, RestingHandReason } from './components/RestingHand';
 export { Sprite, SPRITE_NAMES } from './components/Sprite';
 export {
   LegalPage,

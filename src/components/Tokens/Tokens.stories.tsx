@@ -184,14 +184,6 @@ const cgaMode4P1 = [
   { name: 'white', value: '#FFFFFF', cssVar: '--color-cga-white', description: 'Accent' },
 ];
 
-// CGA Mode 5 - Cyan/Red/White/Black (Composite monitor mode)
-const cgaMode5 = [
-  { name: 'black', value: '#000000', cssVar: '--color-cga-black', description: 'Background' },
-  { name: 'cyan', value: '#00FFFF', cssVar: '--color-cga-cyan', description: 'Primary' },
-  { name: 'red', value: '#FF0000', cssVar: '--color-cga-red', description: 'Secondary' },
-  { name: 'white', value: '#FFFFFF', cssVar: '--color-cga-white', description: 'Accent' },
-];
-
 export const CGAMode4Palette0: Story = {
   render: () => (
     <div style={{ padding: '24px', maxWidth: '800px' }}>
@@ -275,55 +267,6 @@ export const CGAMode4Palette1: Story = {
         marginTop: '24px'
       }}>
         {cgaMode4P1.map((color) => (
-          <div
-            key={color.name}
-            style={{
-              aspectRatio: '1',
-              backgroundColor: color.value,
-              border: '2px solid #333',
-            }}
-            title={`${color.name}: ${color.value}`}
-          />
-        ))}
-      </div>
-    </div>
-  ),
-};
-
-export const CGAMode5: Story = {
-  render: () => (
-    <div style={{ padding: '24px', maxWidth: '800px' }}>
-      <h1 style={{
-        color: '#00FFFF',
-        fontFamily: 'monospace',
-        fontSize: '24px',
-        marginBottom: '8px'
-      }}>
-        CGA Mode 5
-      </h1>
-      <p style={{
-        color: '#FF0000',
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        marginBottom: '32px'
-      }}>
-        Cyan/Red/White/Black • Composite monitor mode
-      </p>
-
-      <Section title="4-Color Palette">
-        {cgaMode5.map((color) => (
-          <ColorSwatch key={color.name} {...color} />
-        ))}
-      </Section>
-
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: '4px',
-        maxWidth: '400px',
-        marginTop: '24px'
-      }}>
-        {cgaMode5.map((color) => (
           <div
             key={color.name}
             style={{

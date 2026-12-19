@@ -17,7 +17,8 @@
 }
 
 .eidotter-wordmark__prefix {
-  color: var(--color-semantic-text-tertiary);
+  /* Dimmer than the rest, and still 4.5:1 or more on the page and on a card in every theme. */
+  color: var(--color-semantic-text-secondary);
   /* DMNC-1059: normalized to the standard amber-glow token (was a one-off
      rgba(...,.4)); .4→.5 alpha is imperceptible on a 4px blur and now matches
      every other amber glow in the system. */
@@ -26,6 +27,14 @@
 
 .eidotter-wordmark__body {
   color: var(--color-semantic-text-brand);
+}
+
+/* light: the secondary text is near-black there, stronger than the amber; the muted one steps back. */
+:is([data-theme="light"], .theme-light) .eidotter-wordmark__prefix {
+  color: var(--color-semantic-text-muted);
+}
+:is([data-theme="light"], .theme-light) .eidotter-wordmark__body {
+  color: var(--color-semantic-text-brand-bright);
 }
 
 .eidotter-wordmark--glow .eidotter-wordmark__body,

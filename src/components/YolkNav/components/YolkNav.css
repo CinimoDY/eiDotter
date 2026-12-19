@@ -271,20 +271,29 @@
   opacity: 0;
 }
 
+/* Drawn as the menu's labels are. */
 .eidotter-yolk-nav__option {
   position: absolute;
   transform: translateY(-50%);
-  min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--yolk-nav-item);
-  border-radius: 0;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--yolk-nav-item);
+  border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
   font: inherit;
-  font-weight: var(--typography-font-weight-body-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   touch-action: none;
+}
+/* The hit area is 44px tall, and reaches the comb, so the mouse can travel down it. */
+.eidotter-yolk-nav__option::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0 -7px -44px;
 }
 .eidotter-yolk-nav__option:is(:hover, [data-over], :focus-visible) {
   background: var(--yolk-nav-item);

@@ -179,7 +179,7 @@ describe('the default is dos-86 (DMNC-1643 PR E)', () => {
 
 describe('a theme inside a page that has another theme', () => {
   const THEMES = [
-    'dos-86', 'pure-amber', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'light', 'amber-paper', 'dos-86-light',
+    'dos-86', 'pure-amber', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'light', 'amber-paper', 'dos-86-light',
   ];
   const file = (theme: string) => `theme.${theme === 'dos-86-light' ? 'amber-paper' : theme}.css`;
   const el = (theme: string, parent: HTMLElement) => {

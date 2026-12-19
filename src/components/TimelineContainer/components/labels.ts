@@ -2,7 +2,7 @@ import type { ZoomLevel } from './types';
 
 /** The strings of TimelineContainer; pass any of them in `labels` to translate. */
 export interface TimelineContainerLabels {
-  /** Name of the region and of its list. Default 'Timeline'. */
+  /** Name of the region and of its list. Default `Timeline: <first year> to <last year>`, so two on a page have two names. */
   timeline: string;
   /** Name of the zoom toolbar. Default 'Timeline zoom controls'. */
   zoomControls: string;
@@ -12,7 +12,7 @@ export interface TimelineContainerLabels {
   zoomIn: string;
   /** Name of the button that shows the zoom level. Default `Current zoom: <level>. Click to reset.` */
   currentZoom: (level: ZoomLevel) => string;
-  /** Name of the drill-down trail. Default 'Breadcrumb'. */
+  /** Name of the drill-down trail. Default `Breadcrumb: <period shown>`. */
   breadcrumb: string;
   /** First item of the drill-down trail. Default 'ALL'. */
   all: string;
@@ -28,9 +28,9 @@ export interface TimelineContainerLabels {
   empty: string;
   /** Text of a period without entries; `period` is undefined when it has no name. Default `No entries in <period>.` */
   emptyPeriod: (period?: string) => string;
-  /** Name of the list in master-detail mode. Default 'Timeline entries'. */
+  /** Name of the list in master-detail mode. Default `Timeline entries: <first year> to <last year>`. */
   entries: string;
-  /** Name of the detail pane in master-detail mode. Default 'Entry detail'. */
+  /** Name of the detail pane in master-detail mode. Default `Entry detail: <first year> to <last year>`. */
   detail: string;
   /** Text of the back button in master-detail mode. Default 'BACK'. */
   back: string;
@@ -57,3 +57,14 @@ export const DEFAULT_TIMELINE_LABELS: TimelineContainerLabels = {
   back: 'BACK',
   selectEntry: 'Select an entry to read.',
 };
+
+/** The default names of the landmarks, with the years the entries cover. */
+export function spanNames(entries: { date: string }[]): Partial<TimelineContainerLabels> {
+  const years = entries.map((e) => new Date(e.date).getUTCFullYear()).filter(Number.isFinite);
+  if (!years.length) return {};
+  const first = years.reduce((a, b) => Math.min(a, b));
+  const last = years.reduce((a, b) => Math.max(a, b));
+  const span = first === last ? `${first}` : `${first} to ${last}`;
+  const { timeline, entries: list, detail } = DEFAULT_TIMELINE_LABELS;
+  return { timeline: `${timeline}: ${span}`, entries: `${list}: ${span}`, detail: `${detail}: ${span}` };
+}

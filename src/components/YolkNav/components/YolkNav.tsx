@@ -7,7 +7,8 @@ import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
 import { createEngine } from './engine';
 import type { YolkAct, YolkEngine, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
-import { handAt, HAND_ANGLES } from './geometry';
+import { YOLK_CENTRE } from '../../../utils/yolkGeometry';
+import { optionAt } from './geometry';
 import { YolkArt } from './YolkArt';
 import './YolkNav.css';
 
@@ -91,7 +92,7 @@ export interface YolkNavHandle {
   setOpen: (open: boolean) => void;
   /** Call it back to its place in the header. */
   comeHome: () => void;
-  /** Bring the title in once more. */
+  /** Type the title once more. */
   replayTitle: () => void;
 }
 
@@ -105,8 +106,10 @@ export interface YolkNavProps {
   /** Router link component, the same contract as Nav. Links with a `target` and links to another site are plain `<a>`. */
   linkComponent?: NavLinkComponent;
   /**
-   * The page's own `<h1>`. The yolk types it beside itself and an arm pushes
-   * it to its place, on the first page and whenever the heading changes. Give
+   * The page's own `<h1>`. Where a visitor lands, the yolk types it beside
+   * itself and an arm pushes it to its place, once per browser tab. When the
+   * heading changes, it comes out of the current page's item and moves down to
+   * its place; without an open menu it is simply there. Give
    * the heading `data-yolk-title`, so it is hidden from the first paint until
    * then (never without JavaScript, never under the system's reduced motion;
    * with the `reducedMotion` prop, leave the attribute out).
@@ -124,7 +127,7 @@ export interface YolkNavProps {
   onOrientationChange?: (orientation: YolkNavOrientation) => void;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
-  /** The menu started to open or to close: by a press on the yolk, by the page's `setOpen`, or by itself. */
+  /** The menu started to open or to close: by a press on the yolk, by the mouse on the yolk or the title, by the page's `setOpen`, or by itself. */
   onOpenChange?: (open: boolean, reason: YolkOpenReason) => void;
   /** Something exciting is running on the page: the yolk gets livelier until this is `false` again. */
   lively?: boolean;
@@ -155,7 +158,9 @@ const isBranch = (item: YolkNavItem) => !!item.children?.length;
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
- * A press and hold or a right click opens the options too.
+ * The options also come when the mouse rests on the yolk, and with a right
+ * click or a press and hold. The mouse on the yolk or the title brings a
+ * closed menu.
  */
 export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   {
@@ -312,13 +317,13 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       <div data-part="hand" className="eidotter-yolk-nav__hand" role="group" aria-label={text.options} hidden>
         {options.map(([id, label], i) => (
           <button
-            key={HAND_ANGLES[i]}
+            key={i}
             type="button"
             data-option={id}
             className="eidotter-yolk-nav__option"
             style={{
-              left: `${handAt(i).x.toFixed(1)}px`,
-              top: `${handAt(i).y.toFixed(1)}px`,
+              left: `${YOLK_CENTRE + optionAt(i).x}px`,
+              top: `${YOLK_CENTRE + optionAt(i).y}px`,
               '--yolk-nav-item': `var(${armToken(i + 1)})`,
             } as React.CSSProperties}
           >

@@ -41,7 +41,7 @@ describe('TimelineContainer', () => {
 
   it('renders with default aria-label', () => {
     render(<TimelineContainer entries={sampleEntries} />);
-    expect(screen.getByRole('region', { name: 'Timeline' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Timeline: \d{4}/ })).toBeInTheDocument();
   });
 
   it('renders empty state when no entries', () => {
@@ -135,7 +135,7 @@ describe('TimelineContainer', () => {
 
     it('zooms in via the Ctrl+= keyboard shortcut', () => {
       render(<TimelineContainer entries={sampleEntries} defaultZoomLevel="year" />);
-      const region = screen.getByRole('region', { name: 'Timeline' });
+      const region = screen.getByRole('region', { name: /^Timeline: \d{4}/ });
       region.focus();
       expect(screen.getByLabelText(/Zoom out/)).toBeDisabled();
       fireEvent.keyDown(region, { key: '=', ctrlKey: true });
@@ -353,7 +353,7 @@ describe('TimelineContainer', () => {
     it('has list role and aria-label', () => {
       render(<TimelineContainer entries={sampleEntries} mode="static" />);
 
-      expect(screen.getByRole('list', { name: 'Timeline' })).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: /^Timeline: \d{4}/ })).toBeInTheDocument();
     });
 
     it('does not respond to keyboard shortcuts', () => {
@@ -721,22 +721,22 @@ describe('TimelineContainer', () => {
       expect(screen.getByRole('region', { name: 'MD' })).toHaveClass(
         'eidotter-timeline-container--master-detail',
       );
-      expect(screen.getByRole('navigation', { name: 'Timeline entries' })).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: 'Entry detail' })).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: /^Entry detail: \d{4}/ })).toBeInTheDocument();
     });
 
     it('shows one rail button per entry and no detail until selection', () => {
       render(<TimelineContainer entries={sampleEntries} mode="master-detail" />);
-      const nav = screen.getByRole('navigation', { name: 'Timeline entries' });
+      const nav = screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ });
       expect(within(nav).getAllByRole('button')).toHaveLength(sampleEntries.length);
       expect(screen.getByText(/Select an entry to read/)).toBeInTheDocument();
     });
 
     it('opens an entry in the detail pane on rail click (uncontrolled), with aria-current', () => {
       render(<TimelineContainer entries={sampleEntries} mode="master-detail" />);
-      const nav = screen.getByRole('navigation', { name: 'Timeline entries' });
+      const nav = screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ });
       fireEvent.click(within(nav).getByText('Entry Two'));
-      const detail = screen.getByRole('region', { name: 'Entry detail' });
+      const detail = screen.getByRole('region', { name: /^Entry detail: \d{4}/ });
       expect(within(detail).getByText('Entry Two')).toBeInTheDocument();
       expect(within(nav).getByText('Entry Two').closest('button')).toHaveAttribute(
         'aria-current',
@@ -748,7 +748,7 @@ describe('TimelineContainer', () => {
       render(
         <TimelineContainer entries={sampleEntries} mode="master-detail" defaultSelectedEntryId="3" />,
       );
-      const detail = screen.getByRole('region', { name: 'Entry detail' });
+      const detail = screen.getByRole('region', { name: /^Entry detail: \d{4}/ });
       expect(within(detail).getByText('Entry Three')).toBeInTheDocument();
     });
 
@@ -762,9 +762,9 @@ describe('TimelineContainer', () => {
           onSelectEntry={onSelectEntry}
         />,
       );
-      const detail = screen.getByRole('region', { name: 'Entry detail' });
+      const detail = screen.getByRole('region', { name: /^Entry detail: \d{4}/ });
       expect(within(detail).getByText('Entry One')).toBeInTheDocument();
-      const nav = screen.getByRole('navigation', { name: 'Timeline entries' });
+      const nav = screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ });
       fireEvent.click(within(nav).getByText('Entry Two'));
       expect(onSelectEntry).toHaveBeenCalledWith('2');
       // controlled: parent owns state, so the pane still shows Entry One
@@ -787,8 +787,8 @@ describe('TimelineContainer', () => {
 
     it('walks entries with arrow keys (sorted desc by date)', () => {
       render(<TimelineContainer entries={sampleEntries} mode="master-detail" />);
-      const nav = screen.getByRole('navigation', { name: 'Timeline entries' });
-      const detail = screen.getByRole('region', { name: 'Entry detail' });
+      const nav = screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ });
+      const detail = screen.getByRole('region', { name: /^Entry detail: \d{4}/ });
       // desc order: Entry Three (2025), Entry Two (2024-03), Entry One (2024-01)
       fireEvent.keyDown(nav, { key: 'ArrowDown' });
       expect(within(detail).getByText('Entry Three')).toBeInTheDocument();
@@ -808,7 +808,7 @@ describe('TimelineContainer', () => {
           onSelectEntry={onSelectEntry}
         />,
       );
-      const nav = screen.getByRole('navigation', { name: 'Timeline entries' });
+      const nav = screen.getByRole('navigation', { name: /^Timeline entries: \d{4}/ });
       fireEvent.keyDown(nav, { key: 'Escape' });
       expect(onSelectEntry).toHaveBeenCalledWith(null);
     });

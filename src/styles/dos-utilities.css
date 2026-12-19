@@ -14,7 +14,7 @@
  *   </div>
  *
  * All classes resolve through the repo's existing semantic + primitive tokens,
- * so they track the active theme (amber-mono, cga-amber, cga-mode4-*, cga-mode5)
+ * so they track the active theme (amber-mono, cga-amber, cga-mode4-*)
  * automatically.
  *
  * Requires `eidotter/tokens.css` (or the bundled `eidotter/styles`) to be

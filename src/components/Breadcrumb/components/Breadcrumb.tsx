@@ -32,7 +32,7 @@ export interface BreadcrumbProps {
   }>;
   /** Additional CSS class name */
   className?: string;
-  /** Accessible name of the navigation landmark. Default 'Breadcrumb'. */
+  /** Accessible name of the navigation landmark. Default `Breadcrumb: <currentLabel>`, so two on a page have two names. */
   'aria-label'?: string;
 }
 
@@ -49,7 +49,7 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({
   separator = '/',
   linkComponent: LinkComponent,
   className,
-  'aria-label': ariaLabel = 'Breadcrumb',
+  'aria-label': ariaLabel = `Breadcrumb: ${currentLabel}`,
 }) => {
   const renderLink = (item: BreadcrumbItem, isBackTarget: boolean) => {
     const linkContent = (
