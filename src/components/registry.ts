@@ -489,9 +489,12 @@ export const componentRegistry: Record<string, ComponentMeta> = {
   Sprite: {
     origin: 'eidotter',
     consumers: [],
+    since: '0.56.0',
     originNote: 'Original 16 by 16 pixel drawings in the style of DOS games (hammer, key, floppy disk, magnifying glass, coin, potion, chest, scroll, hourglass, wanderer, skull, door); colours per theme from color.sprite.*',
     platforms: { react: { path: 'src/components/Sprite', status: 'canonical' } },
-    changelog: [],
+    changelog: [
+      { version: '0.56.0', type: 'added', description: 'Initial Sprite: name (12 drawings), size, animated, title; SPRITE_NAMES' },
+    ],
   },
   Stat: {
     origin: 'eidotter',
@@ -1356,6 +1359,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'Layout for legal pages (title, date, intro, back link, body) with reusable German clause components',
     platforms: { react: { path: 'src/components/LegalPage', status: 'canonical' } },
     changelog: [
+      { version: '0.56.0', type: 'changed', description: 'The clauses with an address require name and address; nothing is built in' },
       { version: '0.53.0', type: 'added', description: 'titleLevel: an h2 title on a page that has its own h1' },
       { version: '0.44.0', type: 'added', description: 'embedded: renders inside the page column of the site' },
       { version: '0.22.0', type: 'added', description: 'Initial LegalPage' },

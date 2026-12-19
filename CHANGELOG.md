@@ -7,13 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-19
+
+Visible minor: the legal clauses need your own name and address, the modern light theme is in JetBrains Mono, and there are 12 DOS-game sprites. Upgrade guide: [migrations/0.56.0.md](./migrations/0.56.0.md).
+
 ### Added
 - **`--typography-font-family-display`** (`font-dos-display`): the DOS face in every theme. The brand, `Terminal` and `CommandPrompt` read it.
 - **`Sprite`: 12 pixel drawings in the style of DOS games.** `<Sprite name="hammer" />`, also `key`, `floppy-disk`, `magnifying-glass`, `coin`, `potion`, `chest`, `scroll`, `hourglass`, `wanderer`, `skull` and `door`. `size` is 48 by default, `animated` plays the frames (never under reduced motion), and `title` gives the sprite a name; without it, screen readers skip it. The colours follow the theme, amber shades only under `pure-amber` and `amber-paper`. `SPRITE_NAMES` lists the names.
 - **Sprite colours**: `--color-sprite-*`, 12 colours and an outline, in every theme.
 
 ### Changed
-- **BREAKING: the legal clauses have no built-in name and address.** `AddressBlock`, `ImpressumAddress`, `ImpressumResponsible` and `DatenschutzController` require `name` and `address`; `address` is new on the last two. Before updating, pass your own to each of them: `<ImpressumAddress name="Erika Mustermann" address={<>Musterstraße 1<br />12345 Musterstadt</>} />`. TypeScript reports every place that lacks them; a plain JavaScript site gets an address block without its lines, so search for the four names. The Storybook examples show a made-up person.
+- **BREAKING: the legal clauses have no built-in name and address.** `AddressBlock`, `ImpressumAddress`, `ImpressumResponsible` and `DatenschutzController` require `name` and `address`; `address` is new on the last two. Before updating, pass your own to each of them: `<ImpressumAddress name="Erika Mustermann" address={<>Musterstraße 1<br />12345 Musterstadt</>} />`. TypeScript reports every place that lacks them under `"moduleResolution": "bundler"`; under `nodenext`, and in plain JavaScript, the address block is empty without an error, so search for the four names. The Storybook examples show a made-up person.
 - **`light` is in JetBrains Mono, text and headings.** `--typography-font-family-primary` and `--typography-font-family-heading` point at the body face there, so text widths change a little; a header no longer moves between `dos-86` and `light`, and now does between `pure-amber` and `light`; every DOS theme, `amber-paper` and `dos-86-light` included, keeps its typefaces. Display numbers (`Stat`, `Gauge`, `VitalsStrip`) follow the headings. To keep the DOS face: `[data-theme="light"] { --typography-font-family-primary: var(--typography-font-family-display); --typography-font-family-heading: var(--typography-font-family-display); }`.
 
 ## [0.55.0] - 2026-12-19
