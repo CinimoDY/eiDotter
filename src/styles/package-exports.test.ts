@@ -42,6 +42,7 @@ describe("package.json exports snapshot", () => {
        "./styles",
        "./tailwind.preset",
        "./terminal/*",
+       "./terminal/cga-mode5.json",
        "./themes/amber-mono.css",
        "./themes/amber-paper.css",
        "./themes/cga-amber.css",
@@ -62,6 +63,15 @@ describe("package.json exports snapshot", () => {
     expect(pkg.exports["./themes/amber-mono.css"]).toBe("./src/styles/theme.pure-amber.css");
     expect(pkg.exports["./themes/pure-amber.css"]).toBe("./src/styles/theme.pure-amber.css");
     expect(existsSync(resolve(repoRoot, "src/styles/theme.pure-amber.css"))).toBe(true);
+  });
+
+  it("cga-mode5 still resolves, to CGA Mode 4 palette 1 (folded in 0.57.0)", () => {
+    expect(pkg.exports["./themes/cga-mode5.css"]).toBe(pkg.exports["./themes/cga-mode4-p1.css"]);
+    expect(pkg.exports["./terminal/cga-mode5.json"]).toBe("./dist/terminal/cga-mode4-p1.json");
+    for (const file of ["theme.cga-mode4-p1.css", "shadcn.css"]) {
+      const css = readFileSync(resolve(repoRoot, "src/styles", file), "utf8");
+      expect(css).toContain('[data-theme="cga-mode4-p1"], [data-theme="cga-mode5"], .theme-cga-mode4-p1, .theme-cga-mode5 {');
+    }
   });
 
   it("every ./themes/* export points at a theme file that exists and is shipped", () => {

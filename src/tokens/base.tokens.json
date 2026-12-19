@@ -1,5 +1,5 @@
 {
-  "$description": "Eidotter Design System - Tier 1 Primitives (DTCG Format). The CGA palette — universal across all platforms. Theme files (theme.*.tokens.json) override these values to produce mode variants (cga-amber, mode4-p0/p1, mode5). Tier 2 web semantics live in web.tokens.json. Tier 3 dimensions in dimensions.tokens.json. Tier 4 effect parameters in effects-params.tokens.json.",
+  "$description": "Eidotter Design System - Tier 1 Primitives (DTCG Format). The CGA palette — universal across all platforms. Theme files (theme.*.tokens.json) override these values to produce mode variants (cga-amber, mode4-p0/p1). Tier 2 web semantics live in web.tokens.json. Tier 3 dimensions in dimensions.tokens.json. Tier 4 effect parameters in effects-params.tokens.json.",
 
   "color": {
     "$description": "Amber monochrome palette (default) - use themes for CGA color variant",

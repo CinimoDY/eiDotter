@@ -96,7 +96,7 @@ describe('Font-family fallback contract', () => {
  *
  * `--color-semantic-text-ai-draft` is intentionally brand-locked — it must
  * NOT theme-shift across pure-amber / dos-86 / cga-amber / cga-mode4-p0 /
- * cga-mode4-p1 / cga-mode5. The Signalnoise hot pink reads identically
+ * cga-mode4-p1. The Signalnoise hot pink reads identically
  * everywhere so the "this is AI prose" signal is unmissable regardless of
  * active theme.
  *
@@ -151,7 +151,6 @@ describe('AI-content provenance token contract', () => {
     'cga-amber',
     'cga-mode4-p0',
     'cga-mode4-p1',
-    'cga-mode5',
     'light',
     'amber-paper',
   ] as const)(
@@ -324,7 +323,6 @@ describe('Literal-CGA functional status token contract', () => {
     'cga-amber',
     'cga-mode4-p0',
     'cga-mode4-p1',
-    'cga-mode5',
     'amber-paper',
   ] as const;
   const CGA_TRUE_COLORS = [

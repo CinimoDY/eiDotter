@@ -201,6 +201,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.57.0', type: 'changed', description: 'The default name holds the current label' },
       { version: '0.41.0', type: 'changed', description: '16px body floor (text-dos-text-base), tracking 0.1em, no wide-container size override; current page item uses text-dos-text-primary so it is distinguishable from links (DMNC-1579)' },
       { version: '0.39.0', type: 'changed', description: 'Sanitize href via shared isSafeHref — unsafe schemes (javascript:, data:, …) render the label without an anchor' },
       { version: '0.16.0', type: 'changed', description: 'Migrate to Tailwind-first (Wave 2 — Separator, Stat, Breadcrumb, Progress)' },
@@ -489,6 +490,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.41.0', type: 'changed', description: 'Reduced-motion breathing uses the shared eidotter-breathe keyframe (eidotter-skeleton-breathe removed, DMNC-1592)' },
     ],
   },
+  RestingHand: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.57.0',
+    originNote: 'The resting hand gesture: options for a surface when the mouse lies still on it, on a right click, with the menu key or with a held finger; drawn as YolkNav\'s options are, on a comb of arms. Surfaces nest',
+    platforms: { react: { path: 'src/components/RestingHand', status: 'canonical' } },
+    changelog: [
+      { version: '0.57.0', type: 'added', description: 'Initial RestingHand: options (list or function of the place), label, rest, delay, wink, onOpenChange, as' },
+    ],
+  },
   Sprite: {
     origin: 'eidotter',
     consumers: [],
@@ -755,6 +766,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       react: { path: 'src/components/TimelineContainer', status: 'canonical' },
     },
     changelog: [
+      { version: '0.57.0', type: 'changed', description: 'The default names hold the years of the entries' },
       { version: '0.34.0', type: 'added',   description: 'master-detail layout mode — split-pane list rail + detail panel (DMNC-878)' },
       { version: '0.21.0', type: 'added',   description: 'feed mode — pageSize, onLoadMore, DOS-styled LOAD MORE button' },
       { version: '0.21.0', type: 'added',   description: 'renderEntry prop — pluggable entry renderer with defaultRender() opt-in' },
@@ -1473,6 +1485,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.57.0', type: 'changed', description: 'On the next page the title moves out of the chosen item; it is typed only on landing, once per tab, and stays clear of the end slot. The options open when the mouse rests on the yolk, on a comb of arms' },
+      { version: '0.57.0', type: 'added', description: 'The mouse on the yolk or the title brings a closed menu (onOpenChange reason hover)' },
       { version: '0.55.0', type: 'added', description: 'Initial YolkNav and YolkPage: items (one or two levels), activeHref, activeMatch, linkComponent, titleTarget, contentTarget, orientation, defaultOpen, lively, end, labels, and play / place / setOpen / comeHome / replayTitle through ref' },
     ],
   },
@@ -1483,6 +1497,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'Previous / position / next (optional first and last) in a nav landmark; links or presses; a disabled end keeps its box and says why',
     platforms: { react: { path: 'src/components/Pager', status: 'canonical' } },
     changelog: [
+      { version: '0.57.0', type: 'changed', description: 'The default name holds the position, when that is a string' },
       { version: '0.48.0', type: 'added', description: 'Initial Pager: previous, next, optional first and last (showFirstLast), position, labels, disabledReason, compact, linkComponent' },
     ],
   },

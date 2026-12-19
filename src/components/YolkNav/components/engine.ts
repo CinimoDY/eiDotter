@@ -8,15 +8,16 @@
  * at any time and nothing jumps.
  */
 import { armLut, armWidth, clamp, lerp, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
-import { armLines, HAND_ANGLES, handAt, JOIN, lengthOf, line } from './geometry';
+import { createRest } from '../../../utils/rest';
+import { armLines, comb, JOIN, lengthOf, line, STRAND } from './geometry';
 import type { ArmLines, Edges, Pt } from './geometry';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
 /** What the yolk can do on its own. */
 export type YolkAct = 'look' | 'sunglasses' | 'sun' | 'walk';
 
-/** Why the menu moved: a press on the yolk, the page's `setOpen`, or the yolk by itself. */
-export type YolkOpenReason = 'press' | 'page' | 'auto';
+/** Why the menu moved: a press on the yolk, the mouse on the yolk or the title, the page's `setOpen`, or the yolk by itself. */
+export type YolkOpenReason = 'press' | 'hover' | 'page' | 'auto';
 
 /** The yolk's pose while a page places it. Everything is 0 (off) to 1 unless noted. */
 export interface YolkPose {
@@ -77,6 +78,8 @@ const PROMPT = { w: 66, h: 34 };
 /** Px the walking yolk moves per radian, so the standing foot stays put. */
 const STRIDE = (5.5 * 2) / Math.PI;
 const R = yolkRadius();
+/** Set once the yolk has typed a title in this browser tab. */
+const TYPED = 'eidotter:yolk-typed';
 
 class Stop extends Error {}
 const ignore = (e: unknown) => {
@@ -219,8 +222,8 @@ export function createEngine(o: EngineOptions) {
     const pulls = [];
     // The arms leave from the header, so the body only reaches for them there.
     if (armPull > 0 && home) pulls.push({ a: ahead(), k: 0.95 * armPull * (1 - p.block) });
-    if (push.m > 0) pulls.push({ a: Math.atan2(push.y - C, push.x - C), k: 0.95 * push.m * (1 - p.block) });
-    if (hand.m > 0 && home) HAND_ANGLES.forEach((a) => pulls.push({ a, k: 0.6 * hand.m }));
+    if (push.m > 0 && !push.tag) pulls.push({ a: Math.atan2(push.y - C, push.x - C), k: 0.95 * push.m * (1 - p.block) });
+    if (hand.m > 0 && home) pulls.push({ a: Math.PI / 2, k: 0.95 * hand.m });
     const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet, ph: s * (lively ? 1.3 : 0.75) }, pulls });
     const cx = C + p.block * (PROMPT.w / 2 - 20);
     const d = pts.map(([x, y]) => {
@@ -276,24 +279,29 @@ export function createEngine(o: EngineOptions) {
   // ── the title: the page's own heading, moved by one transform ──
   let h1: HTMLElement | null = null;
   let h1Text = '';
-  const T = { x: 0, y: 0, k: 1, c: 1 };
+  const T = { x: 0, y: 0, k: 1, c: 1, tint: 0, ink: '' };
   /** The title's text at its place: from the nav's corner, and within the heading's own box. */
   let N = { x: 0, y: 0, w: 1, h: 1, left: 0, right: 0 };
-  /** The arm that pushes the title out: its tip, how far it has reached, and its bend. */
-  const push = { m: 0, x: 0, y: 0, bend: 0 };
+  /** The arm that brings the title: its tip, how far it has reached, and its bend. From the yolk, or from the item `tag`. */
+  const push = { m: 0, x: 0, y: 0, bend: 0, tag: null as { x: number; y: number; colour: string } | null };
   function paintTitle() {
     if (!h1) return;
     const moved = T.x || T.y || T.k !== 1;
     // Its own layer while it moves: Chromium otherwise leaves specks where it has been.
-    h1.style.willChange = moved || T.c < 1 ? 'transform' : '';
+    // It keeps the layer for one more frame, or they stay where it lands.
+    const el = h1;
+    if (moved || T.c < 1) el.style.willChange = 'transform';
+    else if (el.style.willChange) win.requestAnimationFrame(() => { if (!el.style.transform) el.style.willChange = ''; });
     h1.style.transformOrigin = moved ? `${N.left}px 0` : '';
     h1.style.transform = moved ? `translate(${T.x}px, ${T.y}px) scale(${T.k})` : '';
+    h1.style.color = push.tag && T.tint > 0 ? `color-mix(in oklab, ${push.tag.colour} ${Math.round(T.tint * 100)}%, ${T.ink})` : '';
     h1.style.clipPath = T.c < 1 ? `inset(-20% ${N.right + (1 - T.c) * N.w}px -20% 0)` : '';
   }
   function dropTitle() {
-    Object.assign(T, { x: 0, y: 0, k: 1, c: 1 });
+    Object.assign(T, { x: 0, y: 0, k: 1, c: 1, tint: 0 });
     push.m = 0;
     paintTitle();
+    push.tag = null;
   }
   function measureTitle(el: HTMLElement) {
     const range = doc.createRange();
@@ -311,13 +319,48 @@ export function createEngine(o: EngineOptions) {
     const arm = push.m;
     run('title', m, 420 + Math.min(500, Math.hypot(from.x, from.y) * 1.4), (t) => {
       const q = glide(t);
-      Object.assign(T, { x: from.x * (1 - q), y: from.y * (1 - q), k: lerp(from.k, 1, q), c: lerp(from.c, 1, clamp(t * 2, 0, 1)) });
+      Object.assign(T, { x: from.x * (1 - q), y: from.y * (1 - q), k: lerp(from.k, 1, q), c: lerp(from.c, 1, clamp(t * 2, 0, 1)), tint: from.tint * (1 - q) });
       push.m = arm * (1 - clamp(t * 2.5, 0, 1));
       paintTitle();
     }).catch(ignore);
   }
 
+  /** The chosen item becomes the title: its text comes out from under the item and grows into the heading, on an arm. */
+  function dropFromTag({ box, label, colour }: Tag) {
+    if (!h1) return;
+    const m = ++tok.title;
+    const own = win.getComputedStyle(h1);
+    const size = (css: CSSStyleDeclaration) => parseFloat(css.fontSize) || 16;
+    const k0 = clamp(size(win.getComputedStyle(label)) / size(own), 0.1, 1);
+    const oneLine = (parseFloat(own.lineHeight) || size(own) * 1.1) * k0;
+    const from = { x: box.l + 12 - N.x, y: (box.t + box.b - oneLine) / 2 - N.y };
+    const beside = vertical() && !compact();
+    const room = nav.offsetHeight;
+    T.ink = own.color;
+    push.tag = { x: beside ? box.r : Math.min(box.l + 20, box.r - 8), y: beside ? (box.t + box.b) / 2 : box.b, colour };
+    const step = (t: number) => {
+      const q = soft(t);
+      const late = soft(clamp(t * 1.25 - 0.25, 0, 1));
+      // On a phone the closing menu takes the heading's own place up with it.
+      const rise = compact() ? nav.offsetHeight - room : 0;
+      // Away from the other items first: down from a row, across from a column.
+      Object.assign(T, {
+        x: from.x * (1 - (beside ? q : late)), y: (from.y - rise) * (1 - (beside ? late : q)),
+        k: lerp(k0, 1, q), c: lerp(0.35, 1, clamp(t * 3, 0, 1)), tint: 1 - q,
+      });
+      push.x = N.x + T.x + (beside ? -10 : 16 * T.k);
+      push.y = N.y + T.y + (beside ? (oneLine / k0 / 2) * T.k : 0);
+      // No arm on a phone: the item it would come from is going away.
+      const out = !compact() && (beside ? push.x > box.r + 4 : push.y > box.b + 4);
+      push.m = out ? 1 - clamp((t - 0.7) / 0.3, 0, 1) : 0;
+      paintTitle();
+    };
+    step(0);
+    run('title', m, 720, step).then(dropTitle).catch(ignore);
+  }
+
   // ── the menu's lines ──
+  interface Tag { box: Edges; label: HTMLElement; colour: string }
   interface Item { li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; m: number; hot: boolean; e: number }
   let items: Item[] = [];
   let boxes: Edges[] = [];
@@ -362,14 +405,14 @@ export function createEngine(o: EngineOptions) {
     page = content && !compact() ? rel(content) : null;
     const css = win.getComputedStyle(root);
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
-    ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: [1, 2, 3].map((n) => token(`arm-${n}`, '#ffb000')) };
+    ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: handButtons().map((_, i) => token(`arm-${i + 1}`, '#ffb000')) };
     const colour = (it: Item) => hex(win.getComputedStyle(it.li).color, ink.root);
     items.forEach((it) => {
       it.lut = armLut(items[it.parent] ? colour(items[it.parent]) : ink.root, colour(it), 0.12);
     });
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
-    const tall = Math.max(170, ...boxes.map((b) => b.b + 40), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
+    const tall = Math.max(200, ...boxes.map((b) => b.b + 40), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
     const w = Math.round(Math.max(at.width, page?.r ?? 0, title?.r ?? 0));
     const h = Math.round(Math.min(1600, tall));
     const dpr = Math.min(3, win.devicePixelRatio || 1);
@@ -459,15 +502,19 @@ export function createEngine(o: EngineOptions) {
       edgeEl.style.transform = `scale(0.1, ${joinShare < 1 ? clamp((joinM - joinShare) / (1 - joinShare), 0, 1) : 0})`;
     });
     if (push.m > 0) {
-      const x = push.x - C;
-      const y = push.y - C;
-      const pts = line(C, C).turn(C + x / 2 + y * push.bend, C + y / 2 - x * push.bend, push.x, push.y).points();
-      stroke(pts, push.m, [ink.root], (t) => armWidth(t) * 1.6);
+      const a = push.tag ?? { x: C, y: C, colour: ink.root };
+      const x = push.x - a.x;
+      const y = push.y - a.y;
+      const pts = push.tag
+        ? (vertical() ? line(a.x, a.y).sweep(a.x + x * 0.6, a.y, push.x - x * 0.6, push.y, push.x, push.y)
+          : line(a.x, a.y).sweep(a.x, a.y + y * 0.6, push.x, push.y - y * 0.6, push.x, push.y)).points()
+        : line(C, C).turn(C + x / 2 + y * push.bend, C + y / 2 - x * push.bend, push.x, push.y).points();
+      // From the yolk it draws back to the yolk; from an item it follows the title.
+      stroke(push.tag ? pts.reverse() : pts, push.m, [a.colour], push.tag ? () => STRAND : (t) => armWidth(t) * 1.6);
     }
     if (hand.m > 0) {
       ink.hand.forEach((colour, i) => {
-        const q = handAt(i);
-        stroke(line(C, C).to(q.x, q.y).points(), hand.m, armLut(ink.root, colour), armWidth);
+        stroke(comb(i, ink.hand.length).points(), hand.m, armLut(ink.root, colour), () => STRAND);
       });
     }
   }
@@ -563,14 +610,27 @@ export function createEngine(o: EngineOptions) {
     const n = N;
     const x0 = 86;
     const space = Math.max(root.offsetWidth, page?.r ?? 0, n.x + n.w);
-    const k0 = clamp((space - x0 - 84) / n.w, 0.1, 0.6);
-    Object.assign(T, { x: x0 - n.x, y: C - (n.h * k0) / 2 - n.y, k: k0, c: 0 });
+    // The page's own controls at the end of the header stay free.
+    const at = root.getBoundingClientRect();
+    const slot = root.querySelector('.eidotter-yolk-nav__end')?.getBoundingClientRect();
+    const stop = slot?.width ? slot.left - at.left - 12 : Infinity;
+    const k0 = clamp(Math.min(space - 84, stop) - x0, n.w * 0.1, n.w * 0.6) / n.w;
+    // No room there for a size that can be read: it is typed where it belongs.
+    const inPlace = stop < Infinity && x0 + n.w * k0 > stop - 0.5 && n.h * k0 < 16;
+    Object.assign(T, inPlace ? { x: 0, y: 0, k: 1, c: 0 } : { x: x0 - n.x, y: C - (n.h * k0) / 2 - n.y, k: k0, c: 0 });
     paintTitle();
     await run('pose', m, first ? 620 : 480, (t) => {
       T.c = Math.round(t * letters) / letters;
       paintTitle();
     });
-    await wait(first ? 1100 : 750, m);
+    await wait(first && !inPlace ? 1100 : 750, m);
+    if (inPlace) {
+      await to({ block: 0, eye: 1, ly: 1 }, 620, m);
+      if (wanted) await grow(true);
+      playing = false;
+      if (open !== wanted) menuTo(wanted, true);
+      return;
+    }
     // The prompt becomes the yolk again and reaches for the title.
     Object.assign(push, { x: x0 - 10, y: C, bend: 0 });
     await to({ block: 0, sy: 1.04, sx: 0.98, eye: 1, lx: 1 }, 620, m);
@@ -587,13 +647,22 @@ export function createEngine(o: EngineOptions) {
     const r0 = x0 - 10 - C;
     const r1 = Math.hypot(end.x, end.y);
     const th = Math.atan2(end.y, end.x);
+    const tip = (q: number) => {
+      const r = lerp(r0, r1, q) + 14 * Math.sin(Math.PI * q);
+      return { x: C + r * Math.cos(th * q), y: C + r * Math.sin(th * q) };
+    };
+    // Where it would reach those controls it keeps its size until it is below them.
+    let clear = 0;
+    if (slot && x0 + n.w > stop) {
+      const below = slot.bottom - at.top + 4;
+      while (clear < 1 && tip(clear).y - lerp(a0.y, a1.y, clear) < below) clear += 0.01;
+      if (clear >= 1) clear = 0;
+    }
     await run('pose', m, 1700, (t) => {
       const q = glide(t);
-      const r = lerp(r0, r1, q) + 14 * Math.sin(Math.PI * q);
-      push.x = C + r * Math.cos(th * q);
-      push.y = C + r * Math.sin(th * q);
+      Object.assign(push, tip(q));
       push.bend = 0.16 * Math.sin(Math.PI * t) * (beside ? 0.4 : 1);
-      T.k = lerp(k0, 1, q);
+      T.k = lerp(k0, 1, clamp((q - clear) / (1 - clear), 0, 1));
       T.x = push.x - lerp(a0.x, a1.x, q) - n.x;
       T.y = push.y - lerp(a0.y, a1.y, q) - n.y;
       paintTitle();
@@ -613,9 +682,23 @@ export function createEngine(o: EngineOptions) {
     if (open !== wanted) menuTo(wanted, true);
   }
 
-  /** A page has arrived: find its title and content, and bring the title in. */
-  async function arrive(first: boolean) {
+  /** Whether a title has been typed in this tab. Without storage, every full page load types. */
+  const typed = () => {
+    try {
+      return win.sessionStorage.getItem(TYPED) === '1';
+    } catch {
+      return false;
+    }
+  };
+  /**
+   * A page has arrived: find its title and content, and bring the title in. The
+   * yolk types it once, where the visitor lands (and when the page asks with
+   * `again`). From then on it comes out of the item that was chosen.
+   */
+  async function arrive(first: boolean, again = false) {
     const next = o.title();
+    const it = items[current];
+    const tag: Tag | null = !first && it && it.m > 0.9 && boxes[current] ? { box: boxes[current], label: it.label, colour: it.lut[it.lut.length - 1] } : null;
     if (hand.open) closeHand();
     if (compact() && !first) wanted = false;
     win.clearTimeout(timer);
@@ -631,8 +714,16 @@ export function createEngine(o: EngineOptions) {
     const waiting = !!next && win.getComputedStyle(next).visibility === 'hidden';
     const inView = !!next && measureTitle(next);
     // On the first page the title only comes in if it has not been seen yet, so it never vanishes in front of a reader.
-    playing = o.animateTitle && !still() && inView && (!first || waiting);
-    if (playing) T.c = 0;
+    const moves = o.animateTitle && !still() && inView;
+    playing = moves && (again || (first && waiting && !typed()));
+    if (playing) {
+      T.c = 0;
+      try {
+        win.sessionStorage.setItem(TYPED, '1');
+      } catch {
+        // Storage is blocked.
+      }
+    } else if (moves && tag) dropFromTag(tag);
     paintTitle();
     if (next) next.dataset.yolkReady = '';
     try {
@@ -640,8 +731,11 @@ export function createEngine(o: EngineOptions) {
         if (still()) {
           Object.assign(p, REST);
           Object.assign(away, HOME);
+        } else if (tag && moves) {
+          // It looks after the title.
+          void home(m, { eye: 1, lx: 0.5, ly: 1 }).then(() => wait(700, m)).then(() => to(REST, 320, m)).then(schedule).catch(ignore);
         } else void home(m).then(schedule).catch(ignore);
-        await grow(wanted, !first);
+        await grow(wanted, !first || waiting);
         return;
       }
       if (open) menuTo(false);
@@ -751,7 +845,8 @@ export function createEngine(o: EngineOptions) {
 
   // ── the yolk as a button: a click is the menu, at once. Press and hold for the hand ──
   function toggleMenu() {
-    wanted = !open;
+    // The menu that just came because the mouse arrived does not close under the same movement's click.
+    wanted = !open || win.performance.now() - shownAt < 700;
     calledAt = win.performance.now();
     reason = 'press';
     const m = takeOver();
@@ -767,6 +862,19 @@ export function createEngine(o: EngineOptions) {
     })().catch(ignore);
   }
 
+  /** When the mouse on the yolk or the title last brought the menu. */
+  let shownAt = -Infinity;
+  /** The mouse is on the yolk or the title: the menu comes, if it is away. */
+  function showMenu() {
+    if (!started || open || wanted || playing || switching || placed || hand.open) return;
+    wanted = true;
+    shownAt = win.performance.now();
+    reason = 'hover';
+    const m = takeOver();
+    reason = 'auto';
+    home(m, { eye: 1, lx: vertical() ? 0.3 : 1, ly: vertical() ? 1 : 0.3 }).then(() => wait(500, m)).then(() => to(REST, 320, m)).then(schedule).catch(ignore);
+  }
+
   /** The page opens or closes the menu. While the yolk is using the space, the menu follows when it is done. */
   function setOpen(want: boolean) {
     const busy = !placed && (playing || switching || hand.open || walking || p.leg > 0 || open !== wanted);
@@ -777,16 +885,23 @@ export function createEngine(o: EngineOptions) {
     reason = 'auto';
   }
 
-  const hand = { m: 0, open: false };
+  /** `rested`: it came because the mouse lay still, so it goes when the mouse does. */
+  const hand = { m: 0, open: false, rested: false };
   const handButtons = () => [...handBox.querySelectorAll<HTMLButtonElement>('button')];
   function openHand(focus = false) {
+    if (hand.open && focus) {
+      hand.rested = false;
+      handButtons()[0]?.focus();
+    }
     if (hand.open || !handButtons().length) return;
     const m = takeOver(false);
     hand.open = true;
+    hand.rested = false;
     handBox.hidden = false;
     root.dataset.hand = '';
-    if (open) menuTo(false);
-    home(m, { eye: 1, lx: 0.7, ly: 0.6 }).catch(ignore);
+    // The options hang under the yolk. A menu in one row beside it can stay.
+    if (open && (vertical() || list.offsetHeight > 60)) menuTo(false);
+    home(m, { eye: 1, lx: 0.3, ly: 1 }).catch(ignore);
     handTo(1);
     if (focus) handButtons()[0]?.focus();
   }
@@ -901,6 +1016,36 @@ export function createEngine(o: EngineOptions) {
     b?.setAttribute('data-over', '');
     over = b;
   };
+  /** The mouse lies still on the yolk: its options come, without a press. */
+  const rest = createRest(() => {
+    if (!started || playing || switching || placed || hand.open) return;
+    openHand();
+    hand.rested = hand.open;
+  });
+  let leaving = 0;
+  on(win, 'pointerover', (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const at = e.target as Node;
+    const onYolk = button.contains(at);
+    const inside = onYolk || !!h1?.contains(at);
+    // The page can also move under a mouse that lies still; that is no reaching for it.
+    const moved = e.clientX !== mouse.x || e.clientY !== mouse.y;
+    if (!inside) win.clearTimeout(showTimer);
+    else if (!reached && moved) showTimer = win.setTimeout(showMenu, 120);
+    reached = inside;
+    if (!onYolk) rest.stop();
+    if (!hand.rested) return;
+    win.clearTimeout(leaving);
+    if (!onYolk && !handBox.contains(at)) leaving = win.setTimeout(() => { if (hand.rested) dismissHand(); }, 400);
+  });
+  on(win, 'pointermove', (e: PointerEvent) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  let mouse = { x: -1, y: -1 };
+  let showTimer = 0;
+  /** The mouse is on the yolk or the title; it brings the menu once, until it has left. */
+  let reached = false;
+  on(button, 'pointermove', (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' && !e.buttons) rest.move(e.clientX, e.clientY);
+  });
   const release = () => {
     down = false;
     win.clearTimeout(holdTimer);
@@ -908,6 +1053,8 @@ export function createEngine(o: EngineOptions) {
   };
   on(button, 'pointerdown', (e: PointerEvent) => {
     held = false;
+    win.clearTimeout(showTimer);
+    rest.stop(true);
     if (e.button) return;
     down = true;
     button.setPointerCapture?.(e.pointerId);
@@ -1157,10 +1304,13 @@ export function createEngine(o: EngineOptions) {
       if (started) settle();
     },
     replayTitle() {
-      if (started) void arrive(false);
+      if (started) void arrive(false, true);
     },
     destroy() {
       off.abort();
+      rest.stop();
+      win.clearTimeout(showTimer);
+      win.clearTimeout(leaving);
       win.clearTimeout(timer);
       win.clearTimeout(holdTimer);
       win.cancelAnimationFrame(raf);

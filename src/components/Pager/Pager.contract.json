@@ -8,7 +8,6 @@
       "type": "boolean"
     },
     {
-      "default": "Pagination",
       "name": "label",
       "required": false,
       "type": "string"

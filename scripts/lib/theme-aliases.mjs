@@ -10,8 +10,12 @@
 // amber-mono was renamed Pure Amber (`pure-amber`) in DMNC-1643 and keeps
 // working for at least two minors. No runtime warning; the deprecation is in
 // the docs and the CHANGELOG.
+//
+// cga-mode5 (cyan, red, white) looked the same as cga-mode4-p1 (cyan, magenta,
+// white) on a page and was folded into it in 0.57.0.
 export const THEME_ALIASES = {
   'pure-amber': ['amber-mono'],
+  'cga-mode4-p1': ['cga-mode5'],
 };
 
 // Theme variants (DMNC-1643): a variant is a theme name that takes every value of

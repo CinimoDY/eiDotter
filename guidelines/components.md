@@ -444,6 +444,39 @@ DOS/CGA loading placeholder — shade-character rows (░ ▒ ▓) with a CRT hu
 
 ---
 
+## RestingHand
+
+Options for a surface, for a hand that rests on it: the mouse lies still for about a second, a right click, the keyboard's menu key (or Shift+F10), or a finger held down.
+
+### When to Use
+
+- A card, a row or a page area with a few actions that need no room of their own
+- The options are a shortcut. Everything in them needs a visible way elsewhere too
+- On a surface people read on, set `rest={false}`: a resting mouse would keep opening the options
+- Links and text fields keep the browser's own menu on a right click
+
+### Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| options | `RestingHandOption[]` or `(place) => RestingHandOption[]` | required | `label` with `onSelect` or `href`, and optionally `color`; none: the surface around it is asked |
+| label | `string` | `'Options'` | Name of the group of options |
+| rest | `boolean` | `true` | Whether a resting mouse opens them |
+| delay | `number` | `900` | How long the mouse lies still, in ms |
+| wink | `boolean` | `false` | Where there are no options, a small yolk winks; for building a page |
+| onOpenChange | `(open, reason) => void` | none | `reason`: `'rest'`, `'menu'` or `'hold'` |
+| as | `'div' \| 'span' \| 'section' \| 'article' \| 'li'` | `'div'` | Element of the surface |
+
+### Examples
+
+```tsx
+<RestingHand label="Card options" options={[{ label: 'Open', href: '/a' }, { label: 'Compare', onSelect: compare }]}>
+  <Card title="Principles">…</Card>
+</RestingHand>
+```
+
+---
+
 ## Sprite
 
 Small pixel drawings in the style of DOS games, 16 by 16 pixels.

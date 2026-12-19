@@ -43,3 +43,17 @@ The display state of a health value: `ok | loading | empty | stale | unknown`. `
 ### Component Contract
 A small machine-readable description of a component's variant surface — its variant axes, the legal values on each axis, and their defaults — extracted deterministically from two independent sides: the component's source code, and the design tool's snapshot of the same component. Neither side is the source of truth; both are treated as printouts that a mechanical differ arbitrates. A mismatch is an *error* only when the design side expects a value the code cannot render (the direction that breaks visual fidelity); everything else — extra code-side values such as deprecated aliases, differing defaults, an axis only one side models — is a *warning* for a human to triage. Contracts are regenerated rather than edited, and regeneration with unchanged inputs must produce byte-identical output; judgment (schema design, triaging a reported mismatch) stays with people, while extraction and comparison stay mechanical.
 *Avoid:* "spec" (too broad — overlaps with Storybook stories and Figma specs), "contract test" for the differ itself (the differ compares two contracts; contract tests are the CI wrapper around it).
+
+## Interface Ideas
+
+Interaction patterns that started in this project's own work, not taken from another system.
+
+### Resting Hand Gesture (RHG)
+A hand that lies still asks what can be done here. With a mouse: after about a second without movement the surface offers its options; a right click, the keyboard's menu key and a held finger open the same ones. The options depend on the surface, the innermost surface with options answers, and where there are none nothing happens. Built as `RestingHand`, and into the yolk of `YolkNav`.
+*Avoid:* "long hover" or "tooltip" (it offers actions, not an explanation), "long press" (one way to it, not the idea).
+
+### Inline Text Expansion
+A phrase in running text that opens its detail in place, between the lines, and folds up again. Built as `InlineExpand`.
+
+### Container Tag
+The chosen tag is also the container of what it opens: its line runs on and becomes the edge of the content, and its text becomes the page's title. Built into `Rhizomorph` (`layout="beside"`, `join`) and `YolkNav`.

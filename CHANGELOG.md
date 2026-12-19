@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-19
+
+Visible minor: the resting hand gesture, a calmer `YolkNav`, landmark names that say what they show, and one CGA theme less. Upgrade guide: [migrations/0.57.0.md](./migrations/0.57.0.md).
+
+### Added
+- **`RestingHand`: options for any surface, for a hand that rests on it.** When the mouse lies still for about a second, the yolk comes with what can be done there. A right click, the keyboard's menu key (or Shift+F10) and a held finger open the same options. `options` is a list or a function of the place; surfaces nest, and the innermost one with options answers. `rest={false}` leaves out the resting mouse, `wink` shows where nothing is offered.
+- **`YolkNav`: the mouse on the yolk or on the title brings a closed menu** (`onOpenChange` reports `'hover'`).
+
+### Changed
+- **`YolkNav`: on the next page the title comes out of the chosen item.** The label's text moves down from its tag and grows into the heading, and the menu stays. The yolk types the title only where a visitor lands, once per browser tab; `replayTitle()` still types it.
+- **`YolkNav`: the title typed on landing stays clear of the `end` slot**, also on narrow phones.
+- **`YolkNav`: the options come when the mouse rests on the yolk**, and look like the menu: tags on a comb of arms under the yolk. Right click, press and hold and the down arrow work as before.
+- **The wordmark is readable in every theme**, at least 4.5:1 on the page and on a card: "ei" takes the secondary text colour (it was 2.1:1 to 3.7:1 in the amber themes), and `light` uses the darker amber.
+- **Default names of landmarks say what they show**: `Pagination: March 2026` (when `position` is a string), `Breadcrumb: Rice`, `Timeline: 2024 to 2026`, also for the list and the detail in master-detail mode. Two on a page no longer share a name. A label you pass is used as it is; a test that looks for the old default names needs the new ones.
+- **`cga-mode5` is now another name for `cga-mode4-p1`.** The two looked the same on a page. `data-theme="cga-mode5"`, `.theme-cga-mode5`, `eidotter/themes/cga-mode5.css` and `eidotter/terminal/cga-mode5.json` keep working and give Mode 4, palette 1: magenta where Mode 5 had red. The name is deprecated.
+
 ## [0.56.1] - 2026-12-19
 
 Patch: types for `nodenext` projects, readable status colours under `cga-amber`, and more attributes on `Button`. No upgrade guide.

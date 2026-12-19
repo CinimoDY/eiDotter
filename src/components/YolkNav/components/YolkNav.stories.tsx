@@ -74,7 +74,7 @@ function Site({ items = ITEMS, start = '/', defaultOrientation, reducedMotion, l
           end={<HeaderButton aria-pressed={!!light} onPress={() => setLight(!light)}>Light</HeaderButton>}
         >
           <p style={{ maxWidth: '62ch', margin: '0 0 14px' }}>
-            Press the yolk for the menu. Press and hold it, right-click it, or press the down arrow for more.
+            Press the yolk for the menu. Let the mouse rest on it, right-click it, or press the down arrow for more.
           </p>
           {Array.from({ length }, (_, i) => (
             <p key={i} style={{ maxWidth: '62ch', margin: '0 0 14px' }}>
@@ -105,8 +105,8 @@ const meta: Meta<typeof YolkNav> = {
     docs: {
       description: {
         component:
-          'A site header with one yolk, and the yolk is the menu button. It types the page title beside itself, an arm pushes the title to its place, and the menu grows: labels in line with the yolk, with one bundle of arms running through them. ' +
-          'The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
+          'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: labels in line with the yolk, with one bundle of arms running through them. ' +
+          'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'One or two levels of items: an item with `children` opens its own below it. For more levels use `Rhizomorph`.',
       },
     },

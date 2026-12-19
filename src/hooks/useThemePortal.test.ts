@@ -64,12 +64,12 @@ describe('useThemePortal', () => {
 
     // Mutate the ancestor theme
     await act(async () => {
-      wrapper.setAttribute('data-theme', 'cga-mode5');
+      wrapper.setAttribute('data-theme', 'cga-mode4-p1');
       // MutationObserver fires asynchronously; flush with a microtask
       await new Promise((r) => setTimeout(r, 0));
     });
 
-    expect(result.current?.getAttribute('data-theme')).toBe('cga-mode5');
+    expect(result.current?.getAttribute('data-theme')).toBe('cga-mode4-p1');
 
     unmount();
   });

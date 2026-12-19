@@ -31,11 +31,6 @@
       "typography-font-family-fallback": "monospace",
       "typography-font-family-primary": "'perfect dos vga 437', monospace"
     },
-    "cga-mode5": {
-      "typography-font-family-body": "'jetbrains mono nerd font', monospace",
-      "typography-font-family-fallback": "monospace",
-      "typography-font-family-primary": "'perfect dos vga 437', monospace"
-    },
     "light": {
       "typography-font-family-body": "'jetbrains mono nerd font', monospace",
       "typography-font-family-fallback": "monospace",

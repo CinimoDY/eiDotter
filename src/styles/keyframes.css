@@ -67,6 +67,15 @@
   to   { opacity: 0; transform: scale(0.8); }
 }
 
+/* Wink: one short blink, then gone (RestingHand, where nothing is offered). */
+@keyframes eidotter-wink {
+  0%       { opacity: 0; transform: scaleY(1); }
+  20%, 40% { opacity: 1; transform: scaleY(1); }
+  50%      { opacity: 1; transform: scaleY(0.15); }
+  60%, 80% { opacity: 1; transform: scaleY(1); }
+  100%     { opacity: 0; transform: scaleY(1); }
+}
+
 /* Breathe: slow ambient opacity loop (Skeleton reduced-motion fallback, health
    pulse reduced-motion fallback, DosFigure pin). Floor is tunable:
      --eidotter-breathe-min  (default 0.7; DosFigure pin uses 0.5) */

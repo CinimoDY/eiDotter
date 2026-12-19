@@ -18,7 +18,7 @@ import { themeSelector } from './lib/theme-aliases.mjs';
 
 const STYLES = resolve('src/styles');
 // pure-amber was amber-mono (DMNC-1643): its block also answers to the old name.
-const THEMES = ['pure-amber', 'dos-86', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'cga-mode5', 'light', 'amber-paper'];
+const THEMES = ['pure-amber', 'dos-86', 'cga-amber', 'cga-mode4-p0', 'cga-mode4-p1', 'light', 'amber-paper'];
 
 // shadcn var name → eidotter semantic role CSS var (without the leading --).
 const MAP = {
@@ -75,7 +75,6 @@ const CHART = {
   'cga-amber': ['color-semantic-background-brand', 'color-cga-bright-cyan', 'color-cga-bright-magenta', 'color-cga-bright-green', 'color-cga-light-gray'],
   'cga-mode4-p0': ['color-semantic-background-brand', 'color-cga-green', 'color-cga-red', 'color-cga-true-cyan', 'color-cga-true-white'],
   'cga-mode4-p1': ['color-semantic-background-brand', 'color-cga-magenta', 'color-cga-white', 'color-cga-true-green', 'color-cga-true-red-bright'],
-  'cga-mode5': ['color-semantic-background-brand', 'color-cga-red', 'color-cga-white', 'color-cga-true-green', 'color-cga-true-cyan'],
   light: ['color-semantic-text-brand', 'color-semantic-text-muted', 'color-semantic-text-brand-bright', 'color-cga-brown', 'color-semantic-text-primary'],
   'amber-paper': ['color-semantic-text-primary', 'color-cga-green', 'color-cga-light-gray', 'color-cga-amber-dim', 'color-cga-true-red'],
 };

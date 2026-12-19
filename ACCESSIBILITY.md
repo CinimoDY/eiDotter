@@ -8,7 +8,7 @@ eiDotter aims for **WCAG 2.1 Level AA** conformance with documented exceptions. 
 
 eiDotter targets WCAG 2.1 Level AA. What backs that up:
 
-- **axe-core scan, automated** (WCAG 2.0 and 2.1, A and AA tags): every story in `dos-86` (the default), `pure-amber`, `amber-paper`, `dos-86-light`, `light`, `cga-amber`, `cga-mode4-p0`, `cga-mode4-p1` and `cga-mode5`. The known exceptions are listed below.
+- **axe-core scan, automated** (WCAG 2.0 and 2.1, A and AA tags): every story in `dos-86` (the default), `pure-amber`, `amber-paper`, `dos-86-light`, `light`, `cga-amber`, `cga-mode4-p0` and `cga-mode4-p1`. The known exceptions are listed below.
 - **Token and component contrast tests, automated:** `src/styles/tokens.test.ts` and `src/styles/component-contrast.test.ts` compute the ratios of the colour pairs the components draw, per theme.
 - **Keyboard interaction, by hand (2026-05-05):** every interactive component of that time. See [`solutions/best-practices/keyboard-audit-2026-05-05.md`](./solutions/best-practices/keyboard-audit-2026-05-05.md). Components added since have keyboard tests but no separate audit.
 - **Reduced motion and high contrast, by hand (2026-05-05):** 10 visually active components. See [`solutions/best-practices/motion-contrast-spot-check-2026-05-05.md`](./solutions/best-practices/motion-contrast-spot-check-2026-05-05.md).
@@ -69,7 +69,7 @@ In `cga-amber`, `text-primary` (`#adaaa5`) on `background-secondary` was **3.07:
 
 - **Fix:** `cga.darkGray` (the `background-secondary` source token) darkened `#5A5852` → `#3A3935`.
 - **Result:** `scripts/check-contrast.mjs` reports `text-primary → background-secondary` at **4.99:1** — passes WCAG AA Body. `pure-amber` (then `amber-mono`) was already unaffected. In 0.54.0 the theme's `text-muted` went from `#AA5500` (2.20:1 here) to `#D39E69` (4.88:1).
-- **Mode 4 / Mode 5 themes** define `text-muted` as an `rgba(...)` value; effective contrast depends on the underlying background and was not computed automatically. Treat `text-muted` as decoration in those themes pending a follow-up fix.
+- **Mode 4 themes** define `text-muted` as an `rgba(...)` value; effective contrast depends on the underlying background and was not computed automatically. Treat `text-muted` as decoration in those themes pending a follow-up fix.
 
 ### Disabled tokens — exempt by WCAG
 

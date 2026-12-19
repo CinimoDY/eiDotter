@@ -188,7 +188,7 @@
   --chart-5: 0 0% 100%;
 }
 
-[data-theme="cga-mode4-p1"], .theme-cga-mode4-p1 {
+[data-theme="cga-mode4-p1"], [data-theme="cga-mode5"], .theme-cga-mode4-p1, .theme-cga-mode5 {
   --background: 36 100% 1%;
   --foreground: 38 100% 98%;
   --card: 36 100% 1%;
@@ -221,41 +221,6 @@
   --chart-3: 38 100% 98%;
   --chart-4: 120 100% 33%;
   --chart-5: 0 100% 67%;
-}
-
-[data-theme="cga-mode5"], .theme-cga-mode5 {
-  --background: 36 100% 1%;
-  --foreground: 38 100% 98%;
-  --card: 36 100% 1%;
-  --card-foreground: 38 100% 98%;
-  --popover: 36 100% 1%;
-  --popover-foreground: 38 100% 98%;
-  --primary: 180 100% 50%;
-  --primary-foreground: 36 100% 1%;
-  --secondary: 36 100% 1%;
-  --secondary-foreground: 38 100% 98%;
-  --muted: 36 100% 1%;
-  --muted-foreground: 38 100% 98%;
-  --accent: 180 100% 50%;
-  --accent-foreground: 36 100% 1%;
-  --destructive: 0 100% 33%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 180 100% 50%;
-  --input: 180 100% 50%;
-  --ring: 38 100% 98%;
-  --sidebar: 36 100% 1%;
-  --sidebar-foreground: 38 100% 98%;
-  --sidebar-primary: 180 100% 50%;
-  --sidebar-primary-foreground: 36 100% 1%;
-  --sidebar-accent: 36 100% 1%;
-  --sidebar-accent-foreground: 38 100% 98%;
-  --sidebar-border: 180 100% 50%;
-  --sidebar-ring: 38 100% 98%;
-  --chart-1: 180 100% 50%;
-  --chart-2: 0 100% 50%;
-  --chart-3: 38 100% 98%;
-  --chart-4: 120 100% 33%;
-  --chart-5: 180 100% 33%;
 }
 
 [data-theme="light"], .theme-light {

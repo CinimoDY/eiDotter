@@ -120,7 +120,7 @@ describe('Breadcrumb', () => {
   describe('accessibility', () => {
     it('has aria-label on nav', () => {
       render(<Breadcrumb currentLabel="Page" />);
-      expect(screen.getByLabelText('Breadcrumb')).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Breadcrumb: ./)).toBeInTheDocument();
     });
 
     it('current item has aria-current="page"', () => {
