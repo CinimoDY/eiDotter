@@ -27,7 +27,7 @@
 
 /* Display tier — Perfect DOS VGA 437 (single-weight; pixel-perfect vectors).
  * Applied at zero specificity via :where() so consumer overrides win.
- * Headings read the heading family, always the display face (DMNC-1643). The
+ * Headings read the heading family, the DOS face except under light (DMNC-1643). The
  * page shell, labels and code read the component text family, which is the
  * display face too except where a theme points it at the body face (dos-86). */
 :where(

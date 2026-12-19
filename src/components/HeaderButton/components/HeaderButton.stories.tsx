@@ -71,17 +71,17 @@ export const InHeader: Story = {
   name: 'In a Header: ⌘K + theme',
   render: () => <SiteHeader />,
   decorators: [resetRoot],
-  // Body face pair: dos-86 and its light theme dos-86-light keep every box.
+  // Body face group: dos-86, its light theme dos-86-light, and light keep every box.
   // The display face group is InHeaderDisplayFace.
   parameters: {
     stable: {
       watch: ['.eidotter-header-button', '.eidotter-display-menu', '.eidotter-header__branding', '.eidotter-nav__desktop-list'],
-      themes: ['dos-86-light'],
+      themes: ['dos-86-light', 'light'],
     },
   },
 };
 
-/** The display face group: Pure Amber, amber-paper and light keep every box. */
+/** The display face group: Pure Amber and amber-paper keep every box. */
 export const InHeaderDisplayFace: Story = {
   name: 'In a Header (display face themes)',
   render: () => <SiteHeader />,
@@ -90,7 +90,7 @@ export const InHeaderDisplayFace: Story = {
   parameters: {
     stable: {
       watch: ['.eidotter-header-button', '.eidotter-display-menu', '.eidotter-header__branding', '.eidotter-nav__desktop-list'],
-      themes: ['amber-paper', 'light'],
+      themes: ['amber-paper'],
     },
   },
 };

@@ -123,6 +123,12 @@ describe('tailwind.preset.cjs — representative token spot-checks', () => {
     ]);
   });
 
+  it('fontFamily.dos-display is the DOS face through its own variable', () => {
+    expect(preset.theme.extend.fontFamily['dos-display']).toEqual([
+      'var(--typography-font-family-display, "Perfect DOS VGA 437", monospace)',
+    ]);
+  });
+
   it('fontFamily.dos-fallback stays intentionally bare (diagnostic escape hatch)', () => {
     expect(preset.theme.extend.fontFamily['dos-fallback']).toEqual(['monospace']);
   });

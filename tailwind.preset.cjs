@@ -136,6 +136,9 @@ const preset = {
         "dos-heading": [
           "var(--typography-font-family-heading, \"Perfect DOS VGA 437\", monospace)"
         ],
+        "dos-display": [
+          "var(--typography-font-family-display, \"Perfect DOS VGA 437\", monospace)"
+        ],
         "dos-body": [
           "\"JetBrains Mono Nerd Font\"",
           "monospace"
