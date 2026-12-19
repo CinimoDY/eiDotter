@@ -15,32 +15,33 @@ import {
   DatenschutzRights,
 } from './clauses';
 
-describe('AddressBlock', () => {
-  it('renders the canonical Düsseldorf address by default', () => {
-    const { container } = render(<AddressBlock />);
+const person = { name: 'Erika Mustermann', address: 'Musterstraße 1, 12345 Musterstadt' };
 
-    expect(container.querySelector('address')).toBeInTheDocument();
-    expect(screen.getByText('Dominic Kennedy', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(/Haus-Endt-Str\. 149A/)).toBeInTheDocument();
-    expect(screen.getByText(/40593 Düsseldorf/)).toBeInTheDocument();
+describe('AddressBlock', () => {
+  it('renders the given name and address', () => {
+    const { container } = render(<AddressBlock {...person} />);
+
+    expect(container.querySelector('address')?.innerHTML).toBe(
+      'Erika Mustermann<br>Musterstraße 1, 12345 Musterstadt',
+    );
   });
 
   it('renders email as a mailto link when provided', () => {
-    render(<AddressBlock email="hello@example.com" />);
+    render(<AddressBlock {...person} email="hello@example.com" />);
 
     const link = screen.getByRole('link', { name: 'hello@example.com' });
     expect(link).toHaveAttribute('href', 'mailto:hello@example.com');
   });
 
   it('omits email line when no email prop given', () => {
-    render(<AddressBlock />);
+    render(<AddressBlock {...person} />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
 
 describe('Impressum clauses', () => {
   it('ImpressumAddress renders the § 5 DDG header', () => {
-    render(<ImpressumAddress />);
+    render(<ImpressumAddress {...person} />);
     expect(screen.getByRole('heading', { name: /§ 5 DDG/ })).toBeInTheDocument();
   });
 
@@ -51,7 +52,7 @@ describe('Impressum clauses', () => {
   });
 
   it('ImpressumResponsible cites § 18 Abs. 2 MStV', () => {
-    render(<ImpressumResponsible />);
+    render(<ImpressumResponsible {...person} />);
     expect(screen.getByRole('heading', { name: /§ 18 Abs\. 2 MStV/ })).toBeInTheDocument();
   });
 
@@ -66,9 +67,21 @@ describe('Impressum clauses', () => {
   });
 });
 
+describe('clauses with an address', () => {
+  it.each([
+    ['ImpressumAddress', <ImpressumAddress {...person} />],
+    ['ImpressumResponsible', <ImpressumResponsible {...person} />],
+    ['DatenschutzController', <DatenschutzController {...person} email="hello@example.com" />],
+  ])('%s renders the given name and address', (_name, clause) => {
+    const { container } = render(clause);
+    expect(container.querySelector('address')).toHaveTextContent('Erika Mustermann');
+    expect(container.querySelector('address')).toHaveTextContent('Musterstraße 1, 12345 Musterstadt');
+  });
+});
+
 describe('Datenschutz clauses', () => {
   it('DatenschutzController renders the email as mailto', () => {
-    render(<DatenschutzController email="hello@dmnc.tech" />);
+    render(<DatenschutzController {...person} email="hello@dmnc.tech" />);
     expect(screen.getByRole('link', { name: 'hello@dmnc.tech' })).toHaveAttribute(
       'href',
       'mailto:hello@dmnc.tech',
