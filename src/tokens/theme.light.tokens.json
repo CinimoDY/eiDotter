@@ -2,6 +2,23 @@
   "$description": "Light theme (DMNC-1058, palette slice). A clean light surface for products that want a light/modern look. Palette-only for now — contemporary typography/corners/font are the broader Modern-theme follow-up. Amber stays the brand, but brand/accent/functional TEXT darkens for AA contrast on white (phosphor amber #FFB000 is only ~1.9:1 on white). Honest CGA functional hues, darkened where needed for AA.",
 
   "color": {
+    "sprite": {
+      "$type": "color",
+      "$description": "Pixels of Sprite: the true DOS colours. Its own set, because color.cga is remapped per theme for text and surfaces.",
+      "black": { "$value": "#000000" },
+      "blue": { "$value": "#0000AA" },
+      "cyan": { "$value": "#00AAAA" },
+      "red": { "$value": "#AA0000" },
+      "brown": { "$value": "#AA5500" },
+      "lightGray": { "$value": "#AAAAAA" },
+      "darkGray": { "$value": "#555555" },
+      "brightBlue": { "$value": "#5555FF" },
+      "brightCyan": { "$value": "#55FFFF" },
+      "brightRed": { "$value": "#FF5555" },
+      "yellow": { "$value": "#FFFF55" },
+      "white": { "$value": "#FFFFFF" },
+      "outline": { "$value": "#2A1A00", "$description": "One pixel round a sprite: ink on a light ground, clear on a dark one." }
+    },
     "semantic": {
       "$type": "color",
       "background": {

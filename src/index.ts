@@ -103,6 +103,7 @@ export { YolkNav, YolkPage } from './components/YolkNav';
 export { Rhizomorph, RHIZOMORPH_MOTION_DEFAULTS, armWidth, armColour } from './components/Rhizomorph';
 export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
+export { Sprite, SPRITE_NAMES } from './components/Sprite';
 export {
   LegalPage,
   AddressBlock,
@@ -224,6 +225,7 @@ export type { YolkNavProps, YolkNavItem, YolkNavTarget, YolkNavLabels, YolkNavHa
 export type { RhizomorphProps, RhizomorphItem, RhizomorphMotion } from './components/Rhizomorph';
 export type { AITextProps } from './components/AIText';
 export type { SkeletonProps, SkeletonVariant } from './components/Skeleton';
+export type { SpriteName, SpriteProps } from './components/Sprite';
 export type {
   LegalPageProps,
   AddressBlockProps,

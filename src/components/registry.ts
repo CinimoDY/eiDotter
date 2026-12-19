@@ -486,6 +486,13 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.41.0', type: 'changed', description: 'Reduced-motion breathing uses the shared eidotter-breathe keyframe (eidotter-skeleton-breathe removed, DMNC-1592)' },
     ],
   },
+  Sprite: {
+    origin: 'eidotter',
+    consumers: [],
+    originNote: 'Original 16 by 16 pixel drawings in the style of DOS games (hammer, key, floppy disk, magnifying glass, coin, potion, chest, scroll, hourglass, wanderer, skull, door); colours per theme from color.sprite.*',
+    platforms: { react: { path: 'src/components/Sprite', status: 'canonical' } },
+    changelog: [],
+  },
   Stat: {
     origin: 'eidotter',
     consumers: [],

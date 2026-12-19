@@ -92,6 +92,19 @@
   --color-semantic-alert-warning: #fbf0d6; /** Light warning alert surface. */
   --color-semantic-alert-error: #fbe7e7; /** Light error alert surface. */
   --color-semantic-glow-error: rgba(170, 0, 0, 0.35); /** Subtle red error glow on light. */
+  --color-sprite-black: #000000;
+  --color-sprite-blue: #0000aa;
+  --color-sprite-cyan: #00aaaa;
+  --color-sprite-red: #aa0000;
+  --color-sprite-brown: #aa5500;
+  --color-sprite-light-gray: #aaaaaa;
+  --color-sprite-dark-gray: #555555;
+  --color-sprite-bright-blue: #5555ff;
+  --color-sprite-bright-cyan: #55ffff;
+  --color-sprite-bright-red: #ff5555;
+  --color-sprite-yellow: #ffff55;
+  --color-sprite-white: #ffffff;
+  --color-sprite-outline: #2a1a00; /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --typography-font-family-primary: var(--typography-font-family-body); /** Component text in the body face (JetBrains Mono Nerd Font) under the modern light theme, as under dos-86 (0.56). */
   --typography-font-family-heading: var(--typography-font-family-body); /** Headings in the body face (JetBrains Mono Nerd Font) under the modern light theme; every DOS theme keeps the DOS face (0.56). The brand, Terminal and CommandPrompt read typography.fontFamily.display and keep the DOS face here too. */
 }

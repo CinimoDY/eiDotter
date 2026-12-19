@@ -71,6 +71,19 @@
   --color-semantic-alert-success: #050300;
   --color-semantic-alert-warning: #050300;
   --color-semantic-alert-error: #050300;
+  --color-sprite-black: #050300;
+  --color-sprite-blue: #ff0000;
+  --color-sprite-cyan: #00ff00;
+  --color-sprite-red: #ff0000;
+  --color-sprite-brown: #ff0000;
+  --color-sprite-light-gray: #00ff00;
+  --color-sprite-dark-gray: #00ff00;
+  --color-sprite-bright-blue: #00ff00;
+  --color-sprite-bright-cyan: #ffff00;
+  --color-sprite-bright-red: #ff0000;
+  --color-sprite-yellow: #ffff00;
+  --color-sprite-white: #ffff00;
+  --color-sprite-outline: rgba(0, 0, 0, 0); /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --shadow-glow-xs: 0px 0px 8px 0px #00FF0080;
   --shadow-glow-sm: 0px 0px 10px 0px #00FF0080;
   --shadow-glow-md: 0px 0px 20px 0px #00FF0080;
