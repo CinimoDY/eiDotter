@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-19
+
+Visible minor: the legal clauses need your own name and address, the modern light theme is in JetBrains Mono, and there are 12 DOS-game sprites. Upgrade guide: [migrations/0.56.0.md](./migrations/0.56.0.md).
+
 ### Added
 - **`--typography-font-family-display`** (`font-dos-display`): the DOS face in every theme. The brand, `Terminal` and `CommandPrompt` read it.
 - **`Sprite`: 12 pixel drawings in the style of DOS games.** `<Sprite name="hammer" />`, also `key`, `floppy-disk`, `magnifying-glass`, `coin`, `potion`, `chest`, `scroll`, `hourglass`, `wanderer`, `skull` and `door`. `size` is 48 by default, `animated` plays the frames (never under reduced motion), and `title` gives the sprite a name; without it, screen readers skip it. The colours follow the theme, amber shades only under `pure-amber` and `amber-paper`. `SPRITE_NAMES` lists the names.

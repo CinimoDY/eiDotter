@@ -44,7 +44,7 @@ node_modules/eidotter/migrations/0.51.0.md
 node_modules/eidotter/migrations/0.52.0.md
 node_modules/eidotter/migrations/0.53.0.md
 node_modules/eidotter/migrations/0.54.0.md
-node_modules/eidotter/migrations/0.55.0.md
+node_modules/eidotter/migrations/0.56.0.md
 ```
 
 It is also exported, so tooling can resolve a guide by path:
@@ -66,3 +66,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.53.0](./0.53.0.md) | Secondary, tertiary and ghost `Button` text is darker under `light`; timeline rail titles wrap; the `Stat` trend gets a role; adopt `LegalPage` `titleLevel`. Not on npm on its own: install 0.54.0 |
 | [0.54.0](./0.54.0.md) | `Terminal` adds no `main` landmark; message, tab, filter and breadcrumb text under `light` reaches 4.5:1; lighter muted text under `cga-amber`; adopt `labels` for a site that is not in English |
 | [0.55.0](./0.55.0.md) | `Rhizomorph` shows only the path on a phone; a theme on a part of the page is complete; `--terminal-*` are overrides only; adopt `YolkNav` and `layout="beside"` |
+| [0.56.0](./0.56.0.md) | **Breaking:** the legal clauses require `name` and `address`; `light` is in JetBrains Mono; adopt `Sprite` |
