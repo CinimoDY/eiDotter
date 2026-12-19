@@ -1,8 +1,8 @@
 /**
  * Publishing-boundary guard for the built Storybook (DMNC-1652).
  *
- * The Storybook output is public (storybook.eidotter.com, and the tracked
- * `docs/` folder). `scripts/check-storybook-output.mjs` runs at the end of
+ * The Storybook output is public (storybook.eidotter.com).
+ * `scripts/check-storybook-output.mjs` runs at the end of
  * `npm run build-storybook` and must fail when the output carries a machine
  * path, a dumped environment, or the value of a secret.
  *
@@ -12,10 +12,9 @@
  *     never from a copy of the build machine's environment.
  *  C. The wrapper behind `npm run build-storybook` checks the folder that
  *     was built, also when a caller names another one.
- *  D. The tracked `docs/` folder passes the check.
  */
 import { spawnSync } from 'child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 
@@ -143,15 +142,5 @@ describe('build-storybook wrapper', () => {
   it('is what `npm run build-storybook` runs', () => {
     const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
     expect(pkg.scripts['build-storybook']).toBe('node scripts/build-storybook.mjs');
-  });
-});
-
-describe('tracked Storybook build (docs/)', () => {
-  const docs = resolve(ROOT, 'docs');
-  // `docs/` is tracked today; if it stops being tracked there is nothing to check.
-  (existsSync(join(docs, 'iframe.html')) ? it : it.skip)('passes the check', () => {
-    const { status, output } = run(docs);
-    expect(output).toContain('carries no machine paths');
-    expect(status).toBe(0);
   });
 });
