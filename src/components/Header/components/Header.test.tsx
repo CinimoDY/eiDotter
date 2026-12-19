@@ -681,6 +681,22 @@ describe('Header', () => {
     });
   });
 
+  describe('site title glow', () => {
+    const css = readFileSync(join(__dirname, 'Header.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const lit = '.eidotter-header--retro .eidotter-header__branding:is(:hover, :focus-visible) {';
+
+    it('glows on hover and keyboard focus in the theme\'s glow colour, and not in high contrast', () => {
+      const [, normal, contrast] = css.split(lit);
+      expect(normal.split('}')[0]).toMatch(/text-shadow: .*var\(--color-cga-amber-glow\)/);
+      expect(contrast.split('}')[0].trim()).toBe('text-shadow: none;');
+      expect(css.split(lit)[1]).toContain('@media (prefers-contrast: high), (prefers-contrast: more)');
+    });
+
+    it('is the only text in the header that glows', () => {
+      expect(css.match(/text-shadow: 0/g)).toHaveLength(1);
+    });
+  });
+
   describe('rule (0.42)', () => {
     it('keeps the rule by default', () => {
       const { container } = render(<Header brandName="SITE" items={items} />);

@@ -5,13 +5,22 @@
 }
 
 /* Retro (DMNC-1584): all header text in the brand amber, hover lifts to the
-   bright brand amber — colour only, no phosphor text-shadow. */
+   bright brand amber. The site title also lights up like a neon sign; nothing
+   else in the header has a text glow. */
 .eidotter-header--retro .eidotter-header__branding {
   color: var(--color-semantic-text-brand);
+  transition: text-shadow var(--duration-fast, 100ms) ease-out;
 }
 
-.eidotter-header--retro .eidotter-header__branding:hover {
+.eidotter-header--retro .eidotter-header__branding:is(:hover, :focus-visible) {
   color: var(--color-semantic-text-brand-bright);
+  text-shadow: 0 0 4px var(--color-cga-amber-glow), 0 0 12px var(--color-cga-amber-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-header--retro .eidotter-header__branding {
+    transition: none;
+  }
 }
 
 /* The 28px icon is taller than the 20px brand line; overhang 2px into the
@@ -39,15 +48,19 @@
    24px row tall. When the link is narrower than icon + gap + name, the icon
    wraps onto the second row, which the clip hides, and the name keeps the
    row. The link's minimum is the name alone. The clip margin keeps the
-   logo's glow and the Mark's breath visible (browsers without
-   overflow-clip-margin clip them to the row). */
+   logo's glow, the Mark's breath and the name's hover glow visible (browsers
+   without overflow-clip-margin clip them to the row); the row gap keeps a
+   wrapped icon below that margin. */
+.eidotter-header .eidotter-header__branding--icon {
+  row-gap: 24px;
+}
 .eidotter-header__branding--icon {
   flex-direction: row-reverse;
   flex-wrap: wrap;
   justify-content: flex-end;
   height: 24px;
   overflow: clip;
-  overflow-clip-margin: 6px;
+  overflow-clip-margin: 14px;
 }
 
 @supports not (overflow: clip) {
@@ -284,6 +297,10 @@
 
   .eidotter-header--retro {
     box-shadow: none;
+  }
+
+  .eidotter-header--retro .eidotter-header__branding:is(:hover, :focus-visible) {
+    text-shadow: none;
   }
 
   .eidotter-header__return {

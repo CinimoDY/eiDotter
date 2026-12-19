@@ -824,6 +824,15 @@ Marker for timeline and stepper interfaces.
 
 Sticky site header composing branding link + Nav. Supports retro/modern variants and custom link components for framework routing.
 
+### The site title
+
+The default brand, the yolk with the name beside it, is the standard site title for every site that uses `Header`.
+
+- One site title per site, top left, on every page.
+- It reads as the site's address, for example `brandName="games.example.com"`, and links to the site's home page.
+- On hover and keyboard focus it glows like a neon sign. Nothing else in the header does.
+- Never use this look for a page title or a section heading. Those are `h1` to `h6`, or `SectionHeading`.
+
 ### Props
 
 | Prop | Type | Default | Description |

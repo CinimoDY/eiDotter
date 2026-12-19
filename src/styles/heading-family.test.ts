@@ -47,7 +47,7 @@ const ALLOWLIST: Record<string, string> = {
 /** The same for the display family. */
 const DISPLAY_ALLOWLIST: Record<string, string> = {
   'components/Brand/components/Wordmark.tsx:25': 'brand: the wordmark (BrandLockup composes it)',
-  'components/Header/components/Header.css:32': 'brand: the Header brand lockup link',
+  'components/Header/components/Header.css:41': 'brand: the Header brand lockup link',
   'components/Terminal/components/Terminal.css:18': 'Terminal/CommandPrompt bitmap face (legacy pattern)',
   'components/CommandPrompt/components/CommandPrompt.css:3': 'Terminal/CommandPrompt bitmap face (legacy pattern)',
 };

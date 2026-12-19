@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The site title in the retro `Header` glows on hover and keyboard focus**, as well as taking the lighter colour. The glow follows the theme: none under `amber-paper` and `dos-86-light`, and none in high contrast. The rest of the header keeps its colour-only hover.
+
+### Documentation
+- The default `Header` brand is the standard site title: one per site, top left, the site's address, linking home, and never a page or section heading (`guidelines/components.md`).
+
 ## [0.57.0] - 2026-12-19
 
 Visible minor: the resting hand gesture, a calmer `YolkNav`, landmark names that say what they show, and one CGA theme less. Upgrade guide: [migrations/0.57.0.md](./migrations/0.57.0.md).
