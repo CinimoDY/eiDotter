@@ -91,7 +91,8 @@ function Site({ items = ITEMS, start = '/', defaultOrientation, reducedMotion, l
 }
 
 const meta: Meta<typeof YolkNav> = {
-  title: 'Components/YolkNav',
+  id: 'components-yolknav',
+  title: 'Navigation and search/YolkNav',
   component: YolkNav,
   parameters: {
     layout: 'fullscreen',
