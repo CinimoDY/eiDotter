@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as SwitchStories from './Switch.stories';
 
-<Meta title="Docs/Switch" />
+<Meta of={SwitchStories} name="Guide" />
 
 # Switch
 
@@ -10,8 +11,6 @@ DOS-styled toggle switch with phosphor glow effects.
 The Switch is a boolean toggle control rendered as a `<button>` with `role="switch"`.
 It works controlled or uncontrolled and includes a hidden `<input>` for form submission.
 The thumb moves with a spring-overshoot animation modeled on a CRT monitor warming up.
-
-> **Interactive demos**: See the [Switch stories](/story/components-switch--default) for live interactive examples.
 
 ## States
 

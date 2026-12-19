@@ -6,7 +6,8 @@ import { TagMenu } from '../../../fixtures/TagMenu';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Tag',
+  id: 'components-tag',
+  title: 'Content/Tag',
   component: Tag,
   parameters: {
     layout: 'centered',

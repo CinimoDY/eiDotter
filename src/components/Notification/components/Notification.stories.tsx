@@ -11,7 +11,8 @@ import { Frame } from '../../../fixtures/storyLayout';
 import './Notification.demo.css';
 
 const meta = {
-  title: 'Components/Notification',
+  id: 'components-notification',
+  title: 'Status/Notification',
   component: Notification,
   parameters: {
     layout: 'centered',

@@ -6,7 +6,8 @@ import { componentRegistry } from '@/components/registry';
 import { fixtureBands, fixtureValues, FIXTURE_NOTICE } from '../../../fixtures/health';
 
 const meta = {
-  title: 'Components/Meter',
+  id: 'components-meter',
+  title: 'Data and time/Meter',
   component: Meter,
   parameters: {
     layout: 'centered',

@@ -16,7 +16,8 @@ const narrow = (width: number): React.CSSProperties => ({
 });
 
 const meta = {
-  title: 'Components/Slider',
+  id: 'components-slider',
+  title: 'Selection and input/Slider',
   component: Slider,
   tags: ['autodocs'],
   parameters: {

@@ -1,2 +1,24 @@
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./brand-assets/eidotter-mark-180.png">
+<style>
+  @font-face {
+    font-family: 'Perfect DOS VGA 437';
+    src: url('./fonts/Perfect_DOS_VGA_437_Win.ttf') format('truetype');
+    font-display: swap;
+  }
+  /* The face is sharp at 16px only, and it has one weight. */
+  body,
+  body :is(a, button, input, select, textarea, label, div, span, td, th, p, li, code, pre) {
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    font-synthesis: none;
+  }
+  /* The DOS inverted bar, as in a file manager. */
+  #storybook-explorer-tree [data-selected='true']::before {
+    background: #ffb000 !important;
+  }
+  #storybook-explorer-tree [data-selected='true'],
+  #storybook-explorer-tree [data-selected='true'] :is(a, button, svg) {
+    color: #050300 !important;
+  }
+</style>

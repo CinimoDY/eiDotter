@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as InputStories from './Input.stories';
 
-<Meta title="Docs/Input" />
+<Meta of={InputStories} name="Guide" />
 
 # Input
 
@@ -10,8 +11,6 @@ DOS-styled text input with validation states.
 The Input extends the native HTML `<input>` element with CGA styling and a small API.
 It uses `forwardRef`, and it spreads remaining props onto the input, so form libraries
 can use it.
-
-> **Interactive demos**: See the [Input stories](/story/components-input--default) for live interactive examples.
 
 ## Variants
 

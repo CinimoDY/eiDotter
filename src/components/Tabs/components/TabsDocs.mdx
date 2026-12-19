@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as TabsStories from './Tabs.stories';
 
-<Meta title="Docs/Tabs" />
+<Meta of={TabsStories} name="Guide" />
 
 # Tabs
 
@@ -10,8 +11,6 @@ DOS-styled tab navigation with underline and pills variants for content switchin
 The Tabs component has keyboard navigation, two visual variants, three sizes, and
 controlled or uncontrolled modes. Labels are uppercase and gain a phosphor text-shadow
 on hover.
-
-> **Interactive demos**: See the [Tabs stories](/story/components-tabs--default) for live interactive examples.
 
 ## Variants
 
@@ -29,13 +28,13 @@ Each variant maps to a different navigation context:
 
 ## Sizes
 
-Three sizes following an 8px spacing grid:
+Three sizes. Text is the body size at every size (16px on a phone, up to 18px on a wide screen).
 
 | Size | Font | Padding (Underline) | Padding (Pills) |
 |------|------|---------------------|-----------------|
-| `small` | 10px | 4px 10px | 4px 8px |
-| `medium` | 12px | 8px 16px | 6px 12px |
-| `large` | 14px | 10px 20px | 8px 16px |
+| `small` | body | 4px 10px | 4px 8px |
+| `medium` | body | 8px 16px | 6px 12px |
+| `large` | body | 10px 20px | 8px 16px |
 
 ```tsx
 <Tabs tabs={tabs} size="small" />

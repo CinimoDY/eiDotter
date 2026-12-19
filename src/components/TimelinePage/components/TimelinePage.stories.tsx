@@ -4,7 +4,8 @@ import { Mark } from '../../Brand';
 import type { TimelineEntryData } from '../../TimelineContainer';
 
 const meta = {
-  title: 'Components/TimelinePage',
+  id: 'components-timelinepage',
+  title: 'Data and time/TimelinePage',
   component: TimelinePage,
   parameters: {
     layout: 'fullscreen',

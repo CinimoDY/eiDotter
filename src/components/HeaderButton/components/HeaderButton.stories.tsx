@@ -6,7 +6,8 @@ import { Header } from '../../Header';
 import { CmdPalette } from '../../CmdPalette';
 
 const meta = {
-  title: 'Components/HeaderButton',
+  id: 'components-headerbutton',
+  title: 'Menus and actions/HeaderButton',
   component: HeaderButton,
   parameters: {
     layout: 'fullscreen',

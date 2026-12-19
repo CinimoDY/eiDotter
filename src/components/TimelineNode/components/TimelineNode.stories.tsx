@@ -4,7 +4,8 @@ import { TimelineNode } from './TimelineNode';
 import { componentRegistry } from '@/components/registry';
 
 const meta: Meta<typeof TimelineNode> = {
-  title: 'Components/TimelineNode',
+  id: 'components-timelinenode',
+  title: 'Data and time/TimelineNode',
   component: TimelineNode,
   parameters: {
     layout: 'centered',

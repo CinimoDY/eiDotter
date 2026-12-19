@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as TerminalStories from './Terminal.stories';
 
-<Meta title="Docs/Terminal" />
+<Meta of={TerminalStories} name="Guide" />
 
 # Terminal
 
@@ -11,8 +12,6 @@ The Terminal component recreates the classic MS-DOS/Windows 3.x window chrome wi
 a title bar, minimize/maximize/close controls, and a content area with
 a blinking underscore cursor. It supports three sizes, active/inactive/minimized states,
 and a maximized mode that fills the viewport.
-
-> **Interactive demos**: See the [Terminal stories](/story/components-terminal--default) for live interactive examples.
 
 ## Sizes
 

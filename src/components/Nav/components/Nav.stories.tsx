@@ -16,7 +16,8 @@ const richer = [
 ];
 
 const meta = {
-  title: 'Components/Nav',
+  id: 'components-nav',
+  title: 'Navigation and search/Nav',
   component: Nav,
   parameters: {
     layout: 'fullscreen',

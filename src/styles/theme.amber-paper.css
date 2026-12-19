@@ -105,6 +105,11 @@
   --effects-crt-background: #ffb000; /** CRT screen background, amber ground. */
 }
 
+/* Inside a page that has another theme. */
+[data-theme="amber-paper"]:where(:root :not(body)), [data-theme="dos-86-light"]:where(:root :not(body)), .theme-amber-paper:where(:root :not(body)), .theme-dos-86-light:where(:root :not(body)) {
+  --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+}
+
 [data-theme="dos-86-light"], .theme-dos-86-light {
   --typography-font-family-primary: var(--typography-font-family-body); /** Same declaration as theme.dos-86.tokens.json: the component text family points at the body face (JetBrains Mono Nerd Font), so toggling LIGHT on a dos-86 site does not change text width. Headings, display numbers and the brand keep the display face. */
 }

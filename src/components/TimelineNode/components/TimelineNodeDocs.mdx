@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as TimelineNodeStories from './TimelineNode.stories';
 
-<Meta title="Docs/TimelineNode" />
+<Meta of={TimelineNodeStories} name="Guide" />
 
 # TimelineNode
 
@@ -9,8 +10,6 @@ Axis marker for timeline and stepper interfaces with CGA amber phosphor glow.
 
 TimelineNode is a marker for timelines, steppers, and progress indicators. It supports three shapes, four color variants, optional labels with
 configurable position, and amber phosphor glow effects on hover and active states.
-
-> **Interactive demos**: See the [TimelineNode stories](/story/components-timelinenode--default) for live interactive examples.
 
 ## Shapes
 
@@ -63,7 +62,7 @@ Optional text labels with four position options:
 <TimelineNode label="Jan 2026" labelPosition="bottom" />
 ```
 
-Label font size scales with node size: 10px for small, xs for medium, sm for large.
+The label is the body size at every node size.
 
 ## Active state
 
@@ -123,8 +122,7 @@ hover glow, keyboard support, and `role="button"` with `aria-pressed`:
 | `--shadow-glow-sm` | Hover and active glow |
 | `--shadow-glow-md` | Active + hover glow |
 | `--typography-font-family-primary` | Label font family |
-| `--typography-font-size-text-xs` | Medium label font size |
-| `--typography-font-size-text-sm` | Large label font size |
+| `--typography-font-size-text-base` | Label font size |
 | `--spacing-2` | Gap between marker and label |
 
 ## Origin

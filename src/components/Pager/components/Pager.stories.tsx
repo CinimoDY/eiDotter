@@ -51,7 +51,8 @@ function MonthStepper({
 }
 
 const meta = {
-  title: 'Components/Pager',
+  id: 'components-pager',
+  title: 'Navigation and search/Pager',
   component: Pager,
   tags: ['autodocs'],
   parameters: {

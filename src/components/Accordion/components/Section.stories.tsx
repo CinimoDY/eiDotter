@@ -3,7 +3,8 @@ import { Section } from './Section';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Accordion/Section',
+  id: 'components-accordion-section',
+  title: 'Layout and organization/Accordion/Section',
   component: Section,
   parameters: {
     layout: 'centered',

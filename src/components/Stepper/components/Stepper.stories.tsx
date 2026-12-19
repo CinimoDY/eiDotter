@@ -36,7 +36,8 @@ const LONG: StepperStep[] = [
 const block: React.CSSProperties = { display: 'grid', gap: 'var(--spacing-8, 32px)', maxWidth: '48rem' };
 
 const meta = {
-  title: 'Components/Stepper',
+  id: 'components-stepper',
+  title: 'Navigation and search/Stepper',
   component: Stepper,
   tags: ['autodocs'],
   args: { steps: CHECKOUT, current: 1 },

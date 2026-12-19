@@ -53,7 +53,8 @@ const SvgPlanet: React.FC = () => (
 );
 
 const meta = {
-  title: 'Components/DosFigure',
+  id: 'components-dosfigure',
+  title: 'Content/DosFigure',
   component: DosFigure,
   parameters: {
     layout: 'padded',

@@ -5,7 +5,8 @@ import '../../styles/fonts.css';
 import '../../styles/dos-utilities.css';
 
 const meta = {
-  title: 'Design System/DOS Utilities',
+  id: 'design-system-dos-utilities',
+  title: 'Foundations/DOS Utilities',
   parameters: {
     layout: 'fullscreen',
     // Deliberately renders the full palette incl. low-contrast entries — excluded from the axe CI gate (DMNC-1011, per the 2026-05-05 baseline's noise filter).

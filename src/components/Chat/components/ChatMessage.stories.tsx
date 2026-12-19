@@ -4,7 +4,8 @@ import { ChatMessage } from './ChatMessage';
 import { componentRegistry } from '../../registry';
 
 const meta = {
-  title: 'Components/Chat/ChatMessage',
+  id: 'components-chat-chatmessage',
+  title: 'Content/Chat/ChatMessage',
   component: ChatMessage,
   parameters: {
     layout: 'padded',

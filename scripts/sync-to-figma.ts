@@ -113,7 +113,7 @@ async function extractComponentMetadata(componentPath: string, componentName: st
     states: extractStates(componentSource, storiesSource),
     types: extractTypes(componentSource, storiesSource), 
     props: extractProps(componentSource),
-    storybookUrl: `https://cinimody.github.io/eiDotter/?path=/story/${extractCategory(storiesSource).toLowerCase()}-${componentName.toLowerCase()}--default`
+    storybookUrl: `https://storybook.eidotter.com/?path=/docs/${extractId(storiesSource)}--docs`
   };
 
   return metadata;
@@ -122,6 +122,10 @@ async function extractComponentMetadata(componentPath: string, componentName: st
 function extractCategory(storiesSource: string): string {
   const match = storiesSource.match(/title:\s*['"`]([^/]+)\/[^'"`]+['"`]/);
   return match ? match[1] : 'Other';
+}
+
+function extractId(storiesSource: string): string {
+  return storiesSource.match(/^ {2}id: '([^']+)'/m)?.[1] ?? '';
 }
 
 function extractDescription(componentSource: string): string {

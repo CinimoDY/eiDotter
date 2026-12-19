@@ -1,173 +1,33 @@
 /**
- * Storybook Preview Styles - Using Eidotter Design Tokens
- *
- * Styles for the Storybook docs and canvas.
- * References CSS custom properties from tokens.css.
+ * The canvas and the docs pages. Storybook's own blocks (tables, code, tool
+ * rows) take their colours from the theme in DOSTheme.ts; only what that
+ * cannot say is here.
  */
 
 body {
-  font-family: var(--typography-font-family-primary);
-  background-color: var(--color-semantic-background-primary);
-  color: var(--color-semantic-text-primary);
   margin: 0;
   padding: 0;
+  background-color: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary);
 }
 
-/* ==========================================================================
-   Docs page text — readable amber on dark bg
-   Targets both .sbdocs (MDX) and general docs wrapper
-   ========================================================================== */
-
-.sbdocs,
-.docs-story {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
+.sbdocs.sbdocs-content {
+  max-width: 1200px;
 }
 
-.sbdocs-content {
-  max-width: 1200px !important;
+/* The display face has one weight. */
+.sbdocs-content > :is(h1, h2, h3, h4) {
+  font-family: var(--typography-font-family-heading);
+  font-weight: 400;
 }
 
-.sbdocs-title,
-.sbdocs-subtitle {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
+/* One body size, as in the components. Stories on the page keep their own. */
+.sbdocs-content :is(p, li, blockquote, table:not(.docblock-argstable)):not(.sb-story *, .sb-unstyled *) {
+  font-size: var(--typography-font-size-text-base);
 }
 
-/* Docs text elements — amber on dark */
-.sbdocs p,
-.sbdocs li,
-.sbdocs td,
-.sbdocs th,
-.sbdocs label {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-.sbdocs code {
-  color: var(--color-cga-light-green, #55ff55) !important;
-}
-
-.sbdocs a {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-  text-decoration: underline;
-}
-
-.sbdocs h1,
-.sbdocs h2,
-.sbdocs h3,
-.sbdocs h4,
-.sbdocs h5,
-.sbdocs h6 {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-/* ==========================================================================
-   IMPORTANT: Don't force amber on component internals
-   The .sbdocs span rule was overriding Button text, Checkbox brackets, etc.
-   Only target docs-level spans, not component content.
-   ========================================================================== */
-
-.sbdocs > span,
-.sbdocs-content > span,
-.sbdocs p > span,
-.sbdocs li > span,
-.sbdocs label > span {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-/* ==========================================================================
-   Code blocks
-   ========================================================================== */
-
-.docblock-source {
-  background-color: var(--color-semantic-background-secondary) !important;
-  border: var(--border-width-thin) solid var(--color-semantic-border-default) !important;
-}
-
-/* ==========================================================================
-   Props/args table — force dark bg everywhere
-   Use broad selectors to catch both .sbdocs tables and autodocs tables
-   ========================================================================== */
-
-/* Table containers */
-.docblock-argstable,
-table,
-table tbody,
-table thead {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-}
-
-table tr {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-  border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-}
-
-/* Docs tables only: a component's own grid (DateInput's calendar) keeps its look. */
-table:not(.eidotter-date-input__grid) th {
-  background-color: var(--color-semantic-background-secondary, #0a0a0a) !important;
-  border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-table td {
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-/* Controls column — inputs, selects, buttons inside the table */
-table input,
-table select,
-table textarea,
-table button {
-  background-color: var(--color-semantic-background-secondary, #0a0a0a) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-  border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-}
-
-/* ==========================================================================
-   Type badges (union, string, number, etc.) in props tables
-   ========================================================================== */
-
-table span[class*="Type"],
-table code,
-[class*="argType"],
-table td > span > span {
-  background-color: var(--color-cga-green, #411f06) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-  border-color: var(--color-cga-brown, #5f340e) !important;
-}
-
-table td code {
-  background-color: var(--color-cga-green, #411f06) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-/* ==========================================================================
-   Story preview containers and toolbars
-   ========================================================================== */
-
-.docs-story,
-.sbdocs-preview,
-.sb-story {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-  border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-}
-
-/* Story preview toolbar (zoom icons row) */
-.sb-bar,
-.docs-story > div:first-child,
-[class*="toolbar"] {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-  border-color: var(--color-semantic-border-default, #3a3a3a) !important;
-}
-
-/* "Show code" bar */
-.docblock-code-toggle,
-.os-content {
-  background-color: var(--color-semantic-background-primary, #020003) !important;
-  color: var(--color-semantic-text-brand, #ffb000) !important;
-}
-
-/* Catch-all: transparent wrappers in docs */
-.sbdocs div[class*="container"],
-.sbdocs div[class*="wrapper"] {
-  background-color: transparent !important;
+/* Storybook stripes tables in a grey of its own. */
+.sbdocs-content > table tr:nth-of-type(2n) {
+  background-color: transparent;
 }

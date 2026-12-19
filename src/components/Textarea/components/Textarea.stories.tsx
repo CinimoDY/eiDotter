@@ -9,7 +9,8 @@ const stack: React.CSSProperties = { display: 'grid', gap: 'var(--spacing-6, 24p
 const LONG_URL = 'https://example.com/a/very/long/path/without/any/spaces/that/must/wrap/inside/the/box/and/never/scroll/sideways';
 
 const meta = {
-  title: 'Components/Textarea',
+  id: 'components-textarea',
+  title: 'Selection and input/Textarea',
   component: Textarea,
   tags: ['autodocs'],
   parameters: {

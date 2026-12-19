@@ -88,3 +88,24 @@
   --color-semantic-alert-error: #fbe7e7; /** Light error alert surface. */
   --color-semantic-glow-error: rgba(170, 0, 0, 0.35); /** Subtle red error glow on light. */
 }
+
+/* Inside a page that has another theme. */
+[data-theme="light"]:where(:root :not(body)), .theme-light:where(:root :not(body)) {
+  --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+  --shadow-glow-xs: 0px 0px 8px 0px #FFB00080;
+  --shadow-glow-sm: 0px 0px 10px 0px #FFB00080;
+  --shadow-glow-md: 0px 0px 20px 0px #FFB00080;
+  --shadow-glow-lg: 0px 0px 30px 0px #FFB00080;
+  --effects-overlay: rgba(8, 5, 0, 0.8);
+  --effects-scanline-light: rgba(255, 176, 0, 0.05);
+  --effects-scanline-dark: rgba(255, 176, 0, 0.02);
+  --effects-vignette-glow: rgba(255, 176, 0, 0.12);
+  --effects-vignette-edge: rgba(8, 5, 0, 0.3);
+  --effects-vignette-corner: rgba(8, 5, 0, 0.5);
+  --effects-screen-tint: rgba(255, 176, 0, 0.1);
+  --effects-phosphor-glow: rgba(255, 176, 0, 0.12);
+  --effects-bloom-outer: rgba(255, 176, 0, 0.05);
+  --effects-bloom-center: rgba(255, 176, 0, 0.03);
+  --effects-crt-background: #060300;
+  --focus-ring-color: var(--color-cga-yellow);
+}

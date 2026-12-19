@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LabeledProgress } from './LabeledProgress';
 
 const meta = {
-  title: 'Components/LabeledProgress',
+  id: 'components-labeledprogress',
+  title: 'Status/LabeledProgress',
   component: LabeledProgress,
   parameters: {
     layout: 'padded',

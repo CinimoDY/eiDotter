@@ -4,7 +4,8 @@ import { DosWindow } from './DosWindow';
 import { IconButton } from '../../IconButton/components/IconButton';
 
 const meta = {
-  title: 'Components/DosWindow',
+  id: 'components-doswindow',
+  title: 'Layout and organization/DosWindow',
   component: DosWindow,
   parameters: {
     layout: 'padded',

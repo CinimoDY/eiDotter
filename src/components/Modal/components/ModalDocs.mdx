@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as ModalStories from './Modal.stories';
 
-<Meta title="Docs/Modal" />
+<Meta of={ModalStories} name="Guide" />
 
 # Modal
 
@@ -10,8 +11,6 @@ DOS-styled dialog built on the **DosDialog** shell (DMNC-1592), the same chrome 
 React Aria `ModalOverlay > Modal > Dialog` (via DosDialog) handles the focus trap, scroll lock,
 Escape and backdrop dismissal, and portals to `document.body`. The title sits in the amber title
 strip (dark, yellow title, dim-amber rule) with the Close icon at its end. The footer keeps its 1px top rule.
-
-> **Interactive demos**: See the [Modal stories](/story/components-modal--default) for live interactive examples.
 
 ## Anatomy
 
