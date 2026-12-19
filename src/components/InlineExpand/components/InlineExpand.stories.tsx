@@ -5,7 +5,8 @@ import { componentRegistry } from '@/components/registry';
 import '../../../styles/provenance.css';
 
 const meta: Meta<typeof InlineExpand> = {
-  title: 'Components/InlineExpand',
+  id: 'components-inlineexpand',
+  title: 'Content/InlineExpand',
   component: InlineExpand,
   parameters: {
     layout: 'padded',

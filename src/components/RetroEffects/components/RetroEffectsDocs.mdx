@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as RetroEffectsStories from './RetroEffects.stories';
 
-<Meta title="Docs/RetroEffects" />
+<Meta of={RetroEffectsStories} name="Guide" />
 
 # RetroEffects
 
@@ -10,8 +11,6 @@ Full-screen CRT monitor overlay with scanlines, glow vignette, flicker, and phos
 RetroEffects is a fixed-position overlay that layers CRT visual effects over your
 application. Each effect layer can be toggled on its own. Power on/off animations mimic
 a CRT monitor warming up and shutting down.
-
-> **Interactive demos**: See the [RetroEffects stories](/story/components-retroeffects--default) for live interactive examples.
 
 ## Effect layers
 

@@ -19,7 +19,8 @@ import './ReviewPage.stories.css';
  * screenshots, no real project names.
  */
 const meta = {
-  title: 'Templates/ReviewPage',
+  id: 'templates-reviewpage',
+  title: 'Layout and organization/ReviewPage',
   parameters: {
     layout: 'fullscreen',
     docs: {

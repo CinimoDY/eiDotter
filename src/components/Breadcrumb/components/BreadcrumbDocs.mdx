@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as BreadcrumbStories from './Breadcrumb.stories';
 
-<Meta title="Docs/Breadcrumb" />
+<Meta of={BreadcrumbStories} name="Guide" />
 
 # Breadcrumb
 
@@ -10,8 +11,6 @@ DOS-styled navigation trail with framework-agnostic link support.
 The Breadcrumb renders a hierarchical path showing the user's current location
 within the application. It supports custom separators (including DOS-style backslash paths),
 an optional back arrow, and pluggable link components for any router framework.
-
-> **Interactive demos**: See the [Breadcrumb stories](/story/components-breadcrumb--default) for live interactive examples.
 
 ## Variants
 
@@ -138,8 +137,7 @@ import Link from 'next/link';
 | `--color-semantic-border-focus` | Focus outline ring |
 | `--typography-font-family-primary` | DOS font family |
 | `--typography-font-family-fallback` | Fallback font family |
-| `--typography-font-size-text-xs` | Base font size (mobile) |
-| `--typography-font-size-text-sm` | Font size at 768px+ breakpoint |
+| `--typography-font-size-text-base` | Font size |
 
 ## Origin
 

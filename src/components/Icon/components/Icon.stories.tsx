@@ -7,7 +7,8 @@ const ICON_NAMES = ['Info', 'Warning', 'Error', 'Done', 'Close', 'Check',
   'Chevron Up', 'Chevron Down', 'Chevron Left', 'Chevron Right', 'App', 'Cancel', 'Fullscreen', 'Add', 'Calendar'] as const;
 
 const meta = {
-  title: 'Components/Icon',
+  id: 'components-icon',
+  title: 'Content/Icon',
   component: Icon,
   parameters: {
     layout: 'centered',

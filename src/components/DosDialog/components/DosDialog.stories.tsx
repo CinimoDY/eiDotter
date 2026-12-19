@@ -8,7 +8,8 @@ import '../../Modal/components/Modal.css';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/DosDialog',
+  id: 'components-dosdialog',
+  title: 'Presentation/DosDialog',
   component: DosDialog,
   parameters: {
     layout: 'centered',

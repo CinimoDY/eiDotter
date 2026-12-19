@@ -4,7 +4,8 @@ import { FilterBar } from './FilterBar';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/FilterBar',
+  id: 'components-filterbar',
+  title: 'Navigation and search/FilterBar',
   component: FilterBar,
   parameters: {
     layout: 'centered',

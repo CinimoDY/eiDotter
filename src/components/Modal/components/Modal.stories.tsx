@@ -5,7 +5,8 @@ import { Button } from '../../Button/components/Button';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Modal',
+  id: 'components-modal',
+  title: 'Presentation/Modal',
   component: Modal,
   parameters: {
     layout: 'centered',

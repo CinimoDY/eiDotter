@@ -10,7 +10,7 @@
  */
 
 import StyleDictionary from 'style-dictionary';
-import { themeSelector, variantSelector, THEME_VARIANTS } from './scripts/lib/theme-aliases.mjs';
+import { nestedThemeSelector, themeSelector, variantSelector, THEME_VARIANTS } from './scripts/lib/theme-aliases.mjs';
 
 // =============================================================================
 // Custom Transforms
@@ -838,6 +838,38 @@ async function buildThemeVariants(themeName) {
 }
 
 /**
+ * Makes every theme's tokens complete when it is set on an element inside a page that has
+ * another theme. A theme file holds only what differs from `:root`; the rest would
+ * be inherited from the page's theme. So the theme's rule is followed by one for that
+ * case, which repeats the base declarations it leaves out: those that some other theme
+ * changes, and those that refer to one of them. On the page itself (html or body) it
+ * never applies. Component CSS that asks for a theme by selector is not covered.
+ */
+function completeNestedThemes() {
+  const declarations = (css) =>
+    new Map([...css.matchAll(/^ {2}(--[\w-]+): (.*?);.*$/gm)].map(([, name, value]) => [name, value]));
+  const path = (themeName) => `src/styles/theme.${themeName}.css`;
+  const base = declarations(readFileSync('src/styles/tokens.css', 'utf-8'));
+  const files = new Map(themes.map((t) => [t, readFileSync(path(t), 'utf-8')]));
+
+  const varying = new Set([...files.values()].flatMap((css) => [...declarations(css).keys()]));
+  const refersToVarying = (value) => [...value.matchAll(/var\((--[\w-]+)/g)].some(([, name]) => varying.has(name));
+  for (let size = -1; size !== varying.size; ) {
+    size = varying.size;
+    for (const [name, value] of base) if (refersToVarying(value)) varying.add(name);
+  }
+
+  for (const [themeName, css] of files) {
+    // Before a variant's own rule, which comes last and wins.
+    const end = css.indexOf('}') + 1;
+    const own = declarations(css.slice(0, end));
+    const missing = [...base].filter(([name]) => varying.has(name) && !own.has(name));
+    const rule = `${nestedThemeSelector(themeName)} {\n${missing.map(([n, v]) => `  ${n}: ${v};`).join('\n')}\n}`;
+    writeFileSync(path(themeName), `${css.slice(0, end)}\n\n/* Inside a page that has another theme. */\n${rule}${css.slice(end)}`);
+  }
+}
+
+/**
  * Creates the terminal-target build config for one DOS theme.
  * Layers base + the theme + terminal.tokens.json, so every role and ANSI slot
  * resolves through the theme's own colours. Written to dist/terminal/<theme>.json
@@ -987,6 +1019,7 @@ async function build() {
     console.log(`   ✓ theme.${themeName}.css`);
     await buildThemeVariants(themeName);
   }
+  completeNestedThemes();
 
   await buildTerminal();
 

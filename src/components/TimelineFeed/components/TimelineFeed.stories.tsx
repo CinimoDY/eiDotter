@@ -3,7 +3,8 @@ import { TimelineFeed } from './TimelineFeed';
 import type { TimelineEntryData } from '../../TimelineContainer';
 
 const meta = {
-  title: 'Components/TimelineFeed',
+  id: 'components-timelinefeed',
+  title: 'Data and time/TimelineFeed',
   component: TimelineFeed,
   parameters: {
     layout: 'padded',

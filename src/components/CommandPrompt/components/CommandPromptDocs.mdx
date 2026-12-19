@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as CommandPromptStories from './CommandPrompt.stories';
 
-<Meta title="Docs/CommandPrompt" />
+<Meta of={CommandPromptStories} name="Guide" />
 
 # CommandPrompt
 
@@ -10,8 +11,6 @@ DOS-styled command input with a blinking underscore cursor.
 The CommandPrompt is a DOS-style terminal input line. It displays a configurable
 prompt string (e.g., `C:\>`), a text input, and a blinking underscore cursor. When the user
 presses Enter, the `onCommand` callback fires with the trimmed input and the field clears.
-
-> **Interactive demos**: See the [CommandPrompt stories](/story/components-commandprompt--default) for live interactive examples.
 
 ## Prompt styles
 

@@ -4,7 +4,8 @@ import { ProgressRing } from './ProgressRing';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/ProgressRing',
+  id: 'components-progressring',
+  title: 'Status/ProgressRing',
   component: ProgressRing,
   parameters: {
     layout: 'centered',

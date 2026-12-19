@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as IconStories from './Icon.stories';
 
-<Meta title="Docs/Icon" />
+<Meta of={IconStories} name="Guide" />
 
 # Icon
 
@@ -10,8 +11,6 @@ SVG icon component backed by [`pixelarticons`](https://github.com/halfmage/pixel
 The Icon component wraps pixelarticons React components behind one eidotter API.
 Icons inherit the parent's `color` by default via `currentColor`, so they follow
 the theme. The pixel-art glyphs need no further styling.
-
-> **Interactive demos**: See the [Icon stories](/story/components-icon--default) for live interactive examples.
 
 ## Available icons
 

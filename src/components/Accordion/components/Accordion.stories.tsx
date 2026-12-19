@@ -5,7 +5,8 @@ import { AccordionFill } from './AccordionFill';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Accordion',
+  id: 'components-accordion',
+  title: 'Layout and organization/Accordion',
   component: AccordionFill,
   parameters: {
     layout: 'centered',

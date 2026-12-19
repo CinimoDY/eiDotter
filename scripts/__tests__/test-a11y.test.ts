@@ -25,10 +25,10 @@ describe('test-a11y --theme', () => {
   });
 
   it('CI scans every theme of the toolbar', () => {
-    const toolbar = [...readFileSync(resolve(root, '.storybook/preview.ts'), 'utf8').matchAll(/\{ value: '([\w-]+)', title:/g)]
+    const toolbar = [...readFileSync(resolve(root, '.storybook/themes.ts'), 'utf8').matchAll(/\{ value: '([\w-]+)', title:/g)]
       .map((m) => m[1])
-      // The default is the build job's own scan; amber-mono is an alias of pure-amber.
-      .filter((t) => t !== 'dos-86' && t !== 'amber-mono');
+      // The default is the build job's own scan.
+      .filter((t) => t !== 'dos-86');
     const matrix = readFileSync(resolve(root, '.github/workflows/build.yml'), 'utf8').match(/theme: \[([^\]]+)\]/);
     expect(matrix?.[1].split(', ').sort()).toEqual(toolbar.sort());
   });

@@ -4,7 +4,8 @@ import { Tabs } from './Tabs';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Tabs',
+  id: 'components-tabs',
+  title: 'Layout and organization/Tabs',
   component: Tabs,
   parameters: {
     layout: 'centered',

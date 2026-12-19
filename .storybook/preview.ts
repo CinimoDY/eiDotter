@@ -2,7 +2,9 @@ import type { Preview } from "@storybook/react-vite";
 import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 import React from 'react';
 import { formatProvenanceLine } from '../src/components/registry';
-import '../src/styles/fonts.css';                // @font-face for Flexi IBM VGA True (must be first)
+import { DocsContainer } from './DocsContainer';
+import { THEMES } from './themes';
+import '../src/styles/fonts.css';                // @font-face rules (must be first)
 import './tailwind.css';                         // Tailwind utilities + story-only classes (must precede tokens)
 import '../src/styles/tokens.css';              // Base design tokens (the bare :root)
 import '../src/styles/accessibility.css';       // Global reduced-motion safety net
@@ -27,23 +29,6 @@ const dosViewports = {
   ultrawide: { name: 'Ultrawide 2560', styles: { width: '2560px', height: '1440px' }, type: 'desktop' as const },
 };
 
-// Theme toolbar (DMNC-1591). Default is dos-86 (DMNC-1643 PR E), the library's
-// default: what a site gets from DisplayMenu without a `dosDark`. Pure Amber
-// (renamed from amber-mono) is the previous default; `amber-mono` stays listed
-// as its deprecated alias so the two can be compared side by side. Pick a
-// theme in the toolbar or via `&globals=theme:amber-paper` in the iframe URL.
-const THEMES = [
-  { value: 'dos-86', title: 'dos-86 (default, honest functional colours)' },
-  { value: 'pure-amber', title: 'pure-amber (Pure Amber, the previous default)' },
-  { value: 'amber-mono', title: 'amber-mono (deprecated alias of pure-amber)' },
-  { value: 'amber-paper', title: 'amber-paper (reverse video)' },
-  { value: 'dos-86-light', title: 'dos-86-light (amber-paper with the body face, the light theme of a dos-86 site)' },
-  { value: 'light', title: 'light' },
-  { value: 'cga-amber', title: 'cga-amber' },
-  { value: 'cga-mode4-p0', title: 'cga-mode4-p0' },
-  { value: 'cga-mode4-p1', title: 'cga-mode4-p1' },
-  { value: 'cga-mode5', title: 'cga-mode5' },
-];
 const DEFAULT_THEME = 'dos-86';
 // The DOS dark themes keep the pre-toolbar wrapper (no painted ground): their
 // grounds (#050300, #020003) are within 3/255 of each other and of the page.
@@ -56,7 +41,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Theme',
         icon: 'paintbrush',
-        items: THEMES,
+        items: THEMES.map(({ value, title }) => ({ value, title })),
         dynamicTitle: true,
       },
     },
@@ -66,14 +51,9 @@ const preview: Preview = {
     viewport: {
       options: { ...MINIMAL_VIEWPORTS, ...dosViewports },
     },
-    backgrounds: {
-      options: {
-        "amber-mono": {
-          name: 'amber-mono',
-          value: '#000000',
-        }
-      }
-    },
+    // The theme toolbar paints the ground.
+    backgrounds: { disabled: true },
+    docs: { container: DocsContainer },
     actions: { argTypesRegex: "^on[A-Z].*" },
     controls: {
       matchers: {
@@ -116,8 +96,8 @@ const preview: Preview = {
         // chrome noise drowning out real component violations (DMNC-1011).
         meta ? React.createElement('div', {
           style: {
-            fontFamily: 'var(--font-dos, monospace)',
-            fontSize: '11px',
+            fontFamily: 'var(--typography-font-family-primary)',
+            fontSize: 'var(--typography-font-size-text-base)',
             padding: '4px 8px',
             marginBottom: '8px',
             color: 'var(--color-semantic-text-primary, #b87c1a)',
@@ -131,9 +111,6 @@ const preview: Preview = {
 
   initialGlobals: {
     theme: DEFAULT_THEME,
-    backgrounds: {
-      value: 'amber-mono'
-    }
   }
 };
 

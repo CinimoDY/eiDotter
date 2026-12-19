@@ -6,7 +6,8 @@ import { Terminal } from '../../Terminal/components/Terminal';
 import { componentRegistry } from '../../registry';
 
 const meta = {
-  title: 'Components/Chat/ChatContainer',
+  id: 'components-chat-chatcontainer',
+  title: 'Content/Chat/ChatContainer',
   component: ChatContainer,
   parameters: {
     layout: 'fullscreen',

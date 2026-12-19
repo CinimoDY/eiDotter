@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { TextScramble } from './TextScramble';
 
 const meta: Meta<typeof TextScramble> = {
-  title: 'Components/TextScramble',
+  id: 'components-textscramble',
+  title: 'Brand and effects/TextScramble',
   component: TextScramble,
   tags: ['autodocs'],
   argTypes: {

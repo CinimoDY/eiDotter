@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { ComponentOrigin } from '@/docs/ComponentOrigin';
+import * as TagStories from './Tag.stories';
 
-<Meta title="Docs/Tag" />
+<Meta of={TagStories} name="Guide" />
 
 # Tag
 
@@ -10,8 +11,6 @@ Interactive label component for tags, categories, and filter chips.
 Tag adds click, close, and selection behavior to Badge's display-only label.
 Use for content labels users can add, remove, click, or toggle. TagGroup provides
 consistent spacing when rendering multiple tags together.
-
-> **Interactive demos**: See the [Tag stories](/story/components-tag--default) for live interactive examples.
 
 ## Tag vs Badge
 

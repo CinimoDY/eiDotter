@@ -4,7 +4,8 @@ import { Badge } from './Badge';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Badge',
+  id: 'components-badge',
+  title: 'Content/Badge',
   component: Badge,
   parameters: {
     layout: 'centered',

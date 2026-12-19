@@ -4,7 +4,8 @@ import { Wordmark } from './Wordmark';
 import { BrandLockup } from './BrandLockup';
 
 const meta: Meta<typeof BrandLockup> = {
-  title: 'Brand/Lockup',
+  id: 'brand-lockup',
+  title: 'Brand and effects/Lockup',
   component: BrandLockup,
   parameters: { layout: 'centered' },
 };

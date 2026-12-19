@@ -5,7 +5,8 @@ import { componentRegistry } from '@/components/registry';
 import { fixtureShares, FIXTURE_NOTICE } from '../../../fixtures/health';
 
 const meta = {
-  title: 'Components/RangeBar',
+  id: 'components-rangebar',
+  title: 'Data and time/RangeBar',
   component: RangeBar,
   parameters: {
     layout: 'centered',

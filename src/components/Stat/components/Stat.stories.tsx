@@ -9,7 +9,8 @@ import { componentRegistry } from '@/components/registry';
 import { Frame } from '../../../fixtures/storyLayout';
 
 const meta = {
-  title: 'Components/Stat',
+  id: 'components-stat',
+  title: 'Content/Stat',
   component: Stat,
   parameters: {
     layout: 'centered',

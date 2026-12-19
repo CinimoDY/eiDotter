@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SectionHeading } from './SectionHeading';
 
 const meta = {
-  title: 'Components/SectionHeading',
+  id: 'components-sectionheading',
+  title: 'Content/SectionHeading',
   component: SectionHeading,
   parameters: {
     layout: 'padded',

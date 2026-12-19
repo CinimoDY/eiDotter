@@ -5,7 +5,8 @@ import { Button } from '@/components/Button';
 import { componentRegistry } from '@/components/registry';
 
 const meta: Meta<typeof RetroEffects> = {
-  title: 'Components/RetroEffects',
+  id: 'components-retroeffects',
+  title: 'Brand and effects/RetroEffects',
   component: RetroEffects,
   parameters: {
     layout: 'fullscreen',

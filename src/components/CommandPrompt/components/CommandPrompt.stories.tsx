@@ -4,7 +4,8 @@ import { CommandPrompt } from './CommandPrompt';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/CommandPrompt',
+  id: 'components-commandprompt',
+  title: 'Menus and actions/CommandPrompt',
   component: CommandPrompt,
   parameters: {
     layout: 'centered',

@@ -4,7 +4,8 @@ import React from 'react';
 import { componentRegistry } from '@/components/registry';
 
 const meta: Meta<typeof Switch> = {
-  title: 'Components/Switch',
+  id: 'components-switch',
+  title: 'Selection and input/Switch',
   component: Switch,
   parameters: {
     layout: 'centered',

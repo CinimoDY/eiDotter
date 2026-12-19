@@ -16,7 +16,8 @@ import '../../styles/provenance.css';
  * pattern for documentation-only design-system surfaces.
  */
 const meta = {
-  title: 'Design System/Content Provenance',
+  id: 'design-system-content-provenance',
+  title: 'Foundations/Content Provenance',
   parameters: {
     layout: 'padded',
     backgrounds: {

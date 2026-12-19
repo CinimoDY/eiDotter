@@ -4,7 +4,8 @@ import { Card } from './Card';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
-  title: 'Components/Card',
+  id: 'components-card',
+  title: 'Content/Card',
   component: Card,
   parameters: {
     layout: 'centered',
