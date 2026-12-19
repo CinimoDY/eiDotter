@@ -681,7 +681,8 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
         }
       : null;
   const joined = join === 'line' && !!children && !!current;
-  const hangs = (onlyPath || layout === 'beside') && levels.length > 1;
+  // A spine starts at the node only if a level below stands on a line of its own.
+  const hangs = arms.strands.some((a) => a.level > 1 && a.dist === 0);
   const nodeArt = <NodeArt uid={uid} pulls={pulls} junction={neck} hangs={hangs} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />;
 
   return (
