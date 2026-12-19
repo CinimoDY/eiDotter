@@ -106,6 +106,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui:  { status: 'planned' },
     },
     changelog: [
+      { version: '0.56.1', type: 'changed', description: 'Success, info and error text readable on a card under cga-amber' },
       { version: '0.48.0', type: 'changed', description: 'Action labels stay on one line (white-space: nowrap, no shrink); the action row wraps, so in a narrow alert a whole action moves to the next line' },
       { version: '0.41.0', type: 'changed', description: 'Dismiss control is the shared IconButton (md 36x36, pixel X, outline at rest, hover invert); hand-rolled .eidotter-alert__close styles reduced to placement (DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Square corners (4px radius removed); enter/exit use the shared compositor-only eidotter-pop-in/out instead of filter-based alert-enter/exit (DMNC-1592)' },
@@ -234,6 +235,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       spritekit: { status: 'token-only', note: 'A native consumer uses tokens only, no UIKit/SwiftUI button' },
     },
     changelog: [
+      { version: '0.56.1', type: 'added', description: 'id, aria-labelledby and aria-describedby in both modes; aria-pressed, aria-expanded, aria-controls and aria-haspopup as a button; aria-current as a link' },
       { version: '0.48.0', type: 'changed', description: 'Hover without glow, text glow or warm-up, 100ms ease-out: primary and destructive invert and thicken the border inward by --eidotter-btn-hover-ring (3px); secondary, ghost and tertiary keep their colours and thicken it by 2px; link gets a 2px underline. Fill and label of primary and destructive swap at once on press. Pressed and focus unchanged' },
       { version: '0.48.0', type: 'added', description: 'Link mode: href, external and linkComponent render an anchor with the button classes; disabled or unsafe links render an aria-disabled span; no href = unchanged markup. ButtonLinkProps and ButtonModeProps exported' },
       { version: '0.41.0', type: 'changed', description: 'Loading indicator uses the shared stepped blink keyframe (blink-loading removed, DMNC-1592)' },
@@ -291,6 +293,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.56.1', type: 'changed', description: 'No glow on the mark under cga-amber' },
       { version: '0.30.0', type: 'changed', description: 'A11y: remediate Phase 1 audit defects + high-contrast glow gaps' },
       { version: '0.19.0', type: 'changed', description: 'Replace hardcoded font-size pixels with V.37 dos tokens' },
       { version: '0.16.0', type: 'changed', description: 'Migrate to React Aria + Tailwind-first (Wave 1); add size:sm variant' },
