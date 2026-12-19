@@ -40,6 +40,19 @@
   --color-semantic-text-ai-gradient-to: #ff55ff; /** AI-marker gradient end on amber/dark themes (bright magenta). Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
   --color-semantic-text-ai-gradient-from-light: #c0228a; /** AI-marker gradient start under light themes ([data-theme=light]/.light) — deep magenta, contrast on white. Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
   --color-semantic-text-ai-gradient-to-light: #7a3cc0; /** AI-marker gradient end under light themes — violet, contrast on white. Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
+  --color-sprite-black: #020003;
+  --color-sprite-blue: #411f06;
+  --color-sprite-cyan: #65360c;
+  --color-sprite-red: #65360c;
+  --color-sprite-brown: #713e0d;
+  --color-sprite-light-gray: #b87c1a;
+  --color-sprite-dark-gray: #552d0a;
+  --color-sprite-bright-blue: #c38a23;
+  --color-sprite-bright-cyan: #d4a030;
+  --color-sprite-bright-red: #c38a23;
+  --color-sprite-yellow: #dca934;
+  --color-sprite-white: #e5b936;
+  --color-sprite-outline: rgba(0, 0, 0, 0); /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --color-semantic-text-primary: var(--color-cga-amber);
   --color-semantic-text-secondary: var(--color-cga-light-gray); /** DMNC-1494: visible de-emphasised tone on dark backgrounds. For dark text on an amber fill use `text.onAccent`. */
   --color-semantic-text-on-accent: var(--color-cga-black); /** DMNC-1494: dark text/icon sitting on an accent (amber) fill. Was the value of `text.secondary`. */

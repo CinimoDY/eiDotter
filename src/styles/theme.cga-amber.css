@@ -45,6 +45,19 @@
   --color-semantic-alert-success: #122010;
   --color-semantic-alert-warning: #352800;
   --color-semantic-alert-error: #430500;
+  --color-sprite-black: #000000;
+  --color-sprite-blue: #0000aa;
+  --color-sprite-cyan: #00aaaa;
+  --color-sprite-red: #aa0000;
+  --color-sprite-brown: #aa5500;
+  --color-sprite-light-gray: #aaaaaa;
+  --color-sprite-dark-gray: #555555;
+  --color-sprite-bright-blue: #5555ff;
+  --color-sprite-bright-cyan: #55ffff;
+  --color-sprite-bright-red: #ff5555;
+  --color-sprite-yellow: #ffff55;
+  --color-sprite-white: #ffffff;
+  --color-sprite-outline: rgba(0, 0, 0, 0); /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --color-semantic-text-primary: var(--color-cga-light-gray);
   --color-semantic-text-secondary: var(--color-cga-light-gray); /** DMNC-1494: visible de-emphasised tone on dark backgrounds. For dark text on an amber fill use `text.onAccent`. */
   --color-semantic-text-on-accent: var(--color-cga-white); /** DMNC-1494: text/icon sitting on an accent fill. Light here because the cga-amber accent fill is blue; elsewhere it is the old `text.secondary` value. */

@@ -92,6 +92,19 @@
   --color-semantic-alert-warning: #e6a000; /** Alert surface, amber shade. */
   --color-semantic-alert-error: #e6a000; /** Alert surface, amber shade. */
   --color-semantic-glow-error: rgba(0, 0, 0, 0); /** No bloom on reverse video, transparent. */
+  --color-sprite-black: #020003;
+  --color-sprite-blue: #411f06;
+  --color-sprite-cyan: #65360c;
+  --color-sprite-red: #65360c;
+  --color-sprite-brown: #713e0d;
+  --color-sprite-light-gray: #b87c1a;
+  --color-sprite-dark-gray: #552d0a;
+  --color-sprite-bright-blue: #c38a23;
+  --color-sprite-bright-cyan: #d4a030;
+  --color-sprite-bright-red: #c38a23;
+  --color-sprite-yellow: #dca934;
+  --color-sprite-white: #e5b936;
+  --color-sprite-outline: #2c1203; /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --shadow-glow-xs: 0px 0px 8px 0px #02000300; /** No phosphor bloom on reverse video (transparent). */
   --shadow-glow-sm: 0px 0px 10px 0px #02000300; /** No phosphor bloom on reverse video (transparent). */
   --shadow-glow-md: 0px 0px 20px 0px #02000300; /** No phosphor bloom on reverse video (transparent). */
@@ -122,5 +135,18 @@
   --color-semantic-arm-3: #7a0060; /** Arm colour 3 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
   --color-semantic-arm-4: #8a1500; /** Arm colour 4 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not. */
   --color-semantic-arm-root: #2a1a00; /** Where an arm leaves the yolk: the keyline ink. */
+  --color-sprite-black: #000000;
+  --color-sprite-blue: #0000aa;
+  --color-sprite-cyan: #00aaaa;
+  --color-sprite-red: #aa0000;
+  --color-sprite-brown: #aa5500;
+  --color-sprite-light-gray: #aaaaaa;
+  --color-sprite-dark-gray: #555555;
+  --color-sprite-bright-blue: #5555ff;
+  --color-sprite-bright-cyan: #55ffff;
+  --color-sprite-bright-red: #ff5555;
+  --color-sprite-yellow: #ffff55;
+  --color-sprite-white: #ffffff;
+  --color-sprite-outline: #2a1a00; /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --typography-font-family-primary: var(--typography-font-family-body); /** Same declaration as theme.dos-86.tokens.json: the component text family points at the body face (JetBrains Mono Nerd Font), so toggling LIGHT on a dos-86 site does not change text width. Headings, display numbers and the brand keep the display face. */
 }

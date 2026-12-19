@@ -665,11 +665,12 @@ describe('dos-86-light variant (DMNC-1643)', () => {
     return out;
   };
 
-  // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family and YolkNav's arm colours only.
+  // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family, YolkNav's arm colours and Sprite's colours only.
   const ARMS = ['root', '1', '2', '3', '4'].map((k) => `--color-semantic-arm-${k}`);
-  const VARIANT_DECLS = ['--typography-font-family-primary', ...ARMS];
+  const SPRITE = ['black', 'blue', 'cyan', 'red', 'brown', 'light-gray', 'dark-gray', 'bright-blue', 'bright-cyan', 'bright-red', 'yellow', 'white', 'outline'].map((k) => `--color-sprite-${k}`);
+  const VARIANT_DECLS = ['--typography-font-family-primary', ...ARMS, ...SPRITE];
 
-  it('differs from amber-paper in the component text family and the arm colours only', () => {
+  it('differs from amber-paper in the component text family, the arm colours and the sprite colours only', () => {
     const paper = declsFor('amber-paper');
     const dos86Paper = declsFor('dos-86-light');
     expect(paper.size).toBeGreaterThan(50);

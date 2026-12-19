@@ -444,6 +444,37 @@ DOS/CGA loading placeholder — shade-character rows (░ ▒ ▓) with a CRT hu
 
 ---
 
+## Sprite
+
+Small pixel drawings in the style of DOS games, 16 by 16 pixels.
+
+### When to Use
+
+- An illustration for a short message: under construction, an empty page, a 404
+- One sprite per message; keep animated ones rare, they draw the eye away from the text
+- Not for a control's glyph: use `Icon`
+
+### Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| name | `SpriteName` | required | `hammer`, `key`, `floppy-disk`, `magnifying-glass`, `coin`, `potion`, `chest`, `scroll`, `hourglass`, `wanderer`, `skull`, `door` |
+| size | `number` | `48` | Width and height in px; multiples of 16 keep the pixels even |
+| animated | `boolean` | `false` | Plays the frames in a loop; still under `prefers-reduced-motion` |
+| title | `string` | none | Accessible name; without it the sprite is decorative |
+
+### Examples
+
+```tsx
+// Beside text that says it already
+<Sprite name="hammer" animated />
+
+// On its own
+<Sprite name="wanderer" size={96} title="A wanderer with a staff" />
+```
+
+---
+
 ## Breadcrumb
 
 Navigation path showing location hierarchy.

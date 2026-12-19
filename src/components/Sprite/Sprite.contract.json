@@ -1,0 +1,18 @@
+{
+  "component": "Sprite",
+  "props": [
+    {
+      "default": false,
+      "name": "animated",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "title",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

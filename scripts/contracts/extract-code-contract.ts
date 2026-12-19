@@ -234,6 +234,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     outputPath: 'src/components/YolkNav/YolkNav.contract.json',
     variantMapNames: {},
   },
+  {
+    component: 'Sprite',
+    sourcePath: 'src/components/Sprite/components/Sprite.tsx',
+    outputPath: 'src/components/Sprite/Sprite.contract.json',
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {

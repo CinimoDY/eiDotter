@@ -56,6 +56,23 @@
         "$value": "#2C1203"
       }
     },
+    "sprite": {
+      "$type": "color",
+      "$description": "Pixels of Sprite: the DOS colours as amber shades, lightest for white. Its own set, because color.cga is remapped per theme for text and surfaces.",
+      "black": { "$value": "#020003" },
+      "blue": { "$value": "#411F06" },
+      "cyan": { "$value": "#65360C" },
+      "red": { "$value": "#65360C" },
+      "brown": { "$value": "#713E0D" },
+      "lightGray": { "$value": "#B87C1A" },
+      "darkGray": { "$value": "#552D0A" },
+      "brightBlue": { "$value": "#C38A23" },
+      "brightCyan": { "$value": "#D4A030" },
+      "brightRed": { "$value": "#C38A23" },
+      "yellow": { "$value": "#DCA934" },
+      "white": { "$value": "#E5B936" },
+      "outline": { "$value": "#2C1203", "$description": "One pixel round a sprite: ink on a light ground, clear on a dark one." }
+    },
     "semantic": {
       "$type": "color",
       "background": {

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **`--typography-font-family-display`** (`font-dos-display`): the DOS face in every theme. The brand, `Terminal` and `CommandPrompt` read it.
+- **`Sprite`: 12 pixel drawings in the style of DOS games.** `<Sprite name="hammer" />`, also `key`, `floppy-disk`, `magnifying-glass`, `coin`, `potion`, `chest`, `scroll`, `hourglass`, `wanderer`, `skull` and `door`. `size` is 48 by default, `animated` plays the frames (never under reduced motion), and `title` gives the sprite a name; without it, screen readers skip it. The colours follow the theme, amber shades only under `pure-amber` and `amber-paper`. `SPRITE_NAMES` lists the names.
+- **Sprite colours**: `--color-sprite-*`, 12 colours and an outline, in every theme.
 
 ### Changed
 - **BREAKING: the legal clauses have no built-in name and address.** `AddressBlock`, `ImpressumAddress`, `ImpressumResponsible` and `DatenschutzController` require `name` and `address`; `address` is new on the last two. Before updating, pass your own to each of them: `<ImpressumAddress name="Erika Mustermann" address={<>Musterstraße 1<br />12345 Musterstadt</>} />`. TypeScript reports every place that lacks them; a plain JavaScript site gets an address block without its lines, so search for the four names. The Storybook examples show a made-up person.

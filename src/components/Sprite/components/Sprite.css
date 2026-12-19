@@ -1,0 +1,24 @@
+/* Sprite: the frames stand side by side and the strip moves one frame at a time. */
+
+.eidotter-sprite {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.eidotter-sprite__strip {
+  animation: eidotter-sprite-play infinite;
+}
+
+@keyframes eidotter-sprite-play {
+  to {
+    transform: translateX(var(--eidotter-sprite-end, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-sprite__strip {
+    animation: none;
+  }
+}

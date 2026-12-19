@@ -26,6 +26,23 @@
       "amberDim":      { "$value": "#00FF00" },
       "amberGlow":     { "$value": "#FFFF0080" }
     },
+    "sprite": {
+      "$type": "color",
+      "$description": "Pixels of Sprite: the DOS colours mapped to the mode's four. Its own set, because color.cga is remapped per theme for text and surfaces.",
+      "black": { "$value": "#050300" },
+      "blue": { "$value": "#FF0000" },
+      "cyan": { "$value": "#00FF00" },
+      "red": { "$value": "#FF0000" },
+      "brown": { "$value": "#FF0000" },
+      "lightGray": { "$value": "#00FF00" },
+      "darkGray": { "$value": "#00FF00" },
+      "brightBlue": { "$value": "#00FF00" },
+      "brightCyan": { "$value": "#FFFF00" },
+      "brightRed": { "$value": "#FF0000" },
+      "yellow": { "$value": "#FFFF00" },
+      "white": { "$value": "#FFFF00" },
+      "outline": { "$value": "rgba(0, 0, 0, 0)", "$description": "One pixel round a sprite: ink on a light ground, clear on a dark one." }
+    },
     "semantic": {
       "$type": "color",
       "background": {

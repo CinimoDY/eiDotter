@@ -44,6 +44,19 @@
   --color-semantic-alert-success: #122010; /** Warm dark green for success alerts */
   --color-semantic-alert-warning: #352800; /** Dark amber for warning alerts */
   --color-semantic-alert-error: #430500; /** Warm dark red for error alerts */
+  --color-sprite-black: #020003;
+  --color-sprite-blue: #411f06;
+  --color-sprite-cyan: #65360c;
+  --color-sprite-red: #65360c;
+  --color-sprite-brown: #713e0d;
+  --color-sprite-light-gray: #b87c1a;
+  --color-sprite-dark-gray: #552d0a;
+  --color-sprite-bright-blue: #c38a23;
+  --color-sprite-bright-cyan: #d4a030;
+  --color-sprite-bright-red: #c38a23;
+  --color-sprite-yellow: #dca934;
+  --color-sprite-white: #e5b936;
+  --color-sprite-outline: rgba(0, 0, 0, 0); /** One pixel round a sprite: ink on a light ground, clear on a dark one. */
   --typography-font-family-primary: 'Perfect DOS VGA 437', monospace; /** Perfect DOS VGA 437 by Zeh Fernando (free-for-any-use; ships with bundled LICENSE.txt). Pixel-perfect-vector TTF — every glyph outline is axis-aligned, scales cleanly to any size. The `monospace` fallback preserves DOS aesthetic on @font-face failure. Used for display/heading tiers (dos-hero, dos-h1…h5). Since DMNC-1643 it is the component text family (`font-dos`, Tailwind and component CSS) rather than the heading family: a theme may point it at the body face (dos-86 does), while headings read `heading`. */
   --typography-font-family-heading: 'Perfect DOS VGA 437', monospace; /** Heading family (DMNC-1643): real headings (h1-h6, .dos-hero, .dos-h1…h5, SectionHeading, PageShell and PageSection titles, DosWindow and DosDialog strip titles, LegalPage h1/h2), display numbers (Stat, Gauge and VitalsStrip values) and nothing else. The display face in every DOS theme; the body face under light (0.56). `src/styles/heading-family.test.ts` lists every allowed use. Tailwind utility `font-dos-heading`. */
   --typography-font-family-display: 'Perfect DOS VGA 437', monospace; /** The DOS face in every theme, light included (0.56): the brand (Wordmark, Header brand) and the bitmap face of Terminal and CommandPrompt. */

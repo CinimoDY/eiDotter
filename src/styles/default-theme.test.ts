@@ -223,9 +223,12 @@ describe('dos-86: Pure Amber with honest functional colours', () => {
   // with the near-black roles that read it. Everything else (text, borders,
   // links, focus ring, brand, card surface, AI provenance, glows) must stay
   // exactly Pure Amber.
+  const SPRITE = ['black', 'blue', 'cyan', 'red', 'brown', 'light-gray', 'dark-gray', 'bright-blue', 'bright-cyan', 'bright-red', 'yellow', 'white'].map((k) => `color-sprite-${k}`);
   const FUNCTIONAL = [
     // YolkNav's arms: each links one item, so they carry the honest hues.
     ...['1', '2', '3', '4'].map((k) => `color-semantic-arm-${k}`),
+    // Sprite: the true DOS colours here, amber shades in Pure Amber.
+    ...SPRITE,
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-text-${k}`),
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-status-${k}`),
     ...['error', 'success', 'warning', 'info'].map((k) => `color-semantic-alert-${k}`),
