@@ -17,13 +17,21 @@
   pointer-events: none;
 }
 
-.eidotter-resting-hand__arms,
-.eidotter-resting-hand__yolk {
+.eidotter-resting-hand__arms {
   position: absolute;
   left: 0;
   top: 0;
+  animation: eidotter-fade-in 160ms ease-out both;
 }
-.eidotter-resting-hand__arms {
+
+/* A plain dot, not the yolk: a page has one yolk, and that is the site's. */
+.eidotter-resting-hand__dot {
+  position: absolute;
+  width: var(--resting-hand-dot, 14px);
+  height: var(--resting-hand-dot, 14px);
+  margin: calc(var(--resting-hand-dot, 14px) / -2) 0 0 calc(var(--resting-hand-dot, 14px) / -2);
+  border-radius: 50%;
+  background: var(--color-semantic-arm-root);
   animation: eidotter-fade-in 160ms ease-out both;
 }
 
@@ -74,7 +82,7 @@
   outline-offset: 2px;
 }
 
-.eidotter-resting-hand__wink {
+.eidotter-resting-hand__dot--wink {
   position: fixed;
   z-index: var(--z-index-modal);
   pointer-events: none;
@@ -83,8 +91,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eidotter-resting-hand__arms,
-  .eidotter-resting-hand__option,
-  .eidotter-resting-hand__wink {
+  .eidotter-resting-hand__dot,
+  .eidotter-resting-hand__option {
     animation: none;
   }
 }
@@ -92,5 +100,8 @@
 @media (forced-colors: active) {
   .eidotter-resting-hand__arms {
     display: none;
+  }
+  .eidotter-resting-hand__dot {
+    background: CanvasText;
   }
 }
