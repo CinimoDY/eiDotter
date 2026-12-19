@@ -68,3 +68,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.55.0](./0.55.0.md) | `Rhizomorph` shows only the path on a phone; a theme on a part of the page is complete; `--terminal-*` are overrides only; adopt `YolkNav` and `layout="beside"` |
 | [0.56.0](./0.56.0.md) | **Breaking:** the legal clauses require `name` and `address`; `light` is in JetBrains Mono; adopt `Sprite` |
 | [0.57.0](./0.57.0.md) | Default names of `Pager`, `Breadcrumb` and `TimelineContainer` landmarks say what they show; `YolkNav` types the title only on landing and opens its options on a resting mouse; `cga-mode5` is `cga-mode4-p1`; adopt `RestingHand` |
+| [0.58.0](./0.58.0.md) | The site title in the retro `Header` glows on hover; `RestingHand` draws a plain dot (two class names changed) |
