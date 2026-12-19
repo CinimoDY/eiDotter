@@ -1069,26 +1069,29 @@ export function createEngine(o: EngineOptions) {
     wake();
   });
 
-  /** Returns whether there are labels that have yet to grow. */
+  /** Labels that have their listeners: those of a closed item stay in the page and come back. */
+  const known = new WeakMap<HTMLElement, Item>();
+  /** Returns whether the labels are others than before. */
   function setItems() {
-    const lis = [...list.querySelectorAll('li')];
-    let grown = false;
-    if (lis.length !== items.length || lis.some((li, i) => li !== items[i].li || li.firstElementChild !== items[i].label)) {
+    const lis = [...list.querySelectorAll('li')].filter((li) => !li.closest('ul[hidden]'));
+    const changed = lis.length !== items.length || lis.some((li, i) => li !== items[i].li || li.firstElementChild !== items[i].label);
+    if (changed) {
       const before = items;
       items = lis.map((li) => {
         const label = li.firstElementChild as HTMLElement;
         const parent = lis.indexOf(li.parentElement!.closest('li')!);
         const old = before.find((i) => i.li === li);
-        if (old?.label === label) return Object.assign(old, { parent });
-        const it: Item = { li, label, parent, lut: [], m: old?.m ?? 0, hot: false, e: 0 };
-        grown = grown || !old;
-        bind(it);
-        return it;
+        const it = known.get(label);
+        if (it) return Object.assign(it, { parent, m: old?.m ?? 0, hot: !!old && it.hot });
+        const made: Item = { li, label, parent, lut: [], m: old?.m ?? 0, hot: false, e: 0 };
+        known.set(label, made);
+        bind(made);
+        return made;
       });
     }
     current = lis.findIndex((li) => li.hasAttribute('data-current'));
     if (started) measure();
-    return grown;
+    return changed;
   }
 
   async function start() {
@@ -1116,7 +1119,7 @@ export function createEngine(o: EngineOptions) {
       const moved = nextHref !== pageHref;
       pageHref = nextHref;
       const was = items[current]?.li;
-      const grown = setItems();
+      const changed = setItems();
       if (!started) return;
       if (moved || items[current]?.li !== was) joinM = 0;
       const next = o.title();
@@ -1125,7 +1128,7 @@ export function createEngine(o: EngineOptions) {
         if (compact()) wanted = false;
         // At the end of the title the menu opens by itself.
         if (!playing && (open !== wanted || open)) menuTo(wanted, true);
-      } else if (open && !playing && !switching && (grown || items[current]?.li !== was)) menuTo(true, true);
+      } else if (open && !playing && !switching && (changed || items[current]?.li !== was)) menuTo(true, true);
       watch();
     },
     setOrientation: (next: YolkNavOrientation) => void switchTo(next),

@@ -471,6 +471,11 @@ describe('Rhizomorph: only the path on a phone', () => {
     expect(shown(mount(<Rhizomorph items={deep} activeHref="/life" />))).toEqual(['Work', 'Life']);
   });
 
+  it('layout="beside" without the path draws no column there', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/cv" layout="beside" narrowPath={false} />);
+    expect(shown(c)).toEqual(['Work', 'Life', 'CV', 'Projects']);
+  });
+
   it('narrowPath={false} shows every open level in full', () => {
     const c = mount(<Rhizomorph items={deep} activeHref="/timeline" narrowPath={false} />);
     expect(shown(c)).toEqual(['Work', 'Life', 'CV', 'Projects', 'Timeline', 'Library']);

@@ -158,6 +158,15 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.eidotter-yolk-nav__sub[hidden] {
+  display: none;
+}
+/* Nothing opens a level then, so all of them are there. */
+@media (scripting: none) {
+  .eidotter-yolk-nav__sub[hidden] {
+    display: flex;
+  }
+}
 .eidotter-yolk-nav__mark {
   font-size: 0.75em;
 }

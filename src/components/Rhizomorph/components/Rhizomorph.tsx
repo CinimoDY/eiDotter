@@ -255,7 +255,8 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     setLevelAsked(false);
   }, [currentKey, flat]);
 
-  const onlyPath = useMedia(NARROW) && narrowPath;
+  const narrow = useMedia(NARROW);
+  const onlyPath = narrow && narrowPath;
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const still = reducedMotion || systemReduced;
   const m = { ...RHIZOMORPH_MOTION_DEFAULTS, ...motion };
@@ -321,7 +322,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     // Capped so at least 120px of the row stay usable (narrow screens).
     const hangOf = (depth: number): MeasuredLevel['hang'] => {
       if (onlyPath) return 'node';
-      if (layout === 'beside' && depth <= 3) return depth === 2 ? 'node' : 'side';
+      if (layout === 'beside' && !narrow && depth <= 3) return depth === 2 ? 'node' : 'side';
       return 'tag';
     };
     const nextIndents: Record<number, number> = {};
@@ -360,7 +361,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
       join === 'line' && contentRef.current && currentKey ? { itemKey: currentKey, content: box(contentRef.current) } : null;
     const next = buildArms({ node: nodeBox, levels: lv, base: BASE, border: 1, join: joinTarget });
     setArms((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-  }, [levels, onPath, join, currentKey, layout, onlyPath]);
+  }, [levels, onPath, join, currentKey, layout, narrow, onlyPath]);
 
   useLayoutEffect(() => {
     measure();

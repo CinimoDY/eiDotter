@@ -285,6 +285,30 @@ describe('YolkNav', () => {
       expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute('aria-current', 'page');
     });
 
+    it('every page is in the server HTML, also under a closed item', () => {
+      const html = renderToString(<YolkNav items={NESTED} activeHref="/themes" />);
+      expect(html).toContain('href="/install"');
+      expect(html.match(/<ul[^>]*hidden=""/g)).toHaveLength(1);
+    });
+
+    it('keeps the open item when others arrive before it, and marks a page once', async () => {
+      const { rerender } = await show({ items: NESTED, activeHref: '/themes' });
+      rerender(<YolkNav items={[{ label: 'Admin', children: [{ label: 'Users', href: '/users' }] }, ...NESTED, { label: 'Themes again', href: '/themes' }]} reducedMotion activeHref="/themes" />);
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      expect(branch(/^Admin/)).toHaveAttribute('aria-expanded', 'false');
+      expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1, 1, 1]));
+    });
+
+    it('answers a closed and opened label once', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      const add = jest.spyOn(screen.getByRole('link', { name: 'Themes' }), 'addEventListener');
+      fireEvent.click(branch(/^Library/));
+      fireEvent.click(branch(/^Library/));
+      expect(add).not.toHaveBeenCalled();
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1]));
+    });
+
     it('Escape goes back to the item', async () => {
       await show({ items: NESTED, activeHref: '/themes' });
       const link = screen.getByRole('link', { name: 'Themes' });

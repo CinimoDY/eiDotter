@@ -190,19 +190,22 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   // Only for the first render; from then on the engine turns the menu, between closing and opening it.
   const [firstRuns] = useState(runs);
 
-  const pages = items
-    .flatMap((i) => (isBranch(i) ? i.children! : [i]))
-    .flatMap(({ label, href }) => (href === undefined ? [] : [{ label, href }]));
+  const leaves: YolkNavItem[] = items.flatMap((i) => (isBranch(i) ? i.children! : [i]));
+  const pages = leaves.flatMap(({ label, href }) => (href === undefined ? [] : [{ label, href }]));
   const href = resolveActiveHref(pages, activeHref, activeMatch);
-  const current = pages.find((i) => i.href === href)?.href;
+  // A page that is in the menu twice is marked once.
+  const currentItem = href === undefined ? undefined : leaves.find((i) => i.href === href);
+  const current = currentItem?.href;
   /** Index of the item that holds the current page, -1 for none. */
-  const holder = items.findIndex((i) => current !== undefined && i.children?.some((c) => c.href === current));
-  const [branch, setBranch] = useState(holder);
+  const holder = items.findIndex((i) => currentItem && i.children?.includes(currentItem));
+  // By its label: the items around it can change.
+  const held = items[holder]?.label;
+  const [branch, setBranch] = useState<string | undefined>(held);
   // A new current page opens the way to it.
   const [shownFor, setShownFor] = useState(current);
   if (shownFor !== current) {
     setShownFor(current);
-    setBranch(holder);
+    setBranch(held);
   }
 
   const latest = useRef({ titleTarget, contentTarget, onOpenChange, onOrientationChange });
@@ -261,7 +264,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
 
   const colour = (name: string | undefined) => (name ? ({ '--yolk-nav-item': `var(${name})` } as React.CSSProperties) : undefined);
   const renderPage = (item: YolkNavItem, i: number, color: string | undefined) => {
-    const isCurrent = current !== undefined && item.href === current;
+    const isCurrent = item === currentItem;
     const props = { className: 'eidotter-yolk-nav__label', 'aria-current': isCurrent ? ('page' as const) : undefined };
     const Link = linkComponent && !isElsewhere(item) ? linkComponent : null;
     return (
@@ -328,7 +331,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
           {items.map((item, i) => {
             const color = item.color ?? armToken((i % 4) + 1);
             if (!isBranch(item)) return renderPage(item, i, color);
-            const isOpen = i === branch;
+            const isOpen = item.label === branch;
             const holds = i === holder && !isOpen;
             return (
               <li
@@ -339,7 +342,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
                 onKeyDown={(e) => {
                   if (e.key !== 'Escape' || !isOpen || e.target === e.currentTarget.firstElementChild) return;
                   (e.currentTarget.firstElementChild as HTMLElement).focus();
-                  setBranch(-1);
+                  setBranch(undefined);
                 }}
               >
                 <button
@@ -347,19 +350,17 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
                   className="eidotter-yolk-nav__label"
                   data-opened={isOpen ? '' : undefined}
                   aria-expanded={isOpen}
-                  aria-controls={isOpen ? `${uid}-sub` : undefined}
-                  onClick={() => setBranch(isOpen ? -1 : i)}
+                  aria-controls={`${uid}-sub-${i}`}
+                  onClick={() => setBranch(isOpen ? undefined : item.label)}
                 >
                   {holds && <span className="eidotter-yolk-nav__mark" aria-hidden="true">■ </span>}
                   {item.label}
                   {holds && <span className="sr-only">{`, ${text.holdsCurrent}`}</span>}
                   <span className="eidotter-yolk-nav__mark" aria-hidden="true">{isOpen ? ' ▾' : ' ▸'}</span>
                 </button>
-                {isOpen && (
-                  <ul id={`${uid}-sub`} className="eidotter-yolk-nav__sub" aria-label={item.label}>
-                    {item.children!.map((child, c) => renderPage(child, c, child.color))}
-                  </ul>
-                )}
+                <ul id={`${uid}-sub-${i}`} className="eidotter-yolk-nav__sub" aria-label={item.label} hidden={!isOpen}>
+                  {item.children!.map((child, c) => renderPage(child, c, child.color))}
+                </ul>
               </li>
             );
           })}
