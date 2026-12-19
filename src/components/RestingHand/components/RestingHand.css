@@ -57,6 +57,9 @@
   border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--resting-hand-item);
+  /* AI-marked prose hands its list items a transparent fill (provenance.css),
+     and this solid ground would cover the gradient meant to show through. */
+  -webkit-text-fill-color: currentColor;
   font: inherit;
   letter-spacing: 0.05em;
   text-align: left;
