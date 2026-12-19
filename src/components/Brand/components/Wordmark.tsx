@@ -22,7 +22,7 @@ export const Wordmark = forwardRef<HTMLSpanElement, WordmarkProps>(
     <span
       ref={ref}
       className={cn(
-        'eidotter-wordmark font-dos-heading',
+        'eidotter-wordmark font-dos-display',
         glow && 'eidotter-wordmark--glow',
         className,
       )}

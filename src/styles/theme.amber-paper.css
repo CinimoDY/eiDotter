@@ -113,6 +113,7 @@
 /* Inside a page that has another theme. */
 [data-theme="amber-paper"]:where(:root :not(body)), [data-theme="dos-86-light"]:where(:root :not(body)), .theme-amber-paper:where(:root :not(body)), .theme-dos-86-light:where(:root :not(body)) {
   --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+  --typography-font-family-heading: 'Perfect DOS VGA 437', monospace;
 }
 
 [data-theme="dos-86-light"], .theme-dos-86-light {

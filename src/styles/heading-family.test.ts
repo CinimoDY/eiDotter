@@ -1,22 +1,23 @@
 /**
  * Heading family guard (DMNC-1643 PR F).
  *
- * Two font-family roles since PR F:
+ * Three font-family roles:
  * - `--typography-font-family-heading` (Tailwind `font-dos-heading`): real
- *   headings, display numbers and the brand. Always the display face
- *   (Perfect DOS VGA 437), in every theme.
+ *   headings and display numbers. The DOS face (Perfect DOS VGA 437) in every
+ *   DOS theme, the body face under the modern `light`.
+ * - `--typography-font-family-display` (Tailwind `font-dos-display`): the brand
+ *   and the bitmap face of Terminal and CommandPrompt. The DOS face in every
+ *   theme, `light` included.
  * - `--typography-font-family-primary` (Tailwind `font-dos`): every other
  *   component text. The display face too, except where a theme points it at
  *   the body face (dos-86 does: JetBrains Mono everywhere except headings).
  *
  * The rule for "is it a heading", from the one-body-size plan: if it is not an
  * h1 to h6 (or role="heading") and not a display number, it is body text. The
- * brand wordmark and the DosWindow / DosDialog strip titles are listed on
- * purpose (the brief names them); Terminal and CommandPrompt read the heading
- * family for their bitmap face (legacy pattern), not because they are headings.
+ * DosWindow / DosDialog strip titles are listed on purpose.
  *
  * The test scans component source and dos-utilities.css (stories, tests and
- * MDX excluded) and fails on any use of the heading family outside ALLOWLIST.
+ * MDX excluded) and fails on any use of the two families outside the lists.
  * Entries are `file:line` so a moved or new use needs a deliberate review; a
  * stale entry fails too, so the list stays short and true.
  */
@@ -41,6 +42,10 @@ const ALLOWLIST: Record<string, string> = {
   'components/Stat/components/Stat.tsx:187': 'display number: the Stat value',
   'components/Gauge/components/Gauge.tsx:214': 'display number: the ring value',
   'components/VitalsStrip/components/VitalsStrip.css:34': 'display number: the tile value',
+};
+
+/** The same for the display family. */
+const DISPLAY_ALLOWLIST: Record<string, string> = {
   'components/Brand/components/Wordmark.tsx:25': 'brand: the wordmark (BrandLockup composes it)',
   'components/Header/components/Header.css:32': 'brand: the Header brand lockup link',
   'components/Terminal/components/Terminal.css:18': 'Terminal/CommandPrompt bitmap face (legacy pattern)',
@@ -48,6 +53,7 @@ const ALLOWLIST: Record<string, string> = {
 };
 
 const HEADING_FAMILY = /--typography-font-family-heading|font-dos-heading/;
+const DISPLAY_FAMILY = /--typography-font-family-display|font-dos-display/;
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -64,6 +70,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 const hits = new Map<string, string>();
+const displayHits = new Map<string, string>();
 for (const file of [...sourceFiles(join(SRC, 'components')), join(SRC, 'styles', 'dos-utilities.css')]) {
   const rel = relative(SRC, file).split('\\').join('/');
   readFileSync(file, 'utf8')
@@ -72,11 +79,16 @@ for (const file of [...sourceFiles(join(SRC, 'components')), join(SRC, 'styles',
       // Comments that only mention the family are not uses.
       const code = line.replace(/\/\*.*?\*\/|\/\/.*$/g, '');
       if (HEADING_FAMILY.test(code)) hits.set(`${rel}:${i + 1}`, line.trim());
+      if (DISPLAY_FAMILY.test(code)) displayHits.set(`${rel}:${i + 1}`, line.trim());
     });
 }
 
 describe('heading family (DMNC-1643 PR F)', () => {
-  it('is used only on allowlisted heading, display-number, brand and bitmap lines', () => {
+  it('the display family is used only for the brand and the bitmap components', () => {
+    expect([...displayHits.keys()].sort()).toEqual(Object.keys(DISPLAY_ALLOWLIST).sort());
+  });
+
+  it('is used only on allowlisted heading and display-number lines', () => {
     const unexpected = [...hits]
       .filter(([key]) => !(key in ALLOWLIST))
       .map(([key, line]) => `${key}  ${line}`);
@@ -90,7 +102,7 @@ describe('heading family (DMNC-1643 PR F)', () => {
 
   it('gives every allowlist entry a reason', () => {
     for (const [key, reason] of Object.entries(ALLOWLIST)) {
-      expect(`${key}: ${reason.trim()}`).toMatch(/: (heading|display number|brand|Terminal)/);
+      expect(`${key}: ${reason.trim()}`).toMatch(/: (heading|display number)/);
     }
   });
 

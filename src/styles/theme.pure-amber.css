@@ -83,6 +83,7 @@
 /* Inside a page that has another theme. */
 [data-theme="pure-amber"]:where(:root :not(body)), [data-theme="amber-mono"]:where(:root :not(body)), .theme-pure-amber:where(:root :not(body)), .theme-amber-mono:where(:root :not(body)) {
   --typography-font-family-primary: 'Perfect DOS VGA 437', monospace;
+  --typography-font-family-heading: 'Perfect DOS VGA 437', monospace;
   --shadow-glow-xs: 0px 0px 8px 0px #FFB00080;
   --shadow-glow-sm: 0px 0px 10px 0px #FFB00080;
   --shadow-glow-md: 0px 0px 20px 0px #FFB00080;

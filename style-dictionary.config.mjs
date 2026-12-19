@@ -477,7 +477,7 @@ StyleDictionary.registerFormat({
     // variable, with the token's own stack as the fallback, so a theme can point
     // the component text family at the body face (dos-86) while headings keep the
     // display face. Without tokens.css the fallback is exactly the old literal.
-    const VAR_BACKED_FAMILIES = new Set(['primary', 'heading']);
+    const VAR_BACKED_FAMILIES = new Set(['primary', 'heading', 'display']);
     const fontFamily = {};
     const fontFamilies = tokens.typography?.fontFamily || {};
     for (const [name, token] of Object.entries(fontFamilies)) {

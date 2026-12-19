@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`--typography-font-family-display`** (`font-dos-display`): the DOS face in every theme. The brand, `Terminal` and `CommandPrompt` read it.
+
+### Changed
+- **Headings under `light` are in JetBrains Mono.** `--typography-font-family-heading` points at the body face there; every DOS theme, `amber-paper` and `dos-86-light` included, keeps the DOS face. Display numbers (`Stat`, `Gauge`, `VitalsStrip`) follow the headings. To keep the DOS face: `[data-theme="light"] { --typography-font-family-heading: var(--typography-font-family-display); }`.
+
 ## [0.55.0] - 2026-12-19
 
 Visible minor: a header whose yolk is the menu, nested menus that show the way to the page, and themes that work on a part of a page. Upgrade guide: [migrations/0.55.0.md](./migrations/0.55.0.md).

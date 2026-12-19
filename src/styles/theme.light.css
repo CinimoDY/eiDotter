@@ -92,6 +92,7 @@
   --color-semantic-alert-warning: #fbf0d6; /** Light warning alert surface. */
   --color-semantic-alert-error: #fbe7e7; /** Light error alert surface. */
   --color-semantic-glow-error: rgba(170, 0, 0, 0.35); /** Subtle red error glow on light. */
+  --typography-font-family-heading: var(--typography-font-family-body); /** Headings in the body face (JetBrains Mono Nerd Font) under the modern light theme; every DOS theme keeps the DOS face (0.56). The brand, Terminal and CommandPrompt read typography.fontFamily.display and keep the DOS face here too. */
 }
 
 /* Inside a page that has another theme. */
