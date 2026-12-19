@@ -357,8 +357,8 @@ describe('DosFigure annotation pins keep their hue under dos-86 (DMNC-1643)', ()
  * The typeface per theme. Three family roles: `heading` (headings, display
  * numbers), `display` (the brand, Terminal and CommandPrompt; the DOS face
  * everywhere) and `primary` (all other component text; `font-dos`). dos-86
- * points primary at the body face, light points heading at it; every other
- * theme keeps all three on the DOS face.
+ * points primary at the body face, light points primary and heading at it;
+ * every other theme keeps all three on the DOS face.
  */
 const DISPLAY = "'perfect dos vga 437', monospace";
 const BODY = "'jetbrains mono nerd font', monospace";
@@ -366,21 +366,21 @@ const ALL_THEMES = Object.keys(typographyBaseline.themes);
 const pickFamilies = (m: Record<string, string>) =>
   Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith('typography-font-family-')));
 
-describe('typography: every theme but dos-86 resolves its font families as before PR F', () => {
+describe('typography: the font families of every theme', () => {
   it('bare :root keeps primary, body and fallback, and heading is the display face', () => {
     const now = pickFamilies(resolveAll(parse(read('tokens.css'))));
     expect(now).toEqual({ ...typographyBaseline.root, 'typography-font-family-heading': DISPLAY, 'typography-font-family-display': DISPLAY });
   });
 
-  it.each(ALL_THEMES.filter((t) => t !== 'dos-86'))('%s: families as before, headings in the DOS face except under light', (theme) => {
+  it.each(ALL_THEMES.filter((t) => t !== 'dos-86'))('%s: families as before; light has text and headings in the body face', (theme) => {
     const now = pickFamilies(resolvedTheme(`theme.${theme}.css`));
     const before = (typographyBaseline.themes as Record<string, Record<string, string>>)[theme];
     expect(now).toEqual({
       ...before,
+      'typography-font-family-primary': theme === 'light' ? BODY : DISPLAY,
       'typography-font-family-heading': theme === 'light' ? BODY : DISPLAY,
       'typography-font-family-display': DISPLAY,
     });
-    expect(now['typography-font-family-primary']).toBe(DISPLAY);
   });
 
   it('dos-86-light (DMNC-1643): amber-paper with the body face for component text, headings in the display face', () => {
@@ -487,10 +487,10 @@ describe('typography: elements resolve to the right face (DMNC-1643 PR F)', () =
     expect(faceOf(getByText('Window body copy'), 'pure-amber', ['DosWindow'])).toBe('display');
   });
 
-  it('a body label (Button) resolves to the body face under dos-86 and the display face elsewhere', () => {
+  it('a body label (Button) resolves to the body face under dos-86 and light, the display face elsewhere', () => {
     const { getByRole } = render(React.createElement(Button, null, 'SAVE'));
     expect(faceOf(getByRole('button'), 'dos-86', [])).toBe('body');
-    for (const t of ALL_THEMES.filter((x) => x !== 'dos-86')) expect([t, faceOf(getByRole('button'), t, [])]).toEqual([t, 'display']);
+    for (const t of ALL_THEMES.filter((x) => x !== 'dos-86')) expect([t, faceOf(getByRole('button'), t, [])]).toEqual([t, t === 'light' ? 'body' : 'display']);
     // The light theme of a dos-86 site keeps the body face, so LIGHT does not change widths.
     expect(faceOf(getByRole('button'), 'dos-86-light', [])).toBe('body');
   });
@@ -513,8 +513,9 @@ describe('typography: elements resolve to the right face (DMNC-1643 PR F)', () =
     expect(faceOf(getByText('Ready.', { exact: false }), 'dos-86', ['Terminal'])).toBe('display');
     const prompt = render(React.createElement(CommandPrompt, { onCommand: () => {} })).container.querySelector('.command-prompt') as Element;
     expect(faceOf(prompt, 'dos-86', ['CommandPrompt'])).toBe('display');
-    // Light moves the headings to the body face, not these two.
+    // Light moves text and headings to the body face, not these two.
     expect(faceOf(term, 'light', ['Terminal'])).toBe('display');
+    expect(faceOf(getByText('Ready.', { exact: false }), 'light', ['Terminal'])).toBe('display');
     expect(faceOf(prompt, 'light', ['CommandPrompt'])).toBe('display');
   });
 });
