@@ -30,6 +30,18 @@ const meta = {
 } satisfies Meta<typeof LegalPage>;
 
 export default meta;
+
+// A made-up person and address.
+const example = {
+  name: 'Erika Mustermann',
+  address: (
+    <>
+      Musterstraße 1<br />
+      12345 Musterstadt
+    </>
+  ),
+};
+
 type Story = StoryObj<typeof meta>;
 
 export const Impressum: Story = {
@@ -39,9 +51,9 @@ export const Impressum: Story = {
     home: <a href="/">← Home</a>,
     children: (
       <>
-        <ImpressumAddress />
+        <ImpressumAddress {...example} />
         <ImpressumContact email="hello@example.com" />
-        <ImpressumResponsible />
+        <ImpressumResponsible {...example} />
         <ImpressumLiabilityContent />
         <ImpressumLiabilityLinks />
       </>
@@ -58,7 +70,7 @@ export const Datenschutz: Story = {
     home: <a href="/">← Home</a>,
     children: (
       <>
-        <DatenschutzController email="hello@example.com" />
+        <DatenschutzController {...example} email="hello@example.com" />
         <DatenschutzHosting />
         <DatenschutzPostHog />
         <DatenschutzFonts />
@@ -75,7 +87,7 @@ export const WithoutBackLink: Story = {
     date: 'Stand: April 2026',
     children: (
       <>
-        <ImpressumAddress />
+        <ImpressumAddress {...example} />
         <ImpressumContact email="hello@example.com" />
         <ImpressumLiabilityContent />
       </>

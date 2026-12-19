@@ -200,7 +200,7 @@ export const SitePageNarrow: Story = {
       footer={<Footer copyright="© 2026 Example" />}
     >
       <LegalPage embedded title="Impressum" date="Stand: Oktober 2026">
-        <ImpressumAddress />
+        <ImpressumAddress name="Erika Mustermann" address={<>Musterstraße 1<br />12345 Musterstadt</>} />
         <ImpressumContact email="hello@example.com" />
         <ImpressumLiabilityContent />
         <p>

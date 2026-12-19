@@ -12,27 +12,17 @@ import React from 'react';
 export interface AddressBlockProps {
   /** Optional email shown after the address. When provided, rendered as a mailto link. */
   email?: string;
-  /** Override the postal address. Defaults to the canonical Düsseldorf address. */
-  address?: React.ReactNode;
-  /** Override the legal name. Defaults to "Dominic Kennedy". */
-  name?: string;
+  /** Postal address; separate the lines with `<br />`. */
+  address: React.ReactNode;
+  /** Legal name. */
+  name: string;
 }
-
-const DEFAULT_ADDRESS = (
-  <>
-    Haus-Endt-Str. 149A<br />
-    40593 Düsseldorf<br />
-    Deutschland
-  </>
-);
-
-const DEFAULT_NAME = 'Dominic Kennedy';
 
 /** Standalone postal address block — wrapped in `<address>`. */
 export const AddressBlock: React.FC<AddressBlockProps> = ({
   email,
-  address = DEFAULT_ADDRESS,
-  name = DEFAULT_NAME,
+  address,
+  name,
 }) => (
   <address>
     {name}<br />
@@ -66,15 +56,11 @@ export const ImpressumContact: React.FC<{ email: string }> = ({ email }) => (
   </>
 );
 
-/** § 18 Abs. 2 MStV responsibility block — short address (no country line). */
-export const ImpressumResponsible: React.FC<{ name?: string }> = ({ name = DEFAULT_NAME }) => (
+/** § 18 Abs. 2 MStV responsibility block. */
+export const ImpressumResponsible: React.FC<Omit<AddressBlockProps, 'email'>> = (props) => (
   <>
     <h2>Inhaltlich verantwortlich (§ 18 Abs. 2 MStV)</h2>
-    <address>
-      {name}<br />
-      Haus-Endt-Str. 149A<br />
-      40593 Düsseldorf
-    </address>
+    <AddressBlock {...props} />
   </>
 );
 
@@ -106,23 +92,16 @@ export const ImpressumLiabilityLinks: React.FC = () => (
 
 // ---------- Datenschutz clauses ----------
 
-export interface DatenschutzControllerProps {
+export interface DatenschutzControllerProps extends AddressBlockProps {
   /** Email address rendered as a mailto link inside the address block. */
   email: string;
-  /** Override the legal name. Defaults to "Dominic Kennedy". */
-  name?: string;
 }
 
 /** "Verantwortlicher" header + address with email. */
-export const DatenschutzController: React.FC<DatenschutzControllerProps> = ({ email, name = DEFAULT_NAME }) => (
+export const DatenschutzController: React.FC<DatenschutzControllerProps> = (props) => (
   <>
     <h2>Verantwortlicher</h2>
-    <address>
-      {name}<br />
-      Haus-Endt-Str. 149A<br />
-      40593 Düsseldorf, Deutschland<br />
-      E-Mail: <a href={`mailto:${email}`}>{email}</a>
-    </address>
+    <AddressBlock {...props} />
   </>
 );
 
