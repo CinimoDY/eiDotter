@@ -20,8 +20,10 @@
  *       Runtime-only — never applied to `.d.ts`.
  *
  * Sweeps both the `.js` runtime emit (tsconfig.components.json) and the `.d.ts`
- * declarations (tsconfig.build.json) under dist/{components,utils,hooks}; the main
- * `.` barrel's dist/index.{es,umd,d}.ts at the dist root are untouched.
+ * declarations (tsconfig.build.json) under dist/{components,utils,hooks}, plus the
+ * `.` barrel's declarations, dist/index.d.ts: with extensionless specifiers there,
+ * a nodenext consumer gets `any` for every export, without an error under
+ * `skipLibCheck`. The barrel's bundles (dist/index.{es,umd}.js) are untouched.
  *
  * Idempotent: re-running changes nothing (extensioned specifiers and existing
  * directives are skipped, CSS lines are already gone).
@@ -34,6 +36,7 @@ import { classifyComponents } from './lib/client-components.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const SWEEP_DIRS = ['components', 'utils', 'hooks'].map((d) => join(DIST, d));
+const BARREL_TYPES = join(DIST, 'index.d.ts');
 
 const CSS_SIDE_EFFECT_RE = /^\s*import\s+['"][^'"]+\.(?:css|scss)['"];?\s*$/;
 // A bound CSS import (`import x from './x.css'`) would NOT be a pure side effect
@@ -67,7 +70,7 @@ let rewritten = 0;
 let directivesAdded = 0;
 const errors = [];
 
-const files = SWEEP_DIRS.flatMap(emittedFiles);
+const files = [...SWEEP_DIRS.flatMap(emittedFiles), BARREL_TYPES];
 for (const file of files) {
   let src = readFileSync(file, 'utf8');
 

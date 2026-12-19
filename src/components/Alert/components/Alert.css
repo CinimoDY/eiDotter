@@ -83,6 +83,9 @@
 :is([data-theme="light"], .theme-light) .eidotter-alert--gray,
 :is([data-theme="light"], .theme-light) .eidotter-alert__text { color: var(--color-semantic-text-muted); }
 
+/* cga-amber: bright red is 3.7:1 on a card; the text role is lighter. */
+:is([data-theme="cga-amber"], .theme-cga-amber) .eidotter-alert--error { color: var(--color-semantic-text-error); }
+
 /* --- Action buttons (link-style) --- */
 
 .eidotter-alert__action {

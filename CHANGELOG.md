@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`Button` takes `id`, `aria-labelledby` and `aria-describedby`** in both modes, `aria-pressed`, `aria-expanded`, `aria-controls` and `aria-haspopup` as a button, and `aria-current` as a link. A button already passed them on, but TypeScript rejected them; a link dropped them.
+
+### Changed
+- **Status colours under `cga-amber` are readable on a card.** On `background.secondary`, success and info text take the bright DOS green and cyan (they were 3.7:1 and 4.0:1, now 8.7:1 and 9.4:1), and error text and `status.error` take a lighter red, `#FF8080` (was 3.7:1, now 4.8:1). The `Checkbox` mark has no glow there, because the glow dulled it. Other themes are unchanged.
+
+### Fixed
+- **TypeScript projects with `"moduleResolution": "nodenext"` (or `node16`) get the package's types.** Every import from `eidotter` was `any` there, without an error, so a missing or wrong prop was not reported. Such a project can see new type errors after the update, for places that were wrong before.
+
 ## [0.56.0] - 2026-12-19
 
 Visible minor: the legal clauses need your own name and address, the modern light theme is in JetBrains Mono, and there are 12 DOS-game sprites. Upgrade guide: [migrations/0.56.0.md](./migrations/0.56.0.md).

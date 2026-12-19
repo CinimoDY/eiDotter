@@ -60,7 +60,27 @@
       "type": "string"
     },
     {
+      "name": "id",
+      "required": false,
+      "type": "string"
+    },
+    {
       "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-labelledby",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-describedby",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-controls",
       "required": false,
       "type": "string"
     },

@@ -53,7 +53,10 @@
         "onLight":   { "$value": "{color.cga.black}", "$description": "DMNC-1494: near-black text/icon for an unfilled element sitting on a light surface (e.g. Nav modern links). Near-black in every theme, unlike `text.onAccent`, which follows the accent fill." },
         "accent":    { "$value": "{color.cga.amber}" },
         "disabled":  { "$value": "{color.cga.darkGray}" },
-        "muted":     { "$value": "#D39E69", "$description": "CGA brown #AA5500 lightened at the same hue: 4.88:1 on background.secondary #3A3935 and 8.70:1 on background.primary #050300. The brown itself is 2.20:1 and 3.93:1. A deliberate non-CGA value, like dos-86's background.error." }
+        "muted":     { "$value": "#D39E69", "$description": "CGA brown #AA5500 lightened at the same hue: 4.88:1 on background.secondary #3A3935 and 8.70:1 on background.primary #050300. The brown itself is 2.20:1 and 3.93:1. A deliberate non-CGA value, like dos-86's background.error." },
+        "success":   { "$value": "{color.cga.brightGreen}", "$description": "8.71:1 on background.secondary. The shared default, green #00AA00, is 3.72:1 there." },
+        "error":     { "$value": "#FF8080", "$description": "CGA bright red #FF5555 lightened at the same hue: 4.76:1 on background.secondary, 8.49:1 on background.primary. Bright red itself is 3.68:1 on background.secondary. A deliberate non-CGA value, like text.muted." },
+        "info":      { "$value": "{color.cga.brightCyan}", "$description": "9.43:1 on background.secondary. The shared default, cyan #00AAAA, is 4.04:1 there." }
       },
       "border": {
         "default":  { "$value": "{color.cga.lightGray}" },
@@ -77,7 +80,7 @@
       "status": {
         "success": { "$value": "{color.cga.brightGreen}" },
         "warning": { "$value": "{color.cga.yellow}" },
-        "error":   { "$value": "{color.cga.brightRed}" },
+        "error":   { "$value": "{color.semantic.text.error}", "$description": "The lightened red of text.error, which reads on background.secondary." },
         "info":    { "$value": "{color.cga.brightCyan}" }
       },
       "alert": {

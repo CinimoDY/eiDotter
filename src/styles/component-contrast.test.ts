@@ -205,6 +205,30 @@ describe('component contrast pairings, every theme', () => {
     });
   });
 
+  // On a card (background.secondary) the shared red, green and cyan are 3.7 to 4.0:1 under cga-amber.
+  describe('status colours under cga-amber', () => {
+    const theme = themes.find((t) => t.name === 'cga-amber')!.decls;
+    it.each(['text-error', 'text-success', 'text-info', 'text-warning', 'status-error', 'status-success', 'status-info', 'status-warning'])(
+      '%s reaches 4.5:1 on both surfaces',
+      (token) => {
+        expect(ratio(theme, `color-semantic-${token}`, 'color-semantic-background-primary')).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(theme, `color-semantic-${token}`, 'color-semantic-background-secondary')).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it('Alert error takes the text role, not the bright red primitive', () => {
+      expect(ruleBody(componentCss('Alert/components/Alert.css'), '.theme-cga-amber) .eidotter-alert--error')).toContain(
+        'color: var(--color-semantic-text-error)',
+      );
+    });
+
+    it('the Checkbox mark has no glow, which would lower it to 3.45:1', () => {
+      expect(ruleBody(componentCss('Checkbox/components/Checkbox.css'), '.theme-cga-amber) .eidotter-checkbox__box')).toContain(
+        'text-shadow: none',
+      );
+    });
+  });
+
   describe('YolkNav labels and arms', () => {
     const paper = readFileSync(resolve(stylesDir, 'theme.amber-paper.css'), 'utf-8');
     // dos-86-light is a second rule in amber-paper's file: read the two apart.
