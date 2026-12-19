@@ -146,6 +146,81 @@ a.rhizomorph__node--link:focus-visible {
   min-width: 0;
 }
 
+/* Holds the levels together for the phone's path; elsewhere the levels are the
+   nav's own grid items. */
+.rhizomorph__levels {
+  display: contents;
+}
+
+/* Beside the content: the first row across the top, the second level a column
+   from the node down, deeper levels rows above the content. The nav spans the
+   whole grid and takes its tracks, the content lies in the last cell. 720px is
+   the one breakpoint (NARROW in Rhizomorph.tsx); it asks the viewport, as
+   YolkNav does: this is a page's header. */
+@media (min-width: 720px) {
+  .rhizomorph--beside {
+    display: grid;
+    grid-template-columns: var(--rhizomorph-node-size) auto minmax(0, 1fr);
+    grid-template-rows: var(--rz-rows);
+    column-gap: var(--rhizomorph-node-gap);
+    row-gap: 24px;
+  }
+  .rhizomorph--beside .rhizomorph__nav {
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+    gap: inherit;
+  }
+  .rhizomorph--beside .rhizomorph__level--top {
+    grid-column: 2 / -1;
+  }
+  .rhizomorph--beside .rhizomorph__level--nested {
+    grid-column: 3;
+    grid-row: var(--rz-row);
+    align-self: start;
+  }
+  .rhizomorph--beside .rhizomorph__level[data-depth='2'] {
+    grid-column: 1 / span 2;
+    grid-row: 2 / -1;
+    flex-flow: column;
+    align-items: flex-start;
+    max-width: 18rem;
+    /* The spine runs down from the node's middle; the branches are 24px. */
+    padding-left: var(--rhizomorph-node-size);
+  }
+  .rhizomorph--beside .rhizomorph__content {
+    grid-column: 1 / -1;
+    grid-row: -2 / -1;
+    margin-top: 0;
+  }
+  .rhizomorph--beside.rhizomorph--column .rhizomorph__content {
+    grid-column: 3;
+  }
+}
+
+/* The path on a phone: the chosen tags stand in line with the node, the level
+   the reader is choosing from below them. */
+@media (max-width: 719px) {
+  .rhizomorph--path .rhizomorph__levels {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rhizomorph-level-gap) var(--rhizomorph-item-gap);
+    min-width: 0;
+    margin-top: calc((var(--rhizomorph-node-size) - 2rem) / 2);
+  }
+  .rhizomorph--path .rhizomorph__level {
+    flex: 1 0 100%;
+    margin-top: 0;
+  }
+  .rhizomorph--path .rhizomorph__level--chosen {
+    flex: 0 1 auto;
+  }
+  .rhizomorph--path .rhizomorph__entry--off-path {
+    display: none;
+  }
+}
+
 /* Items: the Tag, outlined, lg (32px). Long labels wrap instead of pushing
    the page sideways. The hit area reaches 44px tall (6px above and below,
    inside the 12px gap, so neighbours never overlap). */
@@ -188,7 +263,6 @@ a.rhizomorph__node--link:focus-visible {
 button.rhizomorph__toggle {
   appearance: none;
   margin: 0;
-  font: inherit;
   font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
   cursor: pointer;
   background-color: var(--rhizomorph-ground);

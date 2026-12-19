@@ -225,8 +225,8 @@ border-color: rgba(255, 255, 255, 0.1);
 | Previous / next / position (pages, months, steps) | `<Pager>` |
 | Step progress for a multi-step flow | `<Stepper>` |
 | The eiDotter logo | `<Logo>` (static) / `<Mark>` (breathing); the brand mark itself, with sizes and animated states: `<Yolk>` |
-| Site navigation with arms from the brand mark | `<Rhizomorph>` |
-| Site header where the yolk is the menu button and brings in the page title (one level) | `<YolkNav>` / `<YolkPage>` |
+| Site navigation with arms from the brand mark, nested levels (no Breadcrumb needed beside it) | `<Rhizomorph>` |
+| Site header where the yolk is the menu button and brings in the page title (one or two levels) | `<YolkNav>` / `<YolkPage>` |
 
 ## Documentation
 
@@ -321,11 +321,13 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 - **Figma:** UTI Figma library is set up with eiDotter's DOS tokens. eiDotter's Figma file is the source of truth for component design.
 - **License rationale:** eidotter is published under CC-BY-NC-4.0. UTI Pro is a paid commercial license that does not permit sublicensing/redistribution. Bundling UTI Pro assets into `dist/eidotter.css` / `dist/index.es.js` would have been a license violation. Pixelarticons (MIT) avoids this entirely.
 
-## Current Component Status (v0.54.0, December 2026)
+## Current Component Status (v0.55.0, December 2026)
 
 **Components** (74, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DateInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Stat, Stepper, Switch, Tabs, Tag, Terminal, Textarea, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, VitalsStrip, Yolk, YolkNav (YolkPage)
 
 **v0.41.2 (2026-10-23):** Patch. `useTextScramble` renders the target text on the server and first client render (DMNC-1609), so `Stat scramble` and `TextScramble` hydrate cleanly and static HTML carries real text.
+
+**v0.55.0 (2026-12-19):** Visible minor. `YolkNav` / `YolkPage` (DMNC-1796): a header whose yolk is the menu button, one or two levels, arm tokens `arm-root` and `arm-1` to `-4`; its engine (`engine.ts`) draws on a canvas and owns `data-menu` / `data-open`. `Rhizomorph`: on a phone only the path shows (`narrowPath`, CSS from the server's HTML, `--off-path` entries hidden under 720px), `layout="beside"` (second level a column hanging from the yolk, `hang: 'node' | 'side'` in `geometry.ts`). A theme on a part of a page is complete: `completeNestedThemes()` in `style-dictionary.config.mjs` writes a second rule per theme file; `--terminal-*` are overrides only. Storybook groups by purpose: every story meta starts with `id` then `title` (`src/docs/storybook-structure.test.ts`). Guide `migrations/0.55.0.md`. Consumers: `^0.55.0`.
 
 **v0.54.0 (2026-12-18):** Visible minor, the first npm release after 0.52.0 (0.53.0 was never published; its changes are in here). `Terminal` adds no `main` landmark; text under `light` and muted text under `cga-amber` (`#D39E69`, a deliberate non-CGA value like dos-86's `background.error`) reach 4.5:1; `labels` / label props for every fixed English string in Nav, Header, Terminal, Select, InlineExpand, the Timeline family, Footer, Chat, HoldToComplete, CommandPrompt and Breadcrumb; `armWidth` / `armColour` (one implementation in `src/utils/yolkGeometry.ts`); `CommandPrompt` history; the axe gate runs under every theme. Guide `migrations/0.54.0.md`. Consumers: `^0.54.0`.
 

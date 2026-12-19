@@ -141,9 +141,40 @@
   color: var(--yolk-nav-item);
 }
 
+/* An item with a level below: its label and that level are laid out by the list
+   itself, so the level gets a row of its own under all the labels. */
+.eidotter-yolk-nav__item--branch {
+  display: contents;
+}
+.eidotter-yolk-nav__sub {
+  order: 1;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.eidotter-yolk-nav__sub[hidden] {
+  display: none;
+}
+/* Nothing opens a level then, so all of them are there. */
+@media (scripting: none) {
+  .eidotter-yolk-nav__sub[hidden] {
+    display: flex;
+  }
+}
+.eidotter-yolk-nav__mark {
+  font-size: 0.75em;
+}
+
 /* Drawn as the outlined Tag (lg), as Rhizomorph's items are. */
 .eidotter-yolk-nav__label {
   position: relative;
+  max-width: 100%;
   box-sizing: border-box;
   display: block;
   min-height: 32px;
@@ -153,6 +184,8 @@
   /* Opaque: the bundle runs behind it. */
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
+  font: inherit;
+  text-align: left;
   letter-spacing: 0.05em;
   text-decoration: none;
   text-transform: uppercase;
@@ -165,13 +198,13 @@
   position: absolute;
   inset: -7px 0;
 }
-.eidotter-yolk-nav__label[aria-current],
-a.eidotter-yolk-nav__label:is(:hover, :focus-visible) {
+.eidotter-yolk-nav__label:is([aria-current], [data-opened]),
+:is(a, button).eidotter-yolk-nav__label:is(:hover, :focus-visible) {
   background: var(--yolk-nav-item);
   color: var(--color-semantic-background-primary);
 }
 /* The filled one inverts the other way. */
-a.eidotter-yolk-nav__label[aria-current]:hover {
+:is(a, button).eidotter-yolk-nav__label:is([aria-current], [data-opened]):hover {
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
 }
@@ -216,6 +249,16 @@ a.eidotter-yolk-nav__label[aria-current]:hover {
   align-items: flex-start;
   /* The bundle can be seen between the yolk and the first label. */
   padding: 16px 32px 0 0;
+}
+
+/* The second level beside the bundle that runs on to the labels below it. */
+.eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__sub {
+  order: 0;
+  flex: none;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 56px;
 }
 
 /* The options ---------------------------------------------------------- */

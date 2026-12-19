@@ -68,10 +68,24 @@ export interface RhizomorphProps {
   /** Accessible name of the node link. Default `'Home'`. */
   homeLabel?: string;
   /**
-   * Open point (b): whether the content is visibly joined to its menu item.
-   * `'none'` (default): no line, plain content. `'line'`: the current page's
-   * tag runs on straight down to the content, which takes the tag's colour as
-   * its border. Needs `children`.
+   * Where the levels below the first row stand. `'rows'` (default): each in
+   * its own row under its opened tag. `'beside'`: the second level is a column
+   * beside the content, hanging from the node; a third level is a row above the
+   * content. Give the page as `children`. Below 720px both are the same.
+   */
+  layout?: 'rows' | 'beside';
+  /**
+   * On a phone (under 720px) a level you have chosen from shows only the chosen
+   * tag, so the header is the path to the page, like a breadcrumb. Pressing a
+   * tag of the path shows its whole level below; pressing it again goes one
+   * level up. Default `true`; `false` shows every open level in full.
+   */
+  narrowPath?: boolean;
+  /**
+   * Whether the content is visibly joined to its menu item. `'none'`: no
+   * line, plain content. `'line'`: the current page's tag runs on to the
+   * content, which takes the tag's colour as its border. Needs `children`.
+   * Default `'none'`, with `layout="beside"` `'line'`.
    */
   join?: 'none' | 'line';
   /** Open point (a): motion values. Missing keys take `RHIZOMORPH_MOTION_DEFAULTS`. */
@@ -155,6 +169,7 @@ function NodeArt(props: {
   uid: string;
   pulls: number;
   junction: { half: number; rEnd: number } | null;
+  hangs: boolean;
   bodyRef: React.Ref<SVGPathElement>;
   domeRef: React.Ref<SVGCircleElement>;
   tintRef: React.Ref<SVGCircleElement>;
@@ -166,17 +181,20 @@ function NodeArt(props: {
   );
 }
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+/** Rhizomorph.css has the same number, so the server's HTML is right before the script runs. */
+const NARROW = '(max-width: 719px)';
+
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(false);
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const on = () => setReduced(mq.matches);
+    const mq = window.matchMedia(query);
+    setMatches(mq.matches);
+    const on = () => setMatches(mq.matches);
     mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
-  }, []);
-  return reduced;
+  }, [query]);
+  return matches;
 }
 
 /**
@@ -198,7 +216,9 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
   label = 'Main navigation',
   homeHref,
   homeLabel = 'Home',
-  join = 'none',
+  layout = 'rows',
+  narrowPath = true,
+  join = layout === 'beside' ? 'line' : 'none',
   motion,
   reducedMotion,
   initialOpen = 'current',
@@ -224,15 +244,20 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
   /** Branches that hold the current page (its ancestors). */
   const currentPath = useMemo(() => ancestors(flat, currentKey), [flat, currentKey]);
   const marked = (key: string) => markClosedCurrent && currentPath.includes(key) && !openPath.includes(key);
+  /** The reader asked for the whole level that holds the current page (`narrowPath`). */
+  const [levelAsked, setLevelAsked] = useState(false);
   // A new current page (client-side navigation) opens the path to it.
   const lastCurrent = useRef(currentKey);
   useEffect(() => {
     if (lastCurrent.current === currentKey) return;
     lastCurrent.current = currentKey;
     setOpenPath(ancestors(flat, currentKey));
+    setLevelAsked(false);
   }, [currentKey, flat]);
 
-  const systemReduced = usePrefersReducedMotion();
+  const narrow = useMedia(NARROW);
+  const onlyPath = narrow && narrowPath;
+  const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const still = reducedMotion || systemReduced;
   const m = { ...RHIZOMORPH_MOTION_DEFAULTS, ...motion };
 
@@ -248,6 +273,18 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     });
     return out;
   }, [flat, openPath]);
+
+  /**
+   * The tag a level is reduced to where only the path shows: its open branch, or
+   * the current page until the reader asks for its level. Never a page of the
+   * first row: nothing would lead back to the others.
+   */
+  const chosenIn = (lv: (typeof levels)[number] | undefined): string | null => {
+    if (!narrowPath || !lv) return null;
+    const open = lv.entries.find((e) => openPath.includes(e.key));
+    if (open) return open.key;
+    return lv.depth > 1 && !levelAsked ? lv.entries.find((e) => e.key === currentKey)?.key ?? null : null;
+  };
 
   const rootRef = useRef<HTMLDivElement>(null);
   const nodeRef = useRef<HTMLSpanElement>(null);
@@ -283,9 +320,14 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     // Each nested row starts just beyond where the line leaves its opened
     // item, so the line can drop from that item and turn once into the row.
     // Capped so at least 120px of the row stay usable (narrow screens).
+    const hangOf = (depth: number): MeasuredLevel['hang'] => {
+      if (onlyPath) return 'node';
+      if (layout === 'beside' && !narrow && depth <= 3) return depth === 2 ? 'node' : 'side';
+      return 'tag';
+    };
     const nextIndents: Record<number, number> = {};
     levels.forEach((l) => {
-      if (!l.parent) return;
+      if (!l.parent || hangOf(l.depth) !== 'tag') return;
       const parentEl = controlOf(root, l.parent.key);
       const ul = root.querySelector<HTMLElement>(`ul[data-depth="${l.depth}"]`);
       const parentUl = parentEl?.closest('ul');
@@ -305,6 +347,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
       depth: l.depth,
       parentKey: l.parent?.key,
       colour: l.parent ? colourVar(l.parent.colour) : BASE,
+      hang: l.parent ? hangOf(l.depth) : undefined,
       items: l.entries
         .map((e) => {
           const el = controlOf(root, e.key);
@@ -318,7 +361,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
       join === 'line' && contentRef.current && currentKey ? { itemKey: currentKey, content: box(contentRef.current) } : null;
     const next = buildArms({ node: nodeBox, levels: lv, base: BASE, border: 1, join: joinTarget });
     setArms((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-  }, [levels, onPath, join, currentKey]);
+  }, [levels, onPath, join, currentKey, layout, narrow, onlyPath]);
 
   useLayoutEffect(() => {
     measure();
@@ -505,13 +548,19 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     }
   }, [arms]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** An open branch of which only the path shows now, not its whole level. */
+  const isReduced = (entry: FlatEntry) => onlyPath && chosenIn(levels[entry.depth]) !== null;
+
   const toggle = (entry: FlatEntry) => {
     const d = entry.depth;
-    setOpenPath((prev) => {
-      if (prev[d - 1] === entry.key) return prev.slice(0, d - 1);
-      pending.current = { key: entry.key, depth: d };
-      return [...prev.slice(0, d - 1), entry.key];
-    });
+    const open = openPath[d - 1] === entry.key;
+    setLevelAsked(true);
+    if (open && !isReduced(entry)) {
+      setOpenPath(openPath.slice(0, d - 1));
+      return;
+    }
+    pending.current = { key: entry.key, depth: d };
+    setOpenPath([...openPath.slice(0, d - 1), entry.key]);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -525,15 +574,17 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
   const LinkTag = linkComponent;
   const listId = (key: string) => `${uid}-l${sanitize(key)}`;
 
-  const renderEntry = (e: FlatEntry) => {
+  const renderEntry = (e: FlatEntry, offPath: boolean) => {
     const isBranch = !!e.item.children?.length;
+    const entryClass = cn('rhizomorph__entry', offPath && 'rhizomorph__entry--off-path');
     const style = { '--rz-c': colourVar(e.colour) } as React.CSSProperties;
     if (isBranch) {
       const open = openPath[e.depth - 1] === e.key;
+      const expanded = open && !isReduced(e);
       return (
         <li
           key={e.key}
-          className="rhizomorph__entry"
+          className={entryClass}
           style={style}
           data-entry-key={e.key}
           onPointerEnter={() => setHovered(e.key)}
@@ -551,7 +602,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
               marked(e.key) && 'rhizomorph__item--holds-current',
             )}
             style={{ '--tag-color': colourVar(e.colour) } as React.CSSProperties}
-            aria-expanded={open}
+            aria-expanded={expanded}
             aria-controls={open ? listId(e.key) : undefined}
             onClick={() => toggle(e)}
           >
@@ -561,7 +612,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
               {marked(e.key) && <span className="sr-only">, contains current page</span>}
             </span>
             <span className="rhizomorph__chevron" aria-hidden="true">
-              {open ? '▾' : '▸'}
+              {expanded ? '▾' : '▸'}
             </span>
           </button>
         </li>
@@ -572,7 +623,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
     return (
       <li
           key={e.key}
-          className="rhizomorph__entry"
+          className={entryClass}
           style={style}
           data-entry-key={e.key}
           onPointerEnter={() => setHovered(e.key)}
@@ -631,6 +682,9 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
         }
       : null;
   const joined = join === 'line' && !!children && !!current;
+  // A spine starts at the node only if a level below stands on a line of its own.
+  const hangs = arms.strands.some((a) => a.level > 1 && a.dist === 0);
+  const nodeArt = <NodeArt uid={uid} pulls={pulls} junction={neck} hangs={hangs} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />;
 
   return (
     <div
@@ -640,8 +694,12 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
         activeCue === 'underline' && 'rhizomorph--cue-underline',
         still && 'rhizomorph--still',
         junction === 'fluid' && 'rhizomorph--fluid',
+        narrowPath && 'rhizomorph--path',
+        layout === 'beside' && 'rhizomorph--beside',
+        layout === 'beside' && levels.length > 1 && 'rhizomorph--column',
         className,
       )}
+      style={layout === 'beside' ? ({ '--rz-rows': `${'auto '.repeat(Math.max(1, levels.length - 1))}1fr` } as React.CSSProperties) : undefined}
     >
       <svg ref={svgRef} className="rhizomorph__lines" aria-hidden="true" focusable="false">
         {arms.strands.map((a) => (
@@ -656,14 +714,14 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
           LinkTag ? (
             <span ref={nodeRef} className="rhizomorph__node-slot">
               <LinkTag href={homeHref} className="rhizomorph__node rhizomorph__node--link">
-                <NodeArt uid={uid} pulls={pulls} junction={neck} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />
+                {nodeArt}
                 <span className="sr-only">{homeLabel}</span>
               </LinkTag>
             </span>
           ) : (
             <span ref={nodeRef} className="rhizomorph__node-slot">
               <a href={homeHref} className="rhizomorph__node rhizomorph__node--link">
-                <NodeArt uid={uid} pulls={pulls} junction={neck} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />
+                {nodeArt}
                 <span className="sr-only">{homeLabel}</span>
               </a>
             </span>
@@ -671,22 +729,31 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
         ) : (
           <span ref={nodeRef} className="rhizomorph__node-slot" aria-hidden="true">
             <span className="rhizomorph__node">
-              <NodeArt uid={uid} pulls={pulls} junction={neck} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />
+              {nodeArt}
             </span>
           </span>
         )}
-        {levels.map((lv) => (
-          <ul
-            key={lv.parent?.key ?? 'top'}
-            id={lv.parent ? listId(lv.parent.key) : undefined}
-            className={cn('rhizomorph__level', `rhizomorph__level--${lv.depth === 1 ? 'top' : 'nested'}`)}
-            aria-label={lv.parent ? lv.parent.item.label : undefined}
-            style={lv.depth > 1 ? { paddingLeft: indents[lv.depth] ?? 0 } : undefined}
-            data-depth={lv.depth}
-          >
-            {lv.entries.map(renderEntry)}
-          </ul>
-        ))}
+        <div className="rhizomorph__levels">
+          {levels.map((lv) => {
+            const chosen = chosenIn(lv);
+            return (
+              <ul
+                key={lv.parent?.key ?? 'top'}
+                id={lv.parent ? listId(lv.parent.key) : undefined}
+                className={cn(
+                  'rhizomorph__level',
+                  `rhizomorph__level--${lv.depth === 1 ? 'top' : 'nested'}`,
+                  chosen !== null && 'rhizomorph__level--chosen',
+                )}
+                aria-label={lv.parent ? lv.parent.item.label : undefined}
+                style={lv.depth > 1 ? ({ paddingLeft: indents[lv.depth] || undefined, '--rz-row': lv.depth - 1 } as React.CSSProperties) : undefined}
+                data-depth={lv.depth}
+              >
+                {lv.entries.map((e) => renderEntry(e, chosen !== null && e.key !== chosen))}
+              </ul>
+            );
+          })}
+        </div>
       </nav>
       {junction === 'fluid' && <svg ref={overRef} className="rhizomorph__over" aria-hidden="true" focusable="false" />}
       {children != null && (

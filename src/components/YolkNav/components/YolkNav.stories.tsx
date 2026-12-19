@@ -21,6 +21,11 @@ const MANY: YolkNavItem[] = [
   { label: 'Guidelines', href: '/guidelines' },
   { label: 'Source', href: 'https://github.com/CinimoDY/eiDotter' },
 ];
+const NESTED: YolkNavItem[] = [
+  { label: 'Principles', href: '/principles' },
+  { label: 'Library', children: [{ label: 'Components', href: '/components' }, { label: 'Themes', href: '/themes' }, { label: 'Icons', href: '/icons' }] },
+  { label: 'Start', children: [{ label: 'Install', href: '/install' }, { label: 'Guidelines', href: '/guidelines' }] },
+];
 const TITLES: Record<string, string> = {
   '/': 'A DOS design system', '/principles': 'Design principles', '/components': 'Components', '/themes': 'Themes', '/install': 'Get started',
   '/icons': 'Icons', '/tokens': 'Design tokens', '/guidelines': 'Guidelines',
@@ -102,7 +107,7 @@ const meta: Meta<typeof YolkNav> = {
         component:
           'A site header with one yolk, and the yolk is the menu button. It types the page title beside itself, an arm pushes the title to its place, and the menu grows: labels in line with the yolk, with one bundle of arms running through them. ' +
           'The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
-          'One level of items; for a menu with nested levels use `Rhizomorph`.',
+          'One or two levels of items: an item with `children` opens its own below it. For more levels use `Rhizomorph`.',
       },
     },
   },
@@ -121,6 +126,12 @@ export const EightItems: Story = { render: () => <Site items={MANY} start="/comp
 
 /** Eight items in the vertical menu, beside a long page. */
 export const EightItemsVertical: Story = { render: () => <Site items={MANY} start="/themes" defaultOrientation="vertical" length={40} /> };
+
+/** Two levels: LIBRARY and START open their own pages, one at a time. The menu starts open on the way to the current page. */
+export const TwoLevels: Story = { render: () => <Site items={NESTED} start="/themes" /> };
+
+/** Two levels in the vertical menu, as on a phone: the second stands under its item. */
+export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" defaultOrientation="vertical" length={12} /> };
 
 /** Two items. */
 export const TwoItems: Story = { render: () => <Site items={ITEMS.slice(0, 2)} start="/principles" /> };

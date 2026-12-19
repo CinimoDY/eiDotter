@@ -244,6 +244,8 @@ const meta = {
     activeMatch: { control: 'inline-radio', options: ['exact', 'prefix'] },
     activeCue: { control: 'inline-radio', options: ['fill', 'underline'] },
     join: { control: 'inline-radio', options: ['none', 'line'] },
+    layout: { control: 'inline-radio', options: ['rows', 'beside'] },
+    narrowPath: { control: 'boolean' },
     reducedMotion: { control: 'boolean' },
   },
 } satisfies Meta<typeof Rhizomorph>;
@@ -278,6 +280,58 @@ export const DeepTree: Story = {
           'The line runs from the node along the open path: through WORK, down into its row, through PROJECTS, ' +
           'down again, through THESIS and into its row. Each row starts just past where the line leaves its ' +
           'opened tag, so depth reads from the position as well as from the line.',
+      },
+    },
+  },
+};
+
+export const Beside: Story = {
+  name: 'Second level beside the content',
+  render: () => (
+    <div style={{ padding: 24 }}>
+      <Demo
+        items={deepTree}
+        initial="/work/cv"
+        homeHref="#home"
+        layout="beside"
+        page={(href) => <SampleContent title={pageTitle(href)} />}
+      />
+    </div>
+  ),
+  parameters: {
+    noOverflowAt: [320, 390],
+    docs: {
+      description: {
+        story:
+          '`layout="beside"`. The second level hangs from the node as a column, and the current page\'s line runs on ' +
+          'to the content and becomes its border. Open PROJECTS: the third level is a row above the content. With ' +
+          'this layout `join` is `"line"` unless you set it.',
+      },
+    },
+  },
+};
+
+export const PathOnAPhone: Story = {
+  name: 'Only the path on a phone',
+  render: () => (
+    <div style={{ padding: 16 }}>
+      <Demo
+        items={deepTree}
+        initial="/work/projects/timeline"
+        homeHref="#home"
+        page={(href) => <SampleContent title={pageTitle(href)} />}
+      />
+    </div>
+  ),
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  parameters: {
+    noOverflowAt: [320, 390],
+    docs: {
+      description: {
+        story:
+          'Under 720px a level you have chosen from shows only the chosen tag, so the header is the path to the ' +
+          'page and no breadcrumb is needed. Press PROJECTS for its whole level, press it again to go one level up. ' +
+          '`narrowPath={false}` shows every open level in full.',
       },
     },
   },

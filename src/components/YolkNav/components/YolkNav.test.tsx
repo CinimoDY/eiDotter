@@ -257,6 +257,73 @@ describe('YolkNav', () => {
     expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
   });
 
+  describe('with a second level', () => {
+    const NESTED = [
+      { label: 'Principles', href: '/principles' },
+      { label: 'Library', children: [{ label: 'Components', href: '/components' }, { label: 'Themes', href: '/themes' }] },
+      { label: 'Start', children: [{ label: 'Install', href: '/install' }] },
+    ];
+    const branch = (name: RegExp) => screen.getByRole('button', { name });
+
+    it('is open on the way to the current page; another item replaces it', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      expect(within(screen.getByRole('list', { name: 'Library' })).getByRole('link', { name: 'Themes' })).toHaveAttribute('aria-current', 'page');
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1]));
+      fireEvent.click(branch(/^Start/));
+      expect(screen.queryByRole('link', { name: 'Themes' })).toBeNull();
+      expect(branch(/^Library ?, contains current page/)).toHaveAttribute('aria-expanded', 'false');
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1]));
+      fireEvent.click(branch(/^Start/));
+      expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
+    });
+
+    it('a new page opens the way to it, and marks a section by prefix', async () => {
+      const { rerender } = await show({ items: NESTED, activeHref: '/principles' });
+      expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
+      rerender(<YolkNav items={NESTED} reducedMotion activeHref="/install/windows" activeMatch="prefix" />);
+      expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('every page is in the server HTML, also under a closed item', () => {
+      const html = renderToString(<YolkNav items={NESTED} activeHref="/themes" />);
+      expect(html).toContain('href="/install"');
+      expect(html.match(/<ul[^>]*hidden=""/g)).toHaveLength(1);
+    });
+
+    it('keeps the open item when others arrive before it, and marks a page once', async () => {
+      const { rerender } = await show({ items: NESTED, activeHref: '/themes' });
+      rerender(<YolkNav items={[{ label: 'Admin', children: [{ label: 'Users', href: '/users' }] }, ...NESTED, { label: 'Themes again', href: '/themes' }]} reducedMotion activeHref="/themes" />);
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      expect(branch(/^Admin/)).toHaveAttribute('aria-expanded', 'false');
+      expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1, 1, 1]));
+    });
+
+    it('answers a closed and opened label once', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      const add = jest.spyOn(screen.getByRole('link', { name: 'Themes' }), 'addEventListener');
+      fireEvent.click(branch(/^Library/));
+      fireEvent.click(branch(/^Library/));
+      expect(add).not.toHaveBeenCalled();
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1]));
+    });
+
+    it('Escape goes back to the item', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      const link = screen.getByRole('link', { name: 'Themes' });
+      act(() => link.focus());
+      fireEvent.keyDown(link, { key: 'Escape' });
+      expect(branch(/^Library/)).toHaveFocus();
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('marks nothing without a current page', async () => {
+      await show({ items: [...NESTED, { label: 'Soon' }] });
+      expect(document.querySelector('[data-current], [aria-current]')).toBeNull();
+    });
+  });
+
   it('translates every string', async () => {
     await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
     const button = screen.getByRole('button', { name: 'Menü' });
