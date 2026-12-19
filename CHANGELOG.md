@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.1] - 2026-12-19
+
+Patch: types for `nodenext` projects, readable status colours under `cga-amber`, and more attributes on `Button`. No upgrade guide.
+
 ### Added
 - **`Button` takes `id`, `aria-labelledby` and `aria-describedby`** in both modes, `aria-pressed`, `aria-expanded`, `aria-controls` and `aria-haspopup` as a button, and `aria-current` as a link. A button already passed them on, but TypeScript rejected them; a link dropped them.
 
