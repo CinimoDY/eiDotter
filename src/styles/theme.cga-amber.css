@@ -41,6 +41,7 @@
   --color-semantic-text-ai-gradient-from-light: #c0228a; /** AI-marker gradient start under light themes ([data-theme=light]/.light) — deep magenta, contrast on white. Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
   --color-semantic-text-ai-gradient-to-light: #7a3cc0; /** AI-marker gradient end under light themes — violet, contrast on white. Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
   --color-semantic-text-muted: #d39e69; /** CGA brown #AA5500 lightened at the same hue: 4.88:1 on background.secondary #3A3935 and 8.70:1 on background.primary #050300. The brown itself is 2.20:1 and 3.93:1. A deliberate non-CGA value, like dos-86's background.error. */
+  --color-semantic-text-error: #ff8080; /** CGA bright red #FF5555 lightened at the same hue: 4.76:1 on background.secondary, 8.49:1 on background.primary. Bright red itself is 3.68:1 on background.secondary. A deliberate non-CGA value, like text.muted. */
   --color-semantic-alert-info: #0a1828;
   --color-semantic-alert-success: #122010;
   --color-semantic-alert-warning: #352800;
@@ -64,6 +65,8 @@
   --color-semantic-text-on-light: var(--color-cga-black); /** DMNC-1494: near-black text/icon for an unfilled element sitting on a light surface (e.g. Nav modern links). Near-black in every theme, unlike `text.onAccent`, which follows the accent fill. */
   --color-semantic-text-accent: var(--color-cga-amber);
   --color-semantic-text-disabled: var(--color-cga-dark-gray);
+  --color-semantic-text-success: var(--color-cga-bright-green); /** 8.71:1 on background.secondary. The shared default, green #00AA00, is 3.72:1 there. */
+  --color-semantic-text-info: var(--color-cga-bright-cyan); /** 9.43:1 on background.secondary. The shared default, cyan #00AAAA, is 4.04:1 there. */
   --color-semantic-background-primary: var(--color-cga-black);
   --color-semantic-background-secondary: var(--color-cga-dark-gray);
   --color-semantic-background-accent: var(--color-cga-blue);
@@ -82,7 +85,7 @@
   --color-semantic-link-visited: var(--color-cga-magenta);
   --color-semantic-status-success: var(--color-cga-bright-green);
   --color-semantic-status-warning: var(--color-cga-yellow);
-  --color-semantic-status-error: var(--color-cga-bright-red);
+  --color-semantic-status-error: var(--color-semantic-text-error); /** The lightened red of text.error, which reads on background.secondary. */
   --color-semantic-status-info: var(--color-cga-bright-cyan);
 }
 
@@ -109,10 +112,7 @@
   --color-semantic-text-brand: var(--color-cga-amber);
   --color-semantic-text-brand-bright: var(--color-cga-amber-bright);
   --color-semantic-text-on-brand: var(--color-cga-black);
-  --color-semantic-text-error: var(--color-cga-true-red-bright);
   --color-semantic-text-warning: var(--color-cga-amber);
-  --color-semantic-text-success: var(--color-cga-true-green);
-  --color-semantic-text-info: var(--color-cga-true-cyan);
   --color-semantic-text-white: var(--color-cga-true-white);
   --color-semantic-background-tertiary: var(--color-cga-dark-gray);
   --color-semantic-background-brand: var(--color-cga-amber);

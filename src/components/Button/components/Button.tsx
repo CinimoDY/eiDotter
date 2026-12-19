@@ -21,7 +21,17 @@ export interface ButtonProps {
   /** @deprecated Use `onPress` instead. onClick receives a minimal synthetic event that lacks most MouseEvent properties. */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   className?: string;
+  id?: string;
   'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  /** For a toggle button: whether it is on. */
+  'aria-pressed'?: React.AriaAttributes['aria-pressed'];
+  /** For a button that shows and hides something: whether it is shown. */
+  'aria-expanded'?: React.AriaAttributes['aria-expanded'];
+  /** The id of the element that the button controls. */
+  'aria-controls'?: string;
+  'aria-haspopup'?: React.AriaAttributes['aria-haspopup'];
   fullWidth?: boolean;
   iconOnly?: boolean;
   /** Not in button mode: pass `href` for a link (see `ButtonLinkProps`). */
@@ -44,7 +54,12 @@ export interface ButtonLinkProps {
   disabled?: boolean;
   children: React.ReactNode;
   className?: string;
+  id?: string;
   'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  /** `'page'` on the link to the current page. */
+  'aria-current'?: React.AriaAttributes['aria-current'];
   fullWidth?: boolean;
   iconOnly?: boolean;
   type?: never;
@@ -91,7 +106,11 @@ function ButtonLink({
   className,
   fullWidth = false,
   iconOnly = false,
+  id,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  'aria-describedby': ariaDescribedby,
+  'aria-current': ariaCurrent,
 }: ButtonLinkProps) {
   const inert = disabled || !isSafeHref(href);
 
@@ -112,6 +131,17 @@ function ButtonLink({
     className,
   );
 
+  const attributes = {
+    id,
+    className: classes,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    'aria-describedby': ariaDescribedby,
+    'aria-current': ariaCurrent,
+    'aria-disabled': inert || undefined,
+    'data-variant': variant,
+  };
+
   const inner = (
     <span className="inline-flex items-center justify-center">
       {children}
@@ -126,7 +156,7 @@ function ButtonLink({
 
   if (inert) {
     return (
-      <span className={classes} aria-disabled="true" aria-label={ariaLabel} data-variant={variant}>
+      <span {...attributes}>
         {inner}
       </span>
     );
@@ -136,7 +166,7 @@ function ButtonLink({
   // is for internal routes.
   if (external) {
     return (
-      <a href={href} className={classes} aria-label={ariaLabel} data-variant={variant} target="_blank" rel="noopener noreferrer">
+      <a href={href} {...attributes} target="_blank" rel="noopener noreferrer">
         {inner}
       </a>
     );
@@ -144,7 +174,7 @@ function ButtonLink({
 
   const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
   return (
-    <LinkTag href={href} className={classes} aria-label={ariaLabel} data-variant={variant}>
+    <LinkTag href={href} {...attributes}>
       {inner}
     </LinkTag>
   );

@@ -117,6 +117,30 @@ describe('Button: link mode', () => {
   });
 });
 
+describe('Button: id and ARIA attributes', () => {
+  const shared = { id: 'save', 'aria-labelledby': 'a save', 'aria-describedby': 'hint' } as const;
+  const inMarkup = ['id="save"', 'aria-labelledby="a save"', 'aria-describedby="hint"'];
+
+  it('reach the button, with the state of a toggle or a disclosure', () => {
+    const out = renderToStaticMarkup(
+      <Button {...shared} aria-pressed={false} aria-expanded aria-controls="panel" aria-haspopup="menu">Save</Button>,
+    );
+    for (const attribute of [...inMarkup, 'aria-pressed="false"', 'aria-expanded="true"', 'aria-controls="panel"', 'aria-haspopup="menu"']) {
+      expect(out).toContain(attribute);
+    }
+  });
+
+  it.each([
+    ['a link', {}],
+    ['an external link', { external: true }],
+    ['a disabled link', { disabled: true }],
+    ['a router link', { linkComponent: 'a' as unknown as React.ComponentType<NavLinkProps> }],
+  ])('reach %s', (_name, props) => {
+    const out = renderToStaticMarkup(<Button href="/x" {...shared} {...props} aria-current="page">Save</Button>);
+    for (const attribute of [...inMarkup, 'aria-current="page"']) expect(out).toContain(attribute);
+  });
+});
+
 /*
  * The hover, checked in the style sheet: no glow, no
  * text glow and no warm-up in any hover rule; the primary's extra border in

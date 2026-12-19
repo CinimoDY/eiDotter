@@ -21,8 +21,8 @@
   text-shadow: 0 0 2px var(--color-cga-amber-glow);
 }
 
-/* light: the glow is in the text's own colour and lowers the mark to 3.45:1. */
-:is([data-theme="light"], .theme-light) .eidotter-checkbox__box { text-shadow: none; }
+/* light, and cga-amber on a card: the glow is in the text's own colour and lowers the mark to 3.45:1. */
+:is([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-checkbox__box { text-shadow: none; }
 
 /* Hover */
 .eidotter-checkbox:not([data-disabled]):hover .eidotter-checkbox__box,
