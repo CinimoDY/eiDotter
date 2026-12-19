@@ -203,7 +203,7 @@ border-color: rgba(255, 255, 255, 0.1);
 | Small pixel illustration (under construction, empty page, 404) | `<Sprite>` |
 | Collapsible section | `<Section>` (Accordion) |
 | Navigation path | `<Breadcrumb>` |
-| Site header | `<Header>` |
+| Site header, with the site title top left (one per site: the site's address as `brandName`, links home; never for page or section headings) | `<Header>` |
 | Theme / display options in the header | `<DisplayMenu>` in Header `end` |
 | Any other header control (⌘K launcher, search) | `<HeaderButton>` |
 | Whole-page column (header, intro, sections, footer on one edge) | `<PageShell>` + `<PageSection>` |
