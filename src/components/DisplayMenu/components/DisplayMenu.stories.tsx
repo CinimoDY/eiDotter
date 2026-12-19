@@ -78,22 +78,22 @@ export const Open: Story = {
   decorators: [resetRoot],
   // Controls never move: the trigger, the nav and the DOS row keep their
   // boxes across themes and when a switch is used. The guard holds the body
-  // face pair here (dos-86 and its light theme dos-86-light); the display
-  // face group is OpenDisplayFace. dos-86 to pure-amber (the PURE switch) and
-  // dos-86 to light (the DOS switch on a site with a modern theme) still shift
-  // by design: the body face is wider than the display face.
+  // face group here (dos-86, its light theme dos-86-light, and light); the
+  // display face group is OpenDisplayFace. A switch from one group to the other
+  // (dos-86 to pure-amber, pure-amber to light) still shifts by design: the
+  // body face is wider than the display face.
   parameters: {
     stable: {
       watch: ['.eidotter-display-menu', '.eidotter-nav__desktop-list', '.eidotter-display-menu__row'],
-      themes: ['dos-86-light'],
+      themes: ['dos-86-light', 'light'],
       click: '.eidotter-display-menu__row:last-child .eidotter-display-menu__switch',
     },
   },
 };
 
 /**
- * The display face group: Pure Amber, amber-paper and light keep every box
- * across themes, the same guard as Open for the sites that keep Pure Amber.
+ * The display face group: Pure Amber and amber-paper keep every box across
+ * themes, the same guard as Open for the sites that keep Pure Amber.
  */
 export const OpenDisplayFace: Story = {
   name: 'Open (display face themes)',
@@ -104,7 +104,7 @@ export const OpenDisplayFace: Story = {
   parameters: {
     stable: {
       watch: ['.eidotter-display-menu', '.eidotter-nav__desktop-list', '.eidotter-display-menu__row'],
-      themes: ['amber-paper', 'light'],
+      themes: ['amber-paper'],
       click: '.eidotter-display-menu__row:last-child .eidotter-display-menu__switch',
     },
   },
