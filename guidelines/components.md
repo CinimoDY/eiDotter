@@ -454,6 +454,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 - The options are a shortcut. Everything in them needs a visible way elsewhere too
 - On a surface people read on, set `rest={false}`: a resting mouse would keep opening the options
 - Links and text fields keep the browser's own menu on a right click
+- The options hang from a plain dot, never the yolk: a page has one yolk, and that is the site's
 
 ### Props
 
@@ -463,7 +464,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 | label | `string` | `'Options'` | Name of the group of options |
 | rest | `boolean` | `true` | Whether a resting mouse opens them |
 | delay | `number` | `900` | How long the mouse lies still, in ms |
-| wink | `boolean` | `false` | Where there are no options, a small yolk winks; for building a page |
+| wink | `boolean` | `false` | Where there are no options, the dot winks; for building a page |
 | onOpenChange | `(open, reason) => void` | none | `reason`: `'rest'`, `'menu'` or `'hold'` |
 | as | `'div' \| 'span' \| 'section' \| 'article' \| 'li'` | `'div'` | Element of the surface |
 

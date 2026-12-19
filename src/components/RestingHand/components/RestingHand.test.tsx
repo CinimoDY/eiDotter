@@ -133,9 +133,16 @@ describe('RestingHand', () => {
     expect(group()).toBeNull();
   });
 
+  it('hangs the options from a plain dot, never a second yolk', () => {
+    render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
+    rightClick(screen.getByText('Text'));
+    expect(group()!.querySelector('.eidotter-resting-hand__dot')).toHaveAttribute('aria-hidden', 'true');
+    expect(group()!.querySelector('[class*="yolk"]')).toBeNull();
+  });
+
   it('winks only when asked, and only without options', () => {
     const { rerender, container } = render(<RestingHand options={[]}><p>Text</p></RestingHand>);
-    const wink = () => container.querySelector('.eidotter-resting-hand__wink');
+    const wink = () => container.querySelector('.eidotter-resting-hand__dot--wink');
     pointer(screen.getByText('Text'), 'pointermove');
     pass(900);
     expect(wink()).toBeNull();

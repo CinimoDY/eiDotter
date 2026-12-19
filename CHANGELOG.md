@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **The site title in the retro `Header` glows on hover and keyboard focus**, as well as taking the lighter colour. The glow follows the theme: none under `amber-paper` and `dos-86-light`, and none in high contrast. The rest of the header keeps its colour-only hover.
+- **`RestingHand` draws a plain dot where it drew a small yolk**, also for the `wink`. A page has one yolk, and that is the site's. The dot takes the colour the arms start in, so it is amber in the dark themes and dark on a light ground. `.eidotter-resting-hand__yolk` and `.eidotter-resting-hand__wink` are now `.eidotter-resting-hand__dot` and `.eidotter-resting-hand__dot--wink`.
 
 ### Documentation
 - The default `Header` brand is the standard site title: one per site, top left, the site's address, linking home, and never a page or section heading (`guidelines/components.md`).
+- `RestingHand` has a Docs page in Storybook, with controls for `rest`, `delay` and `wink`.
 
 ## [0.57.0] - 2026-12-19
 

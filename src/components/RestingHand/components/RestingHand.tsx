@@ -5,7 +5,6 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { createRest, REST_DELAY } from '../../../utils/rest';
 import type { Rest } from '../../../utils/rest';
-import { Yolk } from '../../Yolk';
 import { comb, optionAt, STRAND } from '../../YolkNav/components/geometry';
 import '../../../styles/keyframes.css';
 import './RestingHand.css';
@@ -44,7 +43,7 @@ export interface RestingHandProps {
   rest?: boolean;
   /** How long the mouse lies still before the options come, in ms. Default 900. */
   delay?: number;
-  /** Where there are no options, a small yolk winks once when the time is reached. For building a page, not for visitors. Default `false`. */
+  /** Where there are no options, the dot winks once when the time is reached. For building a page, not for visitors. Default `false`. */
   wink?: boolean;
   onOpenChange?: (open: boolean, reason: RestingHandReason) => void;
   /** Element of the surface. Default `'div'`. */
@@ -63,8 +62,9 @@ const surfaces = new WeakMap<Element, Surface>();
 const taken = new WeakSet<Event>();
 const SURFACE = '[data-resting-hand]';
 
-const YOLK = 28;
-/** The yolk stands beside the mouse, not under it: a click still reaches what is there. */
+/** The dot's centre, from the panel's top left corner. */
+const CENTRE = 14;
+/** The dot stands beside the mouse, not under it: a click still reaches what is there. */
 const ASIDE = 20;
 const EDGE = 8;
 /** The mouse may stray this far from the options before they go. */
@@ -96,7 +96,7 @@ type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: Re
 
 /**
  * RestingHand: the resting hand gesture. Let the mouse lie still on a surface,
- * and the yolk comes with what can be done there, on a comb of arms. A right
+ * and a dot comes with what can be done there, on a comb of arms. A right
  * click, the keyboard's menu key (or Shift+F10) and a held finger open the
  * same options. Links and text fields keep the browser's own menu.
  *
@@ -169,8 +169,8 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     const { x, y } = shown.place;
     const { width, height } = el.getBoundingClientRect();
     const inside = (at: number, size: number, room: number) => Math.max(EDGE, Math.min(at, room - size - EDGE));
-    el.style.left = `${inside(x + ASIDE - YOLK / 2, width, document.documentElement.clientWidth)}px`;
-    el.style.top = `${inside(y + ASIDE - YOLK / 2, height, window.innerHeight)}px`;
+    el.style.left = `${inside(x + ASIDE - CENTRE, width, document.documentElement.clientWidth)}px`;
+    el.style.top = `${inside(y + ASIDE - CENTRE, height, window.innerHeight)}px`;
     // Options that came by themselves leave the focus where it is.
     if (shown.reason === 'menu') el.querySelector<HTMLElement>('[data-option]')?.focus({ preventScroll: true });
   }, [shown]);
@@ -299,32 +299,32 @@ export const RestingHand: React.FC<RestingHandProps> = ({
 
   const n = shown?.options.length ?? 0;
   const colour = (o: RestingHandOption, i: number) => `var(${o.color ?? `--color-semantic-arm-${(i % 4) + 1}`})`;
-  const centre = YOLK / 2;
   return (
     <Tag ref={root} className={cn('eidotter-resting-hand', className)} data-resting-hand="" {...handlers}>
       {children}
       {shown && (
         <div ref={panel} className="eidotter-resting-hand__panel" role="group" aria-label={label} onKeyDown={onPanelKey}>
-          <svg className="eidotter-resting-hand__arms" aria-hidden="true" width={optionAt(0).x + centre} height={optionAt(n - 1).y + centre + STRAND}>
+          <svg className="eidotter-resting-hand__arms" aria-hidden="true" width={optionAt(0).x + CENTRE} height={optionAt(n - 1).y + CENTRE + STRAND}>
             {shown.options.map((o, i) => {
               const at = optionAt(i);
               const id = `${uid}-arm-${i}`;
               return (
                 <g key={i}>
-                  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={centre} y1={centre} x2={centre + at.x} y2={centre + at.y}>
+                  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={CENTRE} y1={CENTRE} x2={CENTRE + at.x} y2={CENTRE + at.y}>
                     <stop offset="0.2" style={{ stopColor: 'var(--color-semantic-arm-root)' }} />
                     <stop offset="1" style={{ stopColor: colour(o, i) }} />
                   </linearGradient>
                   <path
-                    d={`M${comb(i, n, centre, centre).points().map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`}
+                    d={`M${comb(i, n, CENTRE, CENTRE).points().map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`}
                     fill="none" stroke={`url(#${id})`} strokeWidth={STRAND} strokeLinecap="round"
                   />
                 </g>
               );
             })}
           </svg>
-          <Yolk size={YOLK} className="eidotter-resting-hand__yolk" animated={false} />
-          <ul className="eidotter-resting-hand__list" style={{ paddingLeft: centre + optionAt(0).x, paddingTop: centre + optionAt(0).y - 22 }}>
+          {/* Wide enough to cover the start of the bundle, however many arms it has. */}
+          <span className="eidotter-resting-hand__dot" aria-hidden="true" style={{ left: CENTRE, top: CENTRE, '--resting-hand-dot': `${Math.max(14, n * STRAND + 2)}px` } as React.CSSProperties} />
+          <ul className="eidotter-resting-hand__list" style={{ paddingLeft: CENTRE + optionAt(0).x, paddingTop: CENTRE + optionAt(0).y - 22 }}>
             {shown.options.map((o, i) => {
               const props = {
                 className: 'eidotter-resting-hand__option',
@@ -345,9 +345,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
         </div>
       )}
       {winkAt && (
-        <span className="eidotter-resting-hand__wink" aria-hidden="true" style={{ left: winkAt.x + ASIDE - YOLK / 2, top: winkAt.y + ASIDE - YOLK / 2 }}>
-          <Yolk size={YOLK} animated={false} />
-        </span>
+        <span className="eidotter-resting-hand__dot eidotter-resting-hand__dot--wink" aria-hidden="true" style={{ left: winkAt.x + ASIDE, top: winkAt.y + ASIDE }} />
       )}
     </Tag>
   );
