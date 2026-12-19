@@ -7,10 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-19
+
+Visible minor: a header whose yolk is the menu, nested menus that show the way to the page, and themes that work on a part of a page. Upgrade guide: [migrations/0.55.0.md](./migrations/0.55.0.md).
+
 ### Added
-- **`YolkNav`: a site header with one yolk, and the yolk is the menu button.** The menu's labels stand in line with it, drawn as tags, and one bundle of arms runs through them and gets thinner from label to label, as in `Rhizomorph`; the current page is the filled one. In a row or in a column beside the page, on phones always in a column. The yolk types the page's title beside itself and an arm pushes it to its place, and the current item's line runs on as the edge of the content. A press answers at once, whatever is moving. Press and hold, a right click or the down arrow open three options: the other layout, sunglasses, a walk. The title and content are the page's own, found by `titleTarget` and `contentTarget`; the heading is visible without JavaScript. The `ref` offers `play()`, `place()` (the page draws the yolk elsewhere, for example along a scroll story), `comeHome()`, `setOpen()` and `replayTitle()`; `onOpenChange` says whether a press, the page or the yolk itself moved the menu. Under reduced motion everything is in its place at once. One level of items; `Rhizomorph` stays the menu with nested levels.
+- **`Rhizomorph` `layout="beside"`.** The second level is a column beside the content, hanging from the yolk; a third level is a row above the content, and a line runs from the current page's tag to the content. Under 720px it is the same as `"rows"`.
+- **`YolkNav`: a site header with one yolk, and the yolk is the menu button.** The menu's labels stand in line with it, drawn as tags, and one bundle of arms runs through them and gets thinner from label to label, as in `Rhizomorph`; the current page is the filled one. In a row or in a column beside the page, on phones always in a column. The yolk types the page's title beside itself and an arm pushes it to its place, and the current item's line runs on as the edge of the content. A press answers at once, whatever is moving. Press and hold, a right click or the down arrow open three options: the other layout, sunglasses, a walk. An item with `children` opens a second level under it. The title and content are the page's own, found by `titleTarget` and `contentTarget`; the heading is visible without JavaScript. The `ref` offers `play()`, `place()` (the page draws the yolk elsewhere, for example along a scroll story), `comeHome()`, `setOpen()` and `replayTitle()`; `onOpenChange` says whether a press, the page or the yolk itself moved the menu. Under reduced motion everything is in its place at once. One level of items; `Rhizomorph` stays the menu with nested levels.
 - **`YolkPage`**: `YolkNav` with its page. It renders the title and the content and moves them aside for a vertical menu.
 - **Arm colours**: `--color-semantic-arm-root` and `--color-semantic-arm-1` to `-4`, in every theme, at least 4.5:1 on the page.
+
+### Changed
+- **`Rhizomorph` shows only the path on a phone.** Under 720px a level you have chosen from shows only the chosen tag, so three open levels take three short rows instead of up to six, and the header does the work of a breadcrumb. Pressing a tag shows its whole level; pressing it again goes one level up. `narrowPath={false}` keeps every open level in full.
+- **`--terminal-*` variables are overrides only.** They were declared on `:root`, so a `Terminal` in a themed part of the page kept the page's colours. Setting them works as before; CSS that reads one needs a fallback.
+- **Storybook has an introduction, groups and the DOS look.** Seven groups by purpose replace one long list, guides sit with their component, and the frame is drawn in the theme. Component addresses stay the same.
+
+### Fixed
+- **A theme on a part of a page is complete.** An element with its own `data-theme` inside a page with another theme kept the page's value for every token its theme does not declare, for example dark text on a dark card. Every `theme.*.css` now restates those tokens for that case. A theme on `<html>` or `<body>` is unchanged. A token that a site sets on `:root` no longer reaches into such a part. The AI marker follows too.
+- **`Rhizomorph`: tags that open a level have the body size**, as the links beside them; they were fixed at 16px.
+- **Size tables in six guides** name the sizes the components have.
 
 ## [0.54.0] - 2026-12-18
 

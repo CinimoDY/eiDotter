@@ -71,6 +71,39 @@ describe('horizontal lines', () => {
   });
 });
 
+describe('a second level', () => {
+  const tops = row([[78, 180], [192, 320]], 8);
+
+  it('goes down from the opened item and on from label to label', () => {
+    const { arms } = armLines({ boxes: [...tops, ...row([[236, 340], [352, 450]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
+    expect(arms[2][0]).toEqual({ x: 212, y: 40 });
+    expect(last(arms[2])).toEqual({ x: expect.closeTo(236), y: expect.closeTo(68) });
+    expect(arms[3][0]).toEqual({ x: 340, y: 68 });
+    // The bundle of the first level does not count the others.
+    expect(last(arms[0]).y - last(arms[1]).y).toBeCloseTo(3.2);
+  });
+
+  it('near the right edge it goes into the top of the nearest label', () => {
+    const { arms } = armLines({ boxes: [...tops, ...row([[20, 120], [132, 260]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
+    expect(last(arms[3])).toEqual({ x: expect.closeTo(212), y: expect.closeTo(52) });
+    expect(arms[2][0]).toEqual({ x: 132, y: 68 });
+    expect(last(arms[2]).x).toBeCloseTo(120);
+  });
+
+  it('the current line does not cross it', () => {
+    const boxes = [...row([[78, 240]], 8), ...row([[92, 140], [300, 420]], 52)];
+    expect(armLines({ boxes: [boxes[0], boxes[2], row([[60, 70]], 52)[0]], parents: [-1, 0, 0], current: 0, vertical: false, page }).join).toEqual([]);
+    expect(armLines({ boxes, parents: [-1, 0, 0], current: 2, vertical: false, page }).join).not.toEqual([]);
+  });
+
+  it('in a vertical menu it stands beside the bundle', () => {
+    const boxes = [{ l: 0, r: 120, t: 72, b: 104 }, { l: 56, r: 160, t: 116, b: 148 }, { l: 0, r: 100, t: 160, b: 192 }];
+    const { arms } = armLines({ boxes, parents: [-1, 0, -1], current: -1, vertical: true });
+    expect(Math.min(...arms[1].map((p) => p.x))).toBeGreaterThan(Math.max(...arms[2].filter((p) => p.y > 104).map((p) => p.x)) + 8);
+    expect(last(arms[1])).toEqual({ x: expect.closeTo(56), y: expect.closeTo(132) });
+  });
+});
+
 describe('vertical lines', () => {
   const boxes = [0, 1, 2].map((i) => ({ l: 0, r: 120, t: 72 + i * 44, b: 104 + i * 44 }));
   const beside: Edges = { l: 232, r: 900, t: 0, b: 1800 };

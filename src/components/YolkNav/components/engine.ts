@@ -52,7 +52,8 @@ export interface EngineOptions {
   animateTitle: boolean;
   reducedMotion: boolean;
   lively: boolean;
-  current: number;
+  /** The current page, as in the items. `data-current` marks the label it is shown on. */
+  current: string | undefined;
   title: () => HTMLElement | null;
   content: () => HTMLElement | null;
   onOpen: (open: boolean, reason: YolkOpenReason) => void;
@@ -123,7 +124,9 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, current } = o;
+  let { orientation, lively, current: pageHref } = o;
+  /** Index of the marked label, -1 for none. */
+  let current = -1;
   let reduced = o.reducedMotion;
   const still = () => reduced || motion.matches;
   const compact = () => narrow.matches;
@@ -315,7 +318,7 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ── the menu's lines ──
-  interface Item { li: HTMLElement; label: HTMLElement; lut: string[]; m: number; hot: boolean; e: number }
+  interface Item { li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; m: number; hot: boolean; e: number }
   let items: Item[] = [];
   let boxes: Edges[] = [];
   let page: Edges | null = null;
@@ -346,14 +349,23 @@ export function createEngine(o: EngineOptions) {
       const r = e.getBoundingClientRect();
       return { l: r.left - at.left, r: r.right - at.left, t: r.top - at.top, b: r.bottom - at.top };
     };
+    // The labels of an opened item stand under it, a little to the right, while there is room.
+    items.forEach((it) => {
+      const sub = it.li.querySelector<HTMLElement>('ul');
+      if (!sub) return;
+      const room = list.getBoundingClientRect();
+      const x = it.label.getBoundingClientRect().left - room.left + 44;
+      sub.style.paddingLeft = vertical() ? '' : `${clamp(x, 0, Math.max(0, room.width - 280))}px`;
+    });
     boxes = items.map((i) => rel(i.label));
     const content = o.content();
     page = content && !compact() ? rel(content) : null;
     const css = win.getComputedStyle(root);
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
     ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: [1, 2, 3].map((n) => token(`arm-${n}`, '#ffb000')) };
+    const colour = (it: Item) => hex(win.getComputedStyle(it.li).color, ink.root);
     items.forEach((it) => {
-      it.lut = armLut(ink.root, hex(win.getComputedStyle(it.li).color, ink.root), 0.12);
+      it.lut = armLut(items[it.parent] ? colour(items[it.parent]) : ink.root, colour(it), 0.12);
     });
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
@@ -371,7 +383,7 @@ export function createEngine(o: EngineOptions) {
   }
   function trace() {
     tracedDx = p.dx;
-    lines = armLines({ boxes, current, vertical: vertical(), dx: p.dx, page });
+    lines = armLines({ boxes, parents: items.map((i) => i.parent), current, vertical: vertical(), dx: p.dx, page });
     const { edge, join } = lines;
     const bend = lengthOf(join);
     joinShare = edge ? bend / Math.max(1, bend + Math.min(600, edge.b - edge.t)) : 1;
@@ -383,7 +395,8 @@ export function createEngine(o: EngineOptions) {
     paintMenu();
   }
   function paintMenu() {
-    armPull = items.length ? items.reduce((s, i) => s + i.m, 0) / items.length : 0;
+    const top = items.filter((i) => i.parent < 0);
+    armPull = top.length ? top.reduce((s, i) => s + i.m, 0) / top.length : 0;
     items.forEach((it) => { it.label.style.opacity = it.m < 1 ? String(clamp((it.m - 0.6) / 0.4, 0, 1)) : ''; });
     nav.style.height = compact() ? `${armPull * list.offsetHeight}px` : '';
     dirty = true;
@@ -998,8 +1011,8 @@ export function createEngine(o: EngineOptions) {
       const m = takeOver();
       wait(350, m).then(() => home(m)).then(schedule).catch(ignore);
     };
-    on(it.li, 'pointerenter focusin', look);
-    on(it.li, 'pointerleave focusout', leave);
+    on(it.label, 'pointerenter focusin', look);
+    on(it.label, 'pointerleave focusout', leave);
   }
 
   // ── keeping up with the page ──
@@ -1056,19 +1069,26 @@ export function createEngine(o: EngineOptions) {
     wake();
   });
 
-  function setItems(nextCurrent: number) {
-    current = nextCurrent;
-    const lis = [...list.children] as HTMLElement[];
+  /** Returns whether there are labels that have yet to grow. */
+  function setItems() {
+    const lis = [...list.querySelectorAll('li')];
+    let grown = false;
     if (lis.length !== items.length || lis.some((li, i) => li !== items[i].li || li.firstElementChild !== items[i].label)) {
+      const before = items;
       items = lis.map((li) => {
-        const old = items.find((i) => i.li === li);
-        const it: Item = old ?? { li, label: li, lut: [], m: started && open ? 1 : 0, hot: false, e: 0 };
-        it.label = li.firstElementChild as HTMLElement;
-        if (!old) bind(it);
+        const label = li.firstElementChild as HTMLElement;
+        const parent = lis.indexOf(li.parentElement!.closest('li')!);
+        const old = before.find((i) => i.li === li);
+        if (old?.label === label) return Object.assign(old, { parent });
+        const it: Item = { li, label, parent, lut: [], m: old?.m ?? 0, hot: false, e: 0 };
+        grown = grown || !old;
+        bind(it);
         return it;
       });
     }
+    current = lis.findIndex((li) => li.hasAttribute('data-current'));
     if (started) measure();
+    return grown;
   }
 
   async function start() {
@@ -1087,23 +1107,25 @@ export function createEngine(o: EngineOptions) {
     await arrived;
   }
 
-  setItems(current);
+  setItems();
   void start();
 
   const engine = {
     /** The items, the current page or the targets may have changed. */
-    update(nextCurrent: number) {
-      const moved = nextCurrent !== current;
-      if (moved && started) joinM = 0;
-      setItems(nextCurrent);
+    update(nextHref: string | undefined) {
+      const moved = nextHref !== pageHref;
+      pageHref = nextHref;
+      const was = items[current]?.li;
+      const grown = setItems();
       if (!started) return;
+      if (moved || items[current]?.li !== was) joinM = 0;
       const next = o.title();
       if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
       else if (moved) {
         if (compact()) wanted = false;
         // At the end of the title the menu opens by itself.
         if (!playing && (open !== wanted || open)) menuTo(wanted, true);
-      }
+      } else if (open && !playing && !switching && (grown || items[current]?.li !== was)) menuTo(true, true);
       watch();
     },
     setOrientation: (next: YolkNavOrientation) => void switchTo(next),

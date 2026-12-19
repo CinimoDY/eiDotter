@@ -420,3 +420,93 @@ describe('Rhizomorph: the junction', () => {
     expect(html).toContain('class="rhizomorph__body" d="M48.95 24.00L48.93 26.18');
   });
 });
+
+describe('Rhizomorph: only the path on a phone', () => {
+  const deep: RhizomorphItem[] = [
+    { label: 'Work', children: [{ label: 'CV', href: '/cv' }, { label: 'Projects', children: [{ label: 'Timeline', href: '/timeline' }, { label: 'Library', href: '/library' }] }] },
+    { label: 'Life', href: '/life' },
+  ];
+  const media = window.matchMedia;
+  beforeEach(() => {
+    window.matchMedia = ((query: string) => ({ matches: query.includes('max-width: 719px'), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => { window.matchMedia = media; });
+  /** The labels that Rhizomorph.css leaves on a phone. */
+  const shown = (c: HTMLElement) =>
+    [...c.querySelectorAll('.rhizomorph__entry:not(.rhizomorph__entry--off-path) .eidotter-tag__content')].map((e) => e.textContent);
+
+  it('shows the way to the page, and says which levels are not shown in full', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/timeline" />);
+    expect(shown(c)).toEqual(['Work', 'Projects', 'Timeline']);
+    expect(toggle(c, 'Work')).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle(c, 'Projects')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('a press shows the whole level below; a second press goes one level up', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/timeline" />);
+    press(toggle(c, 'Projects'));
+    expect(shown(c)).toEqual(['Work', 'Projects', 'Timeline', 'Library']);
+    expect(toggle(c, 'Projects')).toHaveAttribute('aria-expanded', 'true');
+    press(toggle(c, 'Projects'));
+    expect(shown(c)).toEqual(['Work', 'CV', 'Projects, contains current page']);
+    press(toggle(c, 'Work'));
+    expect(shown(c)).toEqual(['Work, contains current page', 'Life']);
+  });
+
+  it('pressing an upper tag of the path shows its level and drops the deeper ones', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/timeline" />);
+    press(toggle(c, 'Work'));
+    expect(shown(c)).toEqual(['Work', 'CV', 'Projects, contains current page']);
+    expect(toggle(c, 'Work')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('a new page shows its own path again', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/timeline" />);
+    press(toggle(c, 'Projects'));
+    act(() => root!.render(<Rhizomorph items={deep} activeHref="/library" />));
+    expect(shown(c)).toEqual(['Work', 'Projects', 'Library']);
+  });
+
+  it('a page of the first row keeps the others beside it', () => {
+    expect(shown(mount(<Rhizomorph items={deep} activeHref="/life" />))).toEqual(['Work', 'Life']);
+  });
+
+  it('narrowPath={false} shows every open level in full', () => {
+    const c = mount(<Rhizomorph items={deep} activeHref="/timeline" narrowPath={false} />);
+    expect(shown(c)).toEqual(['Work', 'Life', 'CV', 'Projects', 'Timeline', 'Library']);
+    expect(toggle(c, 'Projects')).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('Rhizomorph: levels that hang from the node', () => {
+  const at = (key: string, l: number, t: number, w = 80) => ({ key, colour: 'red', onPath: false, box: { l, t, r: l + w, b: t + 32 } });
+  const node = { l: 0, t: 0, r: 48, b: 48 };
+  const build = (levels: MeasuredLevel[], join?: Parameters<typeof buildArms>[0]['join']) => buildArms({ node, levels, base: 'amber', join });
+  const top: MeasuredLevel = { depth: 1, colour: 'amber', items: [at('a', 70, 8), at('b', 162, 8)] };
+
+  it('one spine runs down from the node and branches to each tag of the column', () => {
+    const { strands } = build([top, { depth: 2, parentKey: 'a', colour: 'red', hang: 'node', items: [at('c', 48, 64), at('d', 48, 108)] }]);
+    const column = strands.filter((s) => s.level === 2);
+    expect(column.map((s) => s.itemKey)).toEqual(['c', 'd']);
+    column.forEach((s, i) => {
+      expect(s.samples[0].x).toBeCloseTo(24);
+      expect(s.samples[s.samples.length - 1].y).toBeCloseTo(i ? 124 : 80);
+    });
+  });
+
+  it('the row above the content leaves the side of its tag', () => {
+    const { strands } = build([
+      top,
+      { depth: 2, parentKey: 'a', colour: 'red', hang: 'node', items: [at('c', 48, 64), at('d', 48, 108)] },
+      { depth: 3, parentKey: 'd', colour: 'red', hang: 'side', items: [at('e', 200, 64)] },
+    ]);
+    const s = strands.find((x) => x.itemKey === 'e')!;
+    expect(s.samples[0].x).toBeGreaterThan(120);
+    expect(s.samples[s.samples.length - 1].y).toBeCloseTo(80);
+  });
+
+  it('the join runs straight across to content that stands beside its item', () => {
+    const { connectors } = build([top, { depth: 2, parentKey: 'a', colour: 'red', hang: 'node', items: [at('c', 48, 64)] }], { itemKey: 'c', content: { l: 200, t: 64, r: 900, b: 400 } });
+    expect(connectors.find((x) => x.id === 'join')!.points).toEqual([[128, 80], [200, 80]]);
+  });
+});

@@ -1431,6 +1431,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages', since: '0.48.0' },
       'activeCue:fill': { description: 'Current page as a filled tag (default)', since: '0.48.0' },
       'activeCue:underline': { description: 'Current page underlined', since: '0.48.0' },
+      'layout:rows': { description: 'Each level in a row of its own under its opened tag (default)', since: '0.48.0' },
+      'layout:beside': { description: 'The second level is a column beside the content; as rows on a phone', since: '0.55.0' },
       'join:none': { description: 'Page content stands apart from the menu (default)', since: '0.48.0' },
       'join:line': { description: 'A line joins the opened item to the page content', since: '0.48.0' },
       'initialOpen:current': { description: 'Opens along the path to the current page (default)', since: '0.48.0' },
@@ -1440,13 +1442,15 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/Rhizomorph', status: 'canonical' } },
     changelog: [
+      { version: '0.55.0', type: 'changed', description: 'On a phone only the path to the page shows (`narrowPath`, default true); `layout="beside"` puts the second level beside the content; tags that open a level have the body size' },
       { version: '0.48.0', type: 'added', description: 'Initial Rhizomorph: items (links and branches, NavItem fits), activeHref, activeMatch, activeCue, linkComponent, label, homeHref/homeLabel, join (none default), motion (defaults RHIZOMORPH_MOTION_DEFAULTS), reducedMotion, initialOpen, markClosedCurrent (on), junction (fluid default)' },
     ],
   },
   YolkNav: {
     origin: 'eidotter',
     consumers: [],
-    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the current item\'s line becomes the edge of the content. YolkPage renders title and content too. One level; Rhizomorph is the nested menu',
+    since: '0.55.0',
+    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the current item\'s line becomes the edge of the content. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
     variants: {
       'orientation:horizontal': { description: 'A row of labels the lines run through; wraps (default)' },
       'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
@@ -1454,7 +1458,9 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages' },
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
-    changelog: [],
+    changelog: [
+      { version: '0.55.0', type: 'added', description: 'Initial YolkNav and YolkPage: items (one or two levels), activeHref, activeMatch, linkComponent, titleTarget, contentTarget, orientation, defaultOpen, lively, end, labels, and play / place / setOpen / comeHome / replayTitle through ref' },
+    ],
   },
   Pager: {
     origin: 'eidotter',

@@ -93,6 +93,8 @@ export function rowsOf(boxes: Edges[]): number[][] {
 
 export interface ArmInput {
   boxes: Edges[];
+  /** For each label the index of the item it opened under, -1 in the first level. Default: all in the first level. */
+  parents?: number[];
   /** Index of the current page's item, -1 for none. */
   current: number;
   vertical: boolean;
@@ -103,7 +105,7 @@ export interface ArmInput {
 }
 
 export interface ArmLines {
-  /** One strand per item of the row (or column) in line with the yolk; none for the items of a wrapped row. */
+  /** One strand per item of the row (or column) in line with the yolk, and from an opened item to those under it; none for the items of a wrapped row. */
   arms: Pt[][];
   /** Width of a strand. */
   width: number;
@@ -113,14 +115,42 @@ export interface ArmLines {
   edge: { x: number; t: number; b: number } | null;
 }
 
+/** From an opened item to the items under it: down from the item, and on from label to label. */
+function underArms(b: Edges, under: Edges[], vertical: boolean): Pt[][] {
+  const mid = (u: Edges) => (u.t + u.b) / 2;
+  if (vertical) {
+    const x = Math.min(b.l + 40, b.r - 8);
+    return under.map((u) => line(x, b.b).to(x, mid(u) - 8).turn(x, mid(u), x + 8, mid(u)).to(u.l, mid(u)).points());
+  }
+  const x = Math.min(b.l + 20, b.r - 8);
+  const row = rowsOf(under)[0];
+  const first = under[0];
+  // Near the right edge the labels lie back under their item; then it goes into the top of the nearest.
+  const beside = first.l > x + 8;
+  const off = (u: Edges) => Math.max(u.l - x, x - u.r, 0);
+  const hit = beside ? 0 : row.reduce((a, i) => (off(under[i]) < off(under[a]) ? i : a), 0);
+  return under.map((u, i) => {
+    if (!row.includes(i)) return [];
+    if (i !== hit) {
+      const from = under[i > hit ? i - 1 : i + 1];
+      return line(i > hit ? from.r : from.l, mid(u)).to(i > hit ? u.l : u.r, mid(u)).points();
+    }
+    if (beside) return line(x, b.b).to(x, mid(u) - 8).turn(x, mid(u), x + 8, mid(u)).to(u.l, mid(u)).points();
+    const end = clamp(x, u.l + 8, u.r - 8);
+    return line(x, b.b).sweep(x, u.t, end, b.b, end, u.t).points();
+  });
+}
+
 /**
  * The labels stand in line with the yolk and one bundle runs through them,
  * behind their opaque ground. A strand ends at its own label, so the bundle
  * gets thinner from label to label and no strand needs a turn of its own.
  */
-export function armLines({ boxes, current, vertical, dx = 0, page }: ArmInput): ArmLines {
+export function armLines({ boxes, parents = [], current, vertical, dx = 0, page }: ArmInput): ArmLines {
   const X = C + dx;
-  const inLine = vertical ? boxes.map((_, i) => i) : (rowsOf(boxes)[0] ?? []);
+  const under = (i: number) => parents[i] ?? -1;
+  const top = boxes.map((_, i) => i).filter((i) => under(i) < 0);
+  const inLine = vertical ? top : (rowsOf(top.map((i) => boxes[i]))[0] ?? []).map((at) => top[at]);
   const width = strandWidth(inLine.length);
   const arms: Pt[][] = boxes.map(() => []);
   inLine.forEach((i, at) => {
@@ -128,6 +158,10 @@ export function armLines({ boxes, current, vertical, dx = 0, page }: ArmInput): 
     arms[i] = vertical
       ? line(X, C).sweep(X, 42, lane, 38, lane, 60).to(lane, boxes[i].t).points()
       : line(X, C).sweep(X + 18, C, C + 14, lane, C + 36, lane).to(boxes[i].l, lane).points();
+  });
+  top.forEach((i) => {
+    const own = boxes.map((_, j) => j).filter((j) => under(j) === i);
+    if (own.length) underArms(boxes[i], own.map((j) => boxes[j]), vertical).forEach((pts, at) => { arms[own[at]] = pts; });
   });
   const none = { arms, width, join: [], edge: null };
   const b = boxes[current];
@@ -142,6 +176,9 @@ export function armLines({ boxes, current, vertical, dx = 0, page }: ArmInput): 
   // The label's left border runs on down and along the content's top. With another label below it the fill says enough.
   const x = b.l + JOIN / 2;
   if (boxes.some((o) => o.t >= b.b && o.l - 8 < x && o.r + 8 > x)) return none;
+  // Nor across the line to an opened item's own.
+  const below = boxes.filter((o, i) => under(i) >= 0 && o.t >= b.b);
+  if (below.some((o) => o.l - 32 < x) && below.some((o) => o.r > x)) return none;
   const q = Math.min(12, (page.t - b.b) / 2);
   return { ...none, join: line(x, b.b).to(x, page.t - q).turn(x, page.t, x + q, page.t).to(page.r, page.t).points() };
 }

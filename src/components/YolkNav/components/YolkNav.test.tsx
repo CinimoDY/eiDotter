@@ -257,6 +257,49 @@ describe('YolkNav', () => {
     expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
   });
 
+  describe('with a second level', () => {
+    const NESTED = [
+      { label: 'Principles', href: '/principles' },
+      { label: 'Library', children: [{ label: 'Components', href: '/components' }, { label: 'Themes', href: '/themes' }] },
+      { label: 'Start', children: [{ label: 'Install', href: '/install' }] },
+    ];
+    const branch = (name: RegExp) => screen.getByRole('button', { name });
+
+    it('is open on the way to the current page; another item replaces it', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      expect(within(screen.getByRole('list', { name: 'Library' })).getByRole('link', { name: 'Themes' })).toHaveAttribute('aria-current', 'page');
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1, 1]));
+      fireEvent.click(branch(/^Start/));
+      expect(screen.queryByRole('link', { name: 'Themes' })).toBeNull();
+      expect(branch(/^Library ?, contains current page/)).toHaveAttribute('aria-expanded', 'false');
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1, 1]));
+      fireEvent.click(branch(/^Start/));
+      expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
+    });
+
+    it('a new page opens the way to it, and marks a section by prefix', async () => {
+      const { rerender } = await show({ items: NESTED, activeHref: '/principles' });
+      expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
+      rerender(<YolkNav items={NESTED} reducedMotion activeHref="/install/windows" activeMatch="prefix" />);
+      expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('Escape goes back to the item', async () => {
+      await show({ items: NESTED, activeHref: '/themes' });
+      const link = screen.getByRole('link', { name: 'Themes' });
+      act(() => link.focus());
+      fireEvent.keyDown(link, { key: 'Escape' });
+      expect(branch(/^Library/)).toHaveFocus();
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('marks nothing without a current page', async () => {
+      await show({ items: [...NESTED, { label: 'Soon' }] });
+      expect(document.querySelector('[data-current], [aria-current]')).toBeNull();
+    });
+  });
+
   it('translates every string', async () => {
     await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
     const button = screen.getByRole('button', { name: 'Menü' });

@@ -44,7 +44,22 @@
       "type": "string"
     },
     {
-      "default": "none",
+      "default": "rows",
+      "name": "layout",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "rows",
+        "beside"
+      ]
+    },
+    {
+      "default": true,
+      "name": "narrowPath",
+      "required": false,
+      "type": "boolean"
+    },
+    {
       "name": "join",
       "required": false,
       "type": "enum",

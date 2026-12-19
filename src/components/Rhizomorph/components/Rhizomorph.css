@@ -263,7 +263,6 @@ a.rhizomorph__node--link:focus-visible {
 button.rhizomorph__toggle {
   appearance: none;
   margin: 0;
-  font: inherit;
   font-family: var(--typography-font-family-primary), var(--typography-font-family-fallback);
   cursor: pointer;
   background-color: var(--rhizomorph-ground);
