@@ -9,7 +9,9 @@ import { createEngine } from './engine';
 import type { YolkAct, YolkEngine, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
 import { YOLK_CENTRE } from '../../../utils/yolkGeometry';
 import { optionAt } from './geometry';
+import { MiniYolkArt } from './MiniYolkArt';
 import { YolkArt } from './YolkArt';
+import './MiniYolk.css';
 import './YolkNav.css';
 
 export type { YolkAct, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
@@ -131,6 +133,12 @@ export interface YolkNavProps {
   onOpenChange?: (open: boolean, reason: YolkOpenReason) => void;
   /** Something exciting is running on the page: the yolk gets livelier until this is `false` again. */
   lively?: boolean;
+  /**
+   * A mini yolk comes out of the yolk when the page is scrolled and follows the
+   * reading down the left side of `contentTarget`, where there are 16px beside
+   * its text (its padding counts). Only on pages that scroll by at least half a window. Default `true`.
+   */
+  readingMark?: boolean;
   /** Trailing slot, for the page's one display control. */
   end?: React.ReactNode;
   /** Force the still version regardless of the system setting, which is always honoured. */
@@ -177,6 +185,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     defaultOpen = true,
     onOpenChange,
     lively = false,
+    readingMark = true,
     end,
     reducedMotion = false,
     labels,
@@ -228,6 +237,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       animateTitle: titleAnimation,
       reducedMotion,
       lively,
+      readingMark,
       current,
       title: () => find(latest.current.titleTarget),
       content: () => find(latest.current.contentTarget),
@@ -252,6 +262,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   useBrowserLayoutEffect(() => engine.current?.update(current));
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
   useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
+  useBrowserLayoutEffect(() => engine.current?.setReadingMark(readingMark), [readingMark]);
   useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);
 
   useImperativeHandle(ref, () => ({
@@ -301,6 +312,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     >
       <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
       <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />
+      <MiniYolkArt part="mini" className="eidotter-yolk-nav__mini" />
       <button
         type="button"
         data-part="button"

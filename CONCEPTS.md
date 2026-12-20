@@ -49,7 +49,7 @@ A small machine-readable description of a component's variant surface — its va
 Interaction patterns that started in this project's own work, not taken from another system.
 
 ### Resting Hand Gesture (RHG)
-A hand that lies still asks what can be done here. With a mouse: after about a second without movement the surface offers its options; a right click, the keyboard's menu key and a held finger open the same ones. The options depend on the surface, the innermost surface with options answers, and where there are none nothing happens. Built as `RestingHand`, and into the yolk of `YolkNav`.
+A hand that lies still asks what can be done here. With a mouse: after about a second without movement the surface offers its options; a right click, the keyboard's menu key and a held finger open the same ones. The options depend on the surface, the innermost surface with options answers, and where there are none nothing happens. The options open like a hand: up and to the right, the likeliest nearest. Built as `RestingHand`, and into the yolk of `YolkNav`.
 *Avoid:* "long hover" or "tooltip" (it offers actions, not an explanation), "long press" (one way to it, not the idea).
 
 ### Inline Text Expansion

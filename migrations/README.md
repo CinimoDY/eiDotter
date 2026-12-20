@@ -69,3 +69,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.56.0](./0.56.0.md) | **Breaking:** the legal clauses require `name` and `address`; `light` is in JetBrains Mono; adopt `Sprite` |
 | [0.57.0](./0.57.0.md) | Default names of `Pager`, `Breadcrumb` and `TimelineContainer` landmarks say what they show; `YolkNav` types the title only on landing and opens its options on a resting mouse; `cga-mode5` is `cga-mode4-p1`; adopt `RestingHand` |
 | [0.58.0](./0.58.0.md) | The site title in the retro `Header` glows on hover; `RestingHand` draws a plain dot (two class names changed) |
+| [0.59.0](./0.59.0.md) | `RestingHand` options fan out, the first one nearest; a mini yolk in `YolkNav` follows the reading; four tokens for the feel of the yolk |

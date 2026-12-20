@@ -40,6 +40,12 @@
   transform-origin: 0 0;
 }
 
+/* The mini yolk: mini.ts shows it while the page is read. Behind the yolk it comes out of. */
+.eidotter-yolk-nav__mini {
+  display: none;
+  z-index: 1;
+}
+
 /* The yolk ------------------------------------------------------------- */
 
 .eidotter-yolk-nav__button {
@@ -179,7 +185,7 @@
   display: block;
   min-height: 32px;
   padding: 5px 12px;
-  border: 1px solid var(--yolk-nav-item);
+  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--yolk-nav-item);
   border-radius: var(--border-radius-sm, 2px);
   /* Opaque: the bundle runs behind it. */
   background: var(--color-semantic-background-primary);
@@ -278,7 +284,7 @@
   box-sizing: border-box;
   min-height: 32px;
   padding: 5px 12px;
-  border: 1px solid var(--yolk-nav-item);
+  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--yolk-nav-item);
   border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);

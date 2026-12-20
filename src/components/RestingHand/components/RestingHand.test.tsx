@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { miniLenders } from '../../../utils/miniYolk';
 import { RestingHand } from './RestingHand';
 
 const onSelect = jest.fn();
@@ -133,11 +134,45 @@ describe('RestingHand', () => {
     expect(group()).toBeNull();
   });
 
-  it('hangs the options from a plain dot, never a second yolk', () => {
+  it('the options come out of a plain dot on a page without a YolkNav', () => {
     render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
     rightClick(screen.getByText('Text'));
     expect(group()!.querySelector('.eidotter-resting-hand__dot')).toHaveAttribute('aria-hidden', 'true');
     expect(group()!.querySelector('[class*="yolk"]')).toBeNull();
+  });
+
+  it('on a page with a YolkNav its mini yolk comes, and goes back', () => {
+    const lender = { seen: () => true, take: jest.fn(() => ({ x: 5, y: 5, size: 14 })), giveBack: jest.fn() };
+    miniLenders.add(lender);
+    try {
+      render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
+      rightClick(screen.getByText('Text'));
+      expect(group()!.querySelectorAll('.eidotter-mini-yolk')).toHaveLength(1);
+      expect(group()!.querySelector('.eidotter-resting-hand__dot')).toBeNull();
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(lender.take).toHaveBeenCalledTimes(1);
+      expect(lender.giveBack).toHaveBeenCalledTimes(1);
+    } finally {
+      miniLenders.delete(lender);
+    }
+  });
+
+  it('the options grow to their places and then stop asking for frames', () => {
+    render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
+    rightClick(screen.getByText('Text'));
+    expect(screen.getByRole('button', { name: 'Open' }).style.transform).toContain('scale(0)');
+    pass(3000);
+    expect(screen.getByRole('button', { name: 'Open' }).style.transform).toBe('');
+    const ask = jest.spyOn(window, 'requestAnimationFrame');
+    pass(500);
+    expect(ask).not.toHaveBeenCalled();
+    ask.mockRestore();
+  });
+
+  it('leaves the yolk of a YolkNav to itself', () => {
+    render(<RestingHand options={OPTIONS}><button className="eidotter-yolk-nav__button">Menu</button></RestingHand>);
+    rightClick(screen.getByText('Menu'));
+    expect(group()).toBeNull();
   });
 
   it('winks only when asked, and only without options', () => {

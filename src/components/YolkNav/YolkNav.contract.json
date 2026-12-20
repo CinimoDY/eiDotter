@@ -54,6 +54,12 @@
       "type": "boolean"
     },
     {
+      "default": true,
+      "name": "readingMark",
+      "required": false,
+      "type": "boolean"
+    },
+    {
       "default": false,
       "name": "reducedMotion",
       "required": false,
