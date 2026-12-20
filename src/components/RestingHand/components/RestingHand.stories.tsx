@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Link01, SearchMd } from '../../../icons/published';
 import { Card } from '../../Card';
 import { LedgerRow } from '../../LedgerRow';
 import { YolkPage } from '../../YolkNav';
@@ -19,6 +20,7 @@ const meta: Meta<typeof RestingHand> = {
           '**A shortcut, never the only way.** Everything in the options needs a visible way elsewhere too.\n\n' +
           '**Order.** The first option is the nearest one: put the likeliest there. Up to four options fan out well; more than five stand in a column.\n\n' +
           '**Fan or column.** `layout="fan"`, the default, gives every option its own direction: quick to hit for two to four short options. `layout="column"` puts them one under the other on one edge: easier to read through, for long labels or labels that look alike.\n\n' +
+          '**Round buttons.** Give every option an `icon` and a label of a word or two, and the fan draws round buttons: the stem grows out of the fingertip and widens into the button, the icon stands in the middle and the label on the rim. A label that is too long for the rim, a column or a tight place brings the boxes back, with the icon before the label.\n\n' +
           '**Placement.** Near an edge the fan turns, slides in or opens to the left. It stays clear of navigation and of the site title in `Header`; mark a title of your own with `data-resting-hand-clear`.\n\n' +
           '**Nested surfaces.** The innermost one with options answers. Where none has any, nothing happens; with `wink`, for building a page, the dot winks once.\n\n' +
           '**Where people read,** set `rest={false}`: a resting mouse would keep opening the options there. The other ways still work.\n\n' +
@@ -117,6 +119,49 @@ export const ByPlace: Story = {
 >
   <h2>A heading</h2>
   <p>Text with other options than its heading.</p>
+</RestingHand>`,
+      },
+    },
+  },
+};
+
+/** A cup, 24 by 24. */
+const Cup = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M8 2h2v2H8zM6 4h2v2H6zM14 2h2v2h-2zM12 4h2v2h-2zM4 8h14v2H4zM4 10h2v6H4zM16 10h2v6h-2zM18 10h4v2h-4zM20 12h2v2h-2zM18 14h4v2h-4zM6 16h10v2H6zM2 20h18v2H2z" />
+  </svg>
+);
+
+/** An icon on every option: round buttons that grow out of the fingertip. Right-click the card. */
+export const Round: Story = {
+  args: { wink: false },
+  render: function Round({ layout, rest, delay }) {
+    const [said, setSaid] = useState('Nothing chosen yet.');
+    const say = (label: string, icon: React.ReactNode): RestingHandOption => ({ label, icon, onSelect: () => setSaid(label) });
+    return (
+      <div style={{ ...ground, paddingTop: 200 }}>
+        <p role="status" style={{ margin: '0 0 24px' }}>{said}</p>
+        <RestingHand layout={layout} rest={rest} delay={delay} label="Table options" className="max-w-sm" options={[say('Search', <SearchMd />), say('Coffee', <Cup />), say('Copy link', <Link01 />)]}>
+          <Card title="Meeting table">
+            <p style={{ margin: 0 }}>Three options with icons.</p>
+          </Card>
+        </RestingHand>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Link01, SearchMd } from 'eidotter/icons';
+
+<RestingHand
+  label="Table options"
+  options={[
+    { label: 'Search', icon: <SearchMd />, onSelect: search },
+    { label: 'Copy link', icon: <Link01 />, onSelect: copyLink },
+  ]}
+>
+  <Card title="Meeting table">…</Card>
 </RestingHand>`,
       },
     },

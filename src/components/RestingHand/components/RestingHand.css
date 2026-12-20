@@ -51,6 +51,9 @@
 .eidotter-resting-hand__option {
   position: absolute;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: 32px;
   padding: 5px 12px;
   border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--resting-hand-item);
@@ -84,6 +87,67 @@
   outline-offset: 2px;
 }
 
+/* An icon stands before the label; on a round button it is the middle. */
+.eidotter-resting-hand__icon {
+  display: flex;
+  flex: none;
+}
+.eidotter-resting-hand__icon > svg {
+  width: 24px;
+  height: 24px;
+  margin: -2px 0;
+}
+.eidotter-resting-hand__rim {
+  display: none;
+}
+
+/* Round buttons: ring, stem and button are one outline, drawn by the finger. */
+.eidotter-resting-hand__panel:not([data-round]) [data-finger] {
+  stroke: none;
+}
+.eidotter-resting-hand__panel[data-round] [data-finger] {
+  fill: var(--color-semantic-background-primary);
+  stroke-linejoin: round;
+}
+[data-round] .eidotter-resting-hand__option {
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-width: 2px;
+  border-radius: 50%;
+}
+/* The whole button takes the mouse, out to its outline. */
+[data-round] .eidotter-resting-hand__option::after {
+  inset: -9px;
+  border-radius: 50%;
+}
+[data-round] .eidotter-resting-hand__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-round] .eidotter-resting-hand__rim {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.eidotter-resting-hand__rim [data-ground] {
+  stroke: var(--color-semantic-background-primary);
+  stroke-width: 22px;
+}
+.eidotter-resting-hand__rim text {
+  fill: var(--resting-hand-item);
+}
+
 /* The ring alone, where there is nothing to do. */
 .eidotter-resting-hand__dot {
   position: fixed;
@@ -101,6 +165,12 @@
 @media (forced-colors: active) {
   .eidotter-resting-hand__arms [data-finger] {
     display: none;
+  }
+  .eidotter-resting-hand__rim [data-ground] {
+    stroke: Canvas;
+  }
+  .eidotter-resting-hand__rim text {
+    fill: CanvasText;
   }
   .eidotter-resting-hand__ring {
     fill: CanvasText;
