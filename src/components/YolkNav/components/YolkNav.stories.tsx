@@ -59,8 +59,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, frame, neighbours, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -82,6 +82,7 @@ function Site({ items = ITEMS, start = '/', arms, frame, neighbours, defaultOrie
           arms={arms}
           frame={frame}
           neighbours={neighbours}
+          pulse={pulse}
           defaultOrientation={defaultOrientation}
           reducedMotion={reducedMotion}
           lively={lively}
@@ -162,6 +163,26 @@ export const Submenus: StoryObj<SubmenuArgs> = {
   },
   render: ({ neighbours, orientation, frame }) => (
     <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} defaultOrientation={orientation} frame={frame} length={10} />
+  ),
+};
+
+interface PulseArgs { pulse: boolean; orientation: YolkNavOrientation; frame: YolkNavFrame; speed: number }
+/**
+ * Choose another page: its label sends a drop of its colour home along the arm.
+ * The yolk swells and takes the colour for a moment, and then the frame takes
+ * it. Without `pulse`, and under reduced motion, the frame changes at once.
+ */
+export const Pulse: StoryObj<PulseArgs> = {
+  args: { pulse: true, orientation: 'horizontal', frame: 'corner', speed: 1400 },
+  argTypes: {
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+    speed: { name: '--effect-web-yolk-pulse-speed (px a second)', control: { type: 'range', min: 200, max: 3000, step: 100 } },
+  },
+  render: ({ pulse, orientation, frame, speed }) => (
+    <div style={{ '--effect-web-yolk-pulse-speed': speed } as React.CSSProperties}>
+      <Site key={orientation} pulse={pulse} defaultOrientation={orientation} frame={frame} start="/principles" length={8} />
+    </div>
   ),
 };
 

@@ -1512,6 +1512,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.59.0', type: 'added', description: 'A mini yolk follows the reading beside the content; prop readingMark' },
       { version: '0.58.1', type: 'changed', description: 'YolkPage content keeps its full opacity while the options are open' },
       { version: '0.57.0', type: 'changed', description: 'On the next page the title moves out of the chosen item; it is typed only on landing, once per tab, and stays clear of the end slot. The options open when the mouse rests on the yolk, on a comb of arms' },

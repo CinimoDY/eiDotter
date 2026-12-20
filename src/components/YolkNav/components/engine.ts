@@ -16,6 +16,7 @@ import type { Arm, Stance, YolkNavArms } from './arms';
 import { createMini } from './mini';
 import { armLines, comb, frameOf, INDENT, lengthOf, line, STRAND } from './geometry';
 import type { ArmLines, Edges, Frame, Pt } from './geometry';
+import { CALM, dropAt, hitAt, SWELL, swellAt } from './pulse';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
 /**
@@ -75,6 +76,7 @@ export interface EngineOptions {
   arms: YolkNavArms;
   frame: YolkNavFrame;
   neighbours: YolkNavNeighbours;
+  pulse: boolean;
   defaultOpen: boolean;
   animateTitle: boolean;
   reducedMotion: boolean;
@@ -134,6 +136,8 @@ export function createEngine(o: EngineOptions) {
   const face = part<SVGGElement>('face');
   const shineEl = part<SVGCircleElement>('shine');
   const eyes = [...part('eyes').children];
+  const dome = part<SVGGElement>('dome');
+  const tint = part<SVGCircleElement>('tint');
   const glasses = part<SVGGElement>('glasses');
   const rays = part<SVGGElement>('rays');
   const rayEls = [...rays.children];
@@ -146,6 +150,8 @@ export function createEngine(o: EngineOptions) {
   const edgeEl = part<HTMLElement>('edge');
   const frameEl = part<SVGSVGElement>('frame');
   const frameRect = frameEl.firstElementChild as SVGRectElement;
+  /** The same outline in the colour that takes the frame over after a pulse. */
+  const frameOver = frameEl.lastElementChild as SVGRectElement;
   const canvas = part<HTMLCanvasElement>('lines');
   const ctx = canvas.getContext('2d');
 
@@ -156,7 +162,7 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, readingMark, arms: kind, frame: framing, neighbours, current: pageHref } = o;
+  let { orientation, lively, readingMark, arms: kind, frame: framing, neighbours, pulse: pulses, current: pageHref } = o;
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
@@ -252,8 +258,9 @@ export function createEngine(o: EngineOptions) {
     const want = restLife();
     life = !onScreen || still() ? want : Math.abs(want - life) < 0.01 ? want : life + (want - life) * 0.04;
     swing(now);
+    stepBeat(now);
     draw(now);
-    if (running || easing || swinging || life > 0 || want > 0) wake();
+    if (running || beat || easing || swinging || life > 0 || want > 0) wake();
   }
 
   // ── the yolk ──
@@ -284,6 +291,12 @@ export function createEngine(o: EngineOptions) {
       return `${lerp(x, cx + r * Math.cos(a), p.block).toFixed(2)} ${lerp(y, C + r * Math.sin(a), p.block).toFixed(2)}`;
     });
     body.setAttribute('d', `M${d.join('L')}Z`);
+    const hit = beat ? swellAt(beat.t, beat.run) : { swell: 0, tint: 0 };
+    const grown = (share: number) => `translate(${C} ${C}) scale(${1 + (SWELL - 1) * share * hit.swell}) translate(${-C} ${-C})`;
+    body.setAttribute('transform', grown(0.45));
+    dome.setAttribute('transform', grown(1));
+    tint.setAttribute('opacity', String(hit.tint));
+    if (beat) tint.setAttribute('fill', colourOf(beat.it));
     svg.style.transform = p.dx || !home || away.k !== 1 ? `translate(${p.dx * unit + away.x}px, ${away.y}px) scale(${away.k})` : '';
     // It stands on the ground: squash and lean turn about its underside.
     const foot = 40;
@@ -606,41 +619,139 @@ export function createEngine(o: EngineOptions) {
   }
 
   // ── the frame ──
-  /** The current label's colour; amber where there is none. */
-  const tone = () => items[current]?.lut[LUT_N - 1] ?? ink.root;
+  const colourOf = (it: Item | undefined) => it?.lut[LUT_N - 1] ?? ink.root;
+  /** The frame's colour: the current label's, amber where there is none. While a pulse is on its way, still the one before. */
+  const tone = () => keeps ?? colourOf(items[current]);
   function placeFrame() {
     frameEl.style.display = frame ? 'block' : 'none';
     if (!frame) return;
     const { box, round } = frame;
     Object.assign(frameEl.style, { width: `${(box.r + feel.line) * unit}px`, height: `${(box.b + feel.line) * unit}px` });
     const at = { x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, rx: round, 'stroke-width': feel.line };
-    for (const [k, v] of Object.entries(at)) frameRect.setAttribute(k, String(v));
-    frameRect.setAttribute('transform', `scale(${unit})`);
+    [frameRect, frameOver].forEach((rect) => {
+      for (const [k, v] of Object.entries(at)) rect.setAttribute(k, String(v));
+      rect.setAttribute('transform', `scale(${unit})`);
+    });
     frameRect.style.stroke = tone();
+    frameOver.style.stroke = colourOf(items[current]);
     paintFrame();
   }
   function paintFrame() {
     dirty = true;
     if (!frame) return;
     const { length, at } = frame;
-    const grown = length * frameM;
     // One dash, with the meeting point in its middle. All round it is a plain outline, with no seam.
-    frameRect.setAttribute('stroke-dasharray', frameM < 1 ? `${grown} ${length - grown}` : 'none');
-    frameRect.setAttribute('stroke-dashoffset', String(grown / 2 - at));
-    frameRect.style.visibility = frameM > 0 ? '' : 'hidden';
+    const dash = (rect: SVGRectElement, share: number) => {
+      const grown = length * share;
+      rect.setAttribute('stroke-dasharray', share < 1 ? `${grown} ${length - grown}` : 'none');
+      rect.setAttribute('stroke-dashoffset', String(grown / 2 - at));
+      rect.style.visibility = share > 0 ? '' : 'hidden';
+    };
+    dash(frameRect, frameM);
+    dash(frameOver, beat?.taken ?? 0);
   }
+  /** Ms the frame takes to grow: 2400px a second each way, but nobody waits for a long page. */
+  const growth = () => clamp((frame?.length ?? 0) / 4.8, 300, 900);
   /** The frame grows (1) or goes back into the arm it came from (0). */
   function frameTo(goal: number) {
     if (goal === frameGoal) return;
     frameGoal = goal;
     const m = ++tok.frame;
     const from = frameM;
-    // 2400px a second each way, but nobody waits for a long page.
-    const dur = goal ? clamp((frame?.length ?? 0) / 4.8, 300, 900) : 220;
+    const dur = goal ? growth() : 220;
     run('frame', m, dur, (t) => {
       frameM = lerp(from, goal, soft(t));
       paintFrame();
     }).catch(ignore);
+  }
+
+  // ── the pulse: pulse.ts has its shape ──
+  /** `t`: seconds since the page changed. `taken`: how much of the frame has the new colour. */
+  let beat: { it: Item; t: number; run: number; last: number; growing: number; taken: number } | null = null;
+  /** The colour the frame keeps until the drop is home. */
+  let keeps: string | null = null;
+  const landed = () => !!beat && beat.t >= hitAt(beat.run);
+  /** The way from the yolk to a label, through the items it opened under. */
+  function wayTo(it: Item): Pt[] {
+    const at = own.indexOf(it);
+    if (at >= 0) return armPoints(own.map((i) => i.arm), at, stance(), 1);
+    const above = items[it.parent];
+    return [...(above ? wayTo(above) : []), ...lines.under[items.indexOf(it)]];
+  }
+  /** The current page has changed: its label sends a drop home, where there is something to see. */
+  function sendHome() {
+    const it = items[current];
+    const there = it && belongs(it) && shareOf(it) > 0.9 && wanted && !compact();
+    const free = !playing && !switching && !hand.open && !away.x && !away.y && Math.abs(p.dx) < 1 && p.block === 0;
+    if (!pulses || still() || !onScreen || !there || !free) {
+      endBeat();
+      return;
+    }
+    beat = { it, t: 0, run: Math.max(0.05, (lengthOf(wayTo(it)) * unit) / feel.pulse), last: win.performance.now(), growing: 0, taken: 0 };
+    placeFrame();
+    wake();
+  }
+  /** The frame has its colour. Without the transition, or the colour of before would show through once more. */
+  function endBeat() {
+    const taken = beat?.taken === 1;
+    beat = null;
+    keeps = null;
+    if (taken) frameRect.style.transition = 'none';
+    placeFrame();
+    if (!taken) return;
+    frameRect.getBoundingClientRect();
+    frameRect.style.transition = '';
+  }
+  function stepBeat(now: number) {
+    if (!beat) return;
+    // A page that takes long to draw holds it up; it does not skip ahead.
+    const dt = clamp((now - beat.last) / 1000, 0, 0.05);
+    beat.last = now;
+    beat.t += dt;
+    if (still() || playing || (!landed() && (!items.includes(beat.it) || !belongs(beat.it)))) {
+      endBeat();
+      return;
+    }
+    if (!landed()) return;
+    // Where the label holds the frame, its line gets there first.
+    if (frame && (!frame.join.length || joinM === 1 || !open)) {
+      beat.growing = Math.min(1, beat.growing + (dt * 1000) / growth());
+      beat.taken = soft(beat.growing);
+      paintFrame();
+    }
+    if (beat.t > hitAt(beat.run) + CALM && (!frame || beat.taken === 1)) endBeat();
+  }
+  function blob(x: number, y: number, rx: number, ry: number, turn: number, alpha: number, colour: string) {
+    if (!ctx) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(rx, ry);
+    ctx.globalAlpha = alpha;
+    const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    fill.addColorStop(0.55, colour);
+    fill.addColorStop(1, ink.root);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawBeat() {
+    if (!beat) return;
+    const colour = colourOf(beat.it);
+    const box = boxes[items.indexOf(beat.it)];
+    const way = box && shareOf(beat.it) > 0 ? wayTo(beat.it) : [];
+    const drop = way.length > 1 ? dropAt(beat.t, beat.run, way, { x: box.l, y: (box.t + box.b) / 2, half: (box.b - box.t) / 2 }, vertical()) : null;
+    if (drop) blob(drop.x, drop.y, drop.rx, drop.ry, drop.turn, drop.alpha, colour);
+    // It goes on as the two ends of the colour that runs round the frame, and fades where they meet.
+    const { taken } = beat;
+    if (!frame || taken <= 0 || taken >= 1) return;
+    const { at, length } = frame;
+    [1, -1].forEach((way) => {
+      const q = frameRect.getPointAtLength((at + (way * taken * length) / 2 + length) % length);
+      blob(q.x, q.y, C * 0.22, C * 0.22, 0, clamp((1 - taken) / 0.4, 0, 1), colour);
+    });
   }
 
   // ── the arms' movement ──
@@ -757,7 +868,7 @@ export function createEngine(o: EngineOptions) {
       easing = easing || it.e !== want;
       dirty = true;
     });
-    const moving = push.m > 0 || hand.m > 0;
+    const moving = push.m > 0 || hand.m > 0 || !!beat;
     if (!ctx || (!dirty && !moving && p.dx === drawnDx)) return;
     dirty = moving;
     drawnDx = p.dx;
@@ -771,12 +882,13 @@ export function createEngine(o: EngineOptions) {
     const arms = own.map((it) => it.arm);
     const weight = weightOf(arms.length, now);
     const roots = rootShare();
+    const drawRoots = (share: number, colour: string) => frame?.roots.forEach(({ a, length }) => {
+      const pts = line(C, C).to(C + Math.cos(a) * length, C + Math.sin(a) * length).points();
+      strokeArm(inked(pts, feel.line / 2 / feel.weight).slice(0, Math.ceil(pts.length * share)).map((q) => ({ ...q, h: q.h * feel.weight })), armLut(ink.root, colour, HOLD));
+    });
     if (roots > 0) {
-      const lut = armLut(ink.root, tone(), HOLD);
-      frame?.roots.forEach(({ a, length }) => {
-        const pts = line(C, C).to(C + Math.cos(a) * length, C + Math.sin(a) * length).points();
-        strokeArm(inked(pts, feel.line / 2 / feel.weight).slice(0, Math.ceil(pts.length * roots)).map((q) => ({ ...q, h: q.h * feel.weight })), lut);
-      });
+      drawRoots(roots, tone());
+      if (beat && landed()) drawRoots(Math.min(roots, beat.growing * 4), colourOf(beat.it));
     }
     // The others step back towards the ground; the one you point at, or opened, gets wider and lies on top.
     const height = ({ e, look }: Item) => e + look.arm + look.weight;
@@ -794,6 +906,7 @@ export function createEngine(o: EngineOptions) {
       edgeEl.style.background = tip;
       edgeEl.style.transform = `scale(0.1, ${joinShare < 1 ? clamp((joinM - joinShare) / (1 - joinShare), 0, 1) : 0})`;
     });
+    drawBeat();
     if (push.m > 0) {
       const a = push.tag ?? { x: C, y: C, colour: ink.root };
       const x = push.x - a.x;
@@ -841,6 +954,8 @@ export function createEngine(o: EngineOptions) {
     };
     if (want) {
       await until('menu', m, () => items.every((it) => it.gone || (own.includes(it) ? arrived(it.arm) : it.reach.v > 0.9)));
+      // The line to the content comes after the drop.
+      if (beat) await until('menu', m, () => !beat || landed());
       await join(1, quick ? 320 : 460);
       if (!playing) frameTo(1);
     } else await Promise.all([join(0, 220), until('menu', m, () => items.every((it) => shareOf(it) < 0.01))]);
@@ -1595,8 +1710,10 @@ export function createEngine(o: EngineOptions) {
       const moved = nextHref !== pageHref;
       pageHref = nextHref;
       const was = items[current]?.li;
+      if (moved && started) keeps = tone();
       const changed = setItems();
       if (!started) return;
+      if (moved) sendHome();
       if (moved || items[current]?.li !== was) joinM = 0;
       const next = o.title();
       if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
@@ -1629,6 +1746,9 @@ export function createEngine(o: EngineOptions) {
       if (!started) return;
       measure();
       if (open && !playing && !switching) menuTo(true, true);
+    },
+    setPulse(next: boolean) {
+      pulses = next;
     },
     setLively(next: boolean) {
       if (next === lively) return;
@@ -1687,7 +1807,7 @@ export function createEngine(o: EngineOptions) {
       handBox.hidden = true;
     },
     /** For tests. */
-    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
+    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, beat: beat && { t: beat.t, taken: beat.taken, landed: landed() }, tone: tone(), looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
   };
   engines.set(root, engine);
   return engine;

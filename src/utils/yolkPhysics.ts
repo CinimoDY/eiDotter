@@ -49,6 +49,8 @@ export interface Feel {
   damping: number;
   slack: number;
   flow: number;
+  /** Px a second the pulse runs at. */
+  pulse: number;
   /** What is not an arm (the resting hand, the mini yolk) moves a little slower and calmer. */
   spring: Spring;
 }
@@ -68,6 +70,7 @@ export function readFeel(el: Element): Feel {
     damping,
     slack: token('slack', 1.1, 1, 2),
     flow: token('flow', BODY.flow, 0, 1),
+    pulse: token('pulse-speed', 1400, 100),
     spring: springOf(speed * 0.75, damping * 1.17),
   };
 }

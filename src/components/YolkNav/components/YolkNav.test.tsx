@@ -337,6 +337,45 @@ describe('YolkNav', () => {
       expect(rect().parentElement).toHaveStyle({ display: 'block' });
     });
 
+    describe('the pulse', () => {
+      /** With motion and everything in its place; Principles and Components have colours of their own. */
+      const ready = async (more: Partial<YolkNavProps> = {}) => {
+        const at = (activeHref: string, again: Partial<YolkNavProps> = {}) => page({ reducedMotion: false, activeHref, ...more, ...again });
+        const view = render(at('/principles'));
+        await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], joinM: 1, frameM: 1, swinging: false }), { timeout: 8000 });
+        return { ...view, go: (href: string, again?: Partial<YolkNavProps>) => view.rerender(at(href, again)) };
+      };
+      const tint = () => Number(document.querySelector('[data-part="tint"]')!.getAttribute('opacity'));
+
+      it('a new page sends a drop home; then the yolk takes its colour and the frame does, and all is quiet', async () => {
+        const { go } = await ready();
+        go('/components');
+        expect(state().beat).toMatchObject({ landed: false, taken: 0 });
+        expect(tint()).toBe(0);
+        await waitFor(() => expect(tint()).toBeGreaterThan(0.3));
+        expect(state().beat!.landed).toBe(true);
+        await waitFor(() => expect(state().beat).toBeNull(), { timeout: 4000 });
+        expect(state().frameM).toBe(1);
+        await waitFor(() => expect(tint()).toBe(0));
+      }, 15000);
+
+      it.each([
+        ['without `pulse`', { pulse: false }],
+        ['under reduced motion', { reducedMotion: true }],
+      ])('%s the frame changes at once', async (_, props) => {
+        const { go } = await ready(props);
+        go('/components');
+        expect(state().beat).toBeNull();
+      }, 15000);
+
+      it('closing the menu on the way ends it', async () => {
+        const { go } = await ready();
+        go('/components');
+        fireEvent.click(yolk());
+        await waitFor(() => expect(state().beat).toBeNull());
+      }, 15000);
+    });
+
     it('everything is a share of the yolk: a bigger one scales the drawing', async () => {
       jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(96);
       render(page());
