@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TimelineContainer` with a controlled `zoomLevel`: clicking a bucket drills in again. It asks for the next level through `onZoomChange`; set `zoomLevel` to it and the breadcrumb and the period filter follow. A level you set on your own drops the breadcrumbs that no longer fit. Before, a controlled `zoomLevel` turned drill-down off without a word.
 - Tailwind v4 apps: your own `@theme` values for Tailwind's variables (`--spacing`, `--leading-tight`, `--ease-out` and the like) now win over the ones `eidotter/styles` ships, whichever stylesheet loads first. They used to put every `p-*` and `m-*` back on eiDotter's scale. Pages without Tailwind keep eiDotter's values.
 
+### Changed
+
+- The form in `guidelines/report-a-component.md` has the fields of a component contract: parts, properties, states, words on screen, where it lives.
+
 ## [0.61.2] - 2026-12-20
 
 Patch: on phones the yolk writes the page's title in sight, on the first visit and after a page change. Nothing to change on your side; what can go is in [migrations/0.61.0.md](./migrations/0.61.0.md).

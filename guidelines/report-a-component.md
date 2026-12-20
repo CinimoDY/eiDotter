@@ -15,15 +15,21 @@ Give the pattern, not your project's content.
 
 ## The form
 
+The fields follow a component contract: they describe the component, not your code, so a report reads the same whether it was built in React, Swift or anything else.
+
 ```markdown
 Title: <name of the component>
 
-**What it does:** one or two sentences.
+**What it is for:** one or two sentences, from the point of view of the person using it.
 **Why nothing fitted:** what you tried, and what was missing.
-**Where it is:** repository and file.
-**What it takes:** its props.
-**Variants and states:** for example empty, loading, error, disabled.
+**Parts:** what it is made of, top to bottom, for example title, list, empty message, button.
+**Properties:** what can be set from outside: name, the values it takes, the default.
+**States:** for example empty, loading, error, disabled, selected, and what changes in each.
+**Words on screen:** every fixed text it shows, labels and messages included.
 **Keyboard and screen reader:** how it is used without a mouse, and what is announced.
 **Tokens it uses, and any value it needed that has no token:**
+**Where it lives:** repository and file, and where in the page it is used.
 **Public:** may it become public? yes, no, or not asked yet.
 ```
+
+The same fields are the eiDotter project's issue template "New component", in Linear.
