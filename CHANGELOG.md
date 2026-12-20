@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-20
+
+Visible minor: every label of `YolkNav` has an arm of its own, `YolkPage` has a frame, and `Tooltip` and `FeedbackForm` are new. Upgrade guide: [migrations/0.60.0.md](./migrations/0.60.0.md).
+
 ### Added
 - **`Table`: rows and columns, with sorting, selection and a menu of actions for each row.** Built on React Aria, so arrow keys and screen readers work. Columns marked `wideOnly` go on a narrow place.
 - **`ActionMenu`: a button that opens a list of actions,** three dots or a button with text. Items can have a key beside them, a menu of their own, or be on or off. The options of a `RestingHand` are valid items.
