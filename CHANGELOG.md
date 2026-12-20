@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.1] - 2026-12-20
+
+Patch: the page stays readable while the yolk's options are open, and `RestingHand` works inside AI-marked prose. No upgrade guide.
+
 ### Fixed
+- **`YolkPage` no longer fades while the yolk's options are open.** The content dropped to 30% opacity; now it stays as it is. The header's end slot still steps back.
 - **The options of `RestingHand` are readable inside AI-marked prose.** Inside `data-ai-block` their labels were invisible.
 
 ## [0.58.0] - 2026-12-20

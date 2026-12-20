@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import React, { createRef, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -401,4 +403,9 @@ describe('YolkPage', () => {
     rerender(<YolkPage items={ITEMS} title="Two" contentAs="div" reducedMotion />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Two');
   });
+});
+
+it('YolkPage never dims its content', () => {
+  const css = readFileSync(resolve(__dirname, 'YolkPage.css'), 'utf-8');
+  expect(css).not.toMatch(/\bopacity\b/);
 });

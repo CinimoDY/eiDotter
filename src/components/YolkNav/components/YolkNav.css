@@ -220,7 +220,7 @@
   z-index: 1;
   transition: opacity 200ms ease-out;
 }
-/* While the options are open everything else steps back (YolkPage does the same with the page). */
+/* While the options are open the end slot steps back. The page never does: it stays readable. */
 .eidotter-yolk-nav[data-hand] .eidotter-yolk-nav__end {
   opacity: 0.3;
 }

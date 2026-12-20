@@ -497,6 +497,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'The resting hand gesture: options for a surface when the mouse lies still on it, on a right click, with the menu key or with a held finger; drawn as YolkNav\'s options are, on a comb of arms. Surfaces nest',
     platforms: { react: { path: 'src/components/RestingHand', status: 'canonical' } },
     changelog: [
+      { version: '0.58.1', type: 'changed', description: 'Option labels visible inside AI-marked prose' },
       { version: '0.58.0', type: 'changed', description: 'A plain dot in place of the small yolk, also for the wink; classes eidotter-resting-hand__dot and __dot--wink' },
       { version: '0.57.0', type: 'added', description: 'Initial RestingHand: options (list or function of the place), label, rest, delay, wink, onOpenChange, as' },
     ],
@@ -1487,6 +1488,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.58.1', type: 'changed', description: 'YolkPage content keeps its full opacity while the options are open' },
       { version: '0.57.0', type: 'changed', description: 'On the next page the title moves out of the chosen item; it is typed only on landing, once per tab, and stays clear of the end slot. The options open when the mouse rests on the yolk, on a comb of arms' },
       { version: '0.57.0', type: 'added', description: 'The mouse on the yolk or the title brings a closed menu (onOpenChange reason hover)' },
       { version: '0.55.0', type: 'added', description: 'Initial YolkNav and YolkPage: items (one or two levels), activeHref, activeMatch, linkComponent, titleTarget, contentTarget, orientation, defaultOpen, lively, end, labels, and play / place / setOpen / comeHome / replayTitle through ref' },
