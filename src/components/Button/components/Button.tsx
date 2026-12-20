@@ -3,6 +3,7 @@
 import React, { forwardRef } from 'react';
 import { Button as AriaButton, type PressEvent } from 'react-aria-components';
 import { cn } from '../../../utils/cn';
+import { dataAttributes } from '../../../utils/dataAttributes';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import type { NavLinkComponent } from '../../Nav';
 import '../../../styles/keyframes.css';
@@ -111,6 +112,7 @@ function ButtonLink({
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
   'aria-current': ariaCurrent,
+  ...rest
 }: ButtonLinkProps) {
   const inert = disabled || !isSafeHref(href);
 
@@ -132,6 +134,7 @@ function ButtonLink({
   );
 
   const attributes = {
+    ...dataAttributes(rest),
     id,
     className: classes,
     'aria-label': ariaLabel,
