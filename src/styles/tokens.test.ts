@@ -266,6 +266,15 @@ describe('AI-content provenance token contract', () => {
     expect(css).toMatch(/:where\(\[data-provenance="ai-draft"\], \[data-ai-block\] :is\(p, li, blockquote, strong, em\)\) :is\(h1, h2, h3, h4, h5, h6\)\s*\{[^}]*-webkit-text-fill-color:\s*currentcolor/);
   });
 
+  // ---- Controls with a solid ground inside a marked list item ----
+  // The li hands its transparent fill down; the control's own ground covers the
+  // gradient, so without its own fill the label is invisible.
+  it('RestingHand options keep their own text fill inside AI-marked prose', () => {
+    const css = readFileSync(resolve(__dirname, '../components/RestingHand/components/RestingHand.css'), 'utf-8');
+    const option = css.match(/\.eidotter-resting-hand__option\s*\{([^}]*)\}/)![1];
+    expect(option).toMatch(/-webkit-text-fill-color:\s*currentColor/);
+  });
+
   // ---- Bundle wiring ----
   it('src/index.ts imports provenance.css so the rule reaches the default bundle', () => {
     const indexTs = readFileSync(resolve(__dirname, '..', 'index.ts'), 'utf-8');
