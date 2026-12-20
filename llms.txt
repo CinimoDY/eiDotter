@@ -70,7 +70,7 @@ Apps default to the `dos-86` theme (amber with honest functional colours) and of
 - Card: Content containers on the DosWindow chrome (title = window strip, footer = window footer)
 - Checkbox: Boolean inputs
 - CommandPrompt: DOS command line aesthetic
-- Icon: 16 named icons backed by pixelarticons (Info, Warning, Error, Done, Check, Close, Chevron Up/Down/Left/Right, App, Cancel, Fullscreen, Add, Upload, Calendar); tree-shakable per-icon imports via `eidotter/icons`
+- Icon: named pixel icons, pixelarticons plus our own drawings, size L 56 / S 24 / XS 16 px, all names in ICON_NAMES (Info, Warning, Error, Done, Check, Close, Chevron Up/Down/Left/Right, App, Cancel, Fullscreen, Add, Upload, Calendar, Microphone, Microphone Off, Microphone Recording, Drum, Music Keyboard, Guitar, Violin, Trumpet, Bass Clef, Waves); tree-shakable per-icon imports via `eidotter/icons`
 - Input: Text fields
 - Textarea: Multiline text field (rows, vertical resize, maxLength with counter, autoGrow)
 - NumberInput: Number field with step buttons, locale formatting, min/max/step, prefix and suffix

@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { Icon, isIconName } from './Icon';
+import { Icon, ICON_NAMES, isIconName } from './Icon';
+import * as drawings from './drawings';
 import type { IconName } from './Icon';
 
 describe('Icon', () => {
@@ -64,6 +65,13 @@ describe('Icon', () => {
       expect(svg).toHaveAttribute('width', '24');
       expect(svg).toHaveAttribute('height', '24');
     });
+  });
+
+  it('renders 16 px with XS size', () => {
+    render(<Icon name="Microphone" size="XS" />);
+    const svg = screen.getByLabelText('Microphone icon').querySelector('svg');
+    expect(svg).toHaveAttribute('width', '16');
+    expect(svg).toHaveAttribute('height', '16');
   });
 
   describe('color', () => {
@@ -173,14 +181,45 @@ describe('Icon', () => {
 
   describe('icon mapping', () => {
     it('renders all mapped icon names', () => {
-      const names = ['Info', 'Warning', 'Error', 'Done', 'Close', 'Check',
-        'Chevron Up', 'Chevron Down', 'Chevron Left', 'Chevron Right', 'App', 'Cancel', 'Fullscreen', 'Add', 'Upload', 'Calendar'];
-      names.forEach(name => {
-        const { unmount } = render(<Icon name={name as IconName} size="S" />);
+      ICON_NAMES.forEach(name => {
+        const { unmount } = render(<Icon name={name} size="S" />);
         const el = screen.getByLabelText(`${name} icon`);
         expect(el.querySelector('svg')).toBeInTheDocument();
         unmount();
       });
+    });
+  });
+
+  describe('own drawings', () => {
+    const paths = (element: React.ReactElement) =>
+      [...render(element).container.querySelectorAll('path')].map((p) => p.getAttribute('d') ?? '');
+
+    it.each(Object.entries(drawings))('%s is made of whole pixels inside the 24 grid', (_name, Drawing) => {
+      for (const d of paths(<Drawing />)) {
+        expect(d).toMatch(/^[Mmhvz\d\s-]+$/i); // straight lines only, no fractions
+        let [x, y, startX, startY] = [0, 0, 0, 0];
+        for (const [, command, args] of d.matchAll(/([a-z])([^a-z]*)/gi)) {
+          const [a, b] = (args.match(/-?\d+/g) ?? []).map(Number);
+          if (command === 'M') [x, y, startX, startY] = [a, b, a, b];
+          else if (command === 'm') [x, y, startX, startY] = [x + a, y + b, x + a, y + b];
+          else if (command === 'h') x += a;
+          else if (command === 'H') x = a;
+          else if (command === 'v') y += a;
+          else if (command === 'V') y = a;
+          else [x, y] = [startX, startY];
+          for (const n of [x, y]) {
+            expect(n).toBeGreaterThanOrEqual(0);
+            expect(n).toBeLessThanOrEqual(24);
+          }
+        }
+      }
+    });
+
+    it('draws the recording microphone on the microphone itself', () => {
+      const [base] = paths(<Icon name="Microphone" />);
+      const recording = paths(<Icon name="Microphone Recording" />);
+      expect(recording).toHaveLength(2);
+      expect(recording[0]).toBe(base);
     });
   });
 
