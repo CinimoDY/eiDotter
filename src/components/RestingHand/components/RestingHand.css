@@ -78,7 +78,7 @@
   position: absolute;
   inset: -3px 0;
 }
-.eidotter-resting-hand__option:is(:hover, :focus-visible) {
+.eidotter-resting-hand__option:is(:hover, :focus-visible, [data-near]) {
   background: var(--resting-hand-item);
   color: var(--color-semantic-background-primary);
 }
@@ -103,7 +103,23 @@
 
 /* Round buttons: ring, stem and button are one outline, drawn by the finger. */
 .eidotter-resting-hand__panel:not([data-round]) [data-finger] {
-  stroke: none;
+  stroke-width: 0;
+  stroke-linejoin: round;
+}
+/* The arm of the option about to be chosen is thicker: one more line on each side. */
+.eidotter-resting-hand__panel:not([data-round]) [data-finger][data-near] {
+  stroke-width: calc(2 * var(--effect-web-yolk-line, 2px));
+}
+.eidotter-resting-hand__panel[data-round] [data-finger][data-near] {
+  stroke-width: calc(2.5 * var(--effect-web-yolk-line, 2px));
+}
+
+/* A slice for each option and the centre that cancels: they take the finger, and show nothing. */
+.eidotter-resting-hand__slices > * {
+  fill: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .eidotter-resting-hand__panel[data-round] [data-finger] {
   fill: var(--color-semantic-background-primary);

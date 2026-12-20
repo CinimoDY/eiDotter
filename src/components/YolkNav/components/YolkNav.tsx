@@ -12,6 +12,7 @@ import { YOLK_BOX, YOLK_CENTRE } from '../../../utils/yolkGeometry';
 import { optionAt } from './geometry';
 import { MiniYolkArt } from './MiniYolkArt';
 import { YolkArt } from './YolkArt';
+import '../../../styles/keyframes.css';
 import './MiniYolk.css';
 import './YolkNav.css';
 
@@ -189,7 +190,9 @@ export interface YolkNavProps {
   /**
    * A mini yolk comes out of the yolk when the page is scrolled and follows the
    * reading down the left side of `contentTarget`, where there are 16px beside
-   * its text (its padding counts). Only on pages that scroll by at least half a window. Default `true`.
+   * its text (its padding counts), and stops level with its last line. Only on
+   * pages that scroll by at least half a window. A press on it opens the
+   * options of a `RestingHand` around the text beside it. Default `true`.
    */
   readingMark?: boolean;
   /** Trailing slot, for the page's one display control. */
@@ -485,6 +488,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
       <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />
       <MiniYolkArt part="mini" className="eidotter-yolk-nav__mini" />
+      <span data-part="grab" className="eidotter-yolk-nav__grab" aria-hidden="true" />
       <button
         type="button"
         data-part="button"

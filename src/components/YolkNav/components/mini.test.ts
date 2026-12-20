@@ -1,3 +1,4 @@
+import { HAND_EVENT } from '../../../utils/rest';
 import { createMini } from './mini';
 
 const rect = (l: number, t: number, w: number, h: number) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h }) as DOMRect;
@@ -90,6 +91,90 @@ describe('the mini yolk', () => {
     root.setAttribute('data-away', '');
     scroll(810);
     expect(el.style.display).toBe('none');
+    mini.destroy();
+  });
+});
+
+describe('the mini yolk by the last line', () => {
+  const lastLineAt = (bottom: number) => {
+    const real = document.createRange.bind(document);
+    return jest.spyOn(document, 'createRange').mockImplementation(() => {
+      const r = real();
+      r.getClientRects = () => [rect(100, bottom - 20, 300, 20)] as unknown as DOMRectList;
+      return r;
+    });
+  };
+
+  it('stops with its foot on the baseline of the last line', () => {
+    const spy = lastLineAt(400);
+    const { mini, scroll, at } = setUp();
+    document.querySelector('main')!.innerHTML = '<p>First</p><p>The last line</p><div hidden>not text</div>';
+    scroll(4000 - window.innerHeight);
+    // Baseline 400 - 16 * 0.2; the foot is the body's radius below the middle.
+    expect(at()[1]).toBeLessThan(400 - 3.2);
+    expect(at()[1]).toBeGreaterThan(390);
+    spy.mockRestore();
+    mini.destroy();
+  });
+
+  it('a press asks the text beside it for options, and nods when there are none or they go unchosen', () => {
+    const { mini, el, root, scroll } = setUp();
+    const grab = document.createElement('span');
+    root.append(grab);
+    mini.destroy();
+    const again = createMini({ el, root, button: root.querySelector('button')!, content: () => document.querySelector('main'), edge: () => null, still: () => false, reading: true, grab });
+    scroll(800);
+    expect(grab.style.display).toBe('block');
+    const main = document.querySelector('main')!;
+    const asks: CustomEvent[] = [];
+    main.addEventListener(HAND_EVENT, (e) => asks.push(e as CustomEvent));
+    grab.click();
+    expect(asks).toHaveLength(1);
+    expect(el).toHaveAttribute('data-nod');
+    jest.advanceTimersByTime(700);
+    expect(el).not.toHaveAttribute('data-nod');
+    main.addEventListener(HAND_EVENT, (e) => e.preventDefault());
+    grab.click();
+    expect(el).not.toHaveAttribute('data-nod');
+    asks[1].detail.closed({ chosen: true });
+    expect(el).not.toHaveAttribute('data-nod');
+    asks[1].detail.closed({ chosen: false });
+    expect(el).toHaveAttribute('data-nod');
+    again.destroy();
+  });
+
+  it('the press that sends the options away does not bring them back', () => {
+    const { mini, el, root, scroll } = setUp();
+    const grab = document.createElement('span');
+    root.append(grab);
+    mini.destroy();
+    const again = createMini({ el, root, button: root.querySelector('button')!, content: () => document.querySelector('main'), edge: () => null, still: () => true, reading: true, grab });
+    scroll(800);
+    const main = document.querySelector('main')!;
+    const asks: CustomEvent[] = [];
+    main.addEventListener(HAND_EVENT, (e) => { e.preventDefault(); asks.push(e as CustomEvent); });
+    grab.click();
+    const down = new Event('pointerdown', { bubbles: true });
+    asks[0].detail.closed({ chosen: false, by: down });
+    grab.dispatchEvent(down);
+    grab.click();
+    expect(asks).toHaveLength(1);
+    grab.click();
+    expect(asks).toHaveLength(2);
+    again.destroy();
+  });
+
+  it('grows towards a pointer that comes near', () => {
+    const { mini, el, scroll } = setUp();
+    scroll(800);
+    const scale = () => Number(el.style.transform.match(/scale\(([\d.]+)/)![1]);
+    const before = scale();
+    const [x, y] = el.style.transform.match(/translate\((.+?)px, (.+?)px\)/)!.slice(1).map((v) => Number(v) + 24);
+    const move = new MouseEvent('pointermove', { clientX: x + 10, clientY: y });
+    Object.defineProperty(move, 'pointerType', { value: 'mouse' });
+    window.dispatchEvent(move);
+    jest.advanceTimersByTime(1000);
+    expect(scale()).toBeGreaterThan(before * 1.3);
     mini.destroy();
   });
 });

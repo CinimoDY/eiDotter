@@ -83,3 +83,10 @@
   0%, 100% { opacity: 1; }
   50%      { opacity: var(--eidotter-breathe-min, 0.7); }
 }
+
+/* The mini yolk's nod: it squats, stretches and settles. */
+@keyframes eidotter-nod {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(1.12, 0.86); }
+  60% { transform: scale(0.94, 1.08); }
+}

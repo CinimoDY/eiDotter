@@ -2,6 +2,8 @@
 import { clamp, halfWidth, membranePath, YOLK_BOX, yolkRadius } from '../../../utils/yolkGeometry';
 import { createClock, fingerPath, fingerReach, pointAt, readFeel, settled, sprung, stepSpring, taperPoints } from '../../../utils/yolkPhysics';
 import { MOST_ROUND, RIM_LABEL, rimPaths, ROUND, roundSpread, stemPath } from './round';
+import { CENTRE, sliceAngles, slicePath } from './slices';
+import type { Aim } from './slices';
 import { spread } from './spread';
 import type { Box } from './spread';
 
@@ -30,6 +32,8 @@ export interface HandOptions {
   touch: boolean;
   column: boolean;
   still: boolean;
+  /** Opened by a press: each option gets a slice to touch, and the centre cancels. */
+  sliced?: boolean;
 }
 
 interface Drawn {
@@ -40,9 +44,11 @@ interface Drawn {
   box: Box;
   /** The height at which each option stands. */
   ys: number[];
+  /** Where each option is from the place, for its slice. Null: a column, which gets none. */
+  aims: Aim[] | null;
 }
 
-export function openHand({ panel, place, touch, column, still }: HandOptions) {
+export function openHand({ panel, place, touch, column, still, sliced = false }: HandOptions) {
   const labels = [...panel.querySelectorAll<HTMLElement>('[data-option]')];
   const fingers = [...panel.querySelectorAll<SVGPathElement>('[data-finger]')];
   const gradients = [...panel.querySelectorAll<SVGLinearGradientElement>('linearGradient')];
@@ -97,6 +103,7 @@ export function openHand({ panel, place, touch, column, still }: HandOptions) {
       },
       box: { l: Math.min(place.x, way.box.l), r: Math.max(place.x, way.box.r), t: Math.min(place.y, way.box.t), b: Math.max(place.y, way.box.b) },
       ys: way.ends.map((e) => e.y),
+      aims: stems.map(({ a, far }) => ({ a, far: far + ROUND + 4 })),
     };
   }
 
@@ -137,9 +144,25 @@ export function openHand({ panel, place, touch, column, still }: HandOptions) {
       },
       box: { l: Math.min(way.x, ...xs), r: Math.max(way.x, ...xs), t: Math.min(way.y, ...ys), b: Math.max(way.y, ...ys) },
       ys: way.ends.map((e) => e.y),
+      // A column stands straight: all its labels start at one x.
+      aims: labels.length > 1 && way.ends.every((e) => e.x === way.ends[0].x) ? null : way.ends.map((e) => {
+        const corners = [e.x, e.x + way.side * e.w].flatMap((cx) => [e.y - height / 2, e.y + height / 2].map((cy) => Math.hypot(cx - place.x, cy - place.y)));
+        return { a: Math.atan2(e.y - place.y, e.x + (way.side * e.w) / 2 - place.x), far: Math.max(...corners) + 4 };
+      }),
     };
   }
   const drawn = roundHand() ?? labelHand();
+
+  const slices = panel.querySelector<SVGGElement>('[data-slices]');
+  const angles = sliced && drawn.aims ? sliceAngles(drawn.aims) : null;
+  if (slices) {
+    slices.style.display = angles ? '' : 'none';
+    if (angles) {
+      slices.querySelectorAll('[data-slice]').forEach((s, i) => s.setAttribute('d', slicePath(place, angles[i][0], angles[i][1], drawn.aims![i].far)));
+      const centre = slices.querySelector('[data-centre]')!;
+      Object.entries({ cx: place.x, cy: place.y, r: CENTRE }).forEach(([name, v]) => centre.setAttribute(name, String(v)));
+    }
+  }
 
   /** How far the ring has formed, and how far the fingers are out. */
   const formed = sprung(0, 1);
