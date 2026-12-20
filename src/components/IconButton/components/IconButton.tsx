@@ -6,6 +6,7 @@ import type { PressEvent } from 'react-aria-components';
 import { Icon } from '../../Icon/components/Icon';
 import type { IconName } from '../../Icon/components/Icon';
 import { cn } from '../../../utils/cn';
+import { dataAttributes } from '../../../utils/dataAttributes';
 import './IconButton.css';
 
 /**
@@ -59,6 +60,8 @@ export interface IconButtonProps {
   slot?: string;
   /** Extra classes (placement) merged onto the button. */
   className?: string;
+  /** `data-*` attributes go onto the button, e.g. `data-tip` for a tooltip. */
+  [dataAttribute: `data-${string}`]: string | number | boolean | undefined;
 }
 
 /**
@@ -83,8 +86,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(({
   excludeFromTabOrder,
   slot,
   className,
+  ...rest
 }, ref) => (
   <AriaButton
+    {...dataAttributes(rest)}
     ref={ref}
     slot={slot}
     aria-label={label}

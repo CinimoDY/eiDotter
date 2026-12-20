@@ -483,6 +483,47 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 
 ---
 
+## Tooltip
+
+A short text about a control, with the key that does the same. `TooltipLayer` is mounted once and serves the whole page.
+
+### When to Use
+
+- To say in a few words what a control does, or why it is disabled, and to teach its key
+- Never the only place for something a person must know: touch shows no tooltip
+- It does not name a control. `IconButton` keeps its `label`
+- Mount one `TooltipLayer`, anywhere in the app. The tooltip itself is drawn at the end of the page, so it also works over a `Modal`
+- Screen readers hear the text, not the key: list the keys of your app somewhere else too
+
+### On the control
+
+| Attribute | Description |
+|------|-------------|
+| `data-tip` | The text. `Button` and `IconButton` pass it on; for a control that does not, put it on an element around it |
+| `data-tip-key` | The key, its parts split by a space: `"S"`, `"⌘ ⇧ S"` |
+
+### Props of `TooltipLayer`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| delay | `number` | `450` | How long the mouse rests on a control first, in ms; keyboard focus shows it at once |
+| gap | `number` | `6` | Space between the control and the tooltip, in px |
+| side | `'bottom' \| 'top'` | `'bottom'` | With no room there it takes the other side |
+| staysUnderPointer | `boolean` | `true` | It stays while the pointer is on it (WCAG 1.4.13) |
+| keys | `'each' \| 'one'` | `'each'` | A box for each part of the key, or one for the whole key |
+| maxWidth | `number` | `24` | The widest it gets, in rem |
+
+### Examples
+
+```tsx
+<IconButton icon="Fullscreen" label="Full screen" data-tip="Fill the screen" data-tip-key="F" />
+<Button data-tip="Keep a copy of this page" data-tip-key="⌘ ⇧ S">Save</Button>
+
+<TooltipLayer />
+```
+
+---
+
 ## Sprite
 
 Small pixel drawings in the style of DOS games, 16 by 16 pixels.
