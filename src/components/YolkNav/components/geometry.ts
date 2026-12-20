@@ -21,7 +21,7 @@ export interface Edges {
 
 /** Width of a strand of the options' comb; they lie side by side, so it is also their pitch. */
 export const STRAND = 3.2;
-/** How far the second level stands in from the item it opened under. */
+/** How far a level stands in from the item it opened under. */
 export const INDENT = 22;
 
 /** The options hang from the yolk on a comb: one bundle straight down, and a tooth to the left end of each. */
@@ -94,6 +94,8 @@ export interface ArmInput {
   boxes: Edges[];
   /** For each label the index of the item it opened under, -1 in the first level. Default: all in the first level. */
   parents?: number[];
+  /** The items that made way for an opened one: no line leads to them, or past them. */
+  gone?: boolean[];
   /** Index of the current page's item, -1 for none. */
   current: number;
   vertical: boolean;
@@ -147,15 +149,15 @@ function freeBelow(boxes: Edges[], parents: number[], current: number, width: nu
   return below.some((o) => o.l - 32 < x) && below.some((o) => o.r > x) ? null : x;
 }
 
-/** Every line that does not come from the yolk itself: to the second level, and from the current item to the content. */
-export function armLines({ boxes, parents = [], current, vertical, page, width = 2 }: ArmInput): ArmLines {
+/** Every line that does not come from the yolk itself: to the levels below the first, and from the current item to the content. */
+export function armLines({ boxes, parents = [], gone = [], current, vertical, page, width = 2 }: ArmInput): ArmLines {
   const parent = (i: number) => parents[i] ?? -1;
   const top = boxes.map((_, i) => i).filter((i) => parent(i) < 0);
   const own = vertical ? top : (rowsOf(top.map((i) => boxes[i]))[0] ?? []).map((at) => top[at]);
   const under: Pt[][] = boxes.map(() => []);
-  top.forEach((i) => {
-    const kids = boxes.map((_, j) => j).filter((j) => parent(j) === i);
-    if (kids.length) underArms(boxes[i], kids.map((j) => boxes[j]), vertical, width).forEach((pts, at) => { under[kids[at]] = pts; });
+  boxes.forEach((box, i) => {
+    const kids = boxes.map((_, j) => j).filter((j) => parent(j) === i && !gone[j]);
+    if (kids.length) underArms(box, kids.map((j) => boxes[j]), vertical, width).forEach((pts, at) => { under[kids[at]] = pts; });
   });
   const none = { own, under, join: [], edge: null };
   const b = boxes[current];

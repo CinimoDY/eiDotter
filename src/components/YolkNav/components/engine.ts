@@ -58,11 +58,23 @@ export interface YolkPlace {
   pose?: YolkPose;
 }
 
+/**
+ * What happens to the items beside an opened one: they stay as they are, their
+ * arms fade, they leave until it is closed, or the opened item's arm gets
+ * heavier and theirs thinner.
+ */
+export type YolkNavNeighbours = 'stay' | 'fade' | 'leave' | 'reinforce';
+
+/** Beside an opened item: how bright a label and its arm are, and how heavy the arm. */
+export interface Look { label: number; arm: number; weight: number }
+const PLAIN: Look = { label: 1, arm: 1, weight: 1 };
+
 export interface EngineOptions {
   root: HTMLElement;
   orientation: YolkNavOrientation;
   arms: YolkNavArms;
   frame: YolkNavFrame;
+  neighbours: YolkNavNeighbours;
   defaultOpen: boolean;
   animateTitle: boolean;
   reducedMotion: boolean;
@@ -144,7 +156,7 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, readingMark, arms: kind, frame: framing, current: pageHref } = o;
+  let { orientation, lively, readingMark, arms: kind, frame: framing, neighbours, current: pageHref } = o;
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
@@ -405,11 +417,31 @@ export function createEngine(o: EngineOptions) {
   // ── the menu's lines ──
   interface Tag { box: Edges; label: HTMLElement; colour: string }
   /** `arm`: for an item in line with the yolk. `reach`: how far the line to any other item is out. `e`: pointed at (1), or another one is (-1). */
-  interface Item { li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; arm: Arm; reach: Sprung; hot: boolean; e: number }
+  interface Item {
+    li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; arm: Arm; reach: Sprung; hot: boolean; e: number;
+    /** Its level is open. `gone`: it made way for an opened neighbour. */
+    opened: boolean; gone: boolean;
+    look: Look;
+  }
   let items: Item[] = [];
   /** The items with an arm of their own. */
   let own: Item[] = [];
   const shareOf = (it: Item) => (own.includes(it) ? shownOf(it.arm) : clamp(it.reach.v, 0, 1));
+  /** Whether an item belongs in the menu as it stands. */
+  const belongs = (it: Item) => open && !it.gone;
+  const contrast = win.matchMedia?.('(prefers-contrast: more)');
+  /** 0.85 keeps every label's text readable in every theme; an arm carries no text and can step back further. */
+  function lookOf(it: Item): Look {
+    const here = items[current];
+    const passed = !it.opened && items.some((s) => s.opened && s.parent === it.parent);
+    const label = it.hot || contrast?.matches ? 1 : 0.85;
+    if (neighbours === 'fade') return passed ? { label, arm: it.hot ? 1 : 0.35, weight: 1 } : PLAIN;
+    if (neighbours !== 'reinforce') return PLAIN;
+    // In a level below, the current page is as much a choice as an opened item.
+    const chosen = (i: Item) => i.opened || (i === here && i.parent >= 0);
+    if (chosen(it)) return { ...PLAIN, weight: 1.4 };
+    return passed || (here && here.parent >= 0 && here.parent === it.parent) ? { label, arm: 1, weight: 0.45 } : PLAIN;
+  }
   let boxes: Edges[] = [];
   let page: Edges | null = null;
   /** The page's own controls at the end of the header. */
@@ -472,7 +504,8 @@ export function createEngine(o: EngineOptions) {
     items.forEach((it) => {
       const sub = it.li.querySelector<HTMLElement>('ul');
       if (!sub) return;
-      const room = list.getBoundingClientRect();
+      // Its own box: a level inside another starts where that one's padding ends.
+      const room = sub.getBoundingClientRect();
       const x = it.label.getBoundingClientRect().left - room.left + INDENT;
       sub.style.paddingLeft = vertical() ? '' : `${clamp(x, 0, Math.max(0, room.width - 280))}px`;
     });
@@ -512,9 +545,12 @@ export function createEngine(o: EngineOptions) {
   }
   function trace() {
     const parents = items.map((i) => i.parent);
-    lines = armLines({ boxes, parents, current, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line });
+    const gone = items.map((i) => i.gone);
+    // An item that left holds nothing.
+    const holder = gone[current] ? -1 : current;
+    lines = armLines({ boxes, parents, gone, current: holder, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line });
     frame = framing === 'line' || !page ? null : frameOf({
-      boxes, parents, current, width: feel.line, page, end: slotLeft,
+      boxes, parents, current: holder, width: feel.line, page, end: slotLeft,
       corner: framing === 'corner' && (!vertical() || compact()), column: compact() ? 'above' : vertical() ? 'beside' : null,
     });
     if (frame) lines.join = frame.join;
@@ -527,7 +563,7 @@ export function createEngine(o: EngineOptions) {
       it.arm.goal = goal;
       // It stood in a wrapped row until now: its arm is simply there.
       if (before.includes(it) || it.reach.v < 0.5) return;
-      it.arm.on = open;
+      it.arm.on = belongs(it);
       settleArms([it.arm], stance());
     });
     items.filter((it) => !own.includes(it) && before.includes(it)).forEach((it) => { Object.assign(it.reach, sprung(shownOf(it.arm))); });
@@ -542,20 +578,26 @@ export function createEngine(o: EngineOptions) {
     }
     paintMenu();
   }
+  function paintLabel({ label, look, gone }: Item, m: number) {
+    const opacity = m * look.label;
+    label.style.opacity = opacity < 1 ? String(opacity) : '';
+    // One that left takes no focus either.
+    label.style.visibility = gone && m < 0.01 ? 'hidden' : '';
+  }
   function paintMenu() {
-    const top = items.filter((i) => i.parent < 0);
+    const top = items.filter((i) => i.parent < 0 && !i.gone);
     armPull = top.length ? top.reduce((s, i) => s + shareOf(i), 0) / top.length : 0;
     items.forEach((it) => {
       const m = shareOf(it);
       const { style } = it.label;
       if (!own.includes(it)) {
-        style.opacity = m < 1 ? String(clamp((m - 0.6) / 0.4, 0, 1)) : '';
+        paintLabel(it, clamp((m - 0.6) / 0.4, 0, 1));
         style.transform = '';
         return;
       }
       // The label rides on the tip of its arm.
       const { x, y } = offsetOf(it.arm);
-      style.opacity = m < 1 ? String(m) : '';
+      paintLabel(it, m);
       style.transform = m < 1 || Math.hypot(x, y) > 0.05 ? `translate(${(x * unit).toFixed(2)}px, ${(y * unit).toFixed(2)}px) scale(${m.toFixed(3)})` : '';
     });
     nav.style.height = compact() ? `${armPull * list.offsetHeight}px` : '';
@@ -607,15 +649,15 @@ export function createEngine(o: EngineOptions) {
   /** Something of the menu still moves. */
   let swinging = false;
   let clocked = false;
-  /** The second level grows out of its item once that has arrived, one after the other. */
+  /** A level grows out of its item once that has arrived, one label after the other. */
   function aim(it: Item, i: number) {
     const above = items[it.parent];
-    const sibling = items[i - 1]?.parent === it.parent && above ? items[i - 1] : null;
-    it.reach.to = open && (!above || shareOf(above) === 1) && (!sibling || sibling.reach.v > 0.4) ? 1 : 0;
+    const sibling = above && items.slice(0, i).reverse().find((s) => s.parent === it.parent && !s.gone);
+    it.reach.to = belongs(it) && (!above || shareOf(above) === 1) && (!sibling || sibling.reach.v > 0.4) ? 1 : 0;
   }
   function settleMenu() {
     settleArms(own.map((it) => it.arm), stance());
-    items.forEach((it) => Object.assign(it.reach, sprung(open ? 1 : 0)));
+    items.forEach((it) => Object.assign(it.reach, sprung(belongs(it) ? 1 : 0)));
     wobble.amp = 0;
     swinging = false;
   }
@@ -660,10 +702,14 @@ export function createEngine(o: EngineOptions) {
       const i = Math.min(pts.length - 2, Math.floor(q));
       return { x: lerp(pts[i].x, pts[i + 1].x, q - i), y: lerp(pts[i].y, pts[i + 1].y, q - i) };
     };
-    for (let b = 0; b < lut.length; b++) {
+    for (let b = 0, next: number; b < lut.length; b = next) {
+      const wide = width((b + 0.5) / lut.length);
+      // As far as nothing changes it is one stroke: a thin line would look dotted at the seams.
+      next = b + 1;
+      while (next < lut.length && lut[next] === lut[b] && width((next + 0.5) / lut.length) === wide) next++;
       // Each stroke starts a little inside the one before, so no seam shows.
       const from = Math.max(0, (b / lut.length) * (pts.length - 1) - 0.25);
-      const till = Math.min(end, ((b + 1) / lut.length) * (pts.length - 1));
+      const till = Math.min(end, (next / lut.length) * (pts.length - 1));
       if (from >= end) break;
       ctx.beginPath();
       let q = at(from);
@@ -672,7 +718,7 @@ export function createEngine(o: EngineOptions) {
       q = at(till);
       ctx.lineTo(q.x, q.y);
       ctx.strokeStyle = lut[b];
-      ctx.lineWidth = width((b + 0.5) / lut.length);
+      ctx.lineWidth = wide;
       ctx.lineCap = till === end ? 'round' : 'butt';
       ctx.stroke();
     }
@@ -695,6 +741,16 @@ export function createEngine(o: EngineOptions) {
     const anyHot = items.some((i) => i.hot);
     easing = false;
     items.forEach((it) => {
+      const to = lookOf(it);
+      (Object.keys(to) as (keyof Look)[]).forEach((k) => {
+        const from = it.look[k];
+        if (from === to[k]) return;
+        it.look = { ...it.look, [k]: still() || Math.abs(to[k] - from) < 0.01 ? to[k] : from + (to[k] - from) * 0.16 };
+        easing = easing || it.look[k] !== to[k];
+        dirty = true;
+        const m = shareOf(it);
+        if (k === 'label') paintLabel(it, own.includes(it) ? m : clamp((m - 0.6) / 0.4, 0, 1));
+      });
       const want = it.hot ? 1 : anyHot ? -1 : 0;
       if (want === it.e) return;
       it.e = still() || Math.abs(want - it.e) < 0.01 ? want : it.e + (want - it.e) * 0.16;
@@ -706,8 +762,10 @@ export function createEngine(o: EngineOptions) {
     dirty = moving;
     drawnDx = p.dx;
     const dpr = canvas.width / Math.max(1, parseFloat(canvas.style.width) || 1);
-    ctx.setTransform(dpr * unit, 0, 0, dpr * unit, 0, 0);
+    // In the canvas's own pixels: scaled, it would leave a strip with the strokes of before.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr * unit, 0, 0, dpr * unit, 0, 0);
     ctx.lineJoin = 'round';
     const now = stance();
     const arms = own.map((it) => it.arm);
@@ -720,14 +778,15 @@ export function createEngine(o: EngineOptions) {
         strokeArm(inked(pts, feel.line / 2 / feel.weight).slice(0, Math.ceil(pts.length * roots)).map((q) => ({ ...q, h: q.h * feel.weight })), lut);
       });
     }
-    // The others step back towards the ground; the one you point at gets wider and lies on top.
-    [...items.keys()].sort((a, b) => items[a].e - items[b].e).forEach((i) => {
+    // The others step back towards the ground; the one you point at, or opened, gets wider and lies on top.
+    const height = ({ e, look }: Item) => e + look.arm + look.weight;
+    [...items.keys()].sort((a, b) => height(items[a]) - height(items[b])).forEach((i) => {
       const it = items[i];
-      const back = 0.6 * Math.max(0, -it.e);
+      const back = 1 - it.look.arm * (1 - 0.6 * Math.max(0, -it.e));
       const lut = back > 0.01 ? it.lut.map((x) => mixOklab(x, ink.ground, back)) : it.lut;
-      const more = 1 + 0.6 * Math.max(0, it.e);
+      const more = (1 + 0.6 * Math.max(0, it.e)) * it.look.weight;
       const at = own.indexOf(it);
-      if (at < 0) stroke(lines.under[i], shareOf(it), lut, () => feel.line * more);
+      if (at < 0) stroke(lines.under[i], shareOf(it), lut, () => Math.max(1 / unit, feel.line * more));
       else if (it.arm.live) strokeArm(armPoints(arms, at, now, weight * more).map((q) => ({ ...q, x: q.x + p.dx * (1 - q.c) })), lut);
       if (!isActive(i) || !lines.join.length) return;
       const tip = lut[lut.length - 1];
@@ -764,10 +823,13 @@ export function createEngine(o: EngineOptions) {
     } else mini?.update(); // the content's drawn edge goes with the menu
     // One after the other: in reading order, and back the other way.
     const gap = want && !quick ? 0.07 : 0.03;
-    items.forEach(({ arm }, i) => {
-      if (arm.on === want) return;
-      arm.on = want;
-      arm.wait = gap * (want ? i : items.length - 1 - i);
+    items.forEach((it, i) => {
+      const { arm } = it;
+      const to = belongs(it);
+      if (arm.on === to) return;
+      arm.on = to;
+      // Making way, and coming back beside an opened item, is not a menu opening: all together.
+      arm.wait = quick && want && armPull > 0.5 ? 0 : gap * (to ? i : items.length - 1 - i);
     });
     swinging = true;
     const join = (goal: number, dur: number) => {
@@ -778,7 +840,7 @@ export function createEngine(o: EngineOptions) {
       });
     };
     if (want) {
-      await until('menu', m, () => items.every((it) => (own.includes(it) ? arrived(it.arm) : it.reach.v > 0.9)));
+      await until('menu', m, () => items.every((it) => it.gone || (own.includes(it) ? arrived(it.arm) : it.reach.v > 0.9)));
       await join(1, quick ? 320 : 460);
       if (!playing) frameTo(1);
     } else await Promise.all([join(0, 220), until('menu', m, () => items.every((it) => shareOf(it) < 0.01))]);
@@ -1467,6 +1529,14 @@ export function createEngine(o: EngineOptions) {
 
   /** Labels that have their listeners: those of a closed item stay in the page and come back. */
   const known = new WeakMap<HTMLElement, Item>();
+  function makeWay() {
+    items.forEach((it) => {
+      it.gone = neighbours === 'leave' && !it.opened && items.some((s) => s.opened && s.parent === it.parent);
+      // Without motion nothing brings it there later.
+      if (still()) it.arm.on = belongs(it);
+    });
+    dirty = true;
+  }
   /** Returns whether the labels are others than before. */
   function setItems() {
     const lis = [...list.querySelectorAll('li')].filter((li) => !li.closest('ul[hidden]'));
@@ -1479,13 +1549,15 @@ export function createEngine(o: EngineOptions) {
         const old = before.find((i) => i.li === li);
         const it = known.get(label);
         if (it) return Object.assign(it, { parent, hot: !!old && it.hot }, old ? {} : { arm: newArm(), reach: sprung(0) });
-        const made: Item = { li, label, parent, lut: [], arm: old?.arm ?? newArm(), reach: old?.reach ?? sprung(0), hot: false, e: 0 };
+        const made: Item = { li, label, parent, lut: [], arm: old?.arm ?? newArm(), reach: old?.reach ?? sprung(0), hot: false, e: 0, opened: false, gone: false, look: PLAIN };
         known.set(label, made);
         bind(made);
         return made;
       });
     }
     current = lis.findIndex((li) => li.hasAttribute('data-current'));
+    items.forEach((it) => { it.opened = it.label.hasAttribute('data-opened'); });
+    makeWay();
     if (started) measure();
     return changed;
   }
@@ -1550,6 +1622,14 @@ export function createEngine(o: EngineOptions) {
       measure();
       if (!playing) frameTo(1);
     },
+    setNeighbours(next: YolkNavNeighbours) {
+      if (next === neighbours) return;
+      neighbours = next;
+      makeWay();
+      if (!started) return;
+      measure();
+      if (open && !playing && !switching) menuTo(true, true);
+    },
     setLively(next: boolean) {
       if (next === lively) return;
       lively = next;
@@ -1598,7 +1678,7 @@ export function createEngine(o: EngineOptions) {
       dropTitle();
       // As it was rendered, so a nav that is mounted again (React's strict mode) starts over.
       if (h1) delete h1.dataset.yolkReady;
-      items.forEach(({ label }) => Object.assign(label.style, { opacity: '', transform: '' }));
+      items.forEach(({ label }) => Object.assign(label.style, { opacity: '', transform: '', visibility: '' }));
       frameEl.style.display = '';
       delete root.dataset.open;
       delete root.dataset.hand;
@@ -1607,7 +1687,7 @@ export function createEngine(o: EngineOptions) {
       handBox.hidden = true;
     },
     /** For tests. */
-    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
+    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
   };
   engines.set(root, engine);
   return engine;

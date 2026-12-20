@@ -7,7 +7,7 @@ import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
 import type { YolkNavArms } from './arms';
 import { createEngine } from './engine';
-import type { YolkAct, YolkEngine, YolkNavFrame, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
+import type { YolkAct, YolkEngine, YolkNavFrame, YolkNavNeighbours, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
 import { YOLK_BOX, YOLK_CENTRE } from '../../../utils/yolkGeometry';
 import { optionAt } from './geometry';
 import { MiniYolkArt } from './MiniYolkArt';
@@ -16,7 +16,7 @@ import './MiniYolk.css';
 import './YolkNav.css';
 
 export type { YolkNavArms } from './arms';
-export type { YolkAct, YolkNavFrame, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
+export type { YolkAct, YolkNavFrame, YolkNavNeighbours, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
 
 /** One entry of the menu. A `NavItem` fits. */
 export interface YolkNavItem {
@@ -25,15 +25,15 @@ export interface YolkNavItem {
   href?: string;
   /**
    * The level below. The item then is a button that opens and closes it, not a
-   * link: give its own page as the first child. One item is open at a time, and
-   * the menu starts with the one that holds the current page open. Two levels;
-   * `Rhizomorph` has more.
+   * link: give its own page as the first child. One item of a level is open at a
+   * time, and the menu starts with the way to the current page open. Up to two
+   * levels of children; with two, the vertical menu is the clearer one.
    */
-  children?: Omit<YolkNavItem, 'children'>[];
+  children?: YolkNavItem[];
   /**
    * CSS custom property for the label and its line, as Tag's and Rhizomorph's
    * `color` (e.g. `'--color-cga-bright-cyan'`). Default: the theme's four arm
-   * colours in turn (`--color-semantic-arm-1` to `-4`); in the second level, the colour of the item above.
+   * colours in turn (`--color-semantic-arm-1` to `-4`); in a level below, the colour of the item above.
    */
   color?: string;
   /** For a link that opens elsewhere, as on `<a>`. `_blank` gets `rel="noopener noreferrer"` by default. */
@@ -101,7 +101,7 @@ export interface YolkNavHandle {
 }
 
 export interface YolkNavProps {
-  /** The menu, one or two levels. A horizontal menu that does not fit wraps into rows. */
+  /** The menu, up to three levels. A horizontal menu that does not fit wraps into rows. */
   items: YolkNavItem[];
   /** Current route; the matching link gets `aria-current="page"` and the filled label, and the frame takes its colour. */
   activeHref?: string;
@@ -145,6 +145,13 @@ export interface YolkNavProps {
    * sides (`--effect-web-yolk-size`). `YolkPage` does, and starts with `'corner'`.
    */
   frame?: YolkNavFrame;
+  /**
+   * What happens to the items beside an opened one: `'reinforce'` (default, the
+   * opened item's arm gets heavier and theirs thinner), `'fade'` (their arms
+   * step back), `'leave'` (they go until it is closed; only for a menu whose
+   * other items nobody needs then) or `'stay'`.
+   */
+  neighbours?: YolkNavNeighbours;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
   /** The menu started to open or to close: by a press on the yolk, by the mouse on the yolk or the title, by the page's `setOpen`, or by itself. */
@@ -177,6 +184,13 @@ const armToken = (n: number) => `--color-semantic-arm-${n}`;
 const inYolks = (n: number) => `calc(var(--effect-web-yolk-size, 44px) * ${n / YOLK_BOX})`;
 const isElsewhere = (item: YolkNavItem) => !!item.target || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href ?? '');
 const isBranch = (item: YolkNavItem) => !!item.children?.length;
+const leavesOf = (items: YolkNavItem[]): YolkNavItem[] => items.flatMap((i) => (isBranch(i) ? leavesOf(i.children!) : [i]));
+/** The items above `page`, from the top, by their labels: the items around them can change. */
+function wayTo(page: YolkNavItem | undefined, items: YolkNavItem[]): string[] {
+  const above = items.find((i) => page && isBranch(i) && leavesOf(i.children!).includes(page));
+  return above ? [above.label, ...wayTo(page, above.children!)] : [];
+}
+const startsWith = (way: string[], path: string[]) => path.every((label, i) => way[i] === label);
 
 /**
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
@@ -186,6 +200,8 @@ const isBranch = (item: YolkNavItem) => !!item.children?.length;
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
+ * In the menu, arrow keys go along its labels, into an item's level and out of
+ * it again, and Escape closes one level; Tab reaches everything too.
  * The options also come when the mouse rests on the yolk, and with a right
  * click or a press and hold. The mouse on the yolk or the title brings a
  * closed menu.
@@ -204,6 +220,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     onOrientationChange,
     arms = 'springy',
     frame = 'line',
+    neighbours = 'reinforce',
     defaultOpen = true,
     onOpenChange,
     lively = false,
@@ -226,23 +243,58 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   // Only for the first render; from then on the engine turns the menu, between closing and opening it.
   const [firstRuns] = useState(runs);
 
-  const leaves: YolkNavItem[] = items.flatMap((i) => (isBranch(i) ? i.children! : [i]));
+  const leaves = leavesOf(items);
   const pages = leaves.flatMap(({ label, href }) => (href === undefined ? [] : [{ label, href }]));
   const href = resolveActiveHref(pages, activeHref, activeMatch);
   // A page that is in the menu twice is marked once.
   const currentItem = href === undefined ? undefined : leaves.find((i) => i.href === href);
   const current = currentItem?.href;
-  /** Index of the item that holds the current page, -1 for none. */
-  const holder = items.findIndex((i) => currentItem && i.children?.includes(currentItem));
-  // By its label: the items around it can change.
-  const held = items[holder]?.label;
-  const [branch, setBranch] = useState<string | undefined>(held);
+  const held = wayTo(currentItem, items);
+  /** The opened items, from the top. */
+  const [way, setWay] = useState(held);
   // A new current page opens the way to it.
   const [shownFor, setShownFor] = useState(current);
   if (shownFor !== current) {
     setShownFor(current);
-    setBranch(held);
+    setWay(held);
   }
+
+  // Links keep Tab; the arrows are a second way through the menu. A key that leads nowhere stays the page's own.
+  const onMenuKey = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const label = '.eidotter-yolk-nav__label';
+    const there = [...e.currentTarget.querySelectorAll<HTMLElement>(`:is(a, button)${label}`)]
+      .filter((l) => !l.closest('ul[hidden]') && l.style.visibility !== 'hidden');
+    const on = there.find((l) => l === e.target);
+    if (!on) return;
+    const levelOf = (l: Element) => l.closest('ul');
+    const above = levelOf(on)?.parentElement?.closest('li')?.querySelector<HTMLElement>(label);
+    const opened = on.getAttribute('aria-expanded');
+    const down = root.current?.dataset.menu === 'vertical';
+    const along = down ? there : there.filter((l) => levelOf(l) === levelOf(on));
+    const out = () => {
+      if (opened === 'true') on.click();
+      else if (e.key === 'Escape') above?.click();
+      return opened === 'true' ? on : above;
+    };
+    const steps: Record<string, () => HTMLElement | null | undefined> = {
+      Home: () => along[0],
+      End: () => along[along.length - 1],
+      Escape: out,
+      [down ? 'ArrowDown' : 'ArrowRight']: () => along[along.indexOf(on) + 1],
+      [down ? 'ArrowUp' : 'ArrowLeft']: () => along[along.indexOf(on) - 1],
+      [down ? 'ArrowRight' : 'ArrowDown']: () => {
+        if (opened === 'true') return there.find((l) => levelOf(l) === on.nextElementSibling);
+        if (opened) on.click();
+        return opened ? on : null;
+      },
+      [down ? 'ArrowLeft' : 'ArrowUp']: out,
+    };
+    const next = steps[e.key]?.();
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  };
 
   const latest = useRef({ titleTarget, contentTarget, onOpenChange, onOrientationChange });
   useBrowserLayoutEffect(() => {
@@ -257,6 +309,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       orientation: runs,
       arms,
       frame,
+      neighbours,
       defaultOpen,
       animateTitle: titleAnimation,
       reducedMotion,
@@ -287,6 +340,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
   useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
   useBrowserLayoutEffect(() => engine.current?.setFrame(frame), [frame]);
+  useBrowserLayoutEffect(() => engine.current?.setNeighbours(neighbours), [neighbours]);
   useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
   useBrowserLayoutEffect(() => engine.current?.setReadingMark(readingMark), [readingMark]);
   useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);
@@ -325,6 +379,34 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
             {item.label}
           </a>
         )}
+      </li>
+    );
+  };
+
+  const renderItem = (item: YolkNavItem, i: number, color: string | undefined, above: string[] = [], under = `${uid}-sub`): React.ReactNode => {
+    if (!isBranch(item)) return renderPage(item, i, color);
+    const path = [...above, item.label];
+    const isOpen = startsWith(way, path);
+    const holds = startsWith(held, path) && !isOpen;
+    const id = `${under}-${i}`;
+    return (
+      <li key={`${item.label}-${i}`} className="eidotter-yolk-nav__item eidotter-yolk-nav__item--branch" style={colour(color)} data-current={holds ? '' : undefined}>
+        <button
+          type="button"
+          className="eidotter-yolk-nav__label"
+          data-opened={isOpen ? '' : undefined}
+          aria-expanded={isOpen}
+          aria-controls={id}
+          onClick={() => setWay(isOpen ? above : path)}
+        >
+          {holds && <span className="eidotter-yolk-nav__mark" aria-hidden="true">■ </span>}
+          {item.label}
+          {holds && <span className="sr-only">{`, ${text.holdsCurrent}`}</span>}
+          <span className="eidotter-yolk-nav__mark" aria-hidden="true">{isOpen ? ' ▾' : ' ▸'}</span>
+        </button>
+        <ul id={id} className="eidotter-yolk-nav__sub" aria-label={item.label} hidden={!isOpen}>
+          {item.children!.map((child, c) => renderItem(child, c, child.color, path, id))}
+        </ul>
       </li>
     );
   };
@@ -372,43 +454,8 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         ))}
       </div>
       <nav data-part="nav" className="eidotter-yolk-nav__nav" aria-label={text.nav}>
-        <ul data-part="list" id={`${uid}-menu`} className="eidotter-yolk-nav__list">
-          {items.map((item, i) => {
-            const color = item.color ?? armToken((i % 4) + 1);
-            if (!isBranch(item)) return renderPage(item, i, color);
-            const isOpen = item.label === branch;
-            const holds = i === holder && !isOpen;
-            return (
-              <li
-                key={`${item.label}-${i}`}
-                className="eidotter-yolk-nav__item eidotter-yolk-nav__item--branch"
-                style={colour(color)}
-                data-current={holds ? '' : undefined}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Escape' || !isOpen || e.target === e.currentTarget.firstElementChild) return;
-                  (e.currentTarget.firstElementChild as HTMLElement).focus();
-                  setBranch(undefined);
-                }}
-              >
-                <button
-                  type="button"
-                  className="eidotter-yolk-nav__label"
-                  data-opened={isOpen ? '' : undefined}
-                  aria-expanded={isOpen}
-                  aria-controls={`${uid}-sub-${i}`}
-                  onClick={() => setBranch(isOpen ? undefined : item.label)}
-                >
-                  {holds && <span className="eidotter-yolk-nav__mark" aria-hidden="true">■ </span>}
-                  {item.label}
-                  {holds && <span className="sr-only">{`, ${text.holdsCurrent}`}</span>}
-                  <span className="eidotter-yolk-nav__mark" aria-hidden="true">{isOpen ? ' ▾' : ' ▸'}</span>
-                </button>
-                <ul id={`${uid}-sub-${i}`} className="eidotter-yolk-nav__sub" aria-label={item.label} hidden={!isOpen}>
-                  {item.children!.map((child, c) => renderPage(child, c, child.color))}
-                </ul>
-              </li>
-            );
-          })}
+        <ul data-part="list" id={`${uid}-menu`} className="eidotter-yolk-nav__list" onKeyDown={onMenuKey}>
+          {items.map((item, i) => renderItem(item, i, item.color ?? armToken((i % 4) + 1)))}
         </ul>
       </nav>
       {end != null && <div className="eidotter-yolk-nav__end">{end}</div>}

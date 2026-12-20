@@ -152,3 +152,20 @@ describe('the frame', () => {
     expect(frameOf({ ...at, page: { l: 0, r: 40, t: 0, b: 0 }, corner: true, column: null })).toBeNull();
   });
 });
+
+describe('levels below the first', () => {
+  it('an item in a level below can open its own', () => {
+    const boxes = [...row([[78, 180]], 79), ...row([[100, 160], [172, 260]], 123), ...row([[194, 250]], 167)];
+    const { under } = armLines({ boxes, parents: [-1, 0, 0, 2], current: -1, vertical: false });
+    expect(under[3][0]).toEqual({ x: 173, y: boxes[2].b });
+    expect(last(under[3]).x).toBeCloseTo(194);
+  });
+
+  it('the line goes past an item that left, straight to the next', () => {
+    const boxes = [...row([[78, 180]], 79), ...row([[100, 160], [172, 260]], 123)];
+    const { under } = armLines({ boxes, parents: [-1, 0, 0], gone: [false, true, false], current: -1, vertical: false });
+    expect(under[1]).toEqual([]);
+    expect(under[2][0]).toEqual({ x: 79, y: boxes[0].b });
+    expect(last(under[2]).x).toBeCloseTo(172);
+  });
+});
