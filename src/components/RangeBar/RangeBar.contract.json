@@ -2,6 +2,12 @@
   "component": "RangeBar",
   "props": [
     {
+      "name": "segments",
+      "required": true,
+      "type": "other",
+      "typeText": "RangeBarSegment[]"
+    },
+    {
       "default": "vertical",
       "name": "orientation",
       "required": false,
@@ -29,10 +35,32 @@
       "type": "boolean"
     },
     {
+      "name": "target",
+      "required": false,
+      "type": "other",
+      "typeText": "{ segmentId: string; minShare: number; label: string }"
+    },
+    {
+      "name": "minSegmentShare",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "labelThreshold",
+      "required": false,
+      "type": "number"
+    },
+    {
       "default": "en",
       "name": "locale",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "name": "className",

@@ -12,10 +12,33 @@
       ]
     },
     {
+      "name": "columns",
+      "required": false,
+      "type": "number"
+    },
+    {
       "default": false,
       "name": "sharedMax",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "items",
+      "required": false,
+      "type": "other",
+      "typeText": "MeterProps[]"
+    },
+    {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "name": "className",

@@ -7,6 +7,18 @@
       "type": "boolean"
     },
     {
+      "name": "children",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "actions",
+      "required": true,
+      "type": "other",
+      "typeText": "ActionBarAction[]"
+    },
+    {
       "default": "bottom",
       "name": "position",
       "required": false,

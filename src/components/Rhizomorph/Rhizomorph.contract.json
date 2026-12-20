@@ -2,6 +2,12 @@
   "component": "Rhizomorph",
   "props": [
     {
+      "name": "items",
+      "required": true,
+      "type": "other",
+      "typeText": "RhizomorphItem[]"
+    },
+    {
       "name": "activeHref",
       "required": false,
       "type": "string"
@@ -25,6 +31,12 @@
         "fill",
         "underline"
       ]
+    },
+    {
+      "name": "linkComponent",
+      "required": false,
+      "type": "other",
+      "typeText": "NavLinkComponent"
     },
     {
       "default": "Main navigation",
@@ -69,6 +81,12 @@
       ]
     },
     {
+      "name": "motion",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<RhizomorphMotion>"
+    },
+    {
       "name": "reducedMotion",
       "required": false,
       "type": "boolean"
@@ -98,6 +116,12 @@
         "fluid",
         "neck"
       ]
+    },
+    {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
     },
     {
       "name": "className",

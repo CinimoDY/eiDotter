@@ -1,0 +1,48 @@
+{
+  "component": "Input",
+  "props": [
+    {
+      "default": "sm",
+      "name": "size",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    {
+      "default": "idle",
+      "name": "state",
+      "required": true,
+      "type": "enum",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    }
+  ],
+  "source": "figma",
+  "variants": {
+    "size": {
+      "default": "sm",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    "state": {
+      "default": "idle",
+      "values": [
+        "idle",
+        "focus",
+        "error",
+        "disabled"
+      ]
+    }
+  }
+}

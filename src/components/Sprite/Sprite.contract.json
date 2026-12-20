@@ -2,6 +2,17 @@
   "component": "Sprite",
   "props": [
     {
+      "name": "name",
+      "required": true,
+      "type": "other",
+      "typeText": "SpriteName"
+    },
+    {
+      "name": "size",
+      "required": false,
+      "type": "number"
+    },
+    {
       "default": false,
       "name": "animated",
       "required": false,

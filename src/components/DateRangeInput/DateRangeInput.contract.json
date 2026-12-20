@@ -12,6 +12,30 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "other",
+      "typeText": "DateRange | null"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "other",
+      "typeText": "DateRange | null"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "presets",
+      "required": false,
+      "type": "other",
+      "typeText": "DateRangePreset[]"
+    },
+    {
       "name": "minValue",
       "required": false,
       "type": "string"
@@ -20,6 +44,12 @@
       "name": "maxValue",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "firstDayOfWeek",
+      "required": false,
+      "type": "other",
+      "typeText": "DateInputFirstDayOfWeek"
     },
     {
       "name": "description",
@@ -50,6 +80,12 @@
       "name": "endName",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<DateRangeInputLabels>"
     },
     {
       "name": "className",

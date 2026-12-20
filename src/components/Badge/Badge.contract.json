@@ -42,6 +42,12 @@
       "type": "boolean"
     },
     {
+      "name": "children",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
       "name": "className",
       "required": false,
       "type": "string"

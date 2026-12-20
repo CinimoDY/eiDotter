@@ -5,6 +5,12 @@
       "name": "label",
       "required": true,
       "type": "string"
+    },
+    {
+      "name": "value",
+      "required": true,
+      "type": "other",
+      "typeText": "number | null"
     }
   ],
   "source": "code",
