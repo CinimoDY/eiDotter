@@ -9,7 +9,6 @@ import { createClock, readFeel, settled, sprung, stepSpring } from '../../../uti
 
 /** Its width, a share of the yolk's. */
 const SHARE = 0.3;
-const SIZE = YOLK_BOX * SHARE;
 /** It is all the way out after this much scrolling. */
 const OUT = 160;
 /** The least room beside the content, and the least reading, it needs. */
@@ -42,7 +41,7 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
 
   const centre = () => {
     const r = button.getBoundingClientRect();
-    return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, bottom: r.bottom };
+    return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, bottom: r.bottom, mini: (r.right - r.left) * SHARE };
   };
   /** Where it belongs now. Size 0: in the yolk. */
   function wanted() {
@@ -57,11 +56,11 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
     if (line === null && left < GUTTER) return inYolk;
     const out = ease(clamp(win.scrollY / OUT, 0, 1));
     if (!out) return inYolk;
-    const top = Math.max(EDGE, yolk.bottom + SIZE);
+    const top = Math.max(EDGE, yolk.bottom + yolk.mini);
     return {
-      x: lerp(yolk.x, line ?? left - Math.min(SIZE, left / 2), out),
+      x: lerp(yolk.x, line ?? left - Math.min(yolk.mini, left / 2), out),
       y: lerp(yolk.y, lerp(top, win.innerHeight - EDGE, clamp(win.scrollY / way, 0, 1)), out),
-      size: SIZE * out,
+      size: yolk.mini * out,
     };
   }
   function draw() {

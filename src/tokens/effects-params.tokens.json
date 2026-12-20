@@ -129,6 +129,7 @@
       },
       "yolk": {
         "$description": "The feel of the yolk and its arms: few values, read where they are drawn, so a theme, a site or one part of a page can set its own (web-only).",
+        "size":           { "$type": "dimension", "$value": "44px", "$description": "Width of the yolk in YolkNav, and the scale of its page: arms, gaps, the frame's corner, the side menu and the mini yolk are shares of it." },
         "arm-weight":     { "$type": "number",    "$value": 1.2,   "$description": "How thick the arms are: YolkNav's and the fingers of RestingHand." },
         "line":           { "$type": "dimension", "$value": "2px", "$description": "Outline of the labels in YolkNav and RestingHand, which an arm thins to, and the line on to the content. At least 1px." },
         "spring-speed":   { "$type": "number",    "$value": 3.5,   "$description": "How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it." },

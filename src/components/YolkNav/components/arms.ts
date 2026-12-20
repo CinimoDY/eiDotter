@@ -46,6 +46,8 @@ export interface Stance {
   /** The labels stand in a column, not in a row. */
   down: boolean;
   feel: Feel;
+  /** One px of the screen; a yolk is 48 here, whatever its size there. Default 1. */
+  pixel?: number;
 }
 
 const R = yolkRadius();
@@ -185,11 +187,11 @@ const FULL = 5;
 export const weightOf = (n: number, { feel }: Pick<Stance, 'feel'>) => feel.weight * Math.min(1, FULL / Math.max(1, n));
 
 /** An arm's points, each with half its width. `weight`: from `weightOf`, more for the arm that is pointed at. */
-export function armPoints(arms: Arm[], i: number, { kind, down, feel }: Stance, weight: number): Inked[] {
+export function armPoints(arms: Arm[], i: number, { kind, down, feel, pixel = 1 }: Stance, weight: number): Inked[] {
   const arm = arms[i];
   const root = rim(arm.a);
   const tip = feel.line / 2;
-  const thick = (pts: Inked[]) => pts.map((p) => ({ ...p, h: Math.max(0.5, p.h * weight) }));
+  const thick = (pts: Inked[]) => pts.map((p) => ({ ...p, h: Math.max(pixel / 2, p.h * weight) }));
   if (kind === 'springy') return thick(inked([root, ...curve(root, arm.near, arm.far, arm.tip, 34)], tip / weight));
   const rope = inked(ropePoints(arm.rope), tip / weight);
   if (kind === 'loose') return thick(rope);

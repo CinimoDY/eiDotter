@@ -28,11 +28,20 @@
   text-wrap: balance;
 }
 
+/* Inside a frame the text starts where the labels do, one yolk and a gap (0.6 yolks) from the side. */
+.eidotter-yolk-page:is([data-frame='corner'], [data-frame='content']) > .eidotter-yolk-page__content {
+  padding: calc(var(--effect-web-yolk-size, 44px) * 0.6) calc(var(--effect-web-yolk-size, 44px) * 0.6) calc(var(--effect-web-yolk-size, 44px) * 0.6) calc(var(--effect-web-yolk-size, 44px) * 1.6);
+}
+/* The menu stands in it too, and the frame starts at the yolk. */
+.eidotter-yolk-page[data-frame='corner'] > .eidotter-yolk-page__content {
+  margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.3);
+}
+
 @media (min-width: 720px) {
   /* The menu stands beside the page, whose left edge is the current item's line. */
   .eidotter-yolk-page:has(> .eidotter-yolk-nav[data-menu='vertical']) {
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-columns: calc(var(--effect-web-yolk-size, 44px) * 6) minmax(0, 1fr);
   }
   .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content {
     min-height: 330px;
@@ -42,11 +51,19 @@
   .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content > .eidotter-yolk-page__title {
     max-width: calc(100% - 112px);
   }
+  /* The frame starts below the end slot. */
+  .eidotter-yolk-page:is([data-frame='corner'], [data-frame='content']) > .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content {
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 1.3);
+    padding: calc(var(--effect-web-yolk-size, 44px) * 0.6);
+  }
+  .eidotter-yolk-page:is([data-frame='corner'], [data-frame='content']) > .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content > .eidotter-yolk-page__title {
+    max-width: 100%;
+  }
   /* The end slot keeps its place at the page's top right. */
   .eidotter-yolk-page > .eidotter-yolk-nav[data-menu='vertical'] > .eidotter-yolk-nav__end {
     position: absolute;
-    top: 2px;
-    right: calc(264px - 100cqi);
+    top: 0;
+    right: calc(var(--effect-web-yolk-size, 44px) * 6 - 100cqi);
   }
 }
 
@@ -54,5 +71,12 @@
   .eidotter-yolk-page__content {
     margin-top: 0;
     padding: 24px 0;
+  }
+  /* The frame's line takes half a yolk on a phone; the text starts a little beside it. */
+  .eidotter-yolk-page:is([data-frame='corner'], [data-frame='content']) > .eidotter-yolk-page__content {
+    padding: calc(var(--effect-web-yolk-size, 44px) * 0.6) 16px calc(var(--effect-web-yolk-size, 44px) * 0.6) calc(var(--effect-web-yolk-size, 44px) * 0.5 + 16px);
+  }
+  .eidotter-yolk-page[data-frame='content'] > .eidotter-yolk-page__content {
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
   }
 }

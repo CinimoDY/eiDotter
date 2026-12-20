@@ -294,6 +294,45 @@ describe('YolkNav', () => {
     expect(state()).toMatchObject({ playing: true, open: false, wanted: true });
   });
 
+  describe('with a frame', () => {
+    const size = (width: number, height: number, top = 0) => ({ x: 0, y: top, left: 0, top, right: width, bottom: top + height, width, height, toJSON: () => ({}) });
+    const rect = () => document.querySelector<SVGRectElement>('[data-part="frame"] rect')!;
+    beforeEach(() => {
+      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box(this: Element) {
+        return this.id === 'c' ? size(900, 1000, 120) : size(200, 32, 80);
+      });
+    });
+    const page = (more: Partial<YolkNavProps> = {}) => <><YolkNav items={ITEMS} reducedMotion contentTarget="#c" frame="corner" {...more} /><div id="c" /></>;
+
+    it('it is all there without motion, whether the menu is open or not', async () => {
+      render(page({ defaultOpen: false }));
+      await waitFor(() => expect(state().frameM).toBe(1));
+      expect(rect().parentElement).toHaveStyle({ display: 'block' });
+      expect(rect()).toHaveAttribute('x', '24');
+      expect(rect()).toHaveAttribute('stroke-dasharray', 'none');
+    });
+
+    it('a line is not a frame, and the page can change one for the other', async () => {
+      const { rerender } = render(page({ frame: 'line' }));
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+      expect(rect().parentElement).toHaveStyle({ display: 'none' });
+      rerender(page());
+      await waitFor(() => expect(state().frameM).toBe(1));
+      expect(rect().parentElement).toHaveStyle({ display: 'block' });
+    });
+
+    it('everything is a share of the yolk: a bigger one scales the drawing', async () => {
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(96);
+      render(page());
+      await waitFor(() => expect(state().frameM).toBe(1));
+      expect(rect()).toHaveAttribute('transform', 'scale(2)');
+      // Its right edge stays on the content's, 900px across.
+      const { box } = state().frame!;
+      expect(box.r * 2).toBeCloseTo(899);
+      expect(box.l * 2).toBe(48);
+    });
+  });
+
   describe('with motion', () => {
     const box = { x: 0, y: 100, left: 0, top: 100, right: 200, bottom: 140, width: 200, height: 40, toJSON: () => ({}) };
     const page = (activeHref: string, title: string) => (
@@ -428,6 +467,8 @@ describe('YolkPage', () => {
     expect(html).toContain('<p>Text</p>');
     expect(html).toContain('href="/components"');
     expect(html).toMatch(/<main id="main" tabindex="-1"/);
+    // The room inside the frame is there from the first paint.
+    expect(html).toContain('data-frame="corner"');
   });
 
   it('renders a div where the app has its own main, and follows a new title', async () => {

@@ -1,4 +1,4 @@
-import { armLines, lengthOf, line, rowsOf } from './geometry';
+import { armLines, frameOf, lengthOf, line, rowsOf } from './geometry';
 import type { Edges, Pt } from './geometry';
 
 const last = (pts: Pt[]) => pts[pts.length - 1];
@@ -102,5 +102,53 @@ describe('vertical lines', () => {
 
   it('draws none when the content is not beside the menu', () => {
     expect(armLines({ boxes, current: 1, vertical: true, page: { ...beside, l: 0 } }).edge).toBeNull();
+  });
+});
+
+describe('the frame', () => {
+  const boxes = row([[78, 180], [192, 320]], 79);
+  const at = { boxes, current: 0, page: { l: 0, r: 900, t: 160, b: 2000 } };
+  const bend = (12 * Math.PI) / 2;
+
+  it('starts at the yolk as its corner, with an arm down and one to the side', () => {
+    const f = frameOf({ ...at, corner: true, column: null })!;
+    expect(f.box).toEqual({ l: 24, t: 24, r: 899, b: 1999 });
+    // The middle of the top left bend, which is the last one round.
+    expect(f.at).toBeCloseTo(f.length - bend / 2);
+    expect(f.roots.map((r) => r.a)).toEqual([Math.PI / 2, 0]);
+    expect(f.join).toEqual([]);
+  });
+
+  it('the arm to the side is as thin as the line before a control that stands on it', () => {
+    const f = frameOf({ ...at, corner: true, column: 'above', end: 140 })!;
+    expect(24 + f.roots[1].length).toBeLessThan(140);
+  });
+
+  it('round the content, the current label holds it', () => {
+    const f = frameOf({ ...at, corner: false, column: null })!;
+    expect(f.box).toMatchObject({ l: 24, t: 161 });
+    expect(f.join[0]).toEqual({ x: 79, y: 111 });
+    expect(last(f.join)).toEqual({ x: expect.closeTo(79), y: expect.closeTo(161) });
+    expect(f.at).toBeCloseTo(79 - 24 - 12);
+    expect(f.roots).toEqual([]);
+  });
+
+  it('beside a column the label leads to its left side, or to the nearest straight part of it', () => {
+    const page = { l: 290, r: 900, t: 62, b: 2000 };
+    const one = frameOf({ boxes, current: 0, page, corner: false, column: 'beside' })!;
+    expect(last(one.join)).toEqual({ x: expect.closeTo(291), y: expect.closeTo(95) });
+    expect(one.at).toBeCloseTo(one.length - bend - (95 - 63 - 12));
+    const high = frameOf({ boxes: row([[78, 180]], 20), current: 0, page, corner: false, column: 'beside' })!;
+    expect(last(high.join).y).toBeCloseTo(75);
+  });
+
+  it('without a label to hold it, it hangs from the yolk', () => {
+    const f = frameOf({ ...at, current: -1, corner: false, column: 'above' })!;
+    expect(f.join).toEqual([]);
+    expect(f.roots).toEqual([{ a: Math.PI / 2, length: 149 }]);
+  });
+
+  it('is not drawn where it has no room', () => {
+    expect(frameOf({ ...at, page: { l: 0, r: 40, t: 0, b: 0 }, corner: true, column: null })).toBeNull();
   });
 });

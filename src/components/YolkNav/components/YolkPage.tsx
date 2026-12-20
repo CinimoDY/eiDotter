@@ -18,19 +18,20 @@ export interface YolkPageProps extends Omit<YolkNavProps, 'titleTarget' | 'conte
 }
 
 /**
- * YolkPage: a YolkNav with its page. It renders the title and the content and
- * moves the content aside for a vertical menu. A site that renders its pages
+ * YolkPage: a YolkNav with its page. It renders the title and the content
+ * inside the yolk's frame (`frame`, here `'corner'` by default) and moves the
+ * content aside for a vertical menu. A site that renders its pages
  * elsewhere uses YolkNav alone and points it at its own heading and content.
  */
 export const YolkPage = forwardRef<YolkNavHandle, YolkPageProps>(function YolkPage(
-  { title, contentAs: Content = 'main', contentId, children, className, titleAnimation = true, reducedMotion = false, ...nav },
+  { title, contentAs: Content = 'main', contentId, children, className, titleAnimation = true, reducedMotion = false, frame = 'corner', ...nav },
   ref,
 ) {
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLElement>(null);
   return (
-    <div className={cn('eidotter-yolk-page', className)}>
-      <YolkNav ref={ref} {...nav} titleAnimation={titleAnimation} reducedMotion={reducedMotion} titleTarget={heading} contentTarget={content} />
+    <div className={cn('eidotter-yolk-page', className)} data-frame={frame}>
+      <YolkNav ref={ref} {...nav} frame={frame} titleAnimation={titleAnimation} reducedMotion={reducedMotion} titleTarget={heading} contentTarget={content} />
       <Content
         ref={content as React.RefObject<HTMLDivElement>}
         id={contentId}

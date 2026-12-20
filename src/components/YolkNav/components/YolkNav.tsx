@@ -7,8 +7,8 @@ import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
 import type { YolkNavArms } from './arms';
 import { createEngine } from './engine';
-import type { YolkAct, YolkEngine, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
-import { YOLK_CENTRE } from '../../../utils/yolkGeometry';
+import type { YolkAct, YolkEngine, YolkNavFrame, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
+import { YOLK_BOX, YOLK_CENTRE } from '../../../utils/yolkGeometry';
 import { optionAt } from './geometry';
 import { MiniYolkArt } from './MiniYolkArt';
 import { YolkArt } from './YolkArt';
@@ -16,7 +16,7 @@ import './MiniYolk.css';
 import './YolkNav.css';
 
 export type { YolkNavArms } from './arms';
-export type { YolkAct, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
+export type { YolkAct, YolkNavFrame, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
 
 /** One entry of the menu. A `NavItem` fits. */
 export interface YolkNavItem {
@@ -103,7 +103,7 @@ export interface YolkNavHandle {
 export interface YolkNavProps {
   /** The menu, one or two levels. A horizontal menu that does not fit wraps into rows. */
   items: YolkNavItem[];
-  /** Current route; the matching link gets `aria-current="page"`, the filled label and a line on to the content. */
+  /** Current route; the matching link gets `aria-current="page"` and the filled label, and the frame takes its colour. */
   activeHref?: string;
   /** As Nav: `'exact'` (default) or `'prefix'` (a section stays marked on its detail pages). */
   activeMatch?: 'exact' | 'prefix';
@@ -119,7 +119,7 @@ export interface YolkNavProps {
    * with the `reducedMotion` prop, leave the attribute out).
    */
   titleTarget?: YolkNavTarget;
-  /** The page's content. The current item's line becomes its edge: along the top, or down the left side for a vertical menu. */
+  /** The page's content, which the line or the frame goes to (`frame`). */
   contentTarget?: YolkNavTarget;
   /** `false`: the title stays where it is. Default `true`. */
   titleAnimation?: boolean;
@@ -135,6 +135,16 @@ export interface YolkNavProps {
    * straight side by side; the calmest at rest).
    */
   arms?: YolkNavArms;
+  /**
+   * What the yolk's arm becomes around `contentTarget`. `'corner'`: a frame
+   * that starts at the yolk, with the menu and the content inside; beside a
+   * vertical menu it goes round the content only. `'content'`: always round the
+   * content only, held by the current label. `'line'` (default here): just the
+   * content's top edge, or its left edge beside a vertical menu. A frame needs
+   * room inside: pad the content by 1.6 yolks on the left and 0.6 on the other
+   * sides (`--effect-web-yolk-size`). `YolkPage` does, and starts with `'corner'`.
+   */
+  frame?: YolkNavFrame;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
   /** The menu started to open or to close: by a press on the yolk, by the mouse on the yolk or the title, by the page's `setOpen`, or by itself. */
@@ -163,6 +173,8 @@ const find = (t: YolkNavTarget | undefined): HTMLElement | null => {
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const armToken = (n: number) => `--color-semantic-arm-${n}`;
+/** A length in the yolk's own 48px box, at the size the yolk has on the page. */
+const inYolks = (n: number) => `calc(var(--effect-web-yolk-size, 44px) * ${n / YOLK_BOX})`;
 const isElsewhere = (item: YolkNavItem) => !!item.target || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href ?? '');
 const isBranch = (item: YolkNavItem) => !!item.children?.length;
 
@@ -170,7 +182,7 @@ const isBranch = (item: YolkNavItem) => !!item.children?.length;
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
  * button. An arm grows out of it to each label, carries it to its place under
  * the yolk's line and becomes its outline. It brings in the page's title, and
- * the current item's line becomes the edge of the content.
+ * its arm runs on into the content's edge or a frame around it (`frame`).
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
@@ -191,6 +203,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     defaultOrientation = 'horizontal',
     onOrientationChange,
     arms = 'springy',
+    frame = 'line',
     defaultOpen = true,
     onOpenChange,
     lively = false,
@@ -243,6 +256,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       root: root.current!,
       orientation: runs,
       arms,
+      frame,
       defaultOpen,
       animateTitle: titleAnimation,
       reducedMotion,
@@ -272,6 +286,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   useBrowserLayoutEffect(() => engine.current?.update(current));
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
   useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
+  useBrowserLayoutEffect(() => engine.current?.setFrame(frame), [frame]);
   useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
   useBrowserLayoutEffect(() => engine.current?.setReadingMark(readingMark), [readingMark]);
   useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);
@@ -319,8 +334,10 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       ref={root}
       className={cn('eidotter-yolk-nav', className)}
       data-menu={firstRuns}
+      data-frame={frame}
       data-wait=""
     >
+      <svg data-part="frame" className="eidotter-yolk-nav__frame" aria-hidden="true" focusable="false"><rect /></svg>
       <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
       <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />
       <MiniYolkArt part="mini" className="eidotter-yolk-nav__mini" />
@@ -345,8 +362,8 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
             data-option={id}
             className="eidotter-yolk-nav__option"
             style={{
-              left: `${YOLK_CENTRE + optionAt(i).x}px`,
-              top: `${YOLK_CENTRE + optionAt(i).y}px`,
+              left: inYolks(YOLK_CENTRE + optionAt(i).x),
+              top: inYolks(YOLK_CENTRE + optionAt(i).y),
               '--yolk-nav-item': `var(${armToken(i + 1)})`,
             } as React.CSSProperties}
           >

@@ -2,7 +2,7 @@
  *
  * `data-menu` (horizontal | vertical), `data-open`, `data-hand` and `data-wait`
  * on the root belong to the engine. Coordinates in engine.ts and geometry.ts
- * count from the root's top left corner, where the 48px yolk sits: no padding
+ * count from the root's top left corner, where the yolk sits: no padding
  * or border on the root.
  *
  * 719px is the one breakpoint (COMPACT in engine.ts). It asks the viewport, not
@@ -15,8 +15,8 @@
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
-  gap: 30px;
-  min-height: 64px;
+  gap: calc(var(--effect-web-yolk-size, 44px) * 0.6);
+  min-height: calc(var(--effect-web-yolk-size, 44px) * 1.33);
   min-width: 0;
   font-family: var(--typography-font-family-primary);
   font-size: var(--typography-font-size-text-base);
@@ -30,6 +30,24 @@
   top: 0;
   max-width: none;
   pointer-events: none;
+}
+
+/* The frame: engine.ts gives it its place and its colour. */
+.eidotter-yolk-nav__frame {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.eidotter-yolk-nav__frame rect {
+  fill: none;
+  transition: stroke 250ms ease-out;
+}
+@media print {
+  .eidotter-yolk-nav__frame {
+    display: none !important;
+  }
 }
 
 /* The content's left edge, below what the canvas draws. */
@@ -52,8 +70,8 @@
   position: relative;
   z-index: 2;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: var(--effect-web-yolk-size, 44px);
+  height: var(--effect-web-yolk-size, 44px);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -66,10 +84,18 @@
   user-select: none;
 }
 
+/* The area to press is at least 44px. */
+.eidotter-yolk-nav__button::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--effect-web-yolk-size, 44px) - 44px) / 2));
+  border-radius: 50%;
+}
+
 .eidotter-yolk-nav__yolk {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: var(--effect-web-yolk-size, 44px);
+  height: var(--effect-web-yolk-size, 44px);
   overflow: visible;
   transform-origin: 50% 50%;
 }
@@ -127,8 +153,8 @@
   position: relative;
   list-style: none;
   margin: 0;
-  /* The arms have the room between the yolk's line (24px) and the labels. */
-  padding: 79px 0 0;
+  /* The labels hang 1.15 yolks below the yolk's line: room for the arms. */
+  padding: calc(var(--effect-web-yolk-size, 44px) * 1.65) 0 0;
   display: flex;
   flex-wrap: wrap;
   /* 12px: the labels' 44px hit areas do not overlap. */
@@ -225,14 +251,19 @@
   flex: none;
   position: relative;
   z-index: 1;
-  transition: opacity 200ms ease-out;
+  /* Centred on the yolk's line. */
+  display: flex;
+  align-items: center;
+  min-height: var(--effect-web-yolk-size, 44px);
 }
-/* While the options are open the end slot steps back. The page never does: it stays readable. */
-.eidotter-yolk-nav[data-hand] .eidotter-yolk-nav__end {
-  opacity: 0.3;
+/* It stands on the frame's line as a name in a DOS box does. */
+.eidotter-yolk-nav[data-frame='corner']:not([data-menu='vertical']) .eidotter-yolk-nav__end {
+  margin-right: 16px;
+  padding: 0 8px;
+  background: var(--color-semantic-background-primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  .eidotter-yolk-nav__end,
+  .eidotter-yolk-nav__frame rect,
   .eidotter-yolk-nav__away,
   .eidotter-yolk-nav__label {
     transition: none;
@@ -243,7 +274,7 @@
 .eidotter-yolk-nav[data-menu='vertical'] {
   flex-direction: column;
   gap: 8px;
-  width: 264px;
+  width: calc(var(--effect-web-yolk-size, 44px) * 6);
 }
 .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__nav {
   flex: none;
@@ -255,7 +286,7 @@
   /* As wide as its text: the current item's line goes on from where the label ends. */
   align-items: flex-start;
   /* The arms come down beside the labels, with less room where the page is narrow. */
-  padding: 16px 18px 0 78px;
+  padding: 16px 18px 0 calc(var(--effect-web-yolk-size, 44px) * 1.6);
 }
 
 /* The second level beside the line that runs down to it. */
@@ -325,12 +356,18 @@
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;
-    padding: 16px 0 0 clamp(56px, 27%, 78px);
+    padding: 16px 0 0 min(27%, calc(var(--effect-web-yolk-size, 44px) * 1.6));
   }
   .eidotter-yolk-nav .eidotter-yolk-nav__end {
     position: absolute;
     right: 0;
-    top: 2px;
+    top: 0;
+  }
+  .eidotter-yolk-nav[data-frame='corner'][data-menu] .eidotter-yolk-nav__end {
+    right: 16px;
+    margin: 0;
+    padding: 0 8px;
+    background: var(--color-semantic-background-primary);
   }
 }
 
@@ -371,6 +408,9 @@
   .eidotter-yolk-nav__lines,
   .eidotter-yolk-nav__edge {
     display: none;
+  }
+  .eidotter-yolk-nav__frame rect {
+    stroke: CanvasText !important;
   }
   .eidotter-yolk-nav__label[aria-current] {
     text-decoration: underline;

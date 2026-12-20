@@ -5,7 +5,7 @@ import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
 import { YolkNav } from './YolkNav';
-import type { YolkAct, YolkNavArms, YolkNavHandle, YolkNavItem, YolkNavOrientation } from './YolkNav';
+import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavOrientation } from './YolkNav';
 import { YolkPage } from './YolkPage';
 
 const ITEMS: YolkNavItem[] = [
@@ -48,8 +48,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, frame, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -69,6 +69,7 @@ function Site({ items = ITEMS, start = '/', arms, defaultOrientation, reducedMot
           title={TITLES[path] ?? path}
           linkComponent={StoryLink}
           arms={arms}
+          frame={frame}
           defaultOrientation={defaultOrientation}
           reducedMotion={reducedMotion}
           lively={lively}
@@ -107,7 +108,7 @@ const meta: Meta<typeof YolkNav> = {
       description: {
         component:
           'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: an arm for each label, which carries it to its place and becomes its outline (`arms`: springy, loose or comb). ' +
-          'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
+          'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The yolk\'s arm runs on and becomes a frame around the page (`frame`: corner, content or line). `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'One or two levels of items: an item with `children` opens its own below it. For more levels use `Rhizomorph`.',
       },
     },
@@ -133,6 +134,26 @@ export const TwoLevels: Story = { render: () => <Site items={NESTED} start="/the
 
 /** Two levels in the vertical menu, as on a phone: the second stands under its item. */
 export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" defaultOrientation="vertical" length={12} /> };
+
+interface FrameArgs { frame: YolkNavFrame; orientation: YolkNavOrientation; size: number }
+/**
+ * What the yolk's arm becomes around the page: `corner` (`YolkPage`'s default),
+ * `content`, or only a `line`. One token scales the yolk, the arms, the gaps,
+ * the frame's corner, the side menu and the mini yolk.
+ */
+export const Frame: StoryObj<FrameArgs> = {
+  args: { frame: 'corner', orientation: 'horizontal', size: 44 },
+  argTypes: {
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    size: { name: '--effect-web-yolk-size (px)', control: { type: 'range', min: 32, max: 72, step: 2 } },
+  },
+  render: ({ frame, orientation, size }) => (
+    <div key={`${orientation}${size}`} style={{ '--effect-web-yolk-size': `${size}px` } as React.CSSProperties}>
+      <Site frame={frame} defaultOrientation={orientation} start="/principles" length={12} />
+    </div>
+  ),
+};
 
 interface ArmsArgs {
   arms: YolkNavArms; orientation: YolkNavOrientation; weight: number; line: number; speed: number; damping: number; slack: number; flow: number;
