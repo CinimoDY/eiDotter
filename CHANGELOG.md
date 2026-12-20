@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Storybook shows all icons and sprites on one page (Content/Icon, Icons And Sprites), and the Icon guide says how to add an icon or a variation of one.
 - `RestingHand` `layout="column"`: the options one under the other on one edge, for labels one has to read through. The fan stays the default; with too little room or more than five options it still becomes a column by itself.
 - `RestingHand` options take an `icon`. With one on every option and labels of a word or two, the fan draws round buttons: the stem grows out of the fingertip and widens into the button in one outline, the icon in the middle and the label on the rim. A label too long for the rim, a column or a tight place keeps the boxes, with the icon before the label. Options without icons look as before.
+- **`Tooltip` and `TooltipLayer`: a short text about a control, with the key that does the same.** Mount the layer once; any element with `data-tip` (and `data-tip-key`) then has a tooltip: after a short delay under the mouse, at once on keyboard focus, never on touch. It stays while the pointer is on it and Escape takes it away.
+- `IconButton` and `Button` with `href` pass `data-*` attributes on to their element, as `Button` already did.
 
 ### Changed
 - **Every label of `YolkNav` has an arm of its own.** It carries the label out of the yolk and runs into the label's outline, where one bundle of thin lines ran behind all of them. Labels in a row stand below the yolk's line, so the header is about 70px taller; a column stands to the right of the yolk and is 264px wide instead of 232px. The labels of a wrapped row have no arm.

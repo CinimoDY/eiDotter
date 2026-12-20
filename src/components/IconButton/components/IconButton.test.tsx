@@ -131,6 +131,13 @@ describe('IconButton', () => {
     expect(screen.getByRole('button')).toHaveAttribute('tabindex', '-1');
   });
 
+  it('puts data attributes on the button, and never loses its own label to them', () => {
+    render(<IconButton icon="Close" label="Close" data-tip="Close the panel" data-tip-key="Esc" />);
+    const btn = screen.getByRole('button', { name: 'Close' });
+    expect(btn).toHaveAttribute('data-tip', 'Close the panel');
+    expect(btn).toHaveAttribute('data-tip-key', 'Esc');
+  });
+
   it('forwards the ref to the button element', () => {
     const ref = createRef<HTMLButtonElement>();
     render(<IconButton ref={ref} icon="Close" label="Close" />);
