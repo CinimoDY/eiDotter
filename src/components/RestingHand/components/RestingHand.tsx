@@ -6,9 +6,7 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { createRest, REST_DELAY } from '../../../utils/rest';
 import type { Rest } from '../../../utils/rest';
 import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
-import { borrowMini } from '../../../utils/miniYolk';
 import { armColour } from '../../../utils/yolkGeometry';
-import { MiniYolkArt } from '../../YolkNav/components/MiniYolkArt';
 import { openHand } from './hand';
 import '../../../styles/keyframes.css';
 import '../../YolkNav/components/MiniYolk.css';
@@ -67,8 +65,6 @@ const surfaces = new WeakMap<Element, Surface>();
 const taken = new WeakSet<Event>();
 const SURFACE = '[data-resting-hand]';
 
-/** The winking dot stands beside the mouse, not under it. */
-const ASIDE = 16;
 /** The mouse may stray this far from the options before they go. */
 const STRAY = 40;
 const HOLD = 500;
@@ -96,12 +92,12 @@ function summon(root: Element, place: RestingHandPlace, reason: RestingHandReaso
   return false;
 }
 
-/** `mini`: the page has a mini yolk to lend. */
-type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason; mini: boolean };
+type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason };
 
 /**
- * RestingHand: the resting hand gesture. Let the mouse lie still on a surface,
- * and what can be done there fans out like fingers, up and to the right. A
+ * RestingHand: the resting hand gesture. Let the mouse lie still on a surface:
+ * a ring forms around the pointer, and what can be done there grows out of it
+ * like fingers, up and to the right. A
  * right click, the keyboard's menu key (or Shift+F10) and a held finger open
  * the same options. Links and text fields keep the browser's own menu.
  *
@@ -137,7 +133,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
       ask: (place) => (typeof latest.current.options === 'function' ? latest.current.options(place) : latest.current.options),
       open: (place, list, reason) => {
         focusBack.current = document.activeElement as HTMLElement | null;
-        setShown({ place, options: list, reason, mini: !!borrowMini() });
+        setShown({ place, options: list, reason });
         latest.current.onOpenChange?.(true, reason);
       },
     });
@@ -176,7 +172,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     if (!shown || !el) return;
     el.setAttribute('popover', 'manual');
     el.showPopover?.();
-    const made = openHand({ panel: el, place: shown.place, still: prefersReducedMotion() });
+    const made = openHand({ panel: el, place: shown.place, touch: shown.reason === 'hold', still: prefersReducedMotion() });
     hand.current = made;
     // Options that came by themselves leave the focus where it is.
     if (shown.reason === 'menu') el.querySelector<HTMLElement>('[data-option]')?.focus({ preventScroll: true });
@@ -321,11 +317,15 @@ export const RestingHand: React.FC<RestingHandProps> = ({
                 <path data-finger="" fill={`url(#${uid}-arm-${i})`} />
               </g>
             ))}
+            <g className="eidotter-resting-hand__ring" data-ring="">
+              <mask id={`${uid}-hole`} maskUnits="userSpaceOnUse" x="-24" y="-24" width="96" height="96">
+                <rect x="-24" y="-24" width="96" height="96" fill="white" />
+                <circle data-hole="" cx="24" cy="24" fill="black" />
+              </mask>
+              <circle data-band="" cx="24" cy="24" fill="none" />
+              <path mask={`url(#${uid}-hole)`} />
+            </g>
           </svg>
-          {/* A page has one yolk. Where YolkNav has it, its mini yolk comes; anywhere else this is a plain dot. */}
-          {shown.mini
-            ? <MiniYolkArt className="eidotter-resting-hand__mini" mini />
-            : <span className="eidotter-resting-hand__dot" data-dot="" aria-hidden="true" />}
           <ul className="eidotter-resting-hand__list">
             {shown.options.map((o, i) => {
               const props = {
@@ -347,7 +347,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
         </div>
       )}
       {winkAt && (
-        <span className="eidotter-resting-hand__dot eidotter-resting-hand__dot--wink" aria-hidden="true" style={{ left: winkAt.x + ASIDE, top: winkAt.y + ASIDE }} />
+        <span className="eidotter-resting-hand__dot eidotter-resting-hand__dot--wink" aria-hidden="true" style={{ left: winkAt.x, top: winkAt.y }} />
       )}
     </Tag>
   );

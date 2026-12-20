@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.1] - 2026-12-20
+
+### Changed
+- **The options of `RestingHand` always grow from the pointer.** A small ring forms around the cursor, or a wider one around a finger, and the options grow out of it. The mini yolk of `YolkNav` no longer comes to the hand; it only follows the reading. Near an edge the labels move, never the place they grow from. The wink is the same ring.
+
 ## [0.59.0] - 2026-12-20
 
 Visible minor: the resting hand opens like a hand, and a mini yolk follows the reading. Upgrade guide: [migrations/0.59.0.md](./migrations/0.59.0.md).

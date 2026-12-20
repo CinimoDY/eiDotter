@@ -1,4 +1,3 @@
-import { borrowMini, miniLenders } from '../../../utils/miniYolk';
 import { createMini } from './mini';
 
 const rect = (l: number, t: number, w: number, h: number) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h }) as DOMRect;
@@ -85,15 +84,6 @@ describe('the mini yolk', () => {
     mini.destroy();
   });
 
-  it('a lender on the screen comes before a hidden one', () => {
-    const { mini } = setUp();
-    const hidden = { seen: () => false, take: jest.fn(), giveBack: jest.fn() };
-    miniLenders.add(hidden);
-    expect(borrowMini()).not.toBe(hidden);
-    miniLenders.delete(hidden);
-    mini.destroy();
-  });
-
   it('leaves when a page has the yolk elsewhere', () => {
     const { mini, el, root, scroll } = setUp();
     scroll(800);
@@ -101,21 +91,5 @@ describe('the mini yolk', () => {
     scroll(810);
     expect(el.style.display).toBe('none');
     mini.destroy();
-  });
-
-  it('is lent to a hand, and is there only once', () => {
-    const { mini, el, scroll } = setUp();
-    scroll(800);
-    const lender = borrowMini()!;
-    expect(lender.take(400, 400).size).toBeCloseTo(14.4);
-    expect(el.style.display).toBe('none');
-    scroll(820);
-    expect(el.style.display).toBe('none');
-    lender.giveBack({ x: 400, y: 400, size: 28 });
-    expect(el.style.display).toBe('block');
-    jest.advanceTimersByTime(3000);
-    expect(el.style.display).toBe('block');
-    mini.destroy();
-    expect(miniLenders.size).toBe(0);
   });
 });

@@ -14,12 +14,11 @@ const meta: Meta<typeof RestingHand> = {
     docs: {
       description: {
         component:
-          'The resting hand gesture: let the mouse lie still on something, and what can be done there fans out like fingers, up and to the right. ' +
+          'The resting hand gesture: let the mouse lie still on something. A ring forms around the pointer, and what can be done there grows out of it like fingers, up and to the right. ' +
           'A right click, the keyboard\'s menu key (or Shift+F10) and a held finger open the same options.\n\n' +
           '**A shortcut, never the only way.** Everything in the options needs a visible way elsewhere too.\n\n' +
           '**Order.** The first option is the nearest one: put the likeliest there. Up to four options fan out well; more than five stand in a column.\n\n' +
           '**Placement.** Near an edge the fan turns, slides in or opens to the left. It stays clear of navigation and of the site title in `Header`; mark a title of your own with `data-resting-hand-clear`.\n\n' +
-          '**One yolk per page.** On a page with `YolkNav` its mini yolk comes to the hand and goes back afterwards. Anywhere else the options come out of a plain dot.\n\n' +
           '**Nested surfaces.** The innermost one with options answers. Where none has any, nothing happens; with `wink`, for building a page, the dot winks once.\n\n' +
           '**Where people read,** set `rest={false}`: a resting mouse would keep opening the options there. The other ways still work.\n\n' +
           '**The browser\'s own menu** stays on links, in text fields and on selected text.\n\n' +
@@ -124,7 +123,7 @@ export const ByPlace: Story = {
 
 const PAGES = [{ label: 'Principles', href: '#principles' }, { label: 'Components', href: '#components' }, { label: 'Themes', href: '#themes' }];
 
-/** On a page with a YolkNav: the mini yolk follows the reading, and comes to a hand that rests. */
+/** On a page with a YolkNav: the options stay clear of the menu. */
 export const WithYolkNav: Story = {
   args: { wink: false },
   parameters: { layout: 'fullscreen', noOverflowAt: [320, 390] },
@@ -155,7 +154,7 @@ export const Edges: Story = {
   args: { wink: false },
   parameters: { layout: 'fullscreen', noOverflowAt: [320, 390] },
   render: ({ rest, delay }) => (
-    <div style={{ position: 'relative', height: '100vh', background: 'var(--color-semantic-background-primary)', color: 'var(--color-semantic-text-primary)' }}>
+    <div style={{ position: 'relative', height: 'calc(100vh - 56px)', background: 'var(--color-semantic-background-primary)', color: 'var(--color-semantic-text-primary)' }}>
       {EDGES.map((at, i) => (
         <div key={i} style={{ position: 'absolute', ...at }}>
           <RestingHand rest={rest} delay={delay} options={[{ label: 'Open' }, { label: 'Compare' }, { label: 'Copy link' }]}>

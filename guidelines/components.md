@@ -456,7 +456,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 - Links and text fields keep the browser's own menu on a right click
 - Put the likeliest option first: it is the nearest one to the hand. Three or four options fan out best; more than five stand in a column
 - The options stay clear of `nav` links and buttons and of the `Header` brand. Mark a site title of your own with `data-resting-hand-clear`
-- A page has one yolk, the site's. With `YolkNav` its mini yolk comes to the hand; anywhere else the options come out of a plain dot
+- The options grow out of a ring around the pointer, never out of a yolk: a page has one yolk, and that is the site's
 
 ### Props
 
