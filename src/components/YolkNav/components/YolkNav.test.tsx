@@ -312,6 +312,22 @@ describe('YolkNav', () => {
       expect(rect()).toHaveAttribute('stroke-dasharray', 'none');
     });
 
+    it('wipes the whole canvas at every size of the yolk', async () => {
+      const calls: unknown[][] = [];
+      const ctx = new Proxy({}, {
+        get: (_, name) => (name === 'fillStyle' ? '#000000' : (...args: unknown[]) => { calls.push([name, ...args]); }),
+        set: () => true,
+      });
+      jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(24);
+      render(page());
+      await waitFor(() => expect(state().frameM).toBe(1));
+      const wiped = calls.flatMap(([name], i) => (name === 'clearRect' ? [i] : []));
+      expect(wiped.length).toBeGreaterThan(0);
+      // In its own pixels, not the yolk's.
+      wiped.forEach((i) => expect(calls[i - 1]).toEqual(['setTransform', 1, 0, 0, 1, 0, 0]));
+    });
+
     it('a line is not a frame, and the page can change one for the other', async () => {
       const { rerender } = render(page({ frame: 'line' }));
       await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
@@ -404,6 +420,15 @@ describe('YolkNav', () => {
       expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
     });
 
+    it('gives every level an id of its own, whatever the script of the labels', async () => {
+      const level = (label: string, children: YolkNavProps['items']) => ({ label, children });
+      const below = [level('色', [{ label: 'Page', href: '/page' }])];
+      await show({ items: [level('部品', below), level('原則', below)] });
+      const ids = [...document.querySelectorAll('ul.eidotter-yolk-nav__sub')].map((ul) => ul.id);
+      expect(ids).toHaveLength(4);
+      expect(new Set(ids).size).toBe(4);
+    });
+
     it('a new page opens the way to it, and marks a section by prefix', async () => {
       const { rerender } = await show({ items: NESTED, activeHref: '/principles' });
       expect(screen.queryByRole('link', { name: 'Install' })).toBeNull();
@@ -442,6 +467,113 @@ describe('YolkNav', () => {
       fireEvent.keyDown(link, { key: 'Escape' });
       expect(branch(/^Library/)).toHaveFocus();
       expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    const DEEP = [
+      { label: 'Principles', href: '/principles' },
+      { label: 'Library', children: [
+        { label: 'Button', href: '/button' },
+        { label: 'Forms', children: [{ label: 'Input', href: '/input' }, { label: 'Slider', href: '/slider' }] },
+        { label: 'Tabs', href: '/tabs' },
+      ] },
+      { label: 'Install', href: '/install' },
+    ];
+    const press = (key: string, more = {}) => fireEvent.keyDown(document.activeElement!, { key, ...more });
+
+    it('opens the whole way to a page two levels down, and closes a level with all below it', async () => {
+      const { rerender } = await show({ items: DEEP, activeHref: '/input' });
+      expect(branch(/^Forms/)).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('link', { name: 'Input' })).toHaveAttribute('aria-current', 'page');
+      await waitFor(() => expect(state().m).toEqual(Array(8).fill(1)));
+      fireEvent.click(branch(/^Library/));
+      expect(branch(/^Library ?, contains current page/)).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(branch(/^Library/));
+      // Its own level only; the one inside says where the page is.
+      expect(branch(/^Forms ?, contains current page/)).toHaveAttribute('aria-expanded', 'false');
+      rerender(<YolkNav items={DEEP} reducedMotion activeHref="/slider" />);
+      expect(screen.getByRole('link', { name: 'Slider' })).toBeInTheDocument();
+      const ids = [...document.querySelectorAll('[aria-controls]')].map((b) => b.getAttribute('aria-controls')!);
+      expect(new Set(ids).size).toBe(ids.length);
+      ids.forEach((id) => expect(document.getElementById(id)).not.toBeNull());
+    });
+
+    it('arrow keys go along a row, into a level and out again', async () => {
+      await show({ items: DEEP, activeHref: '/principles' });
+      act(() => screen.getByRole('link', { name: 'Principles' }).focus());
+      press('ArrowRight');
+      expect(branch(/^Library/)).toHaveFocus();
+      press('ArrowDown'); // opens it
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      expect(branch(/^Library/)).toHaveFocus();
+      press('ArrowDown'); // goes in
+      expect(screen.getByRole('link', { name: 'Button' })).toHaveFocus();
+      press('End');
+      expect(screen.getByRole('link', { name: 'Tabs' })).toHaveFocus();
+      press('ArrowLeft');
+      press('ArrowDown');
+      press('ArrowDown');
+      expect(screen.getByRole('link', { name: 'Input' })).toHaveFocus();
+      press('Escape'); // one level
+      expect(branch(/^Forms/)).toHaveFocus();
+      expect(branch(/^Forms/)).toHaveAttribute('aria-expanded', 'false');
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'true');
+      press('ArrowUp');
+      expect(branch(/^Library/)).toHaveFocus();
+      press('ArrowUp');
+      expect(branch(/^Library/)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('in a column up and down reach every label, and left goes out', async () => {
+      await show({ items: DEEP, activeHref: '/input', orientation: 'vertical' });
+      act(() => screen.getByRole('link', { name: 'Slider' }).focus());
+      press('ArrowDown');
+      expect(screen.getByRole('link', { name: 'Tabs' })).toHaveFocus();
+      press('ArrowDown');
+      expect(screen.getByRole('link', { name: 'Install' })).toHaveFocus();
+      press('Home');
+      expect(screen.getByRole('link', { name: 'Principles' })).toHaveFocus();
+      act(() => screen.getByRole('link', { name: 'Slider' }).focus());
+      press('ArrowLeft');
+      expect(branch(/^Forms/)).toHaveFocus();
+    });
+
+    it('a key that leads nowhere, or comes with another one, stays the page\'s own', async () => {
+      await show({ items: DEEP, activeHref: '/principles' });
+      act(() => screen.getByRole('link', { name: 'Principles' }).focus());
+      // fireEvent returns false when the default was prevented.
+      expect(press('ArrowDown')).toBe(true);
+      expect(press('ArrowLeft')).toBe(true);
+      expect(press('ArrowRight', { altKey: true })).toBe(true);
+      expect(press('ArrowRight')).toBe(false);
+    });
+
+    it('the opened item gets a heavier arm and its neighbours thinner ones', async () => {
+      await show({ items: DEEP, activeHref: '/button' });
+      // Principles, Library, Button, Forms, Tabs, Install
+      await waitFor(() => expect(state().looks.map((l) => l.weight)).toEqual([0.45, 1.4, 1.4, 0.45, 0.45, 0.45]));
+      expect(screen.getByRole('link', { name: 'Install' })).toHaveStyle({ opacity: '0.85' });
+      fireEvent.click(branch(/^Library/));
+      await waitFor(() => expect(state().looks.map((l) => l.weight)).toEqual([1, 1, 1]));
+    });
+
+    it('neighbours stay as they are, or only their arms fade', async () => {
+      const { rerender } = await show({ items: DEEP, activeHref: '/button', neighbours: 'stay' });
+      await waitFor(() => expect(new Set(state().looks.map((l) => `${l.label} ${l.arm} ${l.weight}`)).size).toBe(1));
+      rerender(<YolkNav items={DEEP} reducedMotion activeHref="/button" neighbours="fade" />);
+      await waitFor(() => expect(state().looks.map((l) => l.arm)).toEqual([0.35, 1, 1, 1, 1, 0.35]));
+    });
+
+    it('neighbours that leave take no focus, and come back', async () => {
+      await show({ items: DEEP, activeHref: '/button', neighbours: 'leave' });
+      const install = screen.getByText('Install');
+      await waitFor(() => expect(install).toHaveStyle({ visibility: 'hidden' }));
+      expect(state().m).toEqual([0, 1, 1, 1, 1, 0]);
+      act(() => branch(/^Library/).focus());
+      press('ArrowRight');
+      expect(branch(/^Library/)).toHaveFocus();
+      fireEvent.click(branch(/^Library/));
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+      expect(install).not.toHaveStyle({ visibility: 'hidden' });
     });
 
     it('marks nothing without a current page', async () => {
