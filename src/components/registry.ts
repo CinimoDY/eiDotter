@@ -128,6 +128,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.61.3', type: 'changed', description: 'An open Section with a long truncated line stays as wide as its column (DMNC-1867)' },
       { version: '0.41.0', type: 'changed', description: 'Keyboard focus ring is a 2px amber outline at 2px offset (was a flush box-shadow invisible on the amber expanded header in amber-mono); title uses the text-dos-text-base token (DMNC-1436, DMNC-1579)' },
       { version: '0.30.0', type: 'changed', description: 'A11y keyboard focus fixes for accordion trigger' },
       { version: '0.19.0', type: 'changed', description: 'Remove 500px expand cap — animate grid-template-rows to natural height' },

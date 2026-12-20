@@ -24,6 +24,8 @@
    so border-box sizing can't hold the row open when collapsed. */
 .eidotter-section__content-inner {
   min-height: 0;
+  /* A grid item keeps min-width: auto: a long truncated line would widen the open Section past its column (DMNC-1867). */
+  min-width: 0;
   overflow: clip;
   padding: 0 16px;
   transition: padding var(--duration-normal, 200ms) ease-in-out;
