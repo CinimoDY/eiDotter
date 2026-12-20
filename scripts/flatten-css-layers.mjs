@@ -45,6 +45,12 @@
  *
  * Safelist-only token utilities move into `@layer utilities.eidotter` the
  * same way (see SAFELIST_LAYER below).
+ *
+ * Tailwind's theme variables (`--spacing`, `--leading-tight`, `--ease-out` …)
+ * move into `@layer theme.eidotter` (DMNC-1607). Unlayered, they beat a
+ * Tailwind v4 consumer's own `@theme`, so a custom `--spacing` changed every
+ * `p-*` back to eidotter's scale. Nested in `theme`, the consumer's values win
+ * in either load order, and pages without Tailwind still get eidotter's.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -157,6 +163,8 @@ if (!anchorResetFound) {
 
 // The preflight keeps a layer of its own, nested in `base` (see header).
 const PREFLIGHT_LAYER = 'base.eidotter';
+// So do Tailwind's theme variables, nested in `theme` (see header).
+const THEME_LAYER = 'theme.eidotter';
 // Tailwind v4.3's own order, `properties` first as it emits it.
 const ORDER = 'properties, theme, base, components, utilities';
 
@@ -231,6 +239,16 @@ if (preflightLayers !== 1) {
   console.error(`[flatten-css-layers] FAILED — expected one @layer base block, found ${preflightLayers}`);
   process.exit(1);
 }
+let themeLayers = 0;
+root.walkAtRules('layer', (layer) => {
+  if (!isLayer(layer, 'theme') || !layer.nodes) return;
+  layer.params = THEME_LAYER;
+  themeLayers += 1;
+});
+if (themeLayers !== 1) {
+  console.error(`[flatten-css-layers] FAILED — expected one @layer theme block, found ${themeLayers}`);
+  process.exit(1);
+}
 
 let unwrapped = 0;
 // Repeat until fixpoint in case of nested @layer blocks.
@@ -238,7 +256,7 @@ let found = true;
 while (found) {
   found = false;
   root.walkAtRules('layer', (atRule) => {
-    if (isLayer(atRule, PREFLIGHT_LAYER) || isLayer(atRule, SAFELIST_LAYER)) return;
+    if ([PREFLIGHT_LAYER, THEME_LAYER, SAFELIST_LAYER].some((name) => isLayer(atRule, name))) return;
     found = true;
     unwrapped += 1;
     if (atRule.nodes && atRule.nodes.length > 0) {
@@ -267,7 +285,7 @@ if (leaked.length > 0) {
 
 const out = root.toString();
 const layers = [...out.matchAll(/@layer\s+([^{;]+)\s*([{;])/g)].map((m) => `${m[1].trim()}${m[2]}`);
-const expected = [`${ORDER};`, `${PREFLIGHT_LAYER}{`, `${SAFELIST_LAYER}{`];
+const expected = [`${ORDER};`, `${THEME_LAYER}{`, `${PREFLIGHT_LAYER}{`, `${SAFELIST_LAYER}{`];
 if (layers.join('|') !== expected.join('|')) {
   console.error(`[flatten-css-layers] FAILED — unexpected @layer rules after flattening: ${layers.join(' | ')}`);
   process.exit(1);
@@ -275,5 +293,5 @@ if (layers.join('|') !== expected.join('|')) {
 
 writeFileSync(FILE, out);
 console.log(
-  `[flatten-css-layers] OK — unwrapped ${unwrapped} layer(s), kept the preflight in @layer ${PREFLIGHT_LAYER}, layered ${movedClasses.size} safelist-only class(es) in @layer ${SAFELIST_LAYER} (${safelist.size - safelistOnly.size} component-used stay unlayered), neutralized ${neutralized} preflight rule(s), stripped ${strippedVars} Tailwind default font var(s) in dist/eidotter.css`
+  `[flatten-css-layers] OK — unwrapped ${unwrapped} layer(s), kept the theme variables in @layer ${THEME_LAYER} and the preflight in @layer ${PREFLIGHT_LAYER}, layered ${movedClasses.size} safelist-only class(es) in @layer ${SAFELIST_LAYER} (${safelist.size - safelistOnly.size} component-used stay unlayered), neutralized ${neutralized} preflight rule(s), stripped ${strippedVars} Tailwind default font var(s) in dist/eidotter.css`
 );

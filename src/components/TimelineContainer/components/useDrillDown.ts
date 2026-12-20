@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ZoomLevel } from './types';
 import { ZOOM_LEVELS } from './types';
 
@@ -12,7 +12,11 @@ export interface DrillDownEntry {
 }
 
 export interface UseDrillDownOptions {
-  /** Controlled zoom level (from parent). When provided, drill-down is disabled. */
+  /**
+   * Controlled zoom level (from parent). Drill-down still works: it asks for
+   * the next level through `onZoomChange`. A level the parent sets on its own
+   * drops the breadcrumbs that no longer lead to it.
+   */
   zoomLevel?: ZoomLevel;
   /** Default zoom level for uncontrolled mode */
   defaultZoomLevel?: ZoomLevel;
@@ -31,7 +35,9 @@ export interface UseDrillDownReturn {
   breadcrumbs: readonly DrillDownEntry[];
   /** Current drilled-into period start, or null if at root */
   currentPeriod: string | null;
-  /** Whether drill-down navigation is active (false when zoom is controlled) */
+  /** Zoom level of `currentPeriod` (one above `zoomLevel`), or null at the root */
+  periodLevel: ZoomLevel | null;
+  /** Always true: drill-down also works when the zoom level is controlled. */
   isDrillDownEnabled: boolean;
   /** Drill into a specific period */
   drillDown: (periodStart: string, label: string) => void;
@@ -41,83 +47,77 @@ export interface UseDrillDownReturn {
   reset: () => void;
 }
 
+/** A breadcrumb and the zoom level its period was picked at. */
+type Crumb = DrillDownEntry & { level: ZoomLevel };
+
+const NONE: readonly Crumb[] = [];
+
 /**
  * Manages drill-down navigation with a breadcrumb stack.
- * When zoom is uncontrolled, maintains its own zoom state so that
- * reset() can go directly to 'year' (the outermost level).
- * When zoom is controlled externally, drill-down is disabled.
+ * When zoom is uncontrolled, keeps its own zoom state so that reset() can go
+ * straight to 'year'. When zoom is controlled, every step is a request through
+ * `onZoomChange`; the breadcrumbs count only while each one sits one level
+ * above the next and the last one directly above the current level.
  */
 export function useDrillDown({
   zoomLevel: controlledLevel,
   defaultZoomLevel = 'month',
   onZoomChange,
 }: UseDrillDownOptions = {}): UseDrillDownReturn {
-  const isDrillDownEnabled = controlledLevel === undefined;
-
+  const isControlled = controlledLevel !== undefined;
   const [internalLevel, setInternalLevel] = useState<ZoomLevel>(defaultZoomLevel);
-  const [breadcrumbs, setBreadcrumbs] = useState<DrillDownEntry[]>([]);
-
-  // Clear breadcrumbs when transitioning from uncontrolled to controlled mode
-  const prevEnabledRef = useRef(isDrillDownEnabled);
-  useEffect(() => {
-    if (prevEnabledRef.current && !isDrillDownEnabled) {
-      setBreadcrumbs([]);
-    }
-    prevEnabledRef.current = isDrillDownEnabled;
-  }, [isDrillDownEnabled]);
+  const [stack, setStack] = useState<readonly Crumb[]>(NONE);
 
   const currentLevel: ZoomLevel = controlledLevel ?? internalLevel;
   const currentIndex = ZOOM_LEVELS.indexOf(currentLevel);
   const canZoomIn = currentIndex < ZOOM_LEVELS.length - 1;
   const canZoomOut = currentIndex > 0;
 
-  const currentPeriod = breadcrumbs.length > 0
-    ? breadcrumbs[breadcrumbs.length - 1].periodStart
-    : null;
+  // The stack counts only while its last period sits directly above the
+  // current level. Right after a request the parent may not have applied the
+  // new level yet, so the stack waits unshown; once the level changes to one
+  // that does not fit (the parent zoomed on its own), it is dropped.
+  const last = stack[stack.length - 1];
+  const fits = !last || ZOOM_LEVELS.indexOf(last.level) + 1 === currentIndex;
+  const crumbs = fits ? stack : NONE;
+  const fitsRef = useRef(fits);
+  fitsRef.current = fits;
+  useEffect(() => {
+    if (!fitsRef.current) setStack(NONE);
+  }, [currentLevel]);
+
+  const breadcrumbs = useMemo(() => crumbs.map(({ periodStart, label }) => ({ periodStart, label })), [crumbs]);
+  const top = crumbs[crumbs.length - 1];
 
   // Refs for stable callbacks
-  const isDrillDownEnabledRef = useRef(isDrillDownEnabled);
-  const canZoomInRef = useRef(canZoomIn);
-  const currentIndexRef = useRef(currentIndex);
-  const breadcrumbsRef = useRef(breadcrumbs);
-  const onZoomChangeRef = useRef(onZoomChange);
-
+  const state = useRef({ isControlled, canZoomIn, currentIndex, crumbs, onZoomChange });
   useEffect(() => {
-    isDrillDownEnabledRef.current = isDrillDownEnabled;
-    canZoomInRef.current = canZoomIn;
-    currentIndexRef.current = currentIndex;
-    breadcrumbsRef.current = breadcrumbs;
-    onZoomChangeRef.current = onZoomChange;
+    state.current = { isControlled, canZoomIn, currentIndex, crumbs, onZoomChange };
   });
 
   const updateLevel = useCallback((level: ZoomLevel) => {
-    if (isDrillDownEnabledRef.current) {
-      setInternalLevel(level);
-    }
-    onZoomChangeRef.current?.(level);
+    if (!state.current.isControlled) setInternalLevel(level);
+    state.current.onZoomChange?.(level);
   }, []);
 
   const drillDown = useCallback((periodStart: string, label: string) => {
-    if (!isDrillDownEnabledRef.current || !canZoomInRef.current) return;
-    const nextLevel = ZOOM_LEVELS[currentIndexRef.current + 1];
-    if (nextLevel !== undefined) {
-      setBreadcrumbs(prev => [...prev, { periodStart, label }]);
-      updateLevel(nextLevel);
-    }
+    const { canZoomIn: can, currentIndex: i, crumbs: now } = state.current;
+    const nextLevel = ZOOM_LEVELS[i + 1];
+    if (!can || nextLevel === undefined) return;
+    setStack([...now, { periodStart, label, level: ZOOM_LEVELS[i] }]);
+    updateLevel(nextLevel);
   }, [updateLevel]);
 
   const drillUp = useCallback(() => {
-    if (!isDrillDownEnabledRef.current || breadcrumbsRef.current.length === 0) return;
-    const prevLevel = ZOOM_LEVELS[currentIndexRef.current - 1];
-    if (prevLevel !== undefined) {
-      setBreadcrumbs(prev => prev.slice(0, -1));
-      updateLevel(prevLevel);
-    }
+    const { currentIndex: i, crumbs: now } = state.current;
+    const prevLevel = ZOOM_LEVELS[i - 1];
+    if (now.length === 0 || prevLevel === undefined) return;
+    setStack(now.slice(0, -1));
+    updateLevel(prevLevel);
   }, [updateLevel]);
 
   const reset = useCallback(() => {
-    if (!isDrillDownEnabledRef.current) return;
-    setBreadcrumbs([]);
+    setStack(NONE);
     updateLevel('year');
   }, [updateLevel]);
 
@@ -126,8 +126,9 @@ export function useDrillDown({
     canZoomIn,
     canZoomOut,
     breadcrumbs,
-    currentPeriod,
-    isDrillDownEnabled,
+    currentPeriod: top ? top.periodStart : null,
+    periodLevel: top ? top.level : null,
+    isDrillDownEnabled: true,
     drillDown,
     drillUp,
     reset,
