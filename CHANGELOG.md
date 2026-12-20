@@ -22,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Chat:** `onStop` shows a stop button while an answer runs, and a message takes `below`, for its steps and sources.
 - **`CodeBlock`:** code in a window, with a button that copies it.
 - Stories and a guide for a search without results and for applied filters.
+
+### Fixed
+- `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
+
+## [0.60.0] - 2026-12-20
+
+Visible minor: every label of `YolkNav` has an arm of its own, `YolkPage` has a frame, and `Tooltip` and `FeedbackForm` are new. Upgrade guide: [migrations/0.60.0.md](./migrations/0.60.0.md).
+
+### Added
 - **`FeedbackForm`: a way to give feedback at the end of a page.** One quiet line opens a small form: a message, its kind (idea, problem, other) and an optional mail address. `onSend` does the sending and returns a reference. If it fails, the form says so and keeps the text. All texts can be replaced with `labels`.
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
 - **`YolkNav` has a third level.** `children` of an item can have `children` too, and the way to the current page is open from the start. The vertical menu is the clearer one for it.
@@ -51,7 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The options of the yolk always close an open menu while they are there; it comes back afterwards.
 
 ### Fixed
-- `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 - `RestingHand`: a column of options at the right edge opens to the left; it was pushed back over its own arms.
 
 ## [0.59.1] - 2026-12-20
