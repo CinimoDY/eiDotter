@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `RestingHand` opens from YolkNav's mini yolk: a press on the mini yolk opens the options of the text beside it, out of the yolk (`onOpenChange` reason `'yolk'`). Opened that way or by a held finger, each option in the fan has a slice to touch, from a little way out from the middle to beyond its button: up to three share a quarter, four or five a half circle. The circle in the middle cancels, as a press beside the options does. The option about to be chosen lights up and its arm thickens.
+
+### Changed
+
+- `YolkNav`: the mini yolk stops level with the last line of the text instead of in the window's bottom corner. It has a ring in the border colour around its yellow middle, leans towards a pointer that comes near and grows to meet it, and takes a finger in a 48px area. When the options go without a choice, it nods.
+
 ## [0.61.3] - 2026-12-20
 
 Patch: a Tailwind v4 app's own theme values win over eiDotter's, `TimelineContainer` drills down under a controlled `zoomLevel` again, and an open `Section` no longer widens a phone page. Nothing to change on your side.

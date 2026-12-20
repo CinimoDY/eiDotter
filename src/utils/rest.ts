@@ -38,3 +38,18 @@ export function createRest(onRest: (x: number, y: number) => void, delay = REST_
     },
   };
 }
+
+/**
+ * Asks the resting hand at a place for its options from something other than
+ * the pointer, such as YolkNav's mini yolk. Dispatch it, cancelable and
+ * bubbling, on the element at the place; a RestingHand around it opens there
+ * and calls `preventDefault()`.
+ */
+export const HAND_EVENT = 'eidotter-resting-hand';
+export interface HandAsk {
+  /** Viewport px: where the hand opens. */
+  x: number;
+  y: number;
+  /** The options have gone: `chosen` when one was picked, `by` the event that sent them away. */
+  closed?: (how: { chosen: boolean; by?: Event }) => void;
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { HAND_EVENT } from '../../../utils/rest';
 import { RestingHand } from './RestingHand';
 
 const onSelect = jest.fn();
@@ -204,5 +205,60 @@ describe('RestingHand', () => {
 
   it('renders its content on the server', () => {
     expect(renderToString(<RestingHand as="section" options={OPTIONS}><p>Text</p></RestingHand>)).toMatch(/^<section[^>]*><p>Text<\/p><\/section>$/);
+  });
+});
+
+describe('RestingHand opened from the mini yolk', () => {
+  const ask = (el: Element, closed = jest.fn()) => {
+    const e = new CustomEvent(HAND_EVENT, { bubbles: true, cancelable: true, detail: { x: 40, y: 300, closed } });
+    act(() => { el.dispatchEvent(e); });
+    return { opened: e.defaultPrevented, closed };
+  };
+
+  it('opens the options of the text at the place, with a slice for each and a centre', () => {
+    const onOpenChange = jest.fn();
+    render(<RestingHand options={OPTIONS} rest={false} onOpenChange={onOpenChange}><p>Last line</p></RestingHand>);
+    expect(ask(screen.getByText('Last line')).opened).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledWith(true, 'yolk');
+    expect(document.body).toHaveFocus();
+    const slices = document.querySelector<SVGGElement>('[data-slices]')!;
+    expect(slices.style.display).toBe('');
+    expect(slices.querySelectorAll('[data-slice]')).toHaveLength(3);
+    expect(slices.querySelector('[data-slice]')!.getAttribute('d')).toMatch(/^M/);
+  });
+
+  it('a slice chooses its option and lights it up first; the hand says it was chosen', () => {
+    render(<RestingHand options={OPTIONS} rest={false}><p>Last line</p></RestingHand>);
+    const { closed } = ask(screen.getByText('Last line'));
+    const slice = document.querySelectorAll('[data-slice]')[0];
+    fireEvent.pointerEnter(slice);
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute('data-near');
+    expect(document.querySelectorAll('[data-finger]')[0]).toHaveAttribute('data-near');
+    fireEvent.pointerLeave(slice);
+    expect(screen.getByRole('button', { name: 'Open' })).not.toHaveAttribute('data-near');
+    fireEvent.click(slice);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(group()).toBeNull();
+    expect(closed).toHaveBeenCalledWith({ chosen: true, by: undefined });
+  });
+
+  it('the centre and a press beside it cancel, and say so', () => {
+    render(<RestingHand options={OPTIONS} rest={false}><p>Last line</p></RestingHand>);
+    const first = ask(screen.getByText('Last line'));
+    fireEvent.click(document.querySelector('[data-centre]')!);
+    expect(group()).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(first.closed).toHaveBeenCalledWith(expect.objectContaining({ chosen: false }));
+    const second = ask(screen.getByText('Last line'));
+    pointer(document.body, 'pointerdown');
+    expect(group()).toBeNull();
+    expect(second.closed).toHaveBeenCalledWith(expect.objectContaining({ chosen: false, by: expect.any(Event) }));
+  });
+
+  it('nothing opens where there are no options; a right click keeps its hand without slices', () => {
+    render(<div><p>Elsewhere</p><RestingHand options={OPTIONS} rest={false}><button type="button">Row</button></RestingHand></div>);
+    expect(ask(screen.getByText('Elsewhere')).opened).toBe(false);
+    rightClick(screen.getByText('Row'));
+    expect(document.querySelector<SVGGElement>('[data-slices]')!.style.display).toBe('none');
   });
 });

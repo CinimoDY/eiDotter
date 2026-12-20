@@ -1766,7 +1766,7 @@ export function createEngine(o: EngineOptions) {
     seen?.observe(svg);
     watch();
     mini = createMini({
-      el: part('mini'), root, button, content: o.content, still, reading: readingMark,
+      el: part('mini'), grab: part<HTMLElement>('grab'), root, button, content: o.content, still, reading: readingMark,
       edge: () => {
         const x = frame?.box.l ?? (open ? lines.edge?.x : undefined);
         return x === undefined ? null : root.getBoundingClientRect().left + x * unit;

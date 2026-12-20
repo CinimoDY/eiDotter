@@ -519,6 +519,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/RestingHand', status: 'canonical' } },
     changelog: [
+      { version: '0.62.0', type: 'added', description: 'Opens from YolkNav\'s mini yolk (onOpenChange reason yolk). Opened by a press or a held finger, each option has a slice to touch, out to beyond its button (three in a quarter, five in a half circle); the centre cancels. The option about to be chosen lights up and its arm thickens (DMNC-1873)' },
       { version: '0.60.0', type: 'added', description: 'layout (fan, column); an icon on every option draws round buttons' },
       { version: '0.60.0', type: 'changed', description: 'Stronger arms and outline, from the new defaults of the yolk tokens' },
       { version: '0.59.1', type: 'changed', description: 'The options always grow from the pointer, out of a ring around it (eidotter-resting-hand__ring); the wink is that ring' },
@@ -1537,6 +1538,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     changelog: [
       { version: '0.61.0', type: 'changed', description: 'The title stays clear of the controls in end on narrow phones' },
       { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
+      { version: '0.62.0', type: 'changed', description: 'The mini yolk stops level with the last line of the text, has a ring in the border colour, leans and grows when the pointer comes near, and a press on it (48px) opens the RestingHand of the text beside it; it nods when nothing was chosen (DMNC-1873)' },
       { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.60.0', type: 'added', description: 'arms (springy, loose, comb), frame (line, corner, content) and neighbours (reinforce, fade, leave, stay); a third level; arrow keys, Home and End; --effect-web-yolk-size, -slack and -flow' },
       { version: '0.60.0', type: 'changed', description: 'An arm for every label: taller header, wider side menu; YolkPage has a frame; new defaults of the yolk tokens' },

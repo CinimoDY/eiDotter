@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
-import { createRest, REST_DELAY } from '../../../utils/rest';
-import type { Rest } from '../../../utils/rest';
+import { createRest, HAND_EVENT, REST_DELAY } from '../../../utils/rest';
+import type { HandAsk, Rest } from '../../../utils/rest';
 import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
 import { armColour } from '../../../utils/yolkGeometry';
 import { openHand } from './hand';
@@ -36,8 +36,11 @@ export interface RestingHandPlace {
   y: number;
 }
 
-/** What brought the options: the mouse lying still, a right click or the keyboard's menu key, or a finger held down. */
-export type RestingHandReason = 'rest' | 'menu' | 'hold';
+/**
+ * What brought the options: the mouse lying still, a right click or the
+ * keyboard's menu key, a finger held down, or a press on YolkNav's mini yolk.
+ */
+export type RestingHandReason = 'rest' | 'menu' | 'hold' | 'yolk';
 
 export interface RestingHandProps {
   /**
@@ -69,9 +72,10 @@ export interface RestingHandProps {
   children?: React.ReactNode;
 }
 
+type Closed = HandAsk['closed'];
 interface Surface {
   ask: (place: RestingHandPlace) => RestingHandOption[];
-  open: (place: RestingHandPlace, options: RestingHandOption[], reason: RestingHandReason) => void;
+  open: (place: RestingHandPlace, options: RestingHandOption[], reason: RestingHandReason, closed?: Closed) => void;
 }
 /** Every mounted surface, so one without options can pass the question on to the one around it. */
 const surfaces = new WeakMap<Element, Surface>();
@@ -92,21 +96,21 @@ const textSelected = () => {
 };
 
 /** Ask the surface at `root`, then those around it. Returns whether one had options. */
-function summon(root: Element, place: RestingHandPlace, reason: RestingHandReason): boolean {
+function summon(root: Element, place: RestingHandPlace, reason: RestingHandReason, closed?: Closed): boolean {
   // The yolk of a YolkNav has options of its own.
   if (place.target.closest('.eidotter-yolk-nav__button')) return false;
   for (let el: Element | null = root; el; el = el.parentElement?.closest(SURFACE) ?? null) {
     const surface = surfaces.get(el);
     const options = surface?.ask(place) ?? [];
     if (options.length) {
-      surface!.open(place, options, reason);
+      surface!.open(place, options, reason, closed);
       return true;
     }
   }
   return false;
 }
 
-type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason };
+type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason; closed?: Closed };
 
 /**
  * RestingHand: the resting hand gesture. Let the mouse lie still on a surface:
@@ -114,6 +118,12 @@ type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: Re
  * like fingers, up and to the right. A
  * right click, the keyboard's menu key (or Shift+F10) and a held finger open
  * the same options. Links and text fields keep the browser's own menu.
+ *
+ * A press on YolkNav's mini yolk opens the options of the text beside it, out
+ * of the yolk. Opened by a held finger or the mini yolk, each option in the fan
+ * has a slice to touch, from a little way out from the middle to beyond its
+ * button: up to three share a quarter, four or five a half circle. The circle
+ * in the middle cancels, as a press beside the options does.
  *
  * The first option is the nearest one: put the likeliest there. The fan turns
  * or slides near an edge and stays clear of navigation and the site title;
@@ -146,13 +156,22 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     const el = root.current!;
     surfaces.set(el, {
       ask: (place) => (typeof latest.current.options === 'function' ? latest.current.options(place) : latest.current.options),
-      open: (place, list, reason) => {
+      open: (place, list, reason, closed) => {
         focusBack.current = document.activeElement as HTMLElement | null;
-        setShown({ place, options: list, reason });
+        setShown({ place, options: list, reason, closed });
         latest.current.onOpenChange?.(true, reason);
       },
     });
+    // Asked from elsewhere, such as YolkNav's mini yolk.
+    const asked = (e: Event) => {
+      const { x, y, closed } = (e as CustomEvent<HandAsk>).detail;
+      if (taken.has(e) || !(e.target instanceof Element)) return;
+      taken.add(e);
+      if (summon(el, { target: e.target, x, y }, 'yolk', closed)) e.preventDefault();
+    };
+    el.addEventListener(HAND_EVENT, asked);
     return () => {
+      el.removeEventListener(HAND_EVENT, asked);
       surfaces.delete(el);
       window.clearTimeout(finger.current?.timer);
     };
@@ -173,11 +192,12 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     };
   }, [rest, delay]);
 
-  const close = useCallback((back: boolean) => {
+  const close = useCallback((back: boolean, chosen = false, by?: Event) => {
     if (!shown) return;
     const hadFocus = panel.current?.contains(document.activeElement);
     setShown(null);
     latest.current.onOpenChange?.(false, shown.reason);
+    shown.closed?.({ chosen, by });
     if (back && hadFocus) focusBack.current?.focus({ preventScroll: true });
   }, [shown]);
 
@@ -187,7 +207,9 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     if (!shown || !el) return;
     el.setAttribute('popover', 'manual');
     el.showPopover?.();
-    const made = openHand({ panel: el, place: shown.place, touch: shown.reason === 'hold', column: latest.current.layout === 'column', still: prefersReducedMotion() });
+    // A press opens a hand with room for a finger, a slice to touch for each option and a centre that cancels.
+    const pressed = shown.reason === 'hold' || shown.reason === 'yolk';
+    const made = openHand({ panel: el, place: shown.place, touch: pressed, sliced: pressed, column: latest.current.layout === 'column', still: prefersReducedMotion() });
     hand.current = made;
     // Options that came by themselves leave the focus where it is.
     if (shown.reason === 'menu') el.querySelector<HTMLElement>('[data-option]')?.focus({ preventScroll: true });
@@ -206,7 +228,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
       close(true);
     });
     on('pointerdown', (e) => {
-      if (!panel.current?.contains(e.target as Node)) close(false);
+      if (!panel.current?.contains(e.target as Node)) close(false, false, e);
     });
     on('scroll', () => close(false));
     on('resize', () => close(false));
@@ -316,6 +338,14 @@ export const RestingHand: React.FC<RestingHandProps> = ({
   };
 
   const colour = (o: RestingHandOption, i: number) => `var(${o.color ?? `--color-semantic-arm-${(i % 4) + 1}`})`;
+  const choose = (o: RestingHandOption) => {
+    close(true, true);
+    o.onSelect?.();
+  };
+  /** The option the pointer is about to choose: its button lights up and its arm thickens. */
+  const near = (i: number, on: boolean) => {
+    for (const sel of ['[data-option]', '[data-finger]']) panel.current?.querySelectorAll(sel)[i]?.toggleAttribute('data-near', on);
+  };
   return (
     <Tag ref={root} className={cn('eidotter-resting-hand', className)} data-resting-hand="" {...handlers}>
       {children}
@@ -340,6 +370,18 @@ export const RestingHand: React.FC<RestingHandProps> = ({
               <circle data-band="" cx="24" cy="24" fill="none" />
               <path mask={`url(#${uid}-hole)`} />
             </g>
+            <g className="eidotter-resting-hand__slices" data-slices="" style={{ display: 'none' }}>
+              {shown.options.map((o, i) => (
+                <path
+                  key={i}
+                  data-slice=""
+                  onPointerEnter={() => near(i, true)}
+                  onPointerLeave={() => near(i, false)}
+                  onClick={() => (o.href && isSafeHref(o.href) ? panel.current?.querySelectorAll<HTMLElement>('[data-option]')[i]?.click() : choose(o))}
+                />
+              ))}
+              <circle data-centre="" onClick={(e) => close(true, false, e.nativeEvent)} />
+            </g>
           </svg>
           <ul className="eidotter-resting-hand__list">
             {shown.options.map((o, i) => {
@@ -347,10 +389,9 @@ export const RestingHand: React.FC<RestingHandProps> = ({
                 className: 'eidotter-resting-hand__option',
                 'data-option': '',
                 style: { '--resting-hand-item': colour(o, i) } as React.CSSProperties,
-                onClick: () => {
-                  close(true);
-                  o.onSelect?.();
-                },
+                onPointerEnter: () => near(i, true),
+                onPointerLeave: () => near(i, false),
+                onClick: () => choose(o),
               };
               const content = (
                 <>
