@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Links: a `javascript:` address that starts with invisible control characters no longer counts as a safe link. This covers every component that takes an `href`, through the shared `isSafeHref`.
+
 ## [0.61.0] - 2026-12-20
 
 Visible minor: nine new components for lists, forms, uploads and code; `YolkNav` gets a pulse and a landing page; `Rhizomorph` takes the sizes of `YolkNav`; the number of a `Gauge` stands in the middle of its ring. Upgrade guide: [migrations/0.61.0.md](./migrations/0.61.0.md).
