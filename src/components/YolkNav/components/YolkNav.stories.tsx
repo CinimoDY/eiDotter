@@ -5,7 +5,7 @@ import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
 import { YolkNav } from './YolkNav';
-import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavNeighbours, YolkNavOrientation } from './YolkNav';
+import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavNeighbours, YolkNavOrientation, YolkNavSite } from './YolkNav';
 import { YolkPage } from './YolkPage';
 
 const ITEMS: YolkNavItem[] = [
@@ -59,8 +59,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, site, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; site?: YolkNavSite; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -83,6 +83,7 @@ function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, defa
           frame={frame}
           neighbours={neighbours}
           pulse={pulse}
+          site={site}
           defaultOrientation={defaultOrientation}
           reducedMotion={reducedMotion}
           lively={lively}
@@ -101,7 +102,7 @@ function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, defa
             {TRICKS.map(([id, label]) => (
               <Button key={id} variant="secondary" onPress={() => yolk.current?.play(id)}>{label}</Button>
             ))}
-            <Button variant="secondary" onPress={() => setLively(!lively)}>{lively ? 'Calm down' : 'Something exciting'}</Button>
+            <Button variant="secondary" onPress={() => setLively(!lively)}>{lively ? 'Calm down' : 'Get lively'}</Button>
             <Button variant="secondary" onPress={() => setPath('/')}>Home page</Button>
           </div>
         </YolkPage>
@@ -165,6 +166,22 @@ export const Submenus: StoryObj<SubmenuArgs> = {
     <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} defaultOrientation={orientation} frame={frame} length={10} />
   ),
 };
+
+const SECTIONS: YolkNavItem[] = [
+  { label: 'Principles', href: '/principles', description: 'What every screen keeps to.' },
+  { label: 'Components', href: '/components', description: 'The parts, with the code to copy.' },
+  { label: 'Themes', href: '/themes', description: 'Amber, paper and the colours of 1981.' },
+  { label: 'Install', href: '/install', description: 'One package and one line of CSS.' },
+];
+/**
+ * With `site` the site's name stands above the yolk's line. Pressing it opens
+ * the landing page: the frame closes, the name comes down as the heading, and
+ * the menu hangs below it with a line about each page. For up to six sections.
+ */
+export const Landing: Story = { render: () => <Site items={SECTIONS} site={{ title: 'eiDotter', href: '/' }} /> };
+
+/** The same site on one of its pages. */
+export const LandingClosed: Story = { name: 'Landing, from a page', render: () => <Site items={SECTIONS} site={{ title: 'eiDotter', href: '/' }} start="/components" length={8} /> };
 
 interface PulseArgs { pulse: boolean; orientation: YolkNavOrientation; frame: YolkNavFrame; speed: number }
 /**

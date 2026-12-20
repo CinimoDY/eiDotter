@@ -32,6 +32,7 @@ const ALLOWLIST: Record<string, string> = {
   'components/SectionHeading/components/SectionHeading.tsx:46': 'heading: renders an <h3>',
   'components/PageShell/components/PageShell.css:91': 'heading: the page <h1>',
   'components/PageShell/components/PageShell.css:158': 'heading: PageSection <h2>-<h4>',
+  'components/YolkNav/components/YolkNav.css:325': 'heading: the landing page <h1>, and the site name it comes from',
   'components/YolkNav/components/YolkPage.css:23': 'heading: the page <h1>',
   'components/DosWindow/components/DosWindow.css:53': 'heading: window strip marker and title (Card, Bench and DosFigure titles too)',
   'components/DosDialog/components/DosDialog.css:112': 'heading: dialog strip marker and <h2> title (Modal, Lightbox, CmdPalette)',

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`YolkNav` `site`: the site's name, and a landing page.** `site={{ title, href }}` puts the name above the yolk's line as a link. With up to six items, `href` is the landing page: the frame closes, the name comes down and becomes the page's `<h1>`, and the menu hangs below it with each item's new `description`. Choosing an item goes back the same way. With more items it is a page like the others. `YolkPage` takes it too.
 - **`YolkNav` `pulse`: a new page reaches the yolk.** When the current page changes while the menu is open, its label sends a drop of its colour home along its arm. The yolk swells and takes the colour for a moment, and then the colour runs round the frame. On by default; `pulse={false}` changes the frame at once, as do reduced motion and a phone. `--effect-web-yolk-pulse-speed` (1400 px a second) sets its pace. `YolkPage` takes it too.
 - **`Table`: rows and columns, with sorting, selection and a menu of actions for each row.** Built on React Aria, so arrow keys and screen readers work. Columns marked `wideOnly` go on a narrow place.
 - **`ActionMenu`: a button that opens a list of actions,** three dots or a button with text. Items can have a key beside them, a menu of their own, or be on or off. The options of a `RestingHand` are valid items.
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stories and a guide for a search without results and for applied filters.
 
 ### Fixed
+- `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
 - `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 
 ## [0.60.0] - 2026-12-20

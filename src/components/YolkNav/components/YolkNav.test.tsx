@@ -621,6 +621,81 @@ describe('YolkNav', () => {
     });
   });
 
+  describe('the landing page', () => {
+    const site = { title: 'My site', href: '/' };
+    const pages = ITEMS.map((i) => ({ ...i, description: `About ${i.label}` }));
+    const page = (activeHref: string, more: Partial<YolkNavProps> = {}) => (
+      <YolkPage items={pages} site={site} title="Principles" activeHref={activeHref} reducedMotion {...more}><p>Text</p></YolkPage>
+    );
+    const started = () => waitFor(() => expect(state().started).toBe(true));
+
+    it('the site name is a link on every page, and the heading of its own page', async () => {
+      const { rerender } = render(page('/principles'));
+      await started();
+      expect(screen.getByRole('link', { name: 'My site' })).toHaveAttribute('href', '/');
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Principles');
+      expect(screen.queryByText('About Components')).toBeNull();
+      rerender(page('/'));
+      expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['My site']);
+      expect(screen.queryByRole('link', { name: 'My site' })).toBeNull();
+      expect(screen.getByText('About Components')).toBeInTheDocument();
+      await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], vertical: true, frameM: 0 }));
+      rerender(page('/principles'));
+      await waitFor(() => expect(state().vertical).toBe(false));
+    });
+
+    it('is there in the server HTML', () => {
+      const html = renderToString(page('/'));
+      expect(html).toContain('data-landing=""');
+      expect(html).toMatch(/<h1[^>]*>My site<\/h1>/);
+      expect(html).not.toContain('>Principles</h1>');
+    });
+
+    it('gives the focus of the pressed name to the heading', async () => {
+      const { rerender } = render(page('/principles'));
+      await started();
+      const link = screen.getByRole('link', { name: 'My site' });
+      link.addEventListener('click', (e) => e.preventDefault());
+      link.focus();
+      fireEvent.click(link);
+      rerender(page('/'));
+      expect(screen.getByRole('heading', { name: 'My site' })).toHaveFocus();
+    });
+
+    it('leaves the focus alone when nobody pressed the name', async () => {
+      const { rerender } = render(page('/principles'));
+      await started();
+      rerender(page('/'));
+      expect(document.body).toHaveFocus();
+    });
+
+    it('opens its menu on a phone too, and closes it on the next page', async () => {
+      matching('max-width');
+      const { rerender } = render(page('/'));
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+      rerender(page('/principles'));
+      await waitFor(() => expect(state().m).toEqual([0, 0, 0]));
+      rerender(page('/'));
+      await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    });
+
+    it('is a page like the others with more than six sections', async () => {
+      const items = Array.from({ length: 7 }, (_, i) => ({ label: `Page ${i}`, href: `/${i}`, description: 'More' }));
+      render(page('/', { items }));
+      await started();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Principles');
+      expect(screen.getByRole('link', { name: 'My site' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.queryByText('More')).toBeNull();
+    });
+
+    it('does not link to an address that could run a script', async () => {
+      render(page('/principles', { site: { title: 'My site', href: 'javascript:alert(1)' } }));
+      await started();
+      expect(screen.queryByRole('link', { name: 'My site' })).toBeNull();
+      expect(screen.getByText('My site')).toBeInTheDocument();
+    });
+  });
+
   it('translates every string', async () => {
     await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
     const button = screen.getByRole('button', { name: 'Menü' });

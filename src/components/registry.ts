@@ -1528,6 +1528,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
       { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.60.0', type: 'added', description: 'arms (springy, loose, comb), frame (line, corner, content) and neighbours (reinforce, fade, leave, stay); a third level; arrow keys, Home and End; --effect-web-yolk-size, -slack and -flow' },
       { version: '0.60.0', type: 'changed', description: 'An arm for every label: taller header, wider side menu; YolkPage has a frame; new defaults of the yolk tokens' },

@@ -83,6 +83,8 @@ export interface EngineOptions {
   lively: boolean;
   /** The current page, as in the items. `data-current` marks the label it is shown on. */
   current: string | undefined;
+  /** The site's landing page: no frame, the menu below the site's name. */
+  landing: boolean;
   title: () => HTMLElement | null;
   content: () => HTMLElement | null;
   readingMark: boolean;
@@ -162,13 +164,13 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, readingMark, arms: kind, frame: framing, neighbours, pulse: pulses, current: pageHref } = o;
+  let { orientation, lively, readingMark, arms: kind, frame: framing, neighbours, pulse: pulses, current: pageHref, landing } = o;
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
   const still = () => reduced || motion.matches;
   const compact = () => narrow.matches;
-  const vertical = () => compact() || orientation === 'vertical';
+  const vertical = () => compact() || landing || orientation === 'vertical';
   const p: Pose = { ...REST };
   /** Where a page has put the yolk, on top of its place in the header. */
   const away = { ...HOME };
@@ -178,7 +180,9 @@ export function createEngine(o: EngineOptions) {
   let lagLeft = 0;
   /** Where the menu is heading, and where the visitor wants it. They differ while the yolk uses the space. */
   let open = false;
-  let wanted = o.defaultOpen && !narrow.matches;
+  /** The landing page is its menu, so there it is always open at first. */
+  const opens = () => landing || (o.defaultOpen && !compact());
+  let wanted = opens();
   let reason: YolkOpenReason = 'auto';
   let started = false;
   let playing = false;
@@ -393,6 +397,30 @@ export function createEngine(o: EngineOptions) {
     }).catch(ignore);
   }
 
+  // ── the site's name: a link in the header, the heading of the landing page ──
+  const siteEl = () => root.querySelector<HTMLElement>('[data-part="site"]');
+  /** Where it stood at the last look: its left edge, its middle and its type size. */
+  type NameAt = { x: number; y: number; size: number };
+  let site: NameAt | null = null;
+  /** The same, from just before the landing page came. */
+  let nameWas: NameAt | null = null;
+  function siteNow() {
+    const el = siteEl()!;
+    const r = el.getBoundingClientRect();
+    const at = root.getBoundingClientRect();
+    return { x: (r.left - at.left) / unit, y: ((r.top + r.bottom) / 2 - at.top) / unit, size: parseFloat(win.getComputedStyle(el).fontSize) || 16 };
+  }
+  /** From the landing page it goes back up into the header. */
+  function riseSite(from: NameAt) {
+    const el = siteEl();
+    if (!el || still()) return;
+    const now = siteNow();
+    el.animate?.([
+      { transformOrigin: '0 50%', transform: `translate(${(from.x - now.x) * unit}px, ${(from.y - now.y) * unit}px) scale(${from.size / now.size})` },
+      { transformOrigin: '0 50%', transform: 'none' },
+    ], { duration: 520, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+  }
+
   /** The chosen item becomes the title: its text comes out from under the item and grows into the heading, on an arm. */
   function dropFromTag({ box, label, colour }: Tag) {
     if (!h1) return;
@@ -520,11 +548,12 @@ export function createEngine(o: EngineOptions) {
       // Its own box: a level inside another starts where that one's padding ends.
       const room = sub.getBoundingClientRect();
       const x = it.label.getBoundingClientRect().left - room.left + INDENT;
-      sub.style.paddingLeft = vertical() ? '' : `${clamp(x, 0, Math.max(0, room.width - 280))}px`;
+      // The browser keeps the limit, also in the moment a window gets narrower.
+      sub.style.paddingLeft = vertical() ? '' : `min(${Math.max(0, x)}px, max(0px, 100% - 280px))`;
     });
     boxes = items.map((i) => rel(i.label));
     const content = o.content();
-    page = content && !(compact() && framing === 'line') ? rel(content) : null;
+    page = content && !landing && !(compact() && framing === 'line') ? rel(content) : null;
     const css = win.getComputedStyle(root);
     feel = feelNow();
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
@@ -535,11 +564,14 @@ export function createEngine(o: EngineOptions) {
     });
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
+    if (siteEl() && T.k === 1) site = siteNow();
     const slot = endSlot();
     slotLeft = slot ? rel(slot).l : undefined;
-    const tall = Math.max(200, ...boxes.map((b) => b.b + 40), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
+    const tall = Math.max(200, ...boxes.map((b) => b.b + 40), ...own.map(({ arm }) => (arm.live ? arm.tip.y + 40 : 0)), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
     const w = Math.round(Math.max(at.width, (page?.r ?? 0) * unit, (title?.r ?? 0) * unit));
     const h = Math.round(Math.min(1600, tall * unit));
+    // What lies left of the menu, and a scrollbar: YolkNav.css keeps the drawing inside the window with it.
+    root.style.setProperty('--eidotter-yolk-left', `${Math.max(0, Math.round(at.left + win.innerWidth - doc.documentElement.clientWidth))}px`);
     const dpr = Math.min(3, win.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
@@ -562,11 +594,13 @@ export function createEngine(o: EngineOptions) {
     // An item that left holds nothing.
     const holder = gone[current] ? -1 : current;
     lines = armLines({ boxes, parents, gone, current: holder, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line });
-    frame = framing === 'line' || !page ? null : frameOf({
+    // On the way to the landing page the frame of before closes first.
+    if (landing) frame = frameM > 0 ? frame : null;
+    else frame = framing === 'line' || !page ? null : frameOf({
       boxes, parents, current: holder, width: feel.line, page, end: slotLeft,
       corner: framing === 'corner' && (!vertical() || compact()), column: compact() ? 'above' : vertical() ? 'beside' : null,
     });
-    if (frame) lines.join = frame.join;
+    if (frame && !landing) lines.join = frame.join;
     placeFrame();
     const before = own;
     own = lines.own.map((i) => items[i]);
@@ -653,7 +687,8 @@ export function createEngine(o: EngineOptions) {
   /** Ms the frame takes to grow: 2400px a second each way, but nobody waits for a long page. */
   const growth = () => clamp((frame?.length ?? 0) / 4.8, 300, 900);
   /** The frame grows (1) or goes back into the arm it came from (0). */
-  function frameTo(goal: number) {
+  function frameTo(want: number) {
+    const goal = landing ? 0 : want;
     if (goal === frameGoal) return;
     frameGoal = goal;
     const m = ++tok.frame;
@@ -1116,11 +1151,14 @@ export function createEngine(o: EngineOptions) {
    * `again`). From then on it comes out of the item that was chosen.
    */
   async function arrive(first: boolean, again = false) {
+    const was = nameWas;
+    nameWas = null;
     const next = o.title();
     const it = items[current];
     const tag: Tag | null = !first && it && shareOf(it) > 0.9 && boxes[current] ? { box: boxes[current], label: it.label, colour: it.lut[it.lut.length - 1] } : null;
     if (hand.open) closeHand();
-    if (compact() && !first) wanted = false;
+    if (landing) wanted = true;
+    else if (compact() && !first) wanted = false;
     win.clearTimeout(timer);
     placed = null;
     walking = false;
@@ -1137,7 +1175,7 @@ export function createEngine(o: EngineOptions) {
     const moves = o.animateTitle && !still() && inView;
     playing = moves && (again || (first && waiting && !typed()));
     // A title is typed on the yolk's line, so the frame waits for it. Round the content it grows out of the current label.
-    if (playing) frameTo(0);
+    if (playing || landing) frameTo(0);
     else if (framing === 'corner') frameTo(1);
     if (playing) {
       T.c = 0;
@@ -1146,6 +1184,11 @@ export function createEngine(o: EngineOptions) {
       } catch {
         // Storage is blocked.
       }
+    } else if (moves && landing && was) {
+      // The site's name comes down from the header and becomes the heading.
+      const k = was.size / site!.size;
+      Object.assign(T, { x: was.x - N.x, y: was.y - (N.h * k) / 2 - N.y, k });
+      settleTitle();
     } else if (moves && tag) dropFromTag(tag);
     paintTitle();
     if (next) next.dataset.yolkReady = '';
@@ -1367,7 +1410,7 @@ export function createEngine(o: EngineOptions) {
     if (next === asked) return;
     asked = next;
     if (switching) return;
-    if (!started || compact()) {
+    if (!started || compact() || landing) {
       orientation = next;
       measure();
       return;
@@ -1629,7 +1672,7 @@ export function createEngine(o: EngineOptions) {
   }, { passive: true });
   on(narrow, 'change', () => {
     o.onMode(compact(), still());
-    wanted = o.defaultOpen && !compact();
+    wanted = opens();
     if (hand.open) closeHand();
     if (!started) return;
     settle();
@@ -1706,19 +1749,26 @@ export function createEngine(o: EngineOptions) {
 
   const engine = {
     /** The items, the current page or the targets may have changed. */
-    update(nextHref: string | undefined) {
-      const moved = nextHref !== pageHref;
+    update(nextHref: string | undefined, nextLanding: boolean) {
+      const turned = nextLanding !== landing;
+      const moved = nextHref !== pageHref || turned;
       pageHref = nextHref;
+      landing = nextLanding;
+      const before = site;
+      if (turned) nameWas = landing ? before : null;
       const was = items[current]?.li;
       if (moved && started) keeps = tone();
       const changed = setItems();
       if (!started) return;
-      if (moved) sendHome();
+      if (turned) endBeat();
+      else if (moved) sendHome();
+      if (turned && !landing && before) riseSite(before);
       if (moved || items[current]?.li !== was) joinM = 0;
       const next = o.title();
       if (next !== h1 || (next && next.textContent !== h1Text)) void arrive(false);
       else if (moved) {
-        if (compact()) wanted = false;
+        if (landing) wanted = true;
+        else if (compact()) wanted = false;
         // At the end of the title the menu opens by itself.
         if (!playing && (open !== wanted || open)) menuTo(wanted, true);
       } else if (open && !playing && !switching && (changed || items[current]?.li !== was)) menuTo(true, true);
