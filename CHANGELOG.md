@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
 
 ### Fixed
+- `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
 - `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 
 ## [0.60.0] - 2026-12-20
