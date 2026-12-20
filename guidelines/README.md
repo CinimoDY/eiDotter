@@ -103,6 +103,8 @@ Under the DOS themes, keep it that way. eidotter cannot stop you overriding font
 - [components.md](./components.md) - When to use each component, props, examples
 - [patterns.md](./patterns.md) - Common composition and layout patterns
 - [health-metabolism-patterns.md](./health-metabolism-patterns.md) - Design-from catalogue of health and metabolism display patterns (gauges, reserve meters, range bars, decay strips, vitals)
+- [report-a-component.md](./report-a-component.md) - What to do when no component fits: build your own, then report it
+- [changelog-convention.md](./changelog-convention.md) - Optional changelog style for the people who use your app
 
 ## Integration
 
