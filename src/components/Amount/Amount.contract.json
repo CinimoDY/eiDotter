@@ -2,6 +2,12 @@
   "component": "Amount",
   "props": [
     {
+      "name": "value",
+      "required": true,
+      "type": "other",
+      "typeText": "number | null | undefined"
+    },
+    {
       "default": "none",
       "name": "tone",
       "required": false,

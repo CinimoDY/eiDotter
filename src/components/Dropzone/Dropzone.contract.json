@@ -7,10 +7,32 @@
       "type": "string"
     },
     {
+      "name": "hint",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "accept",
+      "required": false,
+      "type": "other",
+      "typeText": "string[]"
+    },
+    {
       "default": false,
       "name": "multiple",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "maxSize",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "maxFiles",
+      "required": false,
+      "type": "number"
     },
     {
       "default": false,
@@ -30,9 +52,33 @@
       "type": "string"
     },
     {
+      "name": "onFiles",
+      "required": false,
+      "type": "other",
+      "typeText": "(files: File[]) => void"
+    },
+    {
+      "name": "onReject",
+      "required": false,
+      "type": "other",
+      "typeText": "(rejections: DropzoneRejection[]) => void"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<DropzoneLabels>"
+    },
+    {
       "name": "name",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
     },
     {
       "name": "className",

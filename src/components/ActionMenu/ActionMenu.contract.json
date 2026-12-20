@@ -2,9 +2,35 @@
   "component": "ActionMenu",
   "props": [
     {
+      "name": "items",
+      "required": true,
+      "type": "other",
+      "typeText": "ActionMenuEntry[]"
+    },
+    {
       "name": "label",
       "required": true,
       "type": "string"
+    },
+    {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "default": "secondary",
+      "name": "variant",
+      "required": false,
+      "type": "other",
+      "typeText": "ButtonProps['variant']"
+    },
+    {
+      "default": "bare",
+      "name": "iconVariant",
+      "required": false,
+      "type": "other",
+      "typeText": "IconButtonProps['variant']"
     },
     {
       "name": "disabled",

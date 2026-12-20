@@ -1,0 +1,49 @@
+{
+  "component": "Input",
+  "props": [
+    {
+      "default": "default",
+      "name": "variant",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "default",
+        "error"
+      ]
+    },
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "errorMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "isRequired",
+      "required": false,
+      "type": "boolean"
+    }
+  ],
+  "source": "code",
+  "variants": {
+    "variant": {
+      "classMap": {
+        "default": "eidotter-input--default",
+        "error": "eidotter-input--error"
+      },
+      "default": "default",
+      "values": [
+        "default",
+        "error"
+      ]
+    }
+  }
+}

@@ -47,6 +47,43 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: number) => void"
+    },
+    {
+      "name": "minValue",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "maxValue",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "step",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "formatOptions",
+      "required": false,
+      "type": "other",
+      "typeText": "Intl.NumberFormatOptions"
+    },
+    {
       "default": "sides",
       "name": "controls",
       "required": false,
@@ -66,6 +103,12 @@
         "start",
         "end"
       ]
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "NumberInputLabels"
     },
     {
       "name": "placeholder",

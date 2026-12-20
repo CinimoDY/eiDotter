@@ -2,6 +2,18 @@
   "component": "Yolk",
   "props": [
     {
+      "name": "size",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "default": "rest",
+      "name": "state",
+      "required": false,
+      "type": "other",
+      "typeText": "MorphId"
+    },
+    {
       "name": "title",
       "required": false,
       "type": "string"
@@ -22,9 +34,38 @@
       "type": "string"
     },
     {
+      "name": "arms",
+      "required": false,
+      "type": "other",
+      "typeText": "string[]"
+    },
+    {
       "name": "animated",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "progress",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "speed",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "default": "auto",
+      "name": "optical",
+      "required": false,
+      "type": "other",
+      "typeText": "OpticalTier | 'auto'"
+    },
+    {
+      "name": "keyline",
+      "required": false,
+      "type": "other",
+      "typeText": "string | false"
     },
     {
       "name": "junction",
@@ -34,6 +75,11 @@
         "fluid",
         "neck"
       ]
+    },
+    {
+      "name": "repeatAfter",
+      "required": false,
+      "type": "number"
     }
   ],
   "source": "code",

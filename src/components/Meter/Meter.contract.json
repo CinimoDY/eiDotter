@@ -12,9 +12,26 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": true,
+      "type": "other",
+      "typeText": "number | null"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "number"
+    },
+    {
       "name": "unit",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "optimal",
+      "required": false,
+      "type": "other",
+      "typeText": "number | [number, number]"
     },
     {
       "default": "vertical",
@@ -38,6 +55,12 @@
       ]
     },
     {
+      "name": "tone",
+      "required": false,
+      "type": "other",
+      "typeText": "Tone"
+    },
+    {
       "name": "pattern",
       "required": false,
       "type": "enum",
@@ -49,10 +72,27 @@
       ]
     },
     {
+      "name": "segments",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "bands",
+      "required": false,
+      "type": "other",
+      "typeText": "Band[]"
+    },
+    {
       "default": "en",
       "name": "locale",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "default": true,

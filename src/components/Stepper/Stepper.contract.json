@@ -2,6 +2,23 @@
   "component": "Stepper",
   "props": [
     {
+      "name": "steps",
+      "required": true,
+      "type": "other",
+      "typeText": "StepperStep[]"
+    },
+    {
+      "name": "current",
+      "required": true,
+      "type": "number"
+    },
+    {
+      "name": "onStepPress",
+      "required": false,
+      "type": "other",
+      "typeText": "(index: number) => void"
+    },
+    {
       "default": "horizontal",
       "name": "orientation",
       "required": false,
@@ -16,6 +33,12 @@
       "name": "label",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "StepperLabels"
     },
     {
       "name": "className",

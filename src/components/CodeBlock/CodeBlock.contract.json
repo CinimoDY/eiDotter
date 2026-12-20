@@ -12,6 +12,18 @@
       "type": "string"
     },
     {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "copy",
+      "required": false,
+      "type": "other",
+      "typeText": "Omit<CopyButtonProps, 'value' | 'className'> | false"
+    },
+    {
       "default": false,
       "name": "wrap",
       "required": false,

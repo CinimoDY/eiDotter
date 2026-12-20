@@ -13,12 +13,20 @@
  * `diff-contracts.ts` arbitrates between them.
  */
 
-export type ContractPropType = 'string' | 'boolean' | 'enum';
+/**
+ * `number` and `other` come only from code (DMNC-1864): every prop a component
+ * declares is in its contract, so changing one without regenerating fails the
+ * freshness test. `other` carries the declared type as text (functions,
+ * objects, ReactNode …).
+ */
+export type ContractPropType = 'string' | 'boolean' | 'enum' | 'number' | 'other';
 
 export interface ContractProp {
   name: string;
   type: ContractPropType;
   values?: string[];
+  /** The declared type, whitespace collapsed; only for `other`. */
+  typeText?: string;
   default?: string | boolean;
   required?: boolean;
 }

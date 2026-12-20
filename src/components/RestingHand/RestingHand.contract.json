@@ -2,6 +2,12 @@
   "component": "RestingHand",
   "props": [
     {
+      "name": "options",
+      "required": true,
+      "type": "other",
+      "typeText": "RestingHandOption[] | ((place: RestingHandPlace) => RestingHandOption[])"
+    },
+    {
       "default": "fan",
       "name": "layout",
       "required": false,
@@ -24,10 +30,21 @@
       "type": "boolean"
     },
     {
+      "name": "delay",
+      "required": false,
+      "type": "number"
+    },
+    {
       "default": false,
       "name": "wink",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "onOpenChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(open: boolean, reason: RestingHandReason) => void"
     },
     {
       "default": "div",
@@ -46,6 +63,12 @@
       "name": "className",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
     }
   ],
   "source": "code",

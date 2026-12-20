@@ -34,6 +34,24 @@
       "type": "string"
     },
     {
+      "name": "children",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "actions",
+      "required": false,
+      "type": "other",
+      "typeText": "AlertAction[]"
+    },
+    {
+      "name": "onClose",
+      "required": false,
+      "type": "other",
+      "typeText": "() => void"
+    },
+    {
       "name": "className",
       "required": false,
       "type": "string"
@@ -50,6 +68,12 @@
         "default",
         "brand"
       ]
+    },
+    {
+      "name": "onClickHere",
+      "required": false,
+      "type": "other",
+      "typeText": "() => void"
     }
   ],
   "source": "code",
