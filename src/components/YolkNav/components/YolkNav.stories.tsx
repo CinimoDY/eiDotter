@@ -102,7 +102,7 @@ function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, site
             {TRICKS.map(([id, label]) => (
               <Button key={id} variant="secondary" onPress={() => yolk.current?.play(id)}>{label}</Button>
             ))}
-            <Button variant="secondary" onPress={() => setLively(!lively)}>{lively ? 'Calm down' : 'Something exciting'}</Button>
+            <Button variant="secondary" onPress={() => setLively(!lively)}>{lively ? 'Calm down' : 'Get lively'}</Button>
             <Button variant="secondary" onPress={() => setPath('/')}>Home page</Button>
           </div>
         </YolkPage>
