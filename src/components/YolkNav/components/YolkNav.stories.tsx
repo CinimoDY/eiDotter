@@ -5,7 +5,7 @@ import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
 import { YolkNav } from './YolkNav';
-import type { YolkAct, YolkNavHandle, YolkNavItem, YolkNavOrientation } from './YolkNav';
+import type { YolkAct, YolkNavArms, YolkNavHandle, YolkNavItem, YolkNavOrientation } from './YolkNav';
 import { YolkPage } from './YolkPage';
 
 const ITEMS: YolkNavItem[] = [
@@ -48,8 +48,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -68,6 +68,7 @@ function Site({ items = ITEMS, start = '/', defaultOrientation, reducedMotion, l
           activeHref={path}
           title={TITLES[path] ?? path}
           linkComponent={StoryLink}
+          arms={arms}
           defaultOrientation={defaultOrientation}
           reducedMotion={reducedMotion}
           lively={lively}
@@ -105,7 +106,7 @@ const meta: Meta<typeof YolkNav> = {
     docs: {
       description: {
         component:
-          'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: labels in line with the yolk, with one bundle of arms running through them. ' +
+          'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: an arm for each label, which carries it to its place and becomes its outline (`arms`: springy, loose or comb). ' +
           'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The current item\'s line runs on and becomes the edge of the content. `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'One or two levels of items: an item with `children` opens its own below it. For more levels use `Rhizomorph`.',
       },
@@ -121,7 +122,7 @@ export const Page: Story = { render: () => <Site /> };
 /** The visitor can choose this in the yolk's options. The site can also start with it. */
 export const Vertical: Story = { render: () => <Site defaultOrientation="vertical" start="/components" /> };
 
-/** Eight items. In a narrow window the horizontal menu wraps, and only the first row is on the bundle. */
+/** Eight items. In a narrow window the horizontal menu wraps, and only the labels of the first row have an arm of their own. */
 export const EightItems: Story = { render: () => <Site items={MANY} start="/components" /> };
 
 /** Eight items in the vertical menu, beside a long page. */
@@ -132,6 +133,40 @@ export const TwoLevels: Story = { render: () => <Site items={NESTED} start="/the
 
 /** Two levels in the vertical menu, as on a phone: the second stands under its item. */
 export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" defaultOrientation="vertical" length={12} /> };
+
+interface ArmsArgs {
+  arms: YolkNavArms; orientation: YolkNavOrientation; weight: number; line: number; speed: number; damping: number; slack: number; flow: number;
+}
+/**
+ * The three kinds of arms, and the six tokens behind them. `springy` is the
+ * default, `loose` hangs like a rope (`slack` only counts there and while a
+ * comb is thrown), and `comb` is the calmest at rest. Press the yolk to see
+ * them move.
+ */
+export const Arms: StoryObj<ArmsArgs> = {
+  args: { arms: 'springy', orientation: 'horizontal', weight: 1.2, line: 2, speed: 3.5, damping: 0.6, slack: 1.1, flow: 0.5 },
+  argTypes: {
+    arms: { control: 'inline-radio', options: ['springy', 'loose', 'comb'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    weight: { name: '--effect-web-yolk-arm-weight', control: { type: 'range', min: 0.4, max: 2.4, step: 0.1 } },
+    line: { name: '--effect-web-yolk-line (px)', control: { type: 'range', min: 1, max: 4, step: 0.5 } },
+    speed: { name: '--effect-web-yolk-spring-speed', control: { type: 'range', min: 1, max: 8, step: 0.1 } },
+    damping: { name: '--effect-web-yolk-spring-damping', control: { type: 'range', min: 0.2, max: 1.2, step: 0.05 } },
+    slack: { name: '--effect-web-yolk-slack', control: { type: 'range', min: 1, max: 1.5, step: 0.01 } },
+    flow: { name: '--effect-web-yolk-flow', control: { type: 'range', min: 0, max: 1, step: 0.05 } },
+  },
+  render: ({ arms, orientation, ...feel }) => (
+    <div
+      key={JSON.stringify([orientation, feel])}
+      style={{
+        '--effect-web-yolk-arm-weight': feel.weight, '--effect-web-yolk-line': `${feel.line}px`, '--effect-web-yolk-spring-speed': feel.speed,
+        '--effect-web-yolk-spring-damping': feel.damping, '--effect-web-yolk-slack': feel.slack, '--effect-web-yolk-flow': feel.flow,
+      } as React.CSSProperties}
+    >
+      <Site arms={arms} defaultOrientation={orientation} start="/components" />
+    </div>
+  ),
+};
 
 /** Two items. */
 export const TwoItems: Story = { render: () => <Site items={ITEMS.slice(0, 2)} start="/principles" /> };

@@ -479,10 +479,12 @@ export const EffectWebBootGlowPeakOpacity = 0.55; // Warm phosphor wash at its p
 export const EffectWebBootGlowExtentX = 80; // Warm wash radial-gradient ellipse X size in %.
 export const EffectWebBootGlowExtentY = 60; // Warm wash radial-gradient ellipse Y size in %.
 export const EffectWebBootGlowFadeStop = 0.7; // Warm wash gradient stop where it reaches transparent.
-export const EffectWebYolkArmWeight = 1; // How thick the arms are: YolkNav's and the fingers of RestingHand. 1 is the standard width.
-export const EffectWebYolkLine = "1px"; // Outline of the labels in YolkNav and RestingHand; a finger thins to it. At least 1px.
-export const EffectWebYolkSpringSpeed = 2.6; // How fast RestingHand and the mini yolk move, in swings a second.
-export const EffectWebYolkSpringDamping = 0.7; // How much they bounce: 1 is no bounce, lower is more.
+export const EffectWebYolkArmWeight = 1.2; // How thick the arms are: YolkNav's and the fingers of RestingHand.
+export const EffectWebYolkLine = "2px"; // Outline of the labels in YolkNav and RestingHand, which an arm thins to, and the line on to the content. At least 1px.
+export const EffectWebYolkSpringSpeed = 3.5; // How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it.
+export const EffectWebYolkSpringDamping = 0.6; // How much they bounce: 1 is no bounce, lower is more.
+export const EffectWebYolkSlack = 1.1; // How loose an arm hangs in YolkNav with arms=loose: its length next to the straight way. 1 is taut.
+export const EffectWebYolkFlow = 0.5; // How far the yolk's body runs into the arms of YolkNav, 0 to 1.
 export const MotionDurationWarmup = "400ms"; // phosphor-warmup — CRT ignition brightness flicker on hover entry. Matches var(--duration-slow) at the Button call site.
 export const MotionDurationEnergize = "150ms"; // phosphor-energize — brightness flash on press / check.
 export const MotionDurationBlink = "1000ms"; // blink — cursor / indicator blink cycle (paired with the stepped easing).

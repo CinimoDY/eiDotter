@@ -56,7 +56,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 5px 12px;
-  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--resting-hand-item);
+  border: max(1px, var(--effect-web-yolk-line, 2px)) solid var(--resting-hand-item);
   border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--resting-hand-item);

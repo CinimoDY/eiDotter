@@ -26,26 +26,10 @@ describe('rowsOf', () => {
 describe('horizontal lines', () => {
   const boxes = [...row([[78, 180], [192, 320], [332, 450]], 8), ...row([[78, 170], [182, 300]], 52)];
 
-  it('one bundle runs straight through the first row and each strand ends at its label', () => {
-    const { arms, width } = armLines({ boxes, current: -1, vertical: false });
-    arms.slice(0, 3).forEach((pts, i) => {
-      expect(last(pts).x).toBeCloseTo(boxes[i].l);
-      const straight = pts.filter((p) => p.x >= 62).map((p) => p.y);
-      expect(Math.max(...straight) - Math.min(...straight)).toBeLessThan(0.5);
-    });
-    expect(last(arms[0]).y - last(arms[1]).y).toBeCloseTo(width);
-    expect(last(arms[1]).y).toBeCloseTo(24);
-  });
-
-  it('draws no strand to a wrapped row', () => {
-    expect(armLines({ boxes, current: -1, vertical: false }).arms.slice(3)).toEqual([[], []]);
-  });
-
-  it('the bundle stays inside the labels, however many there are', () => {
-    const many = row(Array.from({ length: 14 }, (_, i): [number, number] => [78 + i * 100, 166 + i * 100]), 8);
-    const ys = armLines({ boxes: many, current: -1, vertical: false }).arms.map((pts) => last(pts).y);
-    expect(Math.min(...ys)).toBeGreaterThan(16);
-    expect(Math.max(...ys)).toBeLessThan(32);
+  it('every label of the first row has an arm of its own, one of a wrapped row has none', () => {
+    const { own, under } = armLines({ boxes, current: -1, vertical: false });
+    expect(own).toEqual([0, 1, 2]);
+    expect(under).toEqual([[], [], [], [], []]);
   });
 
   it('the current line goes straight down and along the top of the content', () => {
@@ -74,20 +58,19 @@ describe('horizontal lines', () => {
 describe('a second level', () => {
   const tops = row([[78, 180], [192, 320]], 8);
 
-  it('goes down from the opened item and on from label to label', () => {
-    const { arms } = armLines({ boxes: [...tops, ...row([[236, 340], [352, 450]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
-    expect(arms[2][0]).toEqual({ x: 212, y: 40 });
-    expect(last(arms[2])).toEqual({ x: expect.closeTo(236), y: expect.closeTo(68) });
-    expect(arms[3][0]).toEqual({ x: 340, y: 68 });
-    // The bundle of the first level does not count the others.
-    expect(last(arms[0]).y - last(arms[1]).y).toBeCloseTo(3.2);
+  it('the left border of the opened item runs on down, and on from label to label', () => {
+    const { own, under } = armLines({ boxes: [...tops, ...row([[214, 318], [330, 428]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
+    expect(own).toEqual([0, 1]);
+    expect(under[2][0]).toEqual({ x: 193, y: 40 });
+    expect(last(under[2])).toEqual({ x: expect.closeTo(214), y: expect.closeTo(68) });
+    expect(under[3][0]).toEqual({ x: 318, y: 68 });
   });
 
   it('near the right edge it goes into the top of the nearest label', () => {
-    const { arms } = armLines({ boxes: [...tops, ...row([[20, 120], [132, 260]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
-    expect(last(arms[3])).toEqual({ x: expect.closeTo(212), y: expect.closeTo(52) });
-    expect(arms[2][0]).toEqual({ x: 132, y: 68 });
-    expect(last(arms[2]).x).toBeCloseTo(120);
+    const { under } = armLines({ boxes: [...tops, ...row([[20, 120], [132, 260]], 52)], parents: [-1, -1, 1, 1], current: -1, vertical: false });
+    expect(last(under[3])).toEqual({ x: expect.closeTo(193), y: expect.closeTo(52) });
+    expect(under[2][0]).toEqual({ x: 132, y: 68 });
+    expect(last(under[2]).x).toBeCloseTo(120);
   });
 
   it('the current line does not cross it', () => {
@@ -96,24 +79,18 @@ describe('a second level', () => {
     expect(armLines({ boxes, parents: [-1, 0, 0], current: 2, vertical: false, page }).join).not.toEqual([]);
   });
 
-  it('in a vertical menu it stands beside the bundle', () => {
-    const boxes = [{ l: 0, r: 120, t: 72, b: 104 }, { l: 56, r: 160, t: 116, b: 148 }, { l: 0, r: 100, t: 160, b: 192 }];
-    const { arms } = armLines({ boxes, parents: [-1, 0, -1], current: -1, vertical: true });
-    expect(Math.min(...arms[1].map((p) => p.x))).toBeGreaterThan(Math.max(...arms[2].filter((p) => p.y > 104).map((p) => p.x)) + 8);
-    expect(last(arms[1])).toEqual({ x: expect.closeTo(56), y: expect.closeTo(132) });
+  it('in a vertical menu it stands a little further in, under its item', () => {
+    const boxes = [{ l: 78, r: 198, t: 72, b: 104 }, { l: 100, r: 220, t: 116, b: 148 }, { l: 78, r: 178, t: 160, b: 192 }];
+    const { own, under } = armLines({ boxes, parents: [-1, 0, -1], current: -1, vertical: true });
+    expect(own).toEqual([0, 2]);
+    expect(under[1][0]).toEqual({ x: 79, y: 104 });
+    expect(last(under[1])).toEqual({ x: expect.closeTo(100), y: expect.closeTo(132) });
   });
 });
 
 describe('vertical lines', () => {
   const boxes = [0, 1, 2].map((i) => ({ l: 0, r: 120, t: 72 + i * 44, b: 104 + i * 44 }));
   const beside: Edges = { l: 232, r: 900, t: 0, b: 1800 };
-
-  it('the bundle runs down through the labels and each strand ends at its own', () => {
-    armLines({ boxes, current: 1, vertical: true, page: beside }).arms.forEach((pts, i) => {
-      expect(last(pts).y).toBeCloseTo(boxes[i].t);
-      expect(Math.abs(last(pts).x - 24)).toBeLessThan(8);
-    });
-  });
 
   it('the current line becomes the left edge of the content', () => {
     const { join, edge } = armLines({ boxes, current: 1, vertical: true, page: beside });
