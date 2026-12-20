@@ -59,6 +59,8 @@ export interface IconButtonProps {
   slot?: string;
   /** Extra classes (placement) merged onto the button. */
   className?: string;
+  /** `data-*` attributes go onto the button, e.g. `data-tip` for a tooltip. */
+  [dataAttribute: `data-${string}`]: string | number | boolean | undefined;
 }
 
 /**
@@ -83,8 +85,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(({
   excludeFromTabOrder,
   slot,
   className,
+  ...dataAttributes
 }, ref) => (
   <AriaButton
+    {...dataAttributes}
     ref={ref}
     slot={slot}
     aria-label={label}

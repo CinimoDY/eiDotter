@@ -1,0 +1,47 @@
+/* Tooltip: a square box with a thin dim border on an opaque ground, above every
+   other layer. Text and keys have the one body size. */
+.eidotter-tooltip {
+  position: fixed;
+  z-index: var(--z-index-tooltip, 1060);
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2, 8px);
+  max-width: min(var(--tooltip-max, 24rem), calc(100vw - 8px));
+  box-sizing: border-box;
+  padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+  background: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: 1.25;
+  white-space: pre-line;
+  pointer-events: none; /* a click goes to what lies under it */
+  box-shadow: var(--shadow-drop);
+  animation: eidotter-fade-in 0.12s steps(2) both;
+}
+.eidotter-tooltip__keys {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-left: auto;
+}
+.eidotter-tooltip__key {
+  padding-inline: var(--spacing-1, 4px);
+  border: var(--border-width-thin, 1px) solid currentColor;
+  font: inherit;
+  line-height: 1.125;
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-tooltip {
+    border-color: currentColor;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-tooltip {
+    animation: none;
+  }
+}

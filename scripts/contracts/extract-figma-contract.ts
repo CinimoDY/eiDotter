@@ -98,6 +98,7 @@ export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   YolkNav: 'no Figma component set yet',
   RestingHand: 'no Figma component set yet',
   Sprite: 'no Figma component set yet',
+  Tooltip: 'no Figma component set yet',
 };
 
 function findComponentSet(node: FigmaNode | undefined, name: string): FigmaNode | null {
