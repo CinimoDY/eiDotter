@@ -521,6 +521,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.57.0', type: 'added', description: 'Initial RestingHand: options (list or function of the place), label, rest, delay, wink, onOpenChange, as' },
     ],
   },
+  Tooltip: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.60.0',
+    originNote: 'A short text about a control, with the key that does the same. TooltipLayer, mounted once, serves every element with data-tip',
+    platforms: { react: { path: 'src/components/Tooltip', status: 'canonical' } },
+    changelog: [
+      { version: '0.60.0', type: 'added', description: 'Initial Tooltip and TooltipLayer: data-tip, data-tip-key; delay, gap, side, staysUnderPointer, keys, maxWidth' },
+    ],
+  },
   Sprite: {
     origin: 'eidotter',
     consumers: [],
