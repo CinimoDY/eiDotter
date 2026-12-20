@@ -1101,22 +1101,30 @@ export function createEngine(o: EngineOptions) {
     const r0 = x0 - 10 - C;
     const r1 = Math.hypot(end.x, end.y);
     const th = Math.atan2(end.y, end.x);
+    // How far it swings out on the way.
+    let swing = 14;
     const tip = (q: number) => {
-      const r = lerp(r0, r1, q) + 14 * Math.sin(Math.PI * q);
+      const r = lerp(r0, r1, q) + swing * Math.sin(Math.PI * q);
       return { x: C + r * Math.cos(th * q), y: C + r * Math.sin(th * q) };
     };
-    // Where it would reach those controls it keeps its size until it is below them.
     let clear = 0;
-    if (slot && x0 + n.w > stop) {
+    const sizeAt = (q: number) => lerp(k0, 1, clamp((q - clear) / (1 - clear), 0, 1));
+    if (slot?.width) {
       const below = (slot.bottom - at.top) / unit + 4;
-      while (clear < 1 && tip(clear).y - lerp(a0.y, a1.y, clear) < below) clear += 0.01;
-      if (clear >= 1) clear = 0;
+      const isBeside = (q: number) => tip(q).y - lerp(a0.y, a1.y, q) < below;
+      const steps = Array.from({ length: 101 }, (_, i) => i / 100);
+      const touches = (q: number) => isBeside(q) && tip(q).x - lerp(a0.x, a1.x, q) + n.w * sizeAt(q) > stop + 4;
+      // Where it would reach those controls it keeps its size until it is below them, and swings out less.
+      for (; ; swing -= 2) {
+        if (x0 + n.w > stop) clear = steps.find((q) => q < 1 && !isBeside(q)) ?? 0;
+        if (swing <= 0 || !steps.some(touches)) break;
+      }
     }
     await run('pose', m, 1700, (t) => {
       const q = glide(t);
       Object.assign(push, tip(q));
       push.bend = 0.16 * Math.sin(Math.PI * t) * (beside ? 0.4 : 1);
-      T.k = lerp(k0, 1, clamp((q - clear) / (1 - clear), 0, 1));
+      T.k = sizeAt(q);
       T.x = push.x - lerp(a0.x, a1.x, q) - n.x;
       T.y = push.y - lerp(a0.y, a1.y, q) - n.y;
       paintTitle();
