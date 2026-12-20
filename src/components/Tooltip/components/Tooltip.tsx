@@ -123,10 +123,14 @@ export function TooltipLayer({
   useEffect(() => {
     /** Focus that comes from a press shows nothing: text fields match :focus-visible for it too. */
     let pressed = false;
+    /** The tooltip of the focused control. It comes back after one that the pointer opened elsewhere. */
+    let focused: Current | null = null;
 
     const leave = () => {
       window.clearTimeout(timer.current);
-      if (current.current?.by === 'pointer') hide();
+      if (current.current?.by !== 'pointer') return;
+      hide();
+      if (focused?.el.isConnected) show(focused);
     };
     // Found under the pointer, because a disabled button gets no events of its own.
     const move = (e: PointerEvent) => {
@@ -142,6 +146,8 @@ export function TooltipLayer({
       if (el !== dismissed.current) dismissed.current = null;
       if (el === (current.current?.el ?? null)) return;
       if (!el) return leave();
+      // Straight from one control to the next: the first tooltip does not wait for the second.
+      if (current.current?.by === 'pointer') hide();
       if (el === dismissed.current) return;
       timer.current = window.setTimeout(() => {
         // The page may have scrolled or changed under a pointer that lies still.
@@ -151,6 +157,7 @@ export function TooltipLayer({
     const pointerOut = (e: PointerEvent) => { if (!e.relatedTarget) leave(); };
     const pointerDown = (e: PointerEvent) => {
       pressed = true;
+      focused = null;
       dismissed.current = tipOf(e.target) ?? current.current?.el ?? null;
       hide();
     };
@@ -158,6 +165,7 @@ export function TooltipLayer({
       pressed = false;
       if (e.key !== 'Escape' || !current.current) return;
       dismissed.current = current.current.el;
+      focused = null;
       hide();
     };
     const focusIn = (e: FocusEvent) => {
@@ -165,12 +173,16 @@ export function TooltipLayer({
       const control = e.target as HTMLElement;
       if (!el || pressed || !control.matches(':focus-visible')) return;
       dismissed.current = null;
-      show({ el, control, by: 'focus' });
+      focused = { el, control, by: 'focus' };
+      show(focused);
     };
-    const focusOut = (e: FocusEvent) => { if (current.current && tipOf(e.target) === current.current.el) hide(); };
+    const focusOut = (e: FocusEvent) => {
+      focused = null;
+      if (current.current && tipOf(e.target) === current.current.el) hide();
+    };
     const follow = () => {
       if (current.current?.by === 'focus') place();
-      else hide();
+      else leave();
     };
     // Only what carries the control along: a list that scrolls elsewhere leaves the tooltip alone.
     const scroll = (e: Event) => {

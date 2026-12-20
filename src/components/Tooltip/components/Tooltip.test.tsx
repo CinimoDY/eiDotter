@@ -81,6 +81,36 @@ describe('TooltipLayer', () => {
     expect(tip()).toHaveTextContent('Keep a copy');
   });
 
+  it('straight from one control to the next, the first tooltip goes at once and the second waits', () => {
+    render(<Page />);
+    point(button('Save'));
+    pass(450);
+    point(button('Close'));
+    expect(tip()).toBeNull();
+    expect(button('Save')).not.toHaveAttribute('aria-describedby');
+    pass(449);
+    expect(tip()).toBeNull();
+    pass(1);
+    expect(tip()).toHaveTextContent('Close the panel');
+  });
+
+  it('the tooltip of the focused control comes back after one under the mouse, unless it was dismissed', () => {
+    render(<Page />);
+    const visitSave = () => {
+      point(button('Save'));
+      pass(450);
+      expect(tip()).toHaveTextContent('Keep a copy');
+      point(null);
+    };
+    focus(button('Close'));
+    visitSave();
+    expect(tip()).toHaveTextContent('Close the panel');
+    expect(button('Close')).toHaveAttribute('aria-describedby', tip()!.id);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    visitSave();
+    expect(tip()).toBeNull();
+  });
+
   it('never shows on touch', () => {
     render(<Page />);
     point(button('Save'), { pointerType: 'touch' });
