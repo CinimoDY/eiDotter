@@ -1,0 +1,32 @@
+{
+  "component": "Tooltip",
+  "props": [
+    {
+      "name": "id",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "text",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "keyHint",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "each",
+      "name": "keys",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "one",
+        "each"
+      ]
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

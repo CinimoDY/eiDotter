@@ -277,6 +277,12 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'Tooltip',
+    sourcePath: 'src/components/Tooltip/components/Tooltip.tsx',
+    outputPath: 'src/components/Tooltip/Tooltip.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'Sprite',
     sourcePath: 'src/components/Sprite/components/Sprite.tsx',
     outputPath: 'src/components/Sprite/Sprite.contract.json',

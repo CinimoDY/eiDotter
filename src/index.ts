@@ -112,6 +112,8 @@ export { AIText } from './components/AIText';
 export { Skeleton } from './components/Skeleton';
 export { RestingHand } from './components/RestingHand';
 export type { RestingHandProps, RestingHandOption, RestingHandPlace, RestingHandReason } from './components/RestingHand';
+export { Tooltip, TooltipLayer } from './components/Tooltip';
+export type { TooltipProps, TooltipLayerProps, TooltipSide } from './components/Tooltip';
 export { Sprite, SPRITE_NAMES } from './components/Sprite';
 export {
   LegalPage,
