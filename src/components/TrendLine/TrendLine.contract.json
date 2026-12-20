@@ -1,0 +1,28 @@
+{
+  "component": "TrendLine",
+  "props": [
+    {
+      "name": "label",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "unit",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "en",
+      "name": "locale",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

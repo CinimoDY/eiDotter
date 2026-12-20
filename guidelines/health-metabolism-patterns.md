@@ -88,6 +88,18 @@ Knowledge base: `wiki/patterns/stacked-range-bar`.
 
 Knowledge base: `wiki/patterns/series-bars`.
 
+## Trend line with a normal range
+
+**Encodes.** One measurement over days or weeks, against the range the consumer calls normal.
+
+**SCUM example.** None; SCUM shows only live values.
+
+**Health-app counterpart.** Resting heart rate, sleep or weight over a month with a shaded band for the usual range.
+
+**Component.** `TrendLine`: daily points, optional band with a label, a read-out of the touched day. The band and its name come from the consumer.
+
+**DOS rendering.** A stepped or straight line in the text colour over a tinted band with dotted edges. Days without a value are dashed, never interpolated as if measured. A value outside the band has a hollow mark, and the read-out says so in words.
+
 ## On-board decay strip
 
 **Encodes.** How much of something is still active and how it falls away over time.

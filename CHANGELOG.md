@@ -10,6 +10,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`YolkNav` `site`: the site's name, and a landing page.** `site={{ title, href }}` puts the name above the yolk's line as a link. With up to six items, `href` is the landing page: the frame closes, the name comes down and becomes the page's `<h1>`, and the menu hangs below it with each item's new `description`. Choosing an item goes back the same way. With more items it is a page like the others. `YolkPage` takes it too.
 - **`YolkNav` `pulse`: a new page reaches the yolk.** When the current page changes while the menu is open, its label sends a drop of its colour home along its arm. The yolk swells and takes the colour for a moment, and then the colour runs round the frame. On by default; `pulse={false}` changes the frame at once, as do reduced motion and a phone. `--effect-web-yolk-pulse-speed` (1400 px a second) sets its pace. `YolkPage` takes it too.
+- **`Table`: rows and columns, with sorting, selection and a menu of actions for each row.** Built on React Aria, so arrow keys and screen readers work. Columns marked `wideOnly` go on a narrow place.
+- **`ActionMenu`: a button that opens a list of actions,** three dots or a button with text. Items can have a key beside them, a menu of their own, or be on or off. The options of a `RestingHand` are valid items.
+- **`ActionBar`: a bar for what waits for a decision,** such as "2 selected" or "Unsaved changes", with up to three buttons.
+- `Icon` `More`: three dots.
+- **`CmdPalette` groups and recents:** `grouped` puts the items under headings drawn from their `type`; `recent` shows the items used last on top.
+- **`Select` groups:** options with the same `group` stand under one heading, in every kind of Select.
+- **`RadioGroup`:** one choice out of a few, all of them in sight.
+- **`ThemePicker`:** pictures of the themes for a settings page, with "System" as a choice. `deviceIsLight()` and `onDeviceLightChange()` read and follow the setting of the device.
+- **`UploadList`:** the files of a `Dropzone` and how far each one is, with cancel, remove and try again.
+- **`DateRangeInput`:** from one date to another, with common ranges beside the calendar.
+- **`TrendLine`:** one value over days, with a range that the site supplies. Missing days are dashed.
+- **Chat:** `onStop` shows a stop button while an answer runs, and a message takes `below`, for its steps and sources.
+- **`CodeBlock`:** code in a window, with a button that copies it.
+- Stories and a guide for a search without results and for applied filters.
+
+### Changed
+- **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
+
+### Fixed
+- `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
+
+## [0.60.0] - 2026-12-20
+
+Visible minor: every label of `YolkNav` has an arm of its own, `YolkPage` has a frame, and `Tooltip` and `FeedbackForm` are new. Upgrade guide: [migrations/0.60.0.md](./migrations/0.60.0.md).
+
+### Added
 - **`FeedbackForm`: a way to give feedback at the end of a page.** One quiet line opens a small form: a message, its kind (idea, problem, other) and an optional mail address. `onSend` does the sending and returns a reference. If it fails, the form says so and keeps the text. All texts can be replaced with `labels`.
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
 - **`YolkNav` has a third level.** `children` of an item can have `children` too, and the way to the current page is open from the start. The vertical menu is the clearer one for it.
@@ -30,7 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `IconButton` and `Button` with `href` pass `data-*` attributes on to their element, as `Button` already did.
 
 ### Changed
-- **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
 - **Every label of `YolkNav` has an arm of its own.** It carries the label out of the yolk and runs into the label's outline, where one bundle of thin lines ran behind all of them. Labels in a row stand below the yolk's line, so the header is about 70px taller; a column stands to the right of the yolk and is 264px wide instead of 232px. The labels of a wrapped row have no arm.
 - **New defaults of the yolk's tokens:** arm weight 1.2 (was 1), line 2px (1px), spring speed 3.5 (2.6), damping 0.6 (0.7). `RestingHand` gets the stronger outline and arms and keeps its pace: it moves at three quarters of the spring speed. A site that sets the speed or damping itself will see `RestingHand` and the mini yolk move a little slower and calmer.
 - **`YolkPage` has a frame.** Its text stands one yolk and a gap from the left, where the labels start, and 0.6 yolks from the other sides. `frame="line"` is the page without one.

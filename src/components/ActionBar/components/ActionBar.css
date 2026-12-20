@@ -1,0 +1,32 @@
+/* ActionBar: one framed line at an edge. Closed, it takes no room and shows nothing. */
+.eidotter-action-bar { outline: none; }
+.eidotter-action-bar--open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 8px) var(--spacing-4, 16px);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--spacing-2, 8px) var(--spacing-3, 12px);
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand);
+  background: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-primary);
+  box-shadow: var(--shadow-drop);
+  font-family: var(--typography-font-family-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+  animation: eidotter-fade-in 150ms ease-out;
+}
+.eidotter-action-bar--bottom,
+.eidotter-action-bar--top { position: sticky; z-index: var(--z-index-sticky, 1020); }
+.eidotter-action-bar--bottom { bottom: var(--spacing-2, 8px); }
+.eidotter-action-bar--top { top: var(--spacing-2, 8px); }
+
+.eidotter-action-bar__text { min-width: 0; overflow-wrap: anywhere; }
+.eidotter-action-bar--open .eidotter-action-bar__text { flex: 1 1 8em; }
+.eidotter-action-bar__actions { display: flex; flex-wrap: wrap; gap: var(--spacing-2, 8px); }
+
+@media (prefers-reduced-motion: reduce) { .eidotter-action-bar--open { animation: none; } }
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-action-bar--open { border-width: 2px; box-shadow: none; }
+}

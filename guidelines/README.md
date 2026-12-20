@@ -37,6 +37,8 @@ function App() {
 | Accordion | Collapsible sections (Section, AccordionFill) |
 | Alert | Inline alert banner with featured icon and actions |
 | Badge | Status indicators and tags |
+| ActionBar | Selected rows or unsaved changes wait for a decision |
+| ActionMenu | A button that opens a list of actions |
 | Breadcrumb | Navigation path display |
 | Button | User actions and form submission |
 | Card | Content container with optional header/footer |
@@ -46,6 +48,7 @@ function App() {
 | ChatContainer | Composes ChatHistory + ChatInput |
 | Checkbox | Boolean form inputs with DOS bracket indicator |
 | CmdPalette | ⌘K / Ctrl+K command palette overlay with scored search + keyboard nav |
+| CodeBlock | Code in a window, with a copy button |
 | CommandPrompt | DOS command line display |
 | DosFigure | Demoscene-style painted-screen media placeholder with scanline sweep |
 | FilterBar | Multi-select toggle group |
@@ -59,21 +62,27 @@ function App() {
 | NumberInput | Number field with step buttons and locale formatting |
 | DateInput | One date, typed by segments, with a calendar popover |
 | Slider | One value or a range, with centre-marked thumbs |
+| DateRangeInput | From one date to another, with presets |
+| UploadList | The files of a Dropzone and how far each one is |
+| TrendLine | One value over days, with a range to compare it with |
 | Dropzone | File drop area with a browse button |
 | FeedbackForm | One quiet line that opens a small feedback form |
 | Modal | Dialog overlays |
 | Nav | Responsive navigation (desktop + mobile) |
 | Notification | Toast popup with amber glow and auto-dismiss; `NotificationHost` + `notify()` for toasts raised from code |
 | Progress | Loading and completion bars |
+| RadioGroup | One choice out of a few, all in sight |
 | RetroEffects | CRT scanlines and phosphor glow |
 | Separator | Horizontal/vertical dividers |
 | Stat | Metric display with trends |
 | Stepper | Progress steps for a multi-step flow |
 | Switch | Toggle controls |
+| Table | Rows and columns with sorting, selection and actions per row |
 | Tabs | Tab-based navigation |
 | Tag | Interactive labels and filter chips |
 | Terminal | Window container with title bar |
 | TextScramble | DOS text decode animation |
+| ThemePicker | Pictures of the themes for a settings page |
 | TimelineContainer | Multi-zoom timeline views |
 | TimelineNode | Timeline markers |
 

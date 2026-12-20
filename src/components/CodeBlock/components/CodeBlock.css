@@ -1,0 +1,13 @@
+.eidotter-code-block { max-width: 100%; }
+.eidotter-code-block__code {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--color-semantic-text-primary);
+  font-family: var(--typography-font-family-body);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+  tab-size: 2;
+}
+.eidotter-code-block__code code { font: inherit; }
+.eidotter-code-block--wrap .eidotter-code-block__code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.eidotter-code-block__code:focus-visible { outline: 2px solid var(--color-semantic-border-focus); outline-offset: 2px; }

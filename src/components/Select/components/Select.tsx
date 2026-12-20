@@ -7,6 +7,8 @@ import {
   ComboBox as AriaComboBox,
   ListBox as AriaListBox,
   ListBoxItem as AriaListBoxItem,
+  ListBoxSection as AriaListBoxSection,
+  Header as AriaHeader,
   Popover as AriaPopover,
   Button as AriaButton,
   Input as AriaInput,
@@ -16,6 +18,7 @@ import {
   type Selection,
 } from 'react-aria-components';
 import { cn } from '../../../utils/cn';
+import { groupInOrder } from '../../../utils/groupInOrder';
 import '../../../styles/keyframes.css';
 import './Select.css';
 
@@ -26,6 +29,8 @@ export interface SelectOption {
   label: string;
   /** Disable this single option. */
   disabled?: boolean;
+  /** Heading this option stands under. Options with the same one stand together. */
+  group?: string;
 }
 
 type SelectSize = 'sm' | 'md' | 'lg' | 'small' | 'medium' | 'large';
@@ -135,6 +140,17 @@ const optionClass = 'eidotter-select__option font-dos';
 
 const DEFAULT_EMPTY = 'NO MATCHES';
 
+/** The options, under their headings when they have any. */
+const renderOptions = (options: SelectOption[], renderOption: (option: SelectOption) => React.ReactElement) =>
+  (options.some(({ group }) => group)
+    ? groupInOrder(options, ({ group }) => group).map(({ name, items }) => (
+      <AriaListBoxSection key={name ?? ''} id={`group:${name ?? ''}`} className="eidotter-select__group">
+        {name && <AriaHeader className="eidotter-select__group-name font-dos">{name}</AriaHeader>}
+        {items.map(renderOption)}
+      </AriaListBoxSection>
+    ))
+    : options.map(renderOption));
+
 /** Map the empty `''` sentinel / nullish to React Aria's `null` (placeholder). */
 const toKey = (value: string | undefined): Key | null => (value == null || value === '' ? null : value);
 
@@ -195,9 +211,10 @@ const SingleSelect: React.FC<SingleSelectProps> = ({
         </AriaText>
       )}
       <AriaPopover className="eidotter-select__popover">
-        <AriaListBox className="eidotter-select__listbox" items={options}>
-          {(item) => (
+        <AriaListBox className="eidotter-select__listbox">
+          {renderOptions(options, (item) => (
             <AriaListBoxItem
+              key={item.value}
               id={item.value}
               textValue={item.label}
               isDisabled={item.disabled}
@@ -205,7 +222,7 @@ const SingleSelect: React.FC<SingleSelectProps> = ({
             >
               {item.label}
             </AriaListBoxItem>
-          )}
+          ))}
         </AriaListBox>
       </AriaPopover>
     </AriaSelect>
@@ -243,7 +260,6 @@ const SearchableSelect: React.FC<SingleSelectProps> = ({
   return (
     <AriaComboBox
       aria-label={!label ? ariaLabel : undefined}
-      defaultItems={options}
       selectedKey={isControlled ? toKey(value) : undefined}
       defaultSelectedKey={!isControlled ? defaultValue : undefined}
       onSelectionChange={(key) => onChange?.(key == null ? '' : String(key))}
@@ -283,8 +299,9 @@ const SearchableSelect: React.FC<SingleSelectProps> = ({
           className="eidotter-select__listbox"
           renderEmptyState={() => <div className="eidotter-select__empty">{emptyMessage}</div>}
         >
-          {(item: SelectOption) => (
+          {renderOptions(options, (item) => (
             <AriaListBoxItem
+              key={item.value}
               id={item.value}
               textValue={item.label}
               isDisabled={item.disabled}
@@ -292,7 +309,7 @@ const SearchableSelect: React.FC<SingleSelectProps> = ({
             >
               {item.label}
             </AriaListBoxItem>
-          )}
+          ))}
         </AriaListBox>
       </AriaPopover>
     </AriaComboBox>
@@ -422,13 +439,13 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
           selectionMode="multiple"
           selectedKeys={selectedSet}
           onSelectionChange={handleChange}
-          items={filtered}
           autoFocus={searchable ? undefined : 'first'}
           renderEmptyState={() => <div className="eidotter-select__empty">{emptyMessage}</div>}
           className="eidotter-select__listbox"
         >
-          {(item) => (
+          {renderOptions(filtered, (item) => (
             <AriaListBoxItem
+              key={item.value}
               id={item.value}
               textValue={item.label}
               isDisabled={item.disabled}
@@ -443,7 +460,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                 </>
               )}
             </AriaListBoxItem>
-          )}
+          ))}
         </AriaListBox>
       </AriaPopover>
     </div>

@@ -1,6 +1,8 @@
+import React, { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmptyState } from './EmptyState';
 import { Button } from '../../Button';
+import { Input } from '../../Input';
 
 const meta = {
   id: 'components-emptystate',
@@ -53,4 +55,25 @@ export const Tones: Story = {
       <EmptyState tone="error" title="Error" description="Something went wrong." />
     </div>
   ),
+};
+
+/** A search without results says what was searched for, and has one button that clears it. */
+export const NoResults: Story = {
+  render: function Search() {
+    const field = useRef<HTMLDivElement>(null);
+    const [query, setQuery] = useState('zork');
+    const names = ['autoexec.bat', 'config.sys', 'command.com'].filter((name) => name.includes(query));
+    const clear = () => {
+      setQuery('');
+      field.current?.querySelector('input')?.focus();
+    };
+    return (
+      <div style={{ maxWidth: 480 }}>
+        <div ref={field}><Input label="Search files" value={query} onChange={(event) => setQuery(event.target.value)} /></div>
+        {names.length > 0
+          ? <ul style={{ marginTop: 16 }}>{names.map((name) => <li key={name}>{name}</li>)}</ul>
+          : <EmptyState title={`No files for "${query}"`} description="Check the spelling, or search for less." action={<Button size="sm" onPress={clear}>Clear the search</Button>} />}
+      </div>
+    );
+  },
 };

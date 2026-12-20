@@ -1,0 +1,43 @@
+/* RadioGroup: Checkbox's look with round brackets. */
+.eidotter-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2, 8px);
+  color: var(--color-semantic-text-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+}
+.eidotter-radio-group__label {
+  color: var(--color-semantic-text-brand);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.eidotter-radio-group__options { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-1, 4px); }
+.eidotter-radio-group[data-orientation="horizontal"] .eidotter-radio-group__options {
+  flex-flow: row wrap;
+  column-gap: var(--spacing-6, 24px);
+}
+
+.eidotter-radio {
+  display: flex;
+  gap: var(--spacing-2, 8px);
+  padding-block: var(--spacing-1, 4px);
+  cursor: pointer;
+}
+.eidotter-radio__mark { flex-shrink: 0; white-space: pre; color: var(--color-semantic-text-brand); }
+.eidotter-radio[data-selected] .eidotter-radio__mark { color: var(--color-semantic-text-accent); }
+.eidotter-radio[data-hovered] .eidotter-radio__mark { color: var(--color-semantic-text-brand-bright); }
+.eidotter-radio__description { display: block; color: var(--color-semantic-text-muted); }
+.eidotter-radio[data-focus-visible] { outline: 2px solid var(--color-semantic-border-focus); outline-offset: 2px; }
+.eidotter-radio[data-disabled],
+.eidotter-radio[data-disabled] :is(.eidotter-radio__mark, .eidotter-radio__description) {
+  color: var(--color-semantic-text-disabled);
+  cursor: not-allowed;
+}
+
+.eidotter-radio-group__description { color: var(--color-semantic-text-muted); }
+.eidotter-radio-group__error { color: var(--color-semantic-text-error); }
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-radio[data-focus-visible] { outline-width: 3px; }
+}

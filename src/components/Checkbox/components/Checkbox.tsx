@@ -25,6 +25,8 @@ export interface CheckboxProps {
   name?: string;
   /** Value attribute for form submission */
   value?: string;
+  /** Set only inside a React Aria collection: `"selection"` makes it the checkbox of a table row. */
+  slot?: string;
   /** Additional CSS class name */
   className?: string;
   /** Accessible label for screen readers */
@@ -39,9 +41,9 @@ export const Checkbox = forwardRef<HTMLLabelElement, CheckboxProps>(({
   checked,
   defaultChecked,
   onChange,
-  indeterminate = false,
+  indeterminate,
   label,
-  disabled = false,
+  disabled,
   size = 'md',
   name,
   value,
