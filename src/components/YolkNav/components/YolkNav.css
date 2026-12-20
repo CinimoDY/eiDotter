@@ -299,6 +299,105 @@
   padding-left: 22px;
 }
 
+/* The site's name ------------------------------------------------------- */
+
+/* Room above the yolk's line for the name that stands on it. */
+.eidotter-yolk-nav--named {
+  margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.3);
+}
+.eidotter-yolk-nav__site {
+  position: absolute;
+  left: calc(var(--effect-web-yolk-size, 44px) * 1.6);
+  top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 8px);
+  translate: 0 -100%;
+  color: var(--color-semantic-text-brand);
+  font-family: var(--typography-font-family-heading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.eidotter-yolk-nav__home {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+/* The hit area: up to the line, and 24px tall at least. */
+.eidotter-yolk-nav__home::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0 -4px;
+}
+.eidotter-yolk-nav__home:any-link:hover {
+  color: var(--color-semantic-text-brand-bright);
+}
+
+/* On a phone the end slot is close: the name stands above that too. */
+@media (max-width: 719px) {
+  .eidotter-yolk-nav--named:not([data-landing]) {
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
+  }
+  .eidotter-yolk-nav--named:not([data-landing]) .eidotter-yolk-nav__site {
+    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
+  }
+}
+
+/* The landing page: the name is the heading, and the menu hangs below it. */
+.eidotter-yolk-nav[data-landing][data-menu] {
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+.eidotter-yolk-nav__site--heading {
+  position: relative;
+  left: auto;
+  top: auto;
+  translate: none;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - var(--effect-web-yolk-size, 44px) * 1.6);
+  margin: 8px 0 0 calc(var(--effect-web-yolk-size, 44px) * 1.6);
+  font-size: clamp(1.25rem, 6.4vw, 4.5rem);
+  font-weight: var(--typography-font-weight-regular);
+  line-height: 1.1;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.eidotter-yolk-nav__site--heading:focus {
+  outline: none;
+}
+.eidotter-yolk-nav[data-landing][data-menu] .eidotter-yolk-nav__list {
+  gap: 16px;
+  padding-top: 24px;
+  padding-right: 0;
+}
+.eidotter-yolk-nav[data-landing] .eidotter-yolk-nav__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.eidotter-yolk-nav[data-landing] .eidotter-yolk-nav__sub {
+  order: 1;
+  flex: 1 0 100%;
+}
+.eidotter-yolk-nav__about {
+  color: var(--color-semantic-text-primary);
+  animation: eidotter-fade-in 400ms ease-out both;
+}
+.eidotter-yolk-nav[data-landing][data-menu] .eidotter-yolk-nav__end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  /* The closing frame runs behind it. */
+  background: var(--color-semantic-background-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-yolk-nav__about {
+    animation: none;
+  }
+}
+
 /* The options ---------------------------------------------------------- */
 
 .eidotter-yolk-nav__hand {
@@ -368,6 +467,14 @@
     margin: 0;
     padding: 0 8px;
     background: var(--color-semantic-background-primary);
+  }
+}
+
+/* The landing page's heading starts where the labels do. */
+@media (max-width: 719px) {
+  .eidotter-yolk-nav__site--heading {
+    max-width: 73%;
+    margin-left: min(27%, calc(var(--effect-web-yolk-size, 44px) * 1.6));
   }
 }
 

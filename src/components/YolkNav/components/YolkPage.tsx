@@ -2,12 +2,12 @@
 
 import React, { forwardRef, useRef } from 'react';
 import { cn } from '../../../utils/cn';
-import { YolkNav } from './YolkNav';
+import { isLanding, YolkNav } from './YolkNav';
 import type { YolkNavHandle, YolkNavProps } from './YolkNav';
 import './YolkPage.css';
 
 export interface YolkPageProps extends Omit<YolkNavProps, 'titleTarget' | 'contentTarget'> {
-  /** The page's `<h1>`, in the display face. The yolk brings it in when it changes. */
+  /** The page's `<h1>`, in the display face. The yolk brings it in when it changes. On the landing page the site's name (`site`) is the heading instead. */
   title: string;
   /** Element around the title and the content. Default `'main'`; `'div'` when the app already renders a `<main>`. */
   contentAs?: 'main' | 'div';
@@ -29,8 +29,9 @@ export const YolkPage = forwardRef<YolkNavHandle, YolkPageProps>(function YolkPa
 ) {
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLElement>(null);
+  const landing = isLanding(nav);
   return (
-    <div className={cn('eidotter-yolk-page', className)} data-frame={frame}>
+    <div className={cn('eidotter-yolk-page', className)} data-frame={frame} data-landing={landing ? '' : undefined}>
       <YolkNav ref={ref} {...nav} frame={frame} titleAnimation={titleAnimation} reducedMotion={reducedMotion} titleTarget={heading} contentTarget={content} />
       <Content
         ref={content as React.RefObject<HTMLDivElement>}
@@ -38,7 +39,7 @@ export const YolkPage = forwardRef<YolkNavHandle, YolkPageProps>(function YolkPa
         tabIndex={contentId ? -1 : undefined}
         className="eidotter-yolk-page__content"
       >
-        <h1 ref={heading} className="eidotter-yolk-page__title" data-yolk-title={titleAnimation && !reducedMotion ? '' : undefined}>{title}</h1>
+        {!landing && <h1 ref={heading} className="eidotter-yolk-page__title" data-yolk-title={titleAnimation && !reducedMotion ? '' : undefined}>{title}</h1>}
         {children}
       </Content>
     </div>

@@ -1512,6 +1512,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
       { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.59.0', type: 'added', description: 'A mini yolk follows the reading beside the content; prop readingMark' },
       { version: '0.58.1', type: 'changed', description: 'YolkPage content keeps its full opacity while the options are open' },

@@ -36,10 +36,23 @@ export interface YolkNavItem {
    * colours in turn (`--color-semantic-arm-1` to `-4`); in a level below, the colour of the item above.
    */
   color?: string;
+  /** A line about the page. The landing page shows it beside the label (`site`); other pages do not. */
+  description?: string;
   /** For a link that opens elsewhere, as on `<a>`. `_blank` gets `rel="noopener noreferrer"` by default. */
   target?: string;
   rel?: string;
 }
+
+/** The site's own name, and where its landing page is. */
+export interface YolkNavSite {
+  title: string;
+  href: string;
+}
+/** More sections than this are too many for a page that shows them all at once. */
+const MOST_SECTIONS = 6;
+/** Whether the current page is the landing page: the site's own, of a site with up to six sections. */
+export const isLanding = ({ site, items, activeHref }: Pick<YolkNavProps, 'site' | 'items' | 'activeHref'>) =>
+  !!site && activeHref === site.href && items.length <= MOST_SECTIONS;
 
 /** An element of the page: a CSS selector (looked up again when the page changes), a ref or a function. */
 export type YolkNavTarget = string | React.RefObject<HTMLElement | null> | (() => HTMLElement | null);
@@ -103,6 +116,14 @@ export interface YolkNavHandle {
 export interface YolkNavProps {
   /** The menu, up to three levels. A horizontal menu that does not fit wraps into rows. */
   items: YolkNavItem[];
+  /**
+   * The site's name, a link above the yolk's line. With up to six items,
+   * `site.href` is the landing page: the frame closes, the name moves down and
+   * becomes the page's `<h1>`, and the menu hangs below it with each item's
+   * `description`. The page has no `<h1>` of its own there (`YolkPage` leaves
+   * its out). With more items it is a page like the others.
+   */
+  site?: YolkNavSite;
   /** Current route; the matching link gets `aria-current="page"` and the filled label, and the frame takes its colour. */
   activeHref?: string;
   /** As Nav: `'exact'` (default) or `'prefix'` (a section stays marked on its detail pages). */
@@ -216,6 +237,7 @@ const startsWith = (way: string[], path: string[]) => path.every((label, i) => w
 export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   {
     items,
+    site,
     activeHref,
     activeMatch = 'exact',
     linkComponent,
@@ -249,11 +271,12 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   const [{ compact, still }, setMode] = useState({ compact: false, still: false });
   const runs = orientation ?? chosen;
   // Only for the first render; from then on the engine turns the menu, between closing and opening it.
-  const [firstRuns] = useState(runs);
+  const landing = isLanding({ site, items, activeHref });
+  const [firstRuns] = useState(landing ? 'vertical' : runs);
 
   const leaves = leavesOf(items);
   const pages = leaves.flatMap(({ label, href }) => (href === undefined ? [] : [{ label, href }]));
-  const href = resolveActiveHref(pages, activeHref, activeMatch);
+  const href = landing ? undefined : resolveActiveHref(pages, activeHref, activeMatch);
   // A page that is in the menu twice is marked once.
   const currentItem = href === undefined ? undefined : leaves.find((i) => i.href === href);
   const current = currentItem?.href;
@@ -292,7 +315,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       [down ? 'ArrowDown' : 'ArrowRight']: () => along[along.indexOf(on) + 1],
       [down ? 'ArrowUp' : 'ArrowLeft']: () => along[along.indexOf(on) - 1],
       [down ? 'ArrowRight' : 'ArrowDown']: () => {
-        if (opened === 'true') return there.find((l) => levelOf(l) === on.nextElementSibling);
+        if (opened === 'true') return there.find((l) => levelOf(l) === on.parentElement!.querySelector('ul'));
         if (opened) on.click();
         return opened ? on : null;
       },
@@ -304,9 +327,10 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     next.focus();
   };
 
-  const latest = useRef({ titleTarget, contentTarget, onOpenChange, onOrientationChange });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const latest = useRef({ landing, titleTarget, contentTarget, onOpenChange, onOrientationChange });
   useBrowserLayoutEffect(() => {
-    latest.current = { titleTarget, contentTarget, onOpenChange, onOrientationChange };
+    latest.current = { landing, titleTarget, contentTarget, onOpenChange, onOrientationChange };
   });
 
   useBrowserLayoutEffect(() => {
@@ -325,7 +349,8 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       lively,
       readingMark,
       current,
-      title: () => find(latest.current.titleTarget),
+      landing,
+      title: () => (latest.current.landing ? heading.current : find(latest.current.titleTarget)),
       content: () => find(latest.current.contentTarget),
       onOpen: (next, reason) => {
         setOpen(next);
@@ -345,7 +370,13 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     // The engine is made once; the effects below tell it what changed.
   }, []);
 
-  useBrowserLayoutEffect(() => engine.current?.update(current));
+  useBrowserLayoutEffect(() => engine.current?.update(current, landing));
+  // The pressed name is gone: the heading it became takes the focus.
+  const wentHome = useRef(false);
+  useBrowserLayoutEffect(() => {
+    if (landing && wentHome.current && document.activeElement === document.body) heading.current?.focus({ preventScroll: true });
+    wentHome.current = false;
+  }, [landing]);
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
   useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
   useBrowserLayoutEffect(() => engine.current?.setFrame(frame), [frame]);
@@ -363,12 +394,14 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     replayTitle: () => engine.current?.replayTitle(),
   }), []);
 
-  // A phone always has the vertical menu, so it gets a third trick instead of the layout. Without motion there are no tricks.
+  // A phone and the landing page always have the vertical menu, so they get a third trick instead of the layout. Without motion there are no tricks.
+  const oneLayout = compact || landing;
   const layoutOption = ['layout', runs === 'horizontal' ? text.vertical : text.horizontal];
   const tricks = [['sunglasses', text.sunglasses], ['walk', text.walk]];
-  const options = still ? (compact ? [] : [layoutOption]) : [compact ? ['sun', text.sun] : layoutOption, ...tricks];
+  const options = still ? (oneLayout ? [] : [layoutOption]) : [oneLayout ? ['sun', text.sun] : layoutOption, ...tricks];
 
   const colour = (name: string | undefined) => (name ? ({ '--yolk-nav-item': `var(${name})` } as React.CSSProperties) : undefined);
+  const about = ({ description }: YolkNavItem) => landing && description && <span className="eidotter-yolk-nav__about">{description}</span>;
   const renderPage = (item: YolkNavItem, i: number, color: string | undefined) => {
     const isCurrent = item === currentItem;
     const props = { className: 'eidotter-yolk-nav__label', 'aria-current': isCurrent ? ('page' as const) : undefined };
@@ -389,6 +422,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
             {item.label}
           </a>
         )}
+        {about(item)}
       </li>
     );
   };
@@ -417,15 +451,33 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         <ul id={id} className="eidotter-yolk-nav__sub" aria-label={item.label} hidden={!isOpen}>
           {item.children!.map((child, c) => renderItem(child, c, child.color, path, id))}
         </ul>
+        {above.length === 0 && about(item)}
       </li>
     );
   };
 
+  let name: React.ReactNode = null;
+  if (site && landing) {
+    name = (
+      <h1 ref={heading} data-part="site" tabIndex={-1} className="eidotter-yolk-nav__site eidotter-yolk-nav__site--heading" data-yolk-title={titleAnimation && !reducedMotion ? '' : undefined}>
+        {site.title}
+      </h1>
+    );
+  } else if (site) {
+    const Link = isSafeHref(site.href) ? linkComponent ?? 'a' : 'span';
+    name = (
+      <span data-part="site" className="eidotter-yolk-nav__site" onClickCapture={() => { wentHome.current = true; }}>
+        <Link {...(Link === 'span' ? {} : { href: site.href }) as { href: string }} className="eidotter-yolk-nav__home" aria-current={activeHref === site.href ? 'page' : undefined}>{site.title}</Link>
+      </span>
+    );
+  }
+
   return (
     <div
       ref={root}
-      className={cn('eidotter-yolk-nav', className)}
+      className={cn('eidotter-yolk-nav', site && 'eidotter-yolk-nav--named', className)}
       data-menu={firstRuns}
+      data-landing={landing ? '' : undefined}
       data-frame={frame}
       data-wait=""
     >
@@ -463,6 +515,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
           </button>
         ))}
       </div>
+      {name}
       <nav data-part="nav" className="eidotter-yolk-nav__nav" aria-label={text.nav}>
         <ul data-part="list" id={`${uid}-menu`} className="eidotter-yolk-nav__list" onKeyDown={onMenuKey}>
           {items.map((item, i) => renderItem(item, i, item.color ?? armToken((i % 4) + 1)))}

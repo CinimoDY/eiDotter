@@ -80,3 +80,21 @@
     margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
   }
 }
+
+/* The landing page: no frame, and the text goes on below the menu, where the labels start. */
+.eidotter-yolk-page[data-landing]:has(> .eidotter-yolk-nav) {
+  display: block;
+}
+.eidotter-yolk-page[data-landing][data-frame] > .eidotter-yolk-nav + .eidotter-yolk-page__content {
+  min-height: 0;
+  margin-top: 32px;
+  padding: 0 0 24px calc(var(--effect-web-yolk-size, 44px) * 1.6);
+}
+.eidotter-yolk-page[data-landing] > .eidotter-yolk-nav[data-menu='vertical'] > .eidotter-yolk-nav__end {
+  right: 0;
+}
+@media (max-width: 719px) {
+  .eidotter-yolk-page[data-landing][data-frame] > .eidotter-yolk-nav + .eidotter-yolk-page__content {
+    padding-left: min(27%, calc(var(--effect-web-yolk-size, 44px) * 1.6));
+  }
+}
