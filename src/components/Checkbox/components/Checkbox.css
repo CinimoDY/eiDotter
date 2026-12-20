@@ -21,8 +21,8 @@
   text-shadow: 0 0 2px var(--color-cga-amber-glow);
 }
 
-/* light, and cga-amber on a card: the glow is in the text's own colour and lowers the mark to 3.45:1. */
-:is([data-theme="light"], .theme-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-checkbox__box { text-shadow: none; }
+/* The light grounds, and cga-amber on a card: the glow is in the text's own colour and lowers the mark to 3.45:1. */
+:is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light, [data-theme="cga-amber"], .theme-cga-amber) .eidotter-checkbox__box { text-shadow: none; }
 
 /* Hover */
 .eidotter-checkbox:not([data-disabled]):hover .eidotter-checkbox__box,

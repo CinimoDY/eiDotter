@@ -294,6 +294,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'No glow on the mark under amber-paper and dos-86-light' },
+      { version: '0.61.0', type: 'added', description: 'slot, so it can be the checkbox of a table row' },
       { version: '0.56.1', type: 'changed', description: 'No glow on the mark under cga-amber' },
       { version: '0.30.0', type: 'changed', description: 'A11y: remediate Phase 1 audit defects + high-contrast glow gaps' },
       { version: '0.19.0', type: 'changed', description: 'Replace hardcoded font-size pixels with V.37 dos tokens' },
@@ -348,6 +350,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       'name:Trumpet':     { description: 'Trumpet from the side (own drawing)', since: '0.60.0' },
       'name:Bass Clef':   { description: 'Bass clef (own drawing)', since: '0.60.0' },
       'name:Waves':       { description: 'Three rows of waves', since: '0.60.0' },
+      'name:More':        { description: 'Three dots, for a menu of actions', since: '0.61.0' },
       'size:L':           { description: 'Large — 56 × 56 px', since: '0.13.0', usedBy: ['rizomorf'] },
       'size:S':           { description: 'Small — 24 × 24 px', since: '0.13.0' },
       'size:XS':          { description: 'Extra small — 16 × 16 px, beside a line of text', since: '0.60.0' },
@@ -356,6 +359,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       react: { path: 'src/components/Icon', status: 'canonical' },
     },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'Icon More (three dots)' },
       { version: '0.60.0', type: 'added', description: 'Ten music and sound icons, size XS (16 px), ICON_NAMES' },
       { version: '0.41.0', type: 'added', description: 'Chevron Left and Chevron Right added (pixelarticons ChevronLeft/ChevronRight) for IconButton prev/next (DMNC-1592)' },
       { version: '0.30.0', type: 'changed', description: 'A11y: fix aria-prohibited-attr on Icon (Phase 1 audit defect)' },
@@ -1507,6 +1511,36 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.57.0', type: 'changed', description: 'On the next page the title moves out of the chosen item; it is typed only on landing, once per tab, and stays clear of the end slot. The options open when the mouse rests on the yolk, on a comb of arms' },
       { version: '0.57.0', type: 'added', description: 'The mouse on the yolk or the title brings a closed menu (onOpenChange reason hover)' },
       { version: '0.55.0', type: 'added', description: 'Initial YolkNav and YolkPage: items (one or two levels), activeHref, activeMatch, linkComponent, titleTarget, contentTarget, orientation, defaultOpen, lively, end, labels, and play / place / setOpen / comeHome / replayTitle through ref' },
+    ],
+  },
+  ActionBar: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'A bar that appears when something waits for a decision: selected rows, unsaved changes',
+    platforms: { react: { path: 'src/components/ActionBar', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial ActionBar: open, children, actions, position, label' },
+    ],
+  },
+  ActionMenu: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'A button that opens a list of actions; takes the same list as a RestingHand',
+    platforms: { react: { path: 'src/components/ActionMenu', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial ActionMenu: items (keyHint, destructive, disabled, checked, items), label, children, variant, iconVariant, disabled' },
+    ],
+  },
+  Table: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'Rows and columns with sorting, selection and a menu of actions for each row, on React Aria Table',
+    platforms: { react: { path: 'src/components/Table', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial Table: columns, rows, sort, defaultSort, selectable, selected, rowActions, empty, labels' },
     ],
   },
   Pager: {

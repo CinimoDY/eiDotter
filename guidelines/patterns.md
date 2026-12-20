@@ -244,31 +244,26 @@ function Dashboard() {
 
 ### File List
 
-```tsx
-import { Card, Icon, Button } from 'eidotter';
+A `Table` with a menu for each row; see Table, ActionMenu and ActionBar in `components.md` for selecting rows.
 
-function FileList({ files }) {
-  return (
-    <Card title="Files">
-      <div className="divide-y divide-dos-border-default">
-        {files.map(file => (
-          <div
-            key={file.id}
-            className="flex items-center justify-between py-2"
-          >
-            <div className="flex items-center gap-2">
-              <Icon name={file.type === 'folder' ? 'Folder' : 'File'} />
-              <span className="text-dos-text-primary">{file.name}</span>
-            </div>
-            <Button variant="ghost" size="small">
-              <Icon name="Chevron Right" size="S" />
-            </Button>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-}
+```tsx
+import { Table } from 'eidotter';
+
+const FileList = ({ files, open, remove }) => (
+  <Table
+    label="Files"
+    columns={[
+      { id: 'name', label: 'Name', sortable: true },
+      { id: 'changed', label: 'Changed', sortable: true, wideOnly: true },
+    ]}
+    rows={files}
+    rowActions={(file) => [
+      { label: 'Open', onSelect: () => open(file) },
+      'separator',
+      { label: 'Delete', onSelect: () => remove(file), destructive: true },
+    ]}
+  />
+);
 ```
 
 ---

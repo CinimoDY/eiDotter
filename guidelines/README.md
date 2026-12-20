@@ -37,6 +37,8 @@ function App() {
 | Accordion | Collapsible sections (Section, AccordionFill) |
 | Alert | Inline alert banner with featured icon and actions |
 | Badge | Status indicators and tags |
+| ActionBar | Selected rows or unsaved changes wait for a decision |
+| ActionMenu | A button that opens a list of actions |
 | Breadcrumb | Navigation path display |
 | Button | User actions and form submission |
 | Card | Content container with optional header/footer |
@@ -70,6 +72,7 @@ function App() {
 | Stat | Metric display with trends |
 | Stepper | Progress steps for a multi-step flow |
 | Switch | Toggle controls |
+| Table | Rows and columns with sorting, selection and actions per row |
 | Tabs | Tab-based navigation |
 | Tag | Interactive labels and filter chips |
 | Terminal | Window container with title bar |

@@ -483,6 +483,58 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 
 ---
 
+## Table, ActionMenu and ActionBar
+
+The parts for working with a list: rows and columns, the actions of one row, and what to do with the selected ones.
+
+### When to Use
+
+- `Table`: the same facts about many things, to compare or to act on. For a list of amounts use `LedgerRow`, for events `TimelineFeed`
+- `ActionMenu`: more actions than fit beside a thing. One or two actions stay visible as buttons
+- `ActionBar`: rows are selected, or a form has changes. Keep it mounted and switch `open`
+- Not for choosing a value: that is `Select`
+
+### Behaviour
+
+- The table sorts by itself. With rows sorted elsewhere, give `sort` and `onSortChange`
+- Columns with `wideOnly` go below 480px of table width: show what they held in another way too
+- `rowActions` and a `RestingHand` around the table can share one list. Every row has `data-row-id`
+- Put the action that takes something away last, after a `'separator'`, with `destructive: true`
+
+### Examples
+
+```tsx
+<Table
+  label="Files"
+  columns={[
+    { id: 'name', label: 'Name', sortable: true },
+    { id: 'kind', label: 'Kind', wideOnly: true },
+    { id: 'size', label: 'Size', sortable: true, align: 'end' },
+  ]}
+  rows={files}
+  defaultSort={{ column: 'name', direction: 'ascending' }}
+  selectable
+  selected={selected}
+  onSelectedChange={setSelected}
+  rowActions={(file) => [
+    { label: 'Rename', onSelect: () => rename(file) },
+    'separator',
+    { label: 'Delete', onSelect: () => remove([file.id]), destructive: true },
+  ]}
+/>
+<ActionBar
+  open={selected.length > 0}
+  actions={[
+    { label: 'Clear', onPress: () => setSelected([]) },
+    { label: 'Delete', onPress: () => remove(selected), variant: 'destructive' },
+  ]}
+>
+  {selected.length} selected
+</ActionBar>
+```
+
+---
+
 ## Sprite
 
 Small pixel drawings in the style of DOS games, 16 by 16 pixels.
@@ -887,7 +939,7 @@ DOS-styled icons: pixelarticons (MIT), and our own drawings on the same 24 grid 
 
 ### Names
 
-- Interface: `Info`, `Warning`, `Error`, `Done`, `Check`, `Close`, `Chevron Up`, `Chevron Down`, `Chevron Left`, `Chevron Right`, `App`, `Cancel`, `Fullscreen`, `Add`, `Upload`, `Calendar`
+- Interface: `Info`, `Warning`, `Error`, `Done`, `Check`, `Close`, `Chevron Up`, `Chevron Down`, `Chevron Left`, `Chevron Right`, `App`, `Cancel`, `Fullscreen`, `Add`, `Upload`, `More`, `Calendar`
 - Music and sound: `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef`, `Waves`
 
 `ICON_NAMES` holds them all.
