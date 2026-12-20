@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-20
+
+Visible minor: the resting hand opens like a hand, and a mini yolk follows the reading. Upgrade guide: [migrations/0.59.0.md](./migrations/0.59.0.md).
+
+### Added
+- **`YolkNav`: a mini yolk follows the reading.** It comes out of the yolk when the page is scrolled, goes down the left side of the content, and back into the yolk at the top. `readingMark={false}` leaves it out.
+- **Four tokens for the feel of the yolk and its arms:** `--effect-web-yolk-arm-weight`, `-line`, `-spring-speed` and `-spring-damping`. They are read where the parts are drawn, so a theme, a site or one part of a page can set its own. The defaults keep the widths of 0.58.
+- **`data-resting-hand-clear`** marks a site title that the options of `RestingHand` never cover.
+
+### Changed
+- **The options of `RestingHand` fan out up and to the right**, on a golden spiral, where they hung on a comb. The first option is the nearest. The fan turns, slides in or opens to the left near an edge, and stays clear of the menu and the site title. The arms are tapered and run into the outline of each label.
+- **On a page with a `YolkNav`, its mini yolk comes to the resting hand**, and goes back afterwards. Anywhere else the plain dot stays.
+
 ## [0.58.1] - 2026-12-20
 
 Patch: the page stays readable while the yolk's options are open, and `RestingHand` works inside AI-marked prose. No upgrade guide.

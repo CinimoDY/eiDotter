@@ -1,0 +1,23 @@
+/* The mini yolk: YolkNav's reading mark, and RestingHand's dot on a page that has a yolk. */
+.eidotter-mini-yolk {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Light grounds: the amber body needs an ink contour there (as Yolk). */
+:is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light)
+  .eidotter-mini-yolk [data-body] {
+  stroke: var(--color-semantic-text-on-light);
+  stroke-width: 3px;
+}
+
+@media print {
+  .eidotter-mini-yolk {
+    display: none;
+  }
+}

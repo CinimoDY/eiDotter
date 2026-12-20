@@ -9,6 +9,8 @@
  */
 import { armLut, armWidth, clamp, lerp, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
 import { createRest } from '../../../utils/rest';
+import { readFeel } from '../../../utils/yolkPhysics';
+import { createMini } from './mini';
 import { armLines, comb, JOIN, lengthOf, line, STRAND } from './geometry';
 import type { ArmLines, Edges, Pt } from './geometry';
 
@@ -57,6 +59,7 @@ export interface EngineOptions {
   current: string | undefined;
   title: () => HTMLElement | null;
   content: () => HTMLElement | null;
+  readingMark: boolean;
   onOpen: (open: boolean, reason: YolkOpenReason) => void;
   /** On a phone, or without motion, there are other options. */
   onMode: (compact: boolean, still: boolean) => void;
@@ -127,7 +130,7 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, current: pageHref } = o;
+  let { orientation, lively, readingMark, current: pageHref } = o;
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
@@ -382,6 +385,7 @@ export function createEngine(o: EngineOptions) {
     ctx.fillStyle = colour.trim();
     return /^#[0-9a-f]{6}$/i.test(ctx.fillStyle) ? ctx.fillStyle : fallback;
   };
+  let weight = 1;
   const isActive = (i: number) => i === current;
 
   /** Read where everything is and which colours it has. The only place that reads the page's layout. */
@@ -404,6 +408,7 @@ export function createEngine(o: EngineOptions) {
     const content = o.content();
     page = content && !compact() ? rel(content) : null;
     const css = win.getComputedStyle(root);
+    weight = readFeel(root).weight;
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
     ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: handButtons().map((_, i) => token(`arm-${i + 1}`, '#ffb000')) };
     const colour = (it: Item) => hex(win.getComputedStyle(it.li).color, ink.root);
@@ -423,6 +428,7 @@ export function createEngine(o: EngineOptions) {
       canvas.style.height = `${h}px`;
     }
     trace();
+    mini?.update();
   }
   function trace() {
     tracedDx = p.dx;
@@ -493,7 +499,7 @@ export function createEngine(o: EngineOptions) {
       const it = items[i];
       const back = 0.6 * Math.max(0, -it.e);
       const lut = back > 0.01 ? it.lut.map((x) => mixOklab(x, ink.ground, back)) : it.lut;
-      const w = lines.width * (1 + 0.6 * Math.max(0, it.e));
+      const w = lines.width * weight * (1 + 0.6 * Math.max(0, it.e));
       if (lines.arms[i]) stroke(lines.arms[i], it.m, lut, () => w);
       if (!isActive(i) || !lines.join.length) return;
       const tip = lut[lut.length - 1];
@@ -514,7 +520,7 @@ export function createEngine(o: EngineOptions) {
     }
     if (hand.m > 0) {
       ink.hand.forEach((colour, i) => {
-        stroke(comb(i, ink.hand.length).points(), hand.m, armLut(ink.root, colour), () => STRAND);
+        stroke(comb(i, ink.hand.length).points(), hand.m, armLut(ink.root, colour), () => STRAND * weight);
       });
     }
   }
@@ -527,7 +533,7 @@ export function createEngine(o: EngineOptions) {
     if (want) {
       root.dataset.open = '';
       measure();
-    }
+    } else mini?.update(); // the content's drawn edge goes with the menu
     const from = items.map((i) => i.m);
     const j0 = joinM;
     const goal = want ? 1 : 0;
@@ -546,7 +552,10 @@ export function createEngine(o: EngineOptions) {
       joinM = lerp(j0, goal, soft(clamp((now - (want ? each + last - 200 : 0)) / (want ? tail + 200 : 220), 0, 1)));
       paintMenu();
     });
-    if (want) return;
+    if (want) {
+      mini?.update();
+      return;
+    }
     // A hidden link cannot keep the focus; the yolk is what opens the menu again.
     if (list.contains(doc.activeElement)) button.focus({ preventScroll: true });
     delete root.dataset.open;
@@ -1241,6 +1250,7 @@ export function createEngine(o: EngineOptions) {
     return changed;
   }
 
+  let mini: ReturnType<typeof createMini> | null = null;
   async function start() {
     o.onMode(compact(), still());
     const fonts = doc.fonts?.ready;
@@ -1251,6 +1261,10 @@ export function createEngine(o: EngineOptions) {
     delete root.dataset.wait;
     seen?.observe(svg);
     watch();
+    mini = createMini({
+      el: part('mini'), root, button, content: o.content, still, reading: readingMark,
+      edge: () => (lines.edge && open ? root.getBoundingClientRect().left + lines.edge.x : null),
+    });
     const arrived = arrive(true);
     if (early) place(early);
     early = null;
@@ -1296,6 +1310,10 @@ export function createEngine(o: EngineOptions) {
       o.onMode(compact(), still());
       if (started) settle();
     },
+    setReadingMark(next: boolean) {
+      readingMark = next;
+      mini?.update(next);
+    },
     play: (name: YolkAct) => void act(name),
     setOpen,
     place,
@@ -1308,6 +1326,7 @@ export function createEngine(o: EngineOptions) {
     },
     destroy() {
       off.abort();
+      mini?.destroy();
       rest.stop();
       win.clearTimeout(showTimer);
       win.clearTimeout(leaving);

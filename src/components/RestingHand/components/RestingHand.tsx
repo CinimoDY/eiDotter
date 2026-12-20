@@ -5,8 +5,13 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { createRest, REST_DELAY } from '../../../utils/rest';
 import type { Rest } from '../../../utils/rest';
-import { comb, optionAt, STRAND } from '../../YolkNav/components/geometry';
+import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
+import { borrowMini } from '../../../utils/miniYolk';
+import { armColour } from '../../../utils/yolkGeometry';
+import { MiniYolkArt } from '../../YolkNav/components/MiniYolkArt';
+import { openHand } from './hand';
 import '../../../styles/keyframes.css';
+import '../../YolkNav/components/MiniYolk.css';
 import './RestingHand.css';
 
 /** One option: something to do (`onSelect`) or a page to open (`href`). */
@@ -62,11 +67,8 @@ const surfaces = new WeakMap<Element, Surface>();
 const taken = new WeakSet<Event>();
 const SURFACE = '[data-resting-hand]';
 
-/** The dot's centre, from the panel's top left corner. */
-const CENTRE = 14;
-/** The dot stands beside the mouse, not under it: a click still reaches what is there. */
-const ASIDE = 20;
-const EDGE = 8;
+/** The winking dot stands beside the mouse, not under it. */
+const ASIDE = 16;
 /** The mouse may stray this far from the options before they go. */
 const STRAY = 40;
 const HOLD = 500;
@@ -81,6 +83,8 @@ const textSelected = () => {
 
 /** Ask the surface at `root`, then those around it. Returns whether one had options. */
 function summon(root: Element, place: RestingHandPlace, reason: RestingHandReason): boolean {
+  // The yolk of a YolkNav has options of its own.
+  if (place.target.closest('.eidotter-yolk-nav__button')) return false;
   for (let el: Element | null = root; el; el = el.parentElement?.closest(SURFACE) ?? null) {
     const surface = surfaces.get(el);
     const options = surface?.ask(place) ?? [];
@@ -92,13 +96,18 @@ function summon(root: Element, place: RestingHandPlace, reason: RestingHandReaso
   return false;
 }
 
-type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason };
+/** `mini`: the page has a mini yolk to lend. */
+type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: RestingHandReason; mini: boolean };
 
 /**
  * RestingHand: the resting hand gesture. Let the mouse lie still on a surface,
- * and a dot comes with what can be done there, on a comb of arms. A right
- * click, the keyboard's menu key (or Shift+F10) and a held finger open the
- * same options. Links and text fields keep the browser's own menu.
+ * and what can be done there fans out like fingers, up and to the right. A
+ * right click, the keyboard's menu key (or Shift+F10) and a held finger open
+ * the same options. Links and text fields keep the browser's own menu.
+ *
+ * The first option is the nearest one: put the likeliest there. The fan turns
+ * or slides near an edge and stays clear of navigation and the site title;
+ * mark a title of your own with `data-resting-hand-clear`.
  *
  * Surfaces can be nested: the innermost one with options answers. The options
  * are a shortcut; everything in them needs a visible way elsewhere too.
@@ -109,6 +118,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
   const Tag = as as 'div';
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const hand = useRef<ReturnType<typeof openHand> | null>(null);
   const uid = useId().replace(/[^\w-]/g, '_');
   const [shown, setShown] = useState<Shown | null>(null);
   const [winkAt, setWinkAt] = useState<{ x: number; y: number } | null>(null);
@@ -127,7 +137,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
       ask: (place) => (typeof latest.current.options === 'function' ? latest.current.options(place) : latest.current.options),
       open: (place, list, reason) => {
         focusBack.current = document.activeElement as HTMLElement | null;
-        setShown({ place, options: list, reason });
+        setShown({ place, options: list, reason, mini: !!borrowMini() });
         latest.current.onOpenChange?.(true, reason);
       },
     });
@@ -160,19 +170,17 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     if (back && hadFocus) focusBack.current?.focus({ preventScroll: true });
   }, [shown]);
 
-  // Put the options beside the hand, inside the window, above everything.
+  // Put the options beside the hand, inside the window, above everything, and let them grow.
   useLayoutEffect(() => {
     const el = panel.current;
     if (!shown || !el) return;
     el.setAttribute('popover', 'manual');
     el.showPopover?.();
-    const { x, y } = shown.place;
-    const { width, height } = el.getBoundingClientRect();
-    const inside = (at: number, size: number, room: number) => Math.max(EDGE, Math.min(at, room - size - EDGE));
-    el.style.left = `${inside(x + ASIDE - CENTRE, width, document.documentElement.clientWidth)}px`;
-    el.style.top = `${inside(y + ASIDE - CENTRE, height, window.innerHeight)}px`;
+    const made = openHand({ panel: el, place: shown.place, still: prefersReducedMotion() });
+    hand.current = made;
     // Options that came by themselves leave the focus where it is.
     if (shown.reason === 'menu') el.querySelector<HTMLElement>('[data-option]')?.focus({ preventScroll: true });
+    return () => made.close();
   }, [shown]);
 
   useEffect(() => {
@@ -196,9 +204,8 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     });
     if (shown.reason === 'rest') {
       on('pointermove', (e) => {
-        const r = panel.current!.getBoundingClientRect();
-        const near = e.clientX > Math.min(r.left, shown.place.x) - STRAY && e.clientX < Math.max(r.right, shown.place.x) + STRAY
-          && e.clientY > Math.min(r.top, shown.place.y) - STRAY && e.clientY < Math.max(r.bottom, shown.place.y) + STRAY;
+        const { l, r, t, b } = hand.current!.box;
+        const near = e.clientX > l - STRAY && e.clientX < r + STRAY && e.clientY > t - STRAY && e.clientY < b + STRAY;
         if (near) {
           window.clearTimeout(leaving);
           leaving = 0;
@@ -293,43 +300,38 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     if (e.key === 'Tab') close(true);
     if (!step) return;
     e.preventDefault();
-    const all = [...panel.current!.querySelectorAll<HTMLElement>('[data-option]')];
+    const all = hand.current!.order;
     all[(all.indexOf(document.activeElement as HTMLElement) + step + all.length) % all.length].focus();
   };
 
-  const n = shown?.options.length ?? 0;
   const colour = (o: RestingHandOption, i: number) => `var(${o.color ?? `--color-semantic-arm-${(i % 4) + 1}`})`;
   return (
     <Tag ref={root} className={cn('eidotter-resting-hand', className)} data-resting-hand="" {...handlers}>
       {children}
       {shown && (
         <div ref={panel} className="eidotter-resting-hand__panel" role="group" aria-label={label} onKeyDown={onPanelKey}>
-          <svg className="eidotter-resting-hand__arms" aria-hidden="true" width={optionAt(0).x + CENTRE} height={optionAt(n - 1).y + CENTRE + STRAND}>
-            {shown.options.map((o, i) => {
-              const at = optionAt(i);
-              const id = `${uid}-arm-${i}`;
-              return (
-                <g key={i}>
-                  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={CENTRE} y1={CENTRE} x2={CENTRE + at.x} y2={CENTRE + at.y}>
-                    <stop offset="0.2" style={{ stopColor: 'var(--color-semantic-arm-root)' }} />
-                    <stop offset="1" style={{ stopColor: colour(o, i) }} />
-                  </linearGradient>
-                  <path
-                    d={`M${comb(i, n, CENTRE, CENTRE).points().map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`}
-                    fill="none" stroke={`url(#${id})`} strokeWidth={STRAND} strokeLinecap="round"
-                  />
-                </g>
-              );
-            })}
+          <svg className="eidotter-resting-hand__arms" aria-hidden="true">
+            {shown.options.map((o, i) => (
+              <g key={i}>
+                <linearGradient id={`${uid}-arm-${i}`} gradientUnits="userSpaceOnUse">
+                  {[0, 0.35, 0.5, 0.7, 0.85, 1].map((t) => (
+                    <stop key={t} offset={t} style={{ stopColor: armColour(t, 'var(--color-semantic-arm-root)', colour(o, i)) }} />
+                  ))}
+                </linearGradient>
+                <path data-finger="" fill={`url(#${uid}-arm-${i})`} />
+              </g>
+            ))}
           </svg>
-          {/* Wide enough to cover the start of the bundle, however many arms it has. */}
-          <span className="eidotter-resting-hand__dot" aria-hidden="true" style={{ left: CENTRE, top: CENTRE, '--resting-hand-dot': `${Math.max(14, n * STRAND + 2)}px` } as React.CSSProperties} />
-          <ul className="eidotter-resting-hand__list" style={{ paddingLeft: CENTRE + optionAt(0).x, paddingTop: CENTRE + optionAt(0).y - 22 }}>
+          {/* A page has one yolk. Where YolkNav has it, its mini yolk comes; anywhere else this is a plain dot. */}
+          {shown.mini
+            ? <MiniYolkArt className="eidotter-resting-hand__mini" mini />
+            : <span className="eidotter-resting-hand__dot" data-dot="" aria-hidden="true" />}
+          <ul className="eidotter-resting-hand__list">
             {shown.options.map((o, i) => {
               const props = {
                 className: 'eidotter-resting-hand__option',
                 'data-option': '',
-                style: { '--resting-hand-item': colour(o, i), animationDelay: `${i * 40}ms` } as React.CSSProperties,
+                style: { '--resting-hand-item': colour(o, i) } as React.CSSProperties,
                 onClick: () => {
                   close(true);
                   o.onSelect?.();

@@ -126,6 +126,13 @@
         "glow-extent-x":          { "$type": "number",    "$value": 80,      "$description": "Warm wash radial-gradient ellipse X size in %." },
         "glow-extent-y":          { "$type": "number",    "$value": 60,      "$description": "Warm wash radial-gradient ellipse Y size in %." },
         "glow-fade-stop":         { "$type": "number",    "$value": 0.70,    "$description": "Warm wash gradient stop where it reaches transparent." }
+      },
+      "yolk": {
+        "$description": "The feel of the yolk and its arms: few values, read where they are drawn, so a theme, a site or one part of a page can set its own (web-only).",
+        "arm-weight":     { "$type": "number",    "$value": 1,   "$description": "How thick the arms are: YolkNav's and the fingers of RestingHand. 1 is the standard width." },
+        "line":           { "$type": "dimension", "$value": "1px", "$description": "Outline of the labels in YolkNav and RestingHand; a finger thins to it. At least 1px." },
+        "spring-speed":   { "$type": "number",    "$value": 2.6, "$description": "How fast RestingHand and the mini yolk move, in swings a second." },
+        "spring-damping": { "$type": "number",    "$value": 0.7, "$description": "How much they bounce: 1 is no bounce, lower is more." }
       }
     }
   }

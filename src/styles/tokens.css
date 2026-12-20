@@ -246,6 +246,10 @@
   --effect-web-boot-glow-extent-x: 80; /** Warm wash radial-gradient ellipse X size in %. */
   --effect-web-boot-glow-extent-y: 60; /** Warm wash radial-gradient ellipse Y size in %. */
   --effect-web-boot-glow-fade-stop: 0.7; /** Warm wash gradient stop where it reaches transparent. */
+  --effect-web-yolk-arm-weight: 1; /** How thick the arms are: YolkNav's and the fingers of RestingHand. 1 is the standard width. */
+  --effect-web-yolk-line: 1px; /** Outline of the labels in YolkNav and RestingHand; a finger thins to it. At least 1px. */
+  --effect-web-yolk-spring-speed: 2.6; /** How fast RestingHand and the mini yolk move, in swings a second. */
+  --effect-web-yolk-spring-damping: 0.7; /** How much they bounce: 1 is no bounce, lower is more. */
   --motion-duration-warmup: 0.4s; /** phosphor-warmup — CRT ignition brightness flicker on hover entry. Matches var(--duration-slow) at the Button call site. */
   --motion-duration-energize: 0.15s; /** phosphor-energize — brightness flash on press / check. */
   --motion-duration-blink: 1s; /** blink — cursor / indicator blink cycle (paired with the stepped easing). */

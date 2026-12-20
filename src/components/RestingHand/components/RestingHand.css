@@ -1,9 +1,13 @@
-/* RestingHand: the options, drawn as YolkNav's labels are. */
+/* RestingHand: the options, drawn as YolkNav's labels are. hand.ts places and moves the parts, in viewport coordinates. */
 
 .eidotter-resting-hand__panel {
   position: fixed;
-  inset: auto;
+  inset: 0;
   z-index: var(--z-index-modal);
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
@@ -21,39 +25,41 @@
   position: absolute;
   left: 0;
   top: 0;
-  animation: eidotter-fade-in 160ms ease-out both;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-/* A plain dot, not the yolk: a page has one yolk, and that is the site's. */
+/* A plain dot where the page has no YolkNav: no yolk without one. */
 .eidotter-resting-hand__dot {
   position: absolute;
-  width: var(--resting-hand-dot, 14px);
-  height: var(--resting-hand-dot, 14px);
-  margin: calc(var(--resting-hand-dot, 14px) / -2) 0 0 calc(var(--resting-hand-dot, 14px) / -2);
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
   border-radius: 50%;
   background: var(--color-semantic-arm-root);
-  animation: eidotter-fade-in 160ms ease-out both;
+}
+.eidotter-resting-hand__mini {
+  position: absolute;
 }
 
 .eidotter-resting-hand__list {
-  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .eidotter-resting-hand__list > li {
-  display: flex;
-  align-items: center;
-  height: 44px;
   margin: 0;
 }
 
 .eidotter-resting-hand__option {
-  position: relative;
+  position: absolute;
   box-sizing: border-box;
   min-height: 32px;
   padding: 5px 12px;
-  border: 1px solid var(--resting-hand-item);
+  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--resting-hand-item);
   border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--resting-hand-item);
@@ -68,13 +74,12 @@
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
-  animation: eidotter-pop-in 160ms ease-out both;
 }
-/* The hit area is 44px tall. */
+/* The hit area reaches halfway to the next label. */
 .eidotter-resting-hand__option::after {
   content: '';
   position: absolute;
-  inset: -7px 0;
+  inset: -3px 0;
 }
 .eidotter-resting-hand__option:is(:hover, :focus-visible) {
   background: var(--resting-hand-item);
@@ -90,14 +95,6 @@
   z-index: var(--z-index-modal);
   pointer-events: none;
   animation: eidotter-wink 900ms ease-in-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eidotter-resting-hand__arms,
-  .eidotter-resting-hand__dot,
-  .eidotter-resting-hand__option {
-    animation: none;
-  }
 }
 
 @media (forced-colors: active) {
