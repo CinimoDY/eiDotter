@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stories and a guide for a search without results and for applied filters.
 
 ### Fixed
+- `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
 - `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 
 ## [0.60.0] - 2026-12-20

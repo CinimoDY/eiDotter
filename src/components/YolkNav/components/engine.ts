@@ -548,7 +548,8 @@ export function createEngine(o: EngineOptions) {
       // Its own box: a level inside another starts where that one's padding ends.
       const room = sub.getBoundingClientRect();
       const x = it.label.getBoundingClientRect().left - room.left + INDENT;
-      sub.style.paddingLeft = vertical() ? '' : `${clamp(x, 0, Math.max(0, room.width - 280))}px`;
+      // The browser keeps the limit, also in the moment a window gets narrower.
+      sub.style.paddingLeft = vertical() ? '' : `min(${Math.max(0, x)}px, max(0px, 100% - 280px))`;
     });
     boxes = items.map((i) => rel(i.label));
     const content = o.content();
@@ -569,6 +570,8 @@ export function createEngine(o: EngineOptions) {
     const tall = Math.max(200, ...boxes.map((b) => b.b + 40), ...own.map(({ arm }) => (arm.live ? arm.tip.y + 40 : 0)), title ? title.b + 40 : 0, page ? Math.min(page.t, 1500) + 20 : 0);
     const w = Math.round(Math.max(at.width, (page?.r ?? 0) * unit, (title?.r ?? 0) * unit));
     const h = Math.round(Math.min(1600, tall * unit));
+    // What lies left of the menu, and a scrollbar: YolkNav.css keeps the drawing inside the window with it.
+    root.style.setProperty('--eidotter-yolk-left', `${Math.max(0, Math.round(at.left + win.innerWidth - doc.documentElement.clientWidth))}px`);
     const dpr = Math.min(3, win.devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);

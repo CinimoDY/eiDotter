@@ -28,8 +28,19 @@
   position: absolute;
   left: 0;
   top: 0;
-  max-width: none;
+  /* engine.ts sizes it; a canvas of its own accord is 300px wide. */
+  width: 0;
+  height: 0;
+  object-fit: cover;
+  object-position: 0 0;
   pointer-events: none;
+}
+
+/* In a window that gets narrower they have the old width for a moment: the part
+   past the edge is cut, or the page could be pushed sideways. */
+.eidotter-yolk-nav__lines,
+.eidotter-yolk-nav__frame {
+  max-width: calc(100vw - var(--eidotter-yolk-left, 0px));
 }
 
 /* The frame: engine.ts gives it its place and its colour. */
