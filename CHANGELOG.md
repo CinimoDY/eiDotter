@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `TimelineContainer`: drilling into a month from the default month level showed the days of the whole year; it shows that month's days now. The period filter used the number of breadcrumbs as if every drill started at the year.
 - `TimelineContainer` with a controlled `zoomLevel`: clicking a bucket drills in again. It asks for the next level through `onZoomChange`; set `zoomLevel` to it and the breadcrumb and the period filter follow. A level you set on your own drops the breadcrumbs that no longer fit. Before, a controlled `zoomLevel` turned drill-down off without a word.
+- Tailwind v4 apps: your own `@theme` values for Tailwind's variables (`--spacing`, `--leading-tight`, `--ease-out` and the like) now win over the ones `eidotter/styles` ships, whichever stylesheet loads first. They used to put every `p-*` and `m-*` back on eiDotter's scale. Pages without Tailwind keep eiDotter's values.
 
 ## [0.61.2] - 2026-12-20
 
