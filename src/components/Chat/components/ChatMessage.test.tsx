@@ -96,4 +96,10 @@ describe('ChatMessage', () => {
     const prefix = screen.getByText('>');
     expect(prefix).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('puts `below` under the text, with the cursor still at the end of the text', () => {
+    const { container } = render(<ChatMessage role="assistant" content="Done" isStreaming below={<a href="#a">Source</a>} />);
+    expect(screen.getByRole('link', { name: 'Source' }).parentElement).toHaveClass('eidotter-chat-message__below');
+    expect(container.querySelector('.eidotter-chat-message__cursor')!.previousSibling).toHaveTextContent('Done');
+  });
 });

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`UploadList`:** the files of a `Dropzone` and how far each one is, with cancel, remove and try again.
 - **`DateRangeInput`:** from one date to another, with common ranges beside the calendar.
 - **`TrendLine`:** one value over days, with a range that the site supplies. Missing days are dashed.
+- **Chat:** `onStop` shows a stop button while an answer runs, and a message takes `below`, for its steps and sources.
 - **`CodeBlock`:** code in a window, with a button that copies it.
 - Stories and a guide for a search without results and for applied filters.
 
