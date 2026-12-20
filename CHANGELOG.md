@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `RestingHand` `layout="column"`: the options one under the other on one edge, for labels one has to read through. The fan stays the default; with too little room or more than five options it still becomes a column by itself.
+- `RestingHand` options take an `icon`. With one on every option and labels of a word or two, the fan draws round buttons: the stem grows out of the fingertip and widens into the button in one outline, the icon in the middle and the label on the rim. A label too long for the rim, a column or a tight place keeps the boxes, with the icon before the label. Options without icons look as before.
 
 ### Fixed
 - `RestingHand`: a column of options at the right edge opens to the left; it was pushed back over its own arms.

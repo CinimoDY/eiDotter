@@ -15,6 +15,12 @@ import './RestingHand.css';
 /** One option: something to do (`onSelect`) or a page to open (`href`). */
 export interface RestingHandOption {
   label: string;
+  /**
+   * A pixel icon, 24px. With one on every option and labels of a word or two,
+   * the fan draws round buttons: the icon in the middle, the label on the rim.
+   * Anywhere else it stands before the label. Decorative: the label names the option.
+   */
+  icon?: React.ReactNode;
   onSelect?: () => void;
   href?: string;
   /** CSS custom property for the option and its arm. Default: the theme's four arm colours in turn. */
@@ -45,7 +51,7 @@ export interface RestingHandProps {
    * direction, for two to four short options. `'column'`: one under the other on
    * one edge, easier to read through, for long or similar labels. A fan that
    * finds no room, or has more than five options, becomes a column by itself.
-   * Default `'fan'`.
+   * With an `icon` on every option the fan has round buttons. Default `'fan'`.
    */
   layout?: 'fan' | 'column';
   /** Name of the group of options, for screen readers. Default 'Options'. */
@@ -323,7 +329,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
                     <stop key={t} offset={t} style={{ stopColor: armColour(t, 'var(--color-semantic-arm-root)', colour(o, i)) }} />
                   ))}
                 </linearGradient>
-                <path data-finger="" fill={`url(#${uid}-arm-${i})`} />
+                <path data-finger="" fill={`url(#${uid}-arm-${i})`} stroke={`url(#${uid}-arm-${i})`} />
               </g>
             ))}
             <g className="eidotter-resting-hand__ring" data-ring="">
@@ -346,9 +352,22 @@ export const RestingHand: React.FC<RestingHandProps> = ({
                   o.onSelect?.();
                 },
               };
+              const content = (
+                <>
+                  {o.icon && <span className="eidotter-resting-hand__icon" aria-hidden="true">{o.icon}</span>}
+                  <span className="eidotter-resting-hand__text" data-text="">{o.label}</span>
+                  {o.icon && (
+                    <svg className="eidotter-resting-hand__rim" data-rim="" aria-hidden="true">
+                      <path data-ground="" />
+                      <path data-letters="" id={`${uid}-rim-${i}`} />
+                      <text textAnchor="middle"><textPath href={`#${uid}-rim-${i}`} startOffset="50%">{o.label}</textPath></text>
+                    </svg>
+                  )}
+                </>
+              );
               return (
                 <li key={`${o.label}-${i}`}>
-                  {o.href && isSafeHref(o.href) ? <a href={o.href} {...props}>{o.label}</a> : <button type="button" {...props}>{o.label}</button>}
+                  {o.href && isSafeHref(o.href) ? <a href={o.href} {...props}>{content}</a> : <button type="button" {...props}>{content}</button>}
                 </li>
               );
             })}

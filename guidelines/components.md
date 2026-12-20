@@ -456,6 +456,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 - Links and text fields keep the browser's own menu on a right click
 - Put the likeliest option first: it is the nearest one to the hand. Three or four options fan out best; more than five stand in a column
 - `layout="fan"` (default) for two to four short options: each has its own direction. `layout="column"` for long labels, or labels that look alike: they share one edge and read like a list
+- Round buttons: give every option an `icon` (24px, from `eidotter/icons`) and a label of a word or two, about ten letters. The icon stands in the middle and the label on the rim. If one label is too long, or the place too tight, all options are boxes with the icon before the label, so nothing is cut off
 - The options stay clear of `nav` links and buttons and of the `Header` brand. Mark a site title of your own with `data-resting-hand-clear`
 - The options grow out of a ring around the pointer, never out of a yolk: a page has one yolk, and that is the site's
 
@@ -463,7 +464,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| options | `RestingHandOption[]` or `(place) => RestingHandOption[]` | required | `label` with `onSelect` or `href`, and optionally `color`; none: the surface around it is asked |
+| options | `RestingHandOption[]` or `(place) => RestingHandOption[]` | required | `label` with `onSelect` or `href`, and optionally `icon` and `color`; none: the surface around it is asked |
 | layout | `'fan' \| 'column'` | `'fan'` | How the options stand |
 | label | `string` | `'Options'` | Name of the group of options |
 | rest | `boolean` | `true` | Whether a resting mouse opens them |

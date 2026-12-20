@@ -143,6 +143,33 @@ describe('RestingHand', () => {
     expect(group()!.querySelector('.eidotter-mini-yolk')).toBeNull();
   });
 
+  describe('with icons', () => {
+    const ICONS = OPTIONS.map((o) => ({ ...o, icon: <svg /> }));
+    const open = (props: Partial<React.ComponentProps<typeof RestingHand>> = {}) => {
+      const { container } = render(<RestingHand options={ICONS} {...props}><p>Text</p></RestingHand>);
+      fireEvent.contextMenu(container.querySelector('p')!, { clientX: 300, clientY: 300 });
+      return group()!;
+    };
+
+    it('the fan has round buttons, named by their labels alone', () => {
+      expect(open()).toHaveAttribute('data-round');
+      pass(3000);
+      expect(screen.getByRole('button', { name: 'Open' }).style.transform).toBe('');
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    it('a column, an option without an icon and a label too long for the rim keep the boxes', () => {
+      expect(open({ layout: 'column' })).not.toHaveAttribute('data-round');
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(open({ options: [...ICONS, { label: 'Plain' }] })).not.toHaveAttribute('data-round');
+      fireEvent.keyDown(window, { key: 'Escape' });
+      const width = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+      expect(open()).not.toHaveAttribute('data-round');
+      width.mockRestore();
+    });
+  });
+
   it('the options grow to their places and then stop asking for frames', () => {
     render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
     rightClick(screen.getByText('Text'));
