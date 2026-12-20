@@ -10,6 +10,8 @@ export interface ChatMessageProps {
   content: string;
   /** Whether this message is currently being streamed */
   isStreaming?: boolean;
+  /** Stands under the text: the steps that led to the answer, its sources, a button. */
+  below?: React.ReactNode;
   /** Prefix shown before user messages */
   userPrefix?: string;
   /** Prefix shown before assistant messages */
@@ -35,12 +37,22 @@ export const ChatMessage: React.FC<ChatMessageProps & React.HTMLAttributes<HTMLD
   role,
   content,
   isStreaming = false,
+  below,
   userPrefix = '>',
   assistantPrefix = 'C:\\>',
   className,
   ...props
 }) => {
   const prefix = role === 'user' ? userPrefix : role === 'assistant' ? assistantPrefix : '';
+
+  const text = (
+    <>
+      <span className="min-w-0">{content}</span>
+      {isStreaming && (
+        <span className="eidotter-chat-message__cursor" aria-hidden="true">_</span>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -55,10 +67,12 @@ export const ChatMessage: React.FC<ChatMessageProps & React.HTMLAttributes<HTMLD
       {prefix && (
         <span className="shrink-0 select-none" aria-hidden="true">{prefix}</span>
       )}
-      <span className="min-w-0">{content}</span>
-      {isStreaming && (
-        <span className="eidotter-chat-message__cursor" aria-hidden="true">_</span>
-      )}
+      {below ? (
+        <div className="flex-1 min-w-0">
+          {text}
+          <div className="eidotter-chat-message__below">{below}</div>
+        </div>
+      ) : text}
     </div>
   );
 };

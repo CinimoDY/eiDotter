@@ -1,0 +1,73 @@
+/* TrendLine: one value over days. Everything is drawn in the text colour, so print and high contrast keep it. */
+.eidotter-trend-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2, 8px);
+  min-width: 0;
+  color: var(--color-semantic-text-brand);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+  font-variant-numeric: tabular-nums;
+}
+.eidotter-trend-line__head,
+.eidotter-trend-line__days {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-1, 4px) var(--spacing-3, 12px);
+}
+.eidotter-trend-line__provenance {
+  margin-left: var(--spacing-2, 8px);
+  padding-inline: var(--spacing-1, 4px);
+  border: 1px solid currentColor;
+}
+.eidotter-trend-line__reading { color: var(--color-semantic-text-primary); }
+.eidotter-trend-line__date,
+.eidotter-trend-line__scale,
+.eidotter-trend-line__days,
+.eidotter-trend-line__legend { color: var(--color-semantic-text-muted); }
+
+/* The scale beside the plot, the days below it. */
+.eidotter-trend-line__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-1, 4px) var(--spacing-2, 8px); }
+.eidotter-trend-line__days { grid-column: 2; }
+.eidotter-trend-line__scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.eidotter-trend-line__plot {
+  position: relative;
+  height: 10rem;
+  border: solid var(--color-semantic-border-brand-dim);
+  border-width: 0 0 1px 1px;
+  cursor: crosshair;
+  /* A finger reads along the line; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.eidotter-trend-line__plot:focus-visible { outline: 2px solid var(--color-semantic-border-focus); outline-offset: 4px; }
+
+.eidotter-trend-line__band,
+.eidotter-trend-line__swatch {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-block: 1px dotted currentColor;
+}
+.eidotter-trend-line__band { position: absolute; inset-inline: 0; box-sizing: border-box; }
+.eidotter-trend-line__swatch { display: inline-block; width: 1.5em; height: 0.7em; margin-right: var(--spacing-1, 4px); }
+
+.eidotter-trend-line__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: currentColor; stroke-width: 2px; }
+.eidotter-trend-line__gap { stroke-dasharray: 2 5; }
+
+.eidotter-trend-line__mark,
+.eidotter-trend-line__now { position: absolute; box-sizing: border-box; translate: -50% -50%; background: currentColor; }
+.eidotter-trend-line__mark { width: 6px; height: 6px; }
+.eidotter-trend-line__mark--outside { width: 9px; height: 9px; border: 2px solid currentColor; background: var(--color-semantic-background-primary); }
+.eidotter-trend-line__now { width: 11px; height: 11px; }
+.eidotter-trend-line__cursor { position: absolute; inset-block: 0; border-left: 1px dashed var(--color-semantic-border-brand-dim); }
+
+@media (forced-colors: active) {
+  .eidotter-trend-line__mark,
+  .eidotter-trend-line__now { forced-color-adjust: none; background: CanvasText; }
+  .eidotter-trend-line__mark--outside { background: Canvas; border-color: CanvasText; }
+}
+@media print {
+  .eidotter-trend-line { break-inside: avoid; }
+  .eidotter-trend-line * { color: CanvasText; }
+  .eidotter-trend-line__now,
+  .eidotter-trend-line__cursor { display: none; }
+}

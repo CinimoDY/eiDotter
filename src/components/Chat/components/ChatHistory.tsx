@@ -17,6 +17,8 @@ export interface ChatMessageEntry {
   role: 'user' | 'assistant' | 'system';
   /** Plain text content */
   content: string;
+  /** Stands under the text: the steps that led to the answer, its sources, a button. */
+  below?: React.ReactNode;
   /** When the message was created */
   createdAt?: Date | string | number;
 }
@@ -71,7 +73,7 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
       top: log.scrollHeight,
       behavior: isNewMessage && !prefersReducedMotion() ? 'smooth' : 'auto',
     });
-  }, [count, last?.role, last?.content]);
+  }, [count, last?.role, last?.content, last?.below]);
 
   // Only a move upwards stops following: the smooth scroll to a new message
   // passes through positions that are not the end either.
@@ -121,6 +123,7 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
               key={msg.id}
               role={msg.role}
               content={msg.content}
+              below={msg.below}
               isStreaming={isLastAssistant}
               userPrefix={userPrefix}
               assistantPrefix={assistantPrefix}

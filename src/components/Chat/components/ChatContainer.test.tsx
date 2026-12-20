@@ -77,4 +77,13 @@ describe('ChatContainer', () => {
 
     expect(screen.getByText('Awaiting input...')).toBeInTheDocument();
   });
+
+  it('offers to stop only while an answer runs', () => {
+    const messages = [{ id: '1', role: 'assistant' as const, content: 'One', below: <a href="#a">Source</a> }];
+    const { rerender } = render(<ChatContainer messages={messages} onSend={jest.fn()} onStop={jest.fn()} isStreaming />);
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Source' })).toBeInTheDocument();
+    rerender(<ChatContainer messages={messages} onSend={jest.fn()} onStop={jest.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+  });
 });

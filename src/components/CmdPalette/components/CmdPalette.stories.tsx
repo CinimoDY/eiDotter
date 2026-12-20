@@ -145,3 +145,27 @@ const routeItems: CmdPaletteItem[] = [
 export const RouteHints: Story = {
   render: () => <Harness initialOpen items={routeItems} />,
 };
+
+const places: CmdPaletteItem[] = [
+  { id: 'home', label: 'Home', type: 'Pages' },
+  { id: 'work', label: 'Work', type: 'Pages' },
+  { id: 'notes', label: 'Notes', type: 'Pages' },
+  { id: 'new', label: 'New note', type: 'Actions', hint: 'N' },
+  { id: 'light', label: 'Light screen', type: 'Actions', hint: 'L' },
+  { id: 'copy', label: 'Copy the address', type: 'Actions', hint: '⌘ C' },
+];
+
+/** What was chosen last stands on top; the rest has a heading per `type`. Typing shows the best group first. */
+export const GroupsAndRecent: Story = {
+  render: function Groups() {
+    const [open, setOpen] = useState(true);
+    const [recent, setRecent] = useState(['notes', 'light']);
+    const remember = ({ id }: CmdPaletteItem) => setRecent([id, ...recent.filter((old) => old !== id)].slice(0, 3));
+    return (
+      <div style={{ minHeight: '100vh' }}>
+        <Button onClick={() => setOpen(true)}>Open the palette</Button>
+        <CmdPalette open={open} onOpenChange={setOpen} items={places.map((item) => ({ ...item, onSelect: remember }))} grouped recent={recent} />
+      </div>
+    );
+  },
+};

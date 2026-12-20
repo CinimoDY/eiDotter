@@ -15,7 +15,7 @@
 [![license](https://img.shields.io/badge/license-CC--BY--NC--4.0-ffb000?labelColor=020003)](./LICENSE.md)
 [![React](https://img.shields.io/badge/React-18%20%7C%2019-ffb000?labelColor=020003)](https://react.dev/)
 
-**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 78 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
+**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 87 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
 
 → **[Storybook](https://storybook.eidotter.com/)** &nbsp;·&nbsp; **[CHANGELOG](./CHANGELOG.md)** &nbsp;·&nbsp; **[Accessibility](./ACCESSIBILITY.md)** &nbsp;·&nbsp; **[Issues](https://github.com/CinimoDY/eiDotter/issues)** &nbsp;·&nbsp; **[npm](https://www.npmjs.com/package/eidotter)**
 
@@ -121,9 +121,9 @@ helpers are at `eidotter/display-theme`. Type-only imports from the barrel cost 
 
 ## Upgrading
 
-Every minor with breaking or visible changes ships an upgrade guide in the package, at `node_modules/eidotter/migrations/<version>.md` (source: [`migrations/`](./migrations/)). Read every guide between your installed version and the target, oldest first. Start with [0.41.0](./migrations/0.41.0.md), then [0.43.0](./migrations/0.43.0.md), [0.44.0](./migrations/0.44.0.md) , [0.45.0](./migrations/0.45.0.md), [0.46.0](./migrations/0.46.0.md), [0.47.0](./migrations/0.47.0.md), [0.48.0](./migrations/0.48.0.md) and [0.51.0](./migrations/0.51.0.md), [0.52.0](./migrations/0.52.0.md), [0.53.0](./migrations/0.53.0.md), [0.54.0](./migrations/0.54.0.md), [0.55.0](./migrations/0.55.0.md), [0.56.0](./migrations/0.56.0.md), [0.57.0](./migrations/0.57.0.md), [0.58.0](./migrations/0.58.0.md).
+Every minor with breaking or visible changes ships an upgrade guide in the package, at `node_modules/eidotter/migrations/<version>.md` (source: [`migrations/`](./migrations/)). Read every guide between your installed version and the target, oldest first. Start with [0.41.0](./migrations/0.41.0.md), then [0.43.0](./migrations/0.43.0.md), [0.44.0](./migrations/0.44.0.md) , [0.45.0](./migrations/0.45.0.md), [0.46.0](./migrations/0.46.0.md), [0.47.0](./migrations/0.47.0.md), [0.48.0](./migrations/0.48.0.md) and [0.51.0](./migrations/0.51.0.md), [0.52.0](./migrations/0.52.0.md), [0.53.0](./migrations/0.53.0.md), [0.54.0](./migrations/0.54.0.md), [0.55.0](./migrations/0.55.0.md), [0.56.0](./migrations/0.56.0.md), [0.57.0](./migrations/0.57.0.md), [0.58.0](./migrations/0.58.0.md), [0.59.0](./migrations/0.59.0.md), [0.60.0](./migrations/0.60.0.md).
 
-0.x caret ranges stop at the next minor (`^0.40.2` never resolves to 0.41.0), so bump the range explicitly: `npm install eidotter@^0.59.0`.
+0.x caret ranges stop at the next minor (`^0.40.2` never resolves to 0.41.0), so bump the range explicitly: `npm install eidotter@^0.60.0`.
 
 ## Documentation
 
@@ -138,7 +138,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-78 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+87 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Tooltip, Brand</summary>
@@ -164,7 +164,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 </details>
 
 <details>
-<summary><strong>Health &amp; metabolism</strong> — Gauge, Meter, MeterGroup, RangeBar, SeriesBars, DecayStrip, VitalsStrip</summary>
+<summary><strong>Health &amp; metabolism</strong> — Gauge, Meter, MeterGroup, RangeBar, SeriesBars, DecayStrip, VitalsStrip, TrendLine</summary>
 
 | Component | Purpose |
 |---|---|
@@ -172,6 +172,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 | `Meter` | Single fill bar (vertical / horizontal) with an optimal tick or range and pattern fills |
 | `MeterGroup` | Row or grid of Meters with an optional shared scale |
 | `RangeBar` | Stacked range bar of ordered segments with legend and target tick (time-in-range style) |
+| `TrendLine` | One value over days, with a range from the site and a read-out of each day |
 | `SeriesBars` | Short bar series with a goal line and consumer-supplied threshold tones |
 | `DecayStrip` | On-board decay over time from consumer-supplied samples — now marker, dimmed future, provenance required |
 | `VitalsStrip` | Monitor-style vitals tiles with per-tile tone, status and paired values |
@@ -203,18 +204,25 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 </details>
 
 <details>
-<summary><strong>Input</strong> — Button, Input, Textarea, NumberInput, DateInput, Slider, Dropzone, FeedbackForm, Checkbox, Switch, Tabs, FilterBar</summary>
+<summary><strong>Input</strong> — Button, ActionMenu, ActionBar, Table, Input, Textarea, NumberInput, DateInput, DateRangeInput, Slider, Dropzone, UploadList, FeedbackForm, RadioGroup, ThemePicker, Checkbox, Switch, Tabs, FilterBar</summary>
 
 | Component | Purpose |
 |---|---|
 | `Button` | DOS-style buttons (primary, secondary, ghost, link) on React Aria `Button` |
+| `ActionMenu` | A button that opens a list of actions, React Aria `Menu`; takes the same list as `RestingHand` |
+| `ActionBar` | A bar for selected rows or unsaved changes: a text and up to three buttons |
+| `Table` | Rows and columns with sorting, selection and a menu per row, React Aria `Table` |
 | `Input` | Text input with error variant, React Aria `TextField` |
 | `Textarea` | Multiline text field: Input's frame, `rows`, vertical resize, character limit with counter, `autoGrow` |
 | `NumberInput` | Number field with step buttons, locale formatting, min/max, prefix and suffix, React Aria `NumberField` |
 | `DateInput` | One date typed by segments in the locale's order, with a calendar popover |
 | `Slider` | One value or a `[min, max]` range; centre-marked thumbs, value labels, React Aria `Slider` |
+| `DateRangeInput` | From one date to another, with common ranges beside the calendar |
+| `UploadList` | The files of a Dropzone: waiting, loading, done, or failed with the reason |
 | `Dropzone` | File drop area with a browse button; checks type, size and count |
 | `FeedbackForm` | One quiet line that opens a small feedback form; the site does the sending |
+| `RadioGroup` | One choice out of a few, React Aria `RadioGroup` |
+| `ThemePicker` | Pictures of the themes for a settings page, with "System" as a choice |
 | `Checkbox` | `[X]`-bracket indicator, React Aria `Checkbox` |
 | `Switch` | Toggle on/off, React Aria `Switch` |
 | `Tabs` | Tabbed navigation on React Aria `TabList/Tab/TabPanel` |
@@ -223,7 +231,7 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 </details>
 
 <details>
-<summary><strong>Chat &amp; media</strong> — ChatMessage, ChatHistory, ChatInput, ChatContainer, DosFigure, Icon, InlineLink, InlineExpand, AIText</summary>
+<summary><strong>Chat &amp; media</strong> — ChatMessage, ChatHistory, ChatInput, ChatContainer, CodeBlock, DosFigure, Icon, InlineLink, InlineExpand, AIText</summary>
 
 | Component | Purpose |
 |---|---|
@@ -231,6 +239,7 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 | `ChatHistory` | Scrollable message list with auto-scroll + `role="log"` |
 | `ChatInput` | Multiline textarea with Enter-to-send |
 | `ChatContainer` | Composes ChatHistory + ChatInput — drop inside Terminal |
+| `CodeBlock` | Code in a window, with a copy button |
 | `DosFigure` | Demoscene painted-screen media placeholder with scanline sweep |
 | `Icon` | Pixel icons: pixelarticons, and our own drawings where it has none |
 | `InlineLink` | In-flow anchor with dotted underline + `▸` / `↗` glyph |
