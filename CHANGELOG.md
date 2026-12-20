@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Links: a `javascript:` address that starts with invisible control characters no longer counts as a safe link. This covers every component that takes an `href`, through the shared `isSafeHref`.
+
+## [0.61.0] - 2026-12-20
+
+Visible minor: nine new components for lists, forms, uploads and code; `YolkNav` gets a pulse and a landing page; `Rhizomorph` takes the sizes of `YolkNav`; the number of a `Gauge` stands in the middle of its ring. Upgrade guide: [migrations/0.61.0.md](./migrations/0.61.0.md).
+
 ### Added
 - **`YolkNav` `site`: the site's name, and a landing page.** `site={{ title, href }}` puts the name above the yolk's line as a link. With up to six items, `href` is the landing page: the frame closes, the name comes down and becomes the page's `<h1>`, and the menu hangs below it with each item's new `description`. Choosing an item goes back the same way. With more items it is a page like the others. `YolkPage` takes it too.
 - **`YolkNav` `pulse`: a new page reaches the yolk.** When the current page changes while the menu is open, its label sends a drop of its colour home along its arm. The yolk swells and takes the colour for a moment, and then the colour runs round the frame. On by default; `pulse={false}` changes the frame at once, as do reduced motion and a phone. `--effect-web-yolk-pulse-speed` (1400 px a second) sets its pace. `YolkPage` takes it too.
@@ -34,7 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
 
 ### Fixed
-- Links: a `javascript:` address that starts with invisible control characters no longer counts as a safe link. This covers every component that takes an `href`, through the shared `isSafeHref`.
 - `YolkNav`: on narrow phones the page title stays clear of the controls in `end` while the yolk pushes it to its place.
 - `InlineLink` in AI-marked text: the label no longer disappears under the mouse or with keyboard focus, and the arrow shows in Safari.
 - `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
