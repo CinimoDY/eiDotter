@@ -1,6 +1,6 @@
 'use client';
 
-import React, { forwardRef, useContext, useEffect, useId, useRef } from 'react';
+import React, { forwardRef, useContext, useEffect, useId, useRef, useState } from 'react';
 import {
   DialogContext,
   DialogTrigger as AriaDialogTrigger,
@@ -139,12 +139,21 @@ export const DisplayMenu = forwardRef<HTMLButtonElement, DisplayMenuProps>(({
   const baseId = useId();
   const triggerRef = useObjectRef(ref);
   const popoverRef = useRef<HTMLElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  // The panel gives focus back to whatever had it when it opened. One that
+  // starts open therefore opens right after mount, from the trigger.
+  useEffect(() => {
+    if (!defaultOpen) return;
+    triggerRef.current?.focus({ preventScroll: true });
+    setIsOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the first render's defaultOpen counts
+  }, []);
   // Opening the panel puts focus on the first switch that can be toggled,
   // so Space works straight away (DMNC-1619 follow-up).
   const firstEnabled = items.findIndex((item) => !item.disabled);
 
   return (
-    <AriaDialogTrigger defaultOpen={defaultOpen}>
+    <AriaDialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       <HeaderButton
         ref={triggerRef}
         aria-label={label}

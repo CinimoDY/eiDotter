@@ -14,12 +14,13 @@ on hover.
 
 ## Variants
 
-Each variant maps to a different navigation context:
+Tabs switch between panels on one page. They are not links: to move between pages, use
+`Nav` or `Header`, which render a `<nav>` of links and mark the current page.
 
 | Variant | Style | Use Case |
 |---------|-------|----------|
 | **Underline** | Bottom border indicator | Content switching, minimal UI |
-| **Pills** | Contained background fill | App navigation, toolbar mode selection |
+| **Pills** | Contained background fill | Switching a mode or a view, e.g. in a toolbar |
 
 ```tsx
 <Tabs tabs={tabs} variant="underline" />
@@ -130,7 +131,7 @@ Navigation wraps around: pressing ArrowRight on the last tab moves to the first.
 - **Focus visible**: 2px solid outline with 2px offset, using `--color-semantic-border-focus`
 - **High contrast**: Underline border widens to 3px, pills container border widens to 2px via `prefers-contrast: high`
 - **Reduced motion**: All transitions disabled via `prefers-reduced-motion: reduce`
-- **ARIA label**: Supports `aria-label` on the tab list for context (e.g., "Main navigation")
+- **ARIA label**: Supports `aria-label` on the tab list for context (e.g., "Project views")
 
 ## API reference
 

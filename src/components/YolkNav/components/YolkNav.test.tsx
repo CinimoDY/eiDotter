@@ -415,6 +415,45 @@ describe('YolkNav', () => {
       expect(document.getElementById('t')!.style).toMatchObject({ transform: '', color: '', clipPath: '' });
     });
 
+    it('shows the moving title in its own layer, where no header of the page covers it, and gives it back', async () => {
+      const copy = () => root().querySelector<HTMLElement>('[data-part="title-copy"]');
+      const { rerender, unmount } = render(page('/principles', 'Principles'));
+      await opened();
+      expect(copy()).toBeNull();
+      rerender(page('/components', 'Components'));
+      const title = document.getElementById('t')!;
+      expect(copy()).toHaveTextContent('Components');
+      expect(copy()!.style.fontSize).toBe('64px');
+      expect(copy()).toHaveAttribute('aria-hidden', 'true');
+      expect(copy()).not.toHaveAttribute('id');
+      // Only one of the two is seen, and there is still one heading.
+      expect(title.style.clipPath).toBe('inset(0 0 100% 0)');
+      expect(screen.getAllByRole('heading')).toEqual([title]);
+      await waitFor(() => expect(copy()).toBeNull(), { timeout: 3000 });
+      expect(title.style.clipPath).toBe('');
+      rerender(page('/principles', 'Principles'));
+      expect(copy()).not.toBeNull();
+      const nav = root();
+      unmount();
+      expect(nav.querySelector('[data-part="title-copy"]')).toBeNull();
+      expect(title.style.clipPath).toBe('');
+    });
+
+    it('on a phone the title of a chosen page is typed beside the yolk, and a press takes over at once', async () => {
+      matching('max-width: 719px');
+      const { rerender } = render(page('/principles', 'Principles'));
+      await waitFor(() => expect(state().started).toBe(true));
+      fireEvent.click(yolk());
+      await opened();
+      rerender(page('/components', 'Components'));
+      expect(state()).toMatchObject({ playing: true, T: { c: 0 } });
+      await waitFor(() => expect(state().T.k).toBeLessThan(1), { timeout: 3000 });
+      expect(state()).toMatchObject({ open: false, playing: true });
+      fireEvent.click(yolk());
+      expect(state()).toMatchObject({ playing: false, wanted: true });
+      await waitFor(() => expect(state().T).toMatchObject({ x: 0, y: 0, k: 1, c: 1 }), { timeout: 3000 });
+    }, 25000);
+
     it('the mouse on the title or the yolk brings a closed menu, unless the page moved under it', async () => {
       render(page('/principles', 'Principles'));
       await opened();

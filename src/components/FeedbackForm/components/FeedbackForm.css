@@ -4,6 +4,11 @@
   max-width: 34rem;
 }
 
+/* A Footer centres its text, so the form stands in the middle there too. */
+.eidotter-footer .eidotter-feedback {
+  margin-inline: auto;
+}
+
 .eidotter-feedback__open {
   all: unset;
   box-sizing: border-box;

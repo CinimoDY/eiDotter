@@ -17,6 +17,7 @@ import { createMini } from './mini';
 import { armLines, comb, frameOf, INDENT, lengthOf, line, STRAND } from './geometry';
 import type { ArmLines, Edges, Frame, Pt } from './geometry';
 import { CALM, dropAt, hitAt, SWELL, swellAt } from './pulse';
+import { copyOfTitle } from './titleCopy';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
 /**
@@ -353,6 +354,8 @@ export function createEngine(o: EngineOptions) {
   let N = { x: 0, y: 0, w: 1, h: 1, left: 0, right: 0 };
   /** The arm that brings the title: its tip, how far it has reached, and its bend. From the yolk, or from the item `tag`. */
   const push = { m: 0, x: 0, y: 0, bend: 0, tag: null as { x: number; y: number; colour: string } | null };
+  /** What is seen of it on the way, above the page's header. */
+  let copy: ReturnType<typeof copyOfTitle> | null = null;
   function paintTitle() {
     if (!h1) return;
     const moved = T.x || T.y || T.k !== 1;
@@ -364,7 +367,17 @@ export function createEngine(o: EngineOptions) {
     h1.style.transformOrigin = moved ? `${N.left * unit}px 0` : '';
     h1.style.transform = moved ? `translate(${T.x * unit}px, ${T.y * unit}px) scale(${T.k})` : '';
     h1.style.color = push.tag && T.tint > 0 ? `color-mix(in oklab, ${push.tag.colour} ${Math.round(T.tint * 100)}%, ${T.ink})` : '';
-    h1.style.clipPath = T.c < 1 ? `inset(-20% ${(N.right + (1 - T.c) * N.w) * unit}px -20% 0)` : '';
+    const clip = T.c < 1 ? `inset(-20% ${(N.right + (1 - T.c) * N.w) * unit}px -20% 0)` : '';
+    // The site's name on the landing page is in the header already.
+    if ((moved || clip) && h1.isConnected && !root.contains(h1)) {
+      copy ??= copyOfTitle(root, h1);
+      copy.place(T.k, clip);
+      h1.style.clipPath = 'inset(0 0 100% 0)';
+    } else {
+      copy?.remove();
+      copy = null;
+      h1.style.clipPath = clip;
+    }
   }
   function dropTitle() {
     Object.assign(T, { x: 0, y: 0, k: 1, c: 1, tint: 0 });
@@ -1047,16 +1060,21 @@ export function createEngine(o: EngineOptions) {
   const settle = (m = takeOver()) => void home(m).then(schedule).catch(ignore);
 
   // ── the title as a prompt ──
-  async function titleAct(m: number, first: boolean) {
+  /** `shut`: the menu of a phone closes, and the page moves up with it. Then it goes at twice the pace. */
+  async function titleAct(m: number, first: boolean, shut?: Promise<void>) {
+    const ms = (time: number) => (shut ? time * 0.5 : time);
     if (first) {
       await to({ ...REST, eye: 1 }, 320, m);
       await to({ lx: 1 }, 420, m);
       await wait(260, m);
       await blink(m);
     } else await home(m);
-    await to({ sy: 0.84, sx: 1.1, eye: 0, lx: 0 }, first ? 320 : 220, m);
-    await to({ block: 1, sx: 1, sy: 1 }, first ? 620 : 460, m);
-    await wait(160, m);
+    await to({ sy: 0.84, sx: 1.1, eye: 0, lx: 0 }, first ? 320 : ms(220), m);
+    await to({ block: 1, sx: 1, sy: 1 }, first ? 620 : ms(460), m);
+    await wait(ms(160), m);
+    // Its place is known once the menu is closed.
+    await shut;
+    if (m !== tok.pose) throw new Stop();
     // Beside the prompt, smaller, on one centre line with it.
     if (h1) measureTitle(h1);
     const letters = Math.max(1, h1Text.length);
@@ -1072,13 +1090,13 @@ export function createEngine(o: EngineOptions) {
     const inPlace = stop < Infinity && x0 + n.w * k0 > stop - 0.5 && n.h * k0 * unit < 16;
     Object.assign(T, inPlace ? { x: 0, y: 0, k: 1, c: 0 } : { x: x0 - n.x, y: C - (n.h * k0) / 2 - n.y, k: k0, c: 0 });
     paintTitle();
-    await run('pose', m, first ? 620 : 480, (t) => {
+    await run('pose', m, first ? 620 : ms(480), (t) => {
       T.c = Math.round(t * letters) / letters;
       paintTitle();
     });
-    await wait(first && !inPlace ? 1100 : 750, m);
+    await wait(first && !inPlace ? 1100 : ms(750), m);
     if (inPlace) {
-      await to({ block: 0, eye: 1, ly: 1 }, 620, m);
+      await to({ block: 0, eye: 1, ly: 1 }, ms(620), m);
       frameTo(1);
       if (wanted) await grow(true);
       playing = false;
@@ -1087,8 +1105,8 @@ export function createEngine(o: EngineOptions) {
     }
     // The prompt becomes the yolk again and reaches for the title.
     Object.assign(push, { x: x0 - 10, y: C, bend: 0 });
-    await to({ block: 0, sy: 1.04, sx: 0.98, eye: 1, lx: 1 }, 620, m);
-    await run('pose', m, 460, (t) => {
+    await to({ block: 0, sy: 1.04, sx: 0.98, eye: 1, lx: 1 }, ms(620), m);
+    await run('pose', m, ms(460), (t) => {
       push.m = soft(t);
       p.sx = lerp(0.98, 1, t);
       p.sy = lerp(1.04, 1, t);
@@ -1103,8 +1121,10 @@ export function createEngine(o: EngineOptions) {
     const th = Math.atan2(end.y, end.x);
     // How far it swings out on the way.
     let swing = 14;
+    // How late it stretches: 1 is while it turns, more is turning first.
+    let late = 1;
     const tip = (q: number) => {
-      const r = lerp(r0, r1, q) + swing * Math.sin(Math.PI * q);
+      const r = lerp(r0, r1, q ** late) + swing * Math.sin(Math.PI * q);
       return { x: C + r * Math.cos(th * q), y: C + r * Math.sin(th * q) };
     };
     let clear = 0;
@@ -1114,13 +1134,15 @@ export function createEngine(o: EngineOptions) {
       const isBeside = (q: number) => tip(q).y - lerp(a0.y, a1.y, q) < below;
       const steps = Array.from({ length: 101 }, (_, i) => i / 100);
       const touches = (q: number) => isBeside(q) && tip(q).x - lerp(a0.x, a1.x, q) + n.w * sizeAt(q) > stop + 4;
-      // Where it would reach those controls it keeps its size until it is below them, and swings out less.
-      for (; ; swing -= 2) {
+      // Where it would reach those controls it keeps its size until it is below them, swings out less and then turns before it stretches.
+      for (;;) {
         if (x0 + n.w > stop) clear = steps.find((q) => q < 1 && !isBeside(q)) ?? 0;
-        if (swing <= 0 || !steps.some(touches)) break;
+        if (late >= 8 || !steps.some(touches)) break;
+        if (swing > 0) swing -= 2;
+        else late += 0.5;
       }
     }
-    await run('pose', m, 1700, (t) => {
+    await run('pose', m, ms(1700), (t) => {
       const q = glide(t);
       Object.assign(push, tip(q));
       push.bend = 0.16 * Math.sin(Math.PI * t) * (beside ? 0.4 : 1);
@@ -1133,7 +1155,7 @@ export function createEngine(o: EngineOptions) {
     });
     Object.assign(T, { x: 0, y: 0, k: 1, c: 1 });
     paintTitle();
-    await wait(140, m);
+    await wait(ms(140), m);
     frameTo(1);
     const back = run('pose', m, 460, (t) => { push.m = 1 - soft(t); });
     const menu = async () => {
@@ -1156,7 +1178,8 @@ export function createEngine(o: EngineOptions) {
   /**
    * A page has arrived: find its title and content, and bring the title in. The
    * yolk types it once, where the visitor lands (and when the page asks with
-   * `again`). From then on it comes out of the item that was chosen.
+   * `again`). From then on it comes out of the item that was chosen, except on a
+   * phone, where the yolk types it faster.
    */
   async function arrive(first: boolean, again = false) {
     const was = nameWas;
@@ -1181,7 +1204,9 @@ export function createEngine(o: EngineOptions) {
     const inView = !!next && measureTitle(next);
     // On the first page the title only comes in if it has not been seen yet, so it never vanishes in front of a reader.
     const moves = o.animateTitle && !still() && inView;
-    playing = moves && (again || (first && waiting && !typed()));
+    // On a phone the menu closes over the chosen item, so the title is typed there too, in a short version.
+    const closes = compact() && !landing && !!tag;
+    playing = moves && (again || closes || (first && waiting && !typed()));
     // A title is typed on the yolk's line, so the frame waits for it. Round the content it grows out of the current label.
     if (playing || landing) frameTo(0);
     else if (framing === 'corner') frameTo(1);
@@ -1212,8 +1237,8 @@ export function createEngine(o: EngineOptions) {
         await grow(wanted, !first || waiting);
         return;
       }
-      if (open) menuTo(false);
-      await titleAct(m, first);
+      const shut = open ? grow(false).catch(ignore) : undefined;
+      await titleAct(m, first, closes ? shut : undefined);
       await to(REST, 320, m);
       schedule();
     } catch (e) {
@@ -1674,6 +1699,7 @@ export function createEngine(o: EngineOptions) {
   }
   // In a sticky header the content moves against the menu while the page scrolls.
   on(win, 'scroll', () => {
+    if (copy) paintTitle();
     if (!started || !page) return;
     const content = o.content();
     if (content && Math.abs(content.getBoundingClientRect().top - root.getBoundingClientRect().top - page.t * unit) > 0.5) refresh();
