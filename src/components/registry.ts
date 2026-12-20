@@ -1580,6 +1580,16 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.50.0', type: 'added', description: 'Initial NumberInput: controls (sides, stacked, none), value/defaultValue/onChange, minValue, maxValue, step, formatOptions, align, labels, name, label, description, errorMessage, variant, isRequired, disabled' },
     ],
   },
+  FeedbackForm: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.60.0',
+    originNote: 'One quiet line at the end of a page that opens a small form (message, kind, optional mail) and hands it to the site',
+    platforms: { react: { path: 'src/components/FeedbackForm', status: 'canonical' } },
+    changelog: [
+      { version: '0.60.0', type: 'added', description: 'Initial FeedbackForm: onSend, timeout, defaultOpen, labels, className; FeedbackError picks the error text' },
+    ],
+  },
   Stepper: {
     origin: 'eidotter',
     consumers: [],
