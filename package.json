@@ -103,6 +103,7 @@
     "build-terminal": "node style-dictionary.config.mjs --only=terminal",
     "build-tokens": "node style-dictionary.config.mjs && node scripts/generate-shadcn-shim.mjs && node scripts/generate-tailwind-safelist.mjs",
     "lint": "eslint src/ --report-unused-disable-directives --max-warnings 0",
+    "tune-yolk": "node scripts/tune-yolk.mjs",
     "lint-tokens": "node scripts/lint-token-refs.mjs",
     "check-contrast": "node scripts/check-contrast.mjs",
     "check-figma-tokens": "node scripts/check-figma-tokens.mjs",

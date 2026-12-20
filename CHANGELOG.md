@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Chat:** `onStop` shows a stop button while an answer runs, and a message takes `below`, for its steps and sources.
 - **`CodeBlock`:** code in a window, with a button that copies it.
 - Stories and a guide for a search without results and for applied filters.
+- **Storybook page "Yolk Tokens":** a slider for each of the eight yolk tokens, next to `YolkPage`, `Rhizomorph` and `RestingHand`, with the CSS for your own site. For eiDotter itself, `npm run tune-yolk -- size=48` opens a pull request with new defaults.
 
 ### Changed
 - **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
