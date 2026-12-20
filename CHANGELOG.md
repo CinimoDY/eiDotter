@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.1] - 2026-12-20
+
+Patch: a security fix for links. Nothing to change on a site.
+
 ### Fixed
 - Links: a `javascript:` address that starts with invisible control characters no longer counts as a safe link. This covers every component that takes an `href`, through the shared `isSafeHref`.
 
