@@ -1545,6 +1545,36 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       { version: '0.61.0', type: 'added', description: 'Initial Table: columns, rows, sort, defaultSort, selectable, selected, rowActions, empty, labels' },
     ],
   },
+  UploadList: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'The state of files on their way, for a Dropzone; composes LabeledProgress, IconButton and Button',
+    platforms: { react: { path: 'src/components/UploadList', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial UploadList: files, onCancel, onRemove, onRetry, labels' },
+    ],
+  },
+  DateRangeInput: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'Two dates with presets, on React Aria DateRangePicker; shares field and calendar with DateInput',
+    platforms: { react: { path: 'src/components/DateRangeInput', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial DateRangeInput: value, presets, minValue, maxValue, startName, endName; lastDays() and thisMonth()' },
+    ],
+  },
+  TrendLine: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'One value over days with a range the site supplies; health family, no medical defaults',
+    platforms: { react: { path: 'src/components/TrendLine', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial TrendLine: points, band, unit, provenance; read-out by pointer and arrow keys' },
+    ],
+  },
   CodeBlock: {
     origin: 'eidotter',
     consumers: [],

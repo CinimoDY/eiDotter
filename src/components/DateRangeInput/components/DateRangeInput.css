@@ -1,0 +1,65 @@
+/* DateRangeInput: the field and the calendar are DateInput's (DateInput.css). */
+.eidotter-date-range { display: flex; flex-direction: column; gap: var(--spacing-1, 4px); }
+.eidotter-date-range__field { display: flex; align-items: center; width: 100%; }
+/* In a narrow place the second date goes to a line of its own. */
+.eidotter-date-range__dates { display: flex; flex: 1; flex-wrap: wrap; column-gap: 1ch; min-width: 0; }
+.eidotter-date-range__date { display: flex; gap: 1ch; }
+
+.eidotter-date-range__popover { width: auto; }
+.eidotter-date-range__dialog { display: flex; }
+.eidotter-date-range__calendar { width: 308px; max-width: 100%; }
+
+.eidotter-date-range__presets {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-right: var(--spacing-2, 8px);
+  padding-right: var(--spacing-2, 8px);
+  border-right: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+}
+.eidotter-date-range__preset {
+  min-height: 36px;
+  padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+  border: 0;
+  background: transparent;
+  color: var(--color-semantic-text-brand);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eidotter-date-range__preset[data-hovered],
+.eidotter-date-range__preset[aria-pressed="true"] {
+  background: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+.eidotter-date-range__preset[data-focus-visible] { outline: 2px solid var(--color-semantic-border-focus); outline-offset: 2px; }
+
+/* The days between the two ends are tinted; the ends keep DateInput's fill. */
+.eidotter-date-range__calendar .eidotter-date-input__day[data-selected]:not([data-selection-start], [data-selection-end], [data-hovered]) {
+  background-color: color-mix(in srgb, var(--color-semantic-background-brand) 18%, transparent);
+  color: var(--color-semantic-text-primary);
+  box-shadow: none;
+}
+
+@media (max-width: 559.98px) {
+  .eidotter-date-range__popover { width: 328px; }
+  .eidotter-date-range__dialog { flex-direction: column; }
+  .eidotter-date-range__calendar { width: 100%; }
+  .eidotter-date-range__presets {
+    flex-flow: row wrap;
+    margin: 0 0 var(--spacing-2, 8px);
+    padding: 0 0 var(--spacing-2, 8px);
+    border-right: 0;
+    border-bottom: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+  }
+}
+@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
+  .eidotter-date-range__preset { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .eidotter-date-range__calendar .eidotter-date-input__day[data-selected]:not([data-selection-start], [data-selection-end], [data-hovered]) {
+    background-color: Canvas;
+    color: CanvasText;
+    border-block-color: Highlight;
+  }
+}

@@ -24,6 +24,13 @@ export const fixtureSeries: FixtureSample[] = [
   10, 22, 38, 55, 68, 80, 74, 62, 51, 44, 33, 20,
 ].map((value, t) => ({ t, value }));
 
+/** One value a day, with three days that have none. */
+export const fixtureTrend: { date: string; value: number | null }[] = [
+  52, 55, 49, 58, 61, 72, 66, 59, null, null, 47, 44, 38, 45, 53, 57, 55, null, 60, 63, 58,
+].map((value, i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}`, value }));
+
+export const fixtureTrendBand = { from: 42, to: 65, label: 'Sample range' };
+
 /** Decaying "remaining" samples, 0..1 of an arbitrary starting amount. */
 export const fixtureDecay: { t: number; remaining: number }[] = [
   1, 0.85, 0.7, 0.55, 0.42, 0.3, 0.2, 0.12, 0.06, 0,

@@ -15,7 +15,7 @@
 [![license](https://img.shields.io/badge/license-CC--BY--NC--4.0-ffb000?labelColor=020003)](./LICENSE.md)
 [![React](https://img.shields.io/badge/React-18%20%7C%2019-ffb000?labelColor=020003)](https://react.dev/)
 
-**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 83 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
+**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 86 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
 
 → **[Storybook](https://storybook.eidotter.com/)** &nbsp;·&nbsp; **[CHANGELOG](./CHANGELOG.md)** &nbsp;·&nbsp; **[Accessibility](./ACCESSIBILITY.md)** &nbsp;·&nbsp; **[Issues](https://github.com/CinimoDY/eiDotter/issues)** &nbsp;·&nbsp; **[npm](https://www.npmjs.com/package/eidotter)**
 
@@ -138,7 +138,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-83 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+86 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Brand</summary>
@@ -163,7 +163,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 </details>
 
 <details>
-<summary><strong>Health &amp; metabolism</strong> — Gauge, Meter, MeterGroup, RangeBar, SeriesBars, DecayStrip, VitalsStrip</summary>
+<summary><strong>Health &amp; metabolism</strong> — Gauge, Meter, MeterGroup, RangeBar, SeriesBars, DecayStrip, VitalsStrip, TrendLine</summary>
 
 | Component | Purpose |
 |---|---|
@@ -171,6 +171,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 | `Meter` | Single fill bar (vertical / horizontal) with an optimal tick or range and pattern fills |
 | `MeterGroup` | Row or grid of Meters with an optional shared scale |
 | `RangeBar` | Stacked range bar of ordered segments with legend and target tick (time-in-range style) |
+| `TrendLine` | One value over days, with a range from the site and a read-out of each day |
 | `SeriesBars` | Short bar series with a goal line and consumer-supplied threshold tones |
 | `DecayStrip` | On-board decay over time from consumer-supplied samples — now marker, dimmed future, provenance required |
 | `VitalsStrip` | Monitor-style vitals tiles with per-tile tone, status and paired values |
@@ -202,7 +203,7 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 </details>
 
 <details>
-<summary><strong>Input</strong> — Button, ActionMenu, ActionBar, Table, Input, Textarea, NumberInput, DateInput, Slider, Dropzone, FeedbackForm, RadioGroup, ThemePicker, Checkbox, Switch, Tabs, FilterBar</summary>
+<summary><strong>Input</strong> — Button, ActionMenu, ActionBar, Table, Input, Textarea, NumberInput, DateInput, DateRangeInput, Slider, Dropzone, UploadList, FeedbackForm, RadioGroup, ThemePicker, Checkbox, Switch, Tabs, FilterBar</summary>
 
 | Component | Purpose |
 |---|---|
@@ -215,6 +216,8 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 | `NumberInput` | Number field with step buttons, locale formatting, min/max, prefix and suffix, React Aria `NumberField` |
 | `DateInput` | One date typed by segments in the locale's order, with a calendar popover |
 | `Slider` | One value or a `[min, max]` range; centre-marked thumbs, value labels, React Aria `Slider` |
+| `DateRangeInput` | From one date to another, with common ranges beside the calendar |
+| `UploadList` | The files of a Dropzone: waiting, loading, done, or failed with the reason |
 | `Dropzone` | File drop area with a browse button; checks type, size and count |
 | `FeedbackForm` | One quiet line that opens a small feedback form; the site does the sending |
 | `RadioGroup` | One choice out of a few, React Aria `RadioGroup` |

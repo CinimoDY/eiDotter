@@ -1,0 +1,18 @@
+{
+  "component": "UploadList",
+  "props": [
+    {
+      "default": "Files",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}
