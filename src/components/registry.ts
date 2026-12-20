@@ -803,6 +803,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       react: { path: 'src/components/TimelineContainer', status: 'canonical' },
     },
     changelog: [
+      { version: '0.61.3', type: 'changed', description: 'Drill-down also under a controlled zoomLevel (through onZoomChange); from the month level it filters to the chosen month' },
       { version: '0.57.0', type: 'changed', description: 'The default names hold the years of the entries' },
       { version: '0.34.0', type: 'added',   description: 'master-detail layout mode — split-pane list rail + detail panel (DMNC-878)' },
       { version: '0.21.0', type: 'added',   description: 'feed mode — pageSize, onLoadMore, DOS-styled LOAD MORE button' },

@@ -1,5 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { useDrillDown } from './useDrillDown';
+import type { ZoomLevel } from './types';
 
 describe('useDrillDown', () => {
   describe('uncontrolled mode (drill-down enabled)', () => {
@@ -143,41 +144,68 @@ describe('useDrillDown', () => {
     });
   });
 
-  describe('controlled mode (drill-down disabled)', () => {
-    it('disables drill-down when zoomLevel is controlled', () => {
-      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'month' }));
-      expect(result.current.isDrillDownEnabled).toBe(false);
-    });
-
+  describe('controlled mode', () => {
     it('uses controlled zoom level', () => {
       const { result } = renderHook(() => useDrillDown({ zoomLevel: 'day' }));
       expect(result.current.zoomLevel).toBe('day');
+      expect(result.current.isDrillDownEnabled).toBe(true);
     });
 
-    it('drillDown is a no-op in controlled mode', () => {
-      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'month' }));
+    it('drills down through onZoomChange when the parent follows', () => {
+      const onZoomChange = jest.fn();
+      const { result, rerender } = renderHook((level: ZoomLevel) => useDrillDown({ zoomLevel: level, onZoomChange }), { initialProps: 'year' as ZoomLevel });
 
       act(() => result.current.drillDown('2024-01-01T00:00:00.000Z', '2024'));
-
-      expect(result.current.breadcrumbs).toEqual([]);
-      expect(result.current.zoomLevel).toBe('month');
-    });
-
-    it('drillUp is a no-op in controlled mode', () => {
-      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'month' }));
+      expect(onZoomChange).toHaveBeenLastCalledWith('month');
+      rerender('month');
+      expect(result.current.breadcrumbs).toEqual([{ periodStart: '2024-01-01T00:00:00.000Z', label: '2024' }]);
+      expect(result.current.periodLevel).toBe('year');
 
       act(() => result.current.drillUp());
-
+      expect(onZoomChange).toHaveBeenLastCalledWith('year');
+      rerender('year');
       expect(result.current.breadcrumbs).toEqual([]);
     });
 
-    it('reset is a no-op in controlled mode', () => {
-      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'day' }));
+    it('shows no breadcrumb while the parent has not followed the request', () => {
+      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'month', onZoomChange: () => {} }));
+
+      act(() => result.current.drillDown('2024-03-01T00:00:00.000Z', 'March 2024'));
+
+      expect(result.current.zoomLevel).toBe('month');
+      expect(result.current.breadcrumbs).toEqual([]);
+      expect(result.current.currentPeriod).toBeNull();
+    });
+
+    it('drops the breadcrumbs when the parent sets a level of its own', () => {
+      const { result, rerender } = renderHook((level: ZoomLevel) => useDrillDown({ zoomLevel: level }), { initialProps: 'year' as ZoomLevel });
+
+      act(() => result.current.drillDown('2024-01-01T00:00:00.000Z', '2024'));
+      rerender('month');
+      expect(result.current.breadcrumbs).toHaveLength(1);
+      rerender('day');
+      expect(result.current.breadcrumbs).toEqual([]);
+      rerender('month');
+      expect(result.current.breadcrumbs).toEqual([]);
+    });
+
+    it('reset asks for the year level', () => {
+      const onZoomChange = jest.fn();
+      const { result } = renderHook(() => useDrillDown({ zoomLevel: 'day', onZoomChange }));
 
       act(() => result.current.reset());
 
+      expect(onZoomChange).toHaveBeenCalledWith('year');
       expect(result.current.zoomLevel).toBe('day');
-      expect(result.current.breadcrumbs).toEqual([]);
     });
+  });
+
+  it('remembers the level a period was picked at (default month)', () => {
+    const { result } = renderHook(() => useDrillDown());
+
+    act(() => result.current.drillDown('2024-07-01T00:00:00.000Z', 'July 2024'));
+
+    expect(result.current.zoomLevel).toBe('day');
+    expect(result.current.periodLevel).toBe('month');
   });
 });
