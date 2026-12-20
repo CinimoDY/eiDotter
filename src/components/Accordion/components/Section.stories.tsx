@@ -88,3 +88,20 @@ export const ExpandedTallContent: Story = {
     ),
   },
 };
+/**
+ * Regression story for DMNC-1867: a long line that truncates inside the open
+ * Section must not make the Section wider than its column. Checked at phone
+ * widths by the overflow guard.
+ */
+export const ExpandedLongLine: Story = {
+  parameters: { layout: 'padded', noOverflowAt: [320, 390] },
+  args: {
+    title: 'Long line (regression: DMNC-1867)',
+    defaultExpanded: true,
+    children: (
+      <p style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        Example Track 07 – Extended Rehearsal Version (Take 3, Second Microphone, Room B) – 2026-03-14
+      </p>
+    ),
+  },
+};
