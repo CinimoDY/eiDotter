@@ -213,4 +213,13 @@ describe('DisplayMenu', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/font-size:\s*(?!\s|var\(--typography-font-size-text-base)/);
   });
+
+  it('with defaultOpen, focuses the first switch, and Escape returns focus to the trigger (DMNC-1707)', async () => {
+    const user = userEvent.setup();
+    render(<DisplayMenu defaultOpen items={[{ id: 'dos', label: 'DOS', checked: true, onChange: () => {} }]} />);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'DOS' })).toHaveFocus());
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('group')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Display' })).toHaveFocus());
+  });
 });

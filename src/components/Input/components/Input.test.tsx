@@ -130,4 +130,24 @@ describe('Input', () => {
       expect(input).toHaveFocus();
     });
   });
+
+  describe('Value', () => {
+    it('shows defaultValue and stays editable (DMNC-1730)', async () => {
+      const user = userEvent.setup();
+      render(<Input label="Path" defaultValue="abc" />);
+      const input = screen.getByRole('textbox');
+      expect(input).toHaveValue('abc');
+      await user.type(input, 'd');
+      expect(input).toHaveValue('abcd');
+    });
+
+    it('keeps a controlled value under the control of its owner', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      render(<Input label="Path" value="abc" onChange={onChange} />);
+      await user.type(screen.getByRole('textbox'), 'd');
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('textbox')).toHaveValue('abc');
+    });
+  });
 });

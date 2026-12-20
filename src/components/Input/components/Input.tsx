@@ -41,6 +41,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   className,
   onChange,
   isRequired,
+  defaultValue,
   ...props
 }, ref) => {
   const isInvalid = variant === 'error';
@@ -50,6 +51,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       isDisabled={disabled}
       isInvalid={isInvalid}
       isRequired={isRequired}
+      // TextField owns the value: a default on the inner input is overridden.
+      defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
       className={cn('eidotter-text-field', 'flex flex-col gap-1', className)}
     >
       {label && (

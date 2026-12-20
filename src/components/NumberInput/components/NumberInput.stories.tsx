@@ -172,7 +172,7 @@ export const BesideInput: Story = {
   name: 'Beside Input (same frame)',
   render: () => (
     <>
-      <Input label="Item name" placeholder="Notebook" />
+      <Input label="Item name" defaultValue="Notebook" />
       <NumberInput label="Quantity" defaultValue={1} minValue={0} />
       <NumberInput label="Quantity" defaultValue={1} minValue={0} controls="stacked" />
       <NumberInput label="Quantity" defaultValue={1} minValue={0} controls="none" />

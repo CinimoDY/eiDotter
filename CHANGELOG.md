@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.2] - 2026-12-20
+
+Patch: on phones the yolk writes the page's title in sight, on the first visit and after a page change. Nothing to change on your side; what can go is in [migrations/0.61.0.md](./migrations/0.61.0.md).
+
+### Fixed
+- `YolkNav`: the title is seen while the yolk writes it and carries it to its place, also under a sticky header with a background. On phones it used to appear only below the header. A site's own rule that lifts the title above its header can go.
+- `YolkNav` on phones: the title of a page chosen in the menu is written beside the yolk too, at twice the pace. It used to jump into its place while the menu closed.
+- `YolkNav`: the title also stays clear of the controls in `end` when its place is far down the page.
+- `FeedbackForm` stands in the middle of a `Footer`, like the text there.
+- `Input`: `defaultValue` shows in the field.
+- `DisplayMenu` with `defaultOpen`: closing it returns focus to its button.
+- The Tabs docs no longer suggest Tabs for moving between pages.
+
 ## [0.61.1] - 2026-12-20
 
 Patch: a security fix for links. Nothing to change on a site.
