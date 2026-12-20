@@ -328,11 +328,13 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 - **Figma:** UTI Figma library is set up with eiDotter's DOS tokens. eiDotter's Figma file is the source of truth for component design.
 - **License rationale:** eidotter is published under CC-BY-NC-4.0. UTI Pro is a paid commercial license that does not permit sublicensing/redistribution. Bundling UTI Pro assets into `dist/eidotter.css` / `dist/index.es.js` would have been a license violation. Pixelarticons (MIT) avoids this entirely.
 
-## Current Component Status (v0.59.1, December 2026)
+## Current Component Status (v0.60.0, December 2026)
 
 **Components** (78, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DateInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FeedbackForm, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Tabs, Tag, Terminal, Textarea, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip (TooltipLayer), VitalsStrip, Yolk, YolkNav (YolkPage)
 
 **v0.41.2 (2026-10-23):** Patch. `useTextScramble` renders the target text on the server and first client render (DMNC-1609), so `Stat scramble` and `TextScramble` hydrate cleanly and static HTML carries real text.
+
+**v0.60.0 (2026-12-20):** Visible minor. `YolkNav` has an arm for every label (`arms`), a frame around `contentTarget` (`frame`; `YolkPage` starts with `corner`), a third level, `neighbours` and arrow keys; `--effect-web-yolk-size` scales all of it, and the yolk's tokens have new defaults plus `-slack` and `-flow`. `RestingHand` and the mini yolk take the springs at 0.75 speed and 1.17 damping (`readFeel()`). New: `Tooltip` (`TooltipLayer`, `data-tip`), `FeedbackForm`, ten music and sound icons, `Icon` `size="XS"`, `ICON_NAMES`, `RestingHand` `layout="column"` and option `icon`. Guide `migrations/0.60.0.md`. Consumers: `^0.60.0`.
 
 **v0.59.1 (2026-12-20):** Patch. `RestingHand` always grows from the pointer: a ring forms around the cursor (wider around a held finger) and the fingers leave its band; the pointer is the fixed origin in `spread.ts`, only the labels move near an edge. The mini yolk no longer comes to the hand (`src/utils/miniYolk.ts` is gone). In `0.59.0.md`.
 
