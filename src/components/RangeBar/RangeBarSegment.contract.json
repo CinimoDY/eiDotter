@@ -12,6 +12,17 @@
       "type": "string"
     },
     {
+      "name": "share",
+      "required": true,
+      "type": "number"
+    },
+    {
+      "name": "tone",
+      "required": true,
+      "type": "other",
+      "typeText": "Tone"
+    },
+    {
       "name": "pattern",
       "required": false,
       "type": "enum",

@@ -2,6 +2,12 @@
   "component": "VitalsStrip",
   "props": [
     {
+      "name": "tiles",
+      "required": true,
+      "type": "other",
+      "typeText": "VitalTile[]"
+    },
+    {
       "default": "md",
       "name": "size",
       "required": false,
@@ -17,6 +23,12 @@
       "name": "locale",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "name": "className",

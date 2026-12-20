@@ -7,15 +7,55 @@
       "type": "string"
     },
     {
+      "name": "points",
+      "required": true,
+      "type": "other",
+      "typeText": "TrendPoint[]"
+    },
+    {
+      "name": "band",
+      "required": false,
+      "type": "other",
+      "typeText": "TrendBand"
+    },
+    {
       "name": "unit",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "min",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "number"
     },
     {
       "default": "en",
       "name": "locale",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "format",
+      "required": false,
+      "type": "other",
+      "typeText": "Pick<FormatValueOptions, 'digits' | 'percent' | 'signed'>"
+    },
+    {
+      "name": "provenance",
+      "required": false,
+      "type": "other",
+      "typeText": "Provenance"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<TrendLineLabels>"
     },
     {
       "name": "className",

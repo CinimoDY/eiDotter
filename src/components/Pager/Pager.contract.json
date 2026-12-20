@@ -2,15 +2,63 @@
   "component": "Pager",
   "props": [
     {
+      "name": "previous",
+      "required": false,
+      "type": "other",
+      "typeText": "PagerTarget"
+    },
+    {
+      "name": "next",
+      "required": false,
+      "type": "other",
+      "typeText": "PagerTarget"
+    },
+    {
       "default": false,
       "name": "showFirstLast",
       "required": false,
       "type": "boolean"
     },
     {
+      "name": "first",
+      "required": false,
+      "type": "other",
+      "typeText": "PagerTarget"
+    },
+    {
+      "name": "last",
+      "required": false,
+      "type": "other",
+      "typeText": "PagerTarget"
+    },
+    {
+      "name": "position",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
       "name": "label",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<Record<PagerEndName, string>>"
+    },
+    {
+      "name": "disabledReason",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<Record<PagerEndName, string>>"
+    },
+    {
+      "name": "linkComponent",
+      "required": false,
+      "type": "other",
+      "typeText": "NavLinkComponent"
     },
     {
       "default": false,

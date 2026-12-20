@@ -306,6 +306,20 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     outputPath: 'src/components/Sprite/Sprite.contract.json',
     variantMapNames: {},
   },
+  // DMNC-1864: Dom's three for the contract trial, with Badge above: one with
+  // states (Input) and one composite (FeedbackForm).
+  {
+    component: 'Input',
+    sourcePath: 'src/components/Input/components/Input.tsx',
+    outputPath: 'src/components/Input/Input.contract.json',
+    variantMapNames: { variantClasses: 'variant' },
+  },
+  {
+    component: 'FeedbackForm',
+    sourcePath: 'src/components/FeedbackForm/components/FeedbackForm.tsx',
+    outputPath: 'src/components/FeedbackForm/FeedbackForm.contract.json',
+    variantMapNames: {},
+  },
   // Helper contracts: Figma's `RangeBar Segment` / `SeriesBars Bar` sets model the
   // per-item surface; in code that is a sub-type of the parent component.
   {
@@ -357,17 +371,18 @@ function literalValues(typeNode: import('ts-morph').TypeNode, sourceFile: Source
 function classifyPropType(
   typeNode: import('ts-morph').TypeNode | undefined,
   sourceFile: SourceFile,
-): { type: ContractPropType; values?: string[] } | null {
+): { type: ContractPropType; values?: string[]; typeText?: string } | null {
   if (!typeNode) return null;
 
   const values = literalValues(typeNode, sourceFile);
-  // A lone literal (`kind: 'x'`) stays out of the contract, as before; unions and aliases count.
-  if (values && (Node.isUnionTypeNode(typeNode) || Node.isTypeReference(typeNode))) {
-    return { type: 'enum', values };
+  if (values) {
+    // A lone literal (`kind: 'x'`) is a discriminant and stays out of the contract; unions and aliases count.
+    return Node.isUnionTypeNode(typeNode) || Node.isTypeReference(typeNode) ? { type: 'enum', values } : null;
   }
   if (typeNode.getKind() === SyntaxKind.BooleanKeyword) return { type: 'boolean' };
   if (typeNode.getKind() === SyntaxKind.StringKeyword) return { type: 'string' };
-  return null;
+  if (typeNode.getKind() === SyntaxKind.NumberKeyword) return { type: 'number' };
+  return { type: 'other', typeText: typeNode.getText().replace(/\s+/g, ' ') };
 }
 
 function stripQuotes(name: string): string {
@@ -496,7 +511,7 @@ export function extractCodeContract(config: ExtractCodeContractConfig, root: str
   if (propsInterface) {
     for (const member of propsInterface.getProperties()) {
       const classified = classifyPropType(member.getTypeNode(), sourceFile);
-      if (!classified) continue; // functions, ReactNode, etc. — not part of the visual contract
+      if (!classified) continue;
       const name = stripQuotes(member.getName());
       const prop: ContractProp = {
         name,
@@ -504,6 +519,7 @@ export function extractCodeContract(config: ExtractCodeContractConfig, root: str
         required: !member.hasQuestionToken(),
       };
       if (classified.values) prop.values = classified.values;
+      if (classified.typeText) prop.typeText = classified.typeText;
       if (name in defaults) prop.default = defaults[name];
       props.push(prop);
     }

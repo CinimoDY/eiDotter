@@ -38,7 +38,8 @@ export interface TimelineContainerProps extends React.HTMLAttributes<HTMLDivElem
 
   /**
    * Controlled zoom level — overrides internal state when provided.
-   * Use with `onZoomChange` for full control. Disables drill-down navigation.
+   * Use with `onZoomChange` for full control. Clicking a bucket then asks for
+   * the next level through `onZoomChange`; set `zoomLevel` to it to drill in.
    */
   zoomLevel?: ZoomLevel;
   /**
@@ -114,7 +115,8 @@ export interface TimelineContainerProps extends React.HTMLAttributes<HTMLDivElem
  * Uses DOS/CGA aesthetic with eidotter primitives.
  *
  * Supports both controlled and uncontrolled patterns for zoom and selection.
- * When zoom is uncontrolled, clicking a bucket drills down into that time period.
+ * Clicking a bucket drills down into that time period; with a controlled
+ * `zoomLevel` it asks for the next level through `onZoomChange`.
  */
 export const TimelineContainer: React.FC<TimelineContainerProps> = ({
   entries,
@@ -155,7 +157,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
     canZoomOut,
     breadcrumbs,
     currentPeriod,
-    isDrillDownEnabled,
+    periodLevel,
     drillDown,
     drillUp,
     reset,
@@ -182,16 +184,11 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
     [entries, zoomLevel, sortOrder],
   );
 
-  // Determine parent zoom level for filtering
-  const parentZoomLevel = breadcrumbs.length > 0
-    ? (['year', 'month', 'day', 'hour'] as const)[breadcrumbs.length - 1]
-    : null;
-
   const buckets = useMemo(
-    () => currentPeriod && parentZoomLevel
-      ? filterBucketsByPeriod(allBuckets, currentPeriod, parentZoomLevel)
+    () => currentPeriod && periodLevel
+      ? filterBucketsByPeriod(allBuckets, currentPeriod, periodLevel)
       : allBuckets,
-    [allBuckets, currentPeriod, parentZoomLevel],
+    [allBuckets, currentPeriod, periodLevel],
   );
 
   // Drill into a specific bucket — shared by bucket clicks, the [+] zoom-in
@@ -243,7 +240,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
       el.removeEventListener('wheel', handleWheel);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [isVerticalFeed, isMasterDetail, scrollToZoom, isDrillDownEnabled, canZoomIn, drillUp]);
+  }, [isVerticalFeed, isMasterDetail, scrollToZoom, canZoomIn, drillUp]);
 
   // Keyboard shortcuts (interactive mode only). Master-detail has its own
   // keyboard model (arrow-walk + Escape) inside MasterDetailLayout, so the
@@ -383,7 +380,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
           onZoomIn={handleZoomIn}
           onZoomOut={drillUp}
           onReset={reset}
-          breadcrumbs={isDrillDownEnabled ? breadcrumbs : []}
+          breadcrumbs={breadcrumbs}
           onBreadcrumbClick={(index) => {
             // Navigate to a specific breadcrumb level
             const stepsBack = breadcrumbs.length - 1 - index;

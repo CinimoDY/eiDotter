@@ -2,6 +2,12 @@
   "component": "ThemePicker",
   "props": [
     {
+      "name": "choices",
+      "required": true,
+      "type": "other",
+      "typeText": "ThemeChoice[]"
+    },
+    {
       "name": "value",
       "required": false,
       "type": "string"
@@ -10,6 +16,12 @@
       "name": "defaultValue",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: string) => void"
     },
     {
       "default": "Theme",

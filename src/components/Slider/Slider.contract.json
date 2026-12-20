@@ -12,6 +12,51 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "other",
+      "typeText": "T"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "other",
+      "typeText": "T"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: T) => void"
+    },
+    {
+      "name": "onChangeEnd",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: T) => void"
+    },
+    {
+      "name": "minValue",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "maxValue",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "step",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "formatOptions",
+      "required": false,
+      "type": "other",
+      "typeText": "Intl.NumberFormatOptions"
+    },
+    {
       "default": "below",
       "name": "valueLabel",
       "required": false,
@@ -27,6 +72,12 @@
       "name": "showOutput",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "thumbLabels",
+      "required": false,
+      "type": "other",
+      "typeText": "[string, string]"
     },
     {
       "name": "description",

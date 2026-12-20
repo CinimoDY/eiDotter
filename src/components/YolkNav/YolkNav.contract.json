@@ -2,6 +2,18 @@
   "component": "YolkNav",
   "props": [
     {
+      "name": "items",
+      "required": true,
+      "type": "other",
+      "typeText": "YolkNavItem[]"
+    },
+    {
+      "name": "site",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavSite"
+    },
+    {
       "name": "activeHref",
       "required": false,
       "type": "string"
@@ -15,6 +27,24 @@
         "exact",
         "prefix"
       ]
+    },
+    {
+      "name": "linkComponent",
+      "required": false,
+      "type": "other",
+      "typeText": "NavLinkComponent"
+    },
+    {
+      "name": "titleTarget",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavTarget"
+    },
+    {
+      "name": "contentTarget",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavTarget"
     },
     {
       "default": true,
@@ -42,6 +72,33 @@
       ]
     },
     {
+      "name": "onOrientationChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(orientation: YolkNavOrientation) => void"
+    },
+    {
+      "default": "springy",
+      "name": "arms",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavArms"
+    },
+    {
+      "default": "line",
+      "name": "frame",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavFrame"
+    },
+    {
+      "default": "reinforce",
+      "name": "neighbours",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavNeighbours"
+    },
+    {
       "default": true,
       "name": "pulse",
       "required": false,
@@ -52,6 +109,12 @@
       "name": "defaultOpen",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "onOpenChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(open: boolean, reason: YolkOpenReason) => void"
     },
     {
       "default": false,
@@ -66,10 +129,22 @@
       "type": "boolean"
     },
     {
+      "name": "end",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
       "default": false,
       "name": "reducedMotion",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<YolkNavLabels>"
     },
     {
       "name": "className",

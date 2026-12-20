@@ -25,6 +25,12 @@
         "one",
         "each"
       ]
+    },
+    {
+      "name": "style",
+      "required": false,
+      "type": "other",
+      "typeText": "React.CSSProperties"
     }
   ],
   "source": "code",

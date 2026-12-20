@@ -55,6 +55,7 @@ export const PILOT_COMPONENTS: FigmaExtractTarget[] = [
   { component: 'Badge', figmaNodeName: 'Badge', outputPath: 'figma-snapshots/contracts/Badge.contract.json' },
   { component: 'Tag', figmaNodeName: 'Tag', outputPath: 'figma-snapshots/contracts/Tag.contract.json' },
   { component: 'Alert', figmaNodeName: 'Alert', outputPath: 'figma-snapshots/contracts/Alert.contract.json' },
+  { component: 'Input', figmaNodeName: 'Input', outputPath: 'figma-snapshots/contracts/Input.contract.json' },
   { component: 'Gauge', figmaNodeName: 'Gauge', outputPath: 'figma-snapshots/contracts/Gauge.contract.json' },
   { component: 'Meter', figmaNodeName: 'Meter', outputPath: 'figma-snapshots/contracts/Meter.contract.json' },
   { component: 'MeterGroup', figmaNodeName: 'MeterGroup', outputPath: 'figma-snapshots/contracts/MeterGroup.contract.json' },
@@ -108,6 +109,7 @@ export const CODE_ONLY_COMPONENTS: Record<string, string> = {
   RestingHand: 'no Figma component set yet',
   Sprite: 'no Figma component set yet',
   Tooltip: 'no Figma component set yet',
+  FeedbackForm: 'no Figma component set yet',
 };
 
 function findComponentSet(node: FigmaNode | undefined, name: string): FigmaNode | null {

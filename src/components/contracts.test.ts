@@ -17,8 +17,9 @@
  *    into the noise. Pins are updated deliberately, never deleted.
  */
 
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { dirname, join, resolve } from 'path';
 import {
   extractCodeContract,
   PILOT_COMPONENTS as CODE_COMPONENTS,
@@ -70,6 +71,17 @@ const PINS: Record<string, Pins> = {
       'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
       'variant: Code "variant" defines extra value(s) [outlined, filled, bare] Figma doesn\'t model.',
       'variant: Default mismatch for "variant": Figma default is "primary", code default is "default".',
+    ],
+  },
+  // DMNC-1864. Figma's Input set models size (sm/md/lg) and state (idle/focus/error/
+  // disabled); the code Input has no size prop, shows focus and disabled through
+  // React Aria, and selects error with `variant`. A design follow-up, not a code fault.
+  Input: {
+    errors: [],
+    warnings: [
+      'size: Figma defines variant axis "size" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      'state: Figma defines variant axis "state" with no code-side variant equivalent — verify code covers it some other way (prop, CSS state, etc).',
+      'variant: Code defines variant axis "variant" with no Figma-side equivalent modeled.',
     ],
   },
   // Known Figma drift (design follow-up, listed in PR #519): Figma's Alert "color" has a
@@ -233,6 +245,35 @@ describe('contract registration', () => {
       expect([name, CODE_COMPONENTS.some((c) => c.component === name)]).toEqual([name, true]);
       expect([name, CODE_ONLY_COMPONENTS[name].trim().length > 0]).toEqual([name, true]);
     }
+  });
+});
+
+// DMNC-1864 A2: a prop that changes without its contract must fail the freshness
+// test. Each case edits a copy of the source and expects a different contract.
+describe('contracts catch a change made without regenerating them', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'eidotter-contract-'));
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+  copyFileSync(resolve(ROOT, 'tsconfig.json'), join(tmp, 'tsconfig.json'));
+
+  const changed = (component: string, edit: (source: string) => string) => {
+    const config = CODE_COMPONENTS.find((c) => c.component === component)!;
+    const source = readText(config.sourcePath);
+    const edited = edit(source);
+    expect(edited).not.toBe(source);
+    mkdirSync(dirname(join(tmp, config.sourcePath)), { recursive: true });
+    writeFileSync(join(tmp, config.sourcePath), edited);
+    return stableStringify(extractCodeContract(config, tmp)) !== readText(config.outputPath);
+  };
+
+  it.each([
+    ['Badge', 'a new variant value', (s: string) => s.replace(/^(const variantClasses[^{]*\{\n)/m, "$1  neon: 'eidotter-badge--neon',\n")],
+    ['Input', 'a new optional prop', (s: string) => s.replace('  isRequired?: boolean;', '  isRequired?: boolean;\n  hint?: string;')],
+    ['Input', 'a prop that becomes required', (s: string) => s.replace('  label?: string;', '  label: string;')],
+    ['FeedbackForm', 'a changed callback type', (s: string) => s.replace('Promise<string>;', 'Promise<void>;')],
+    ['FeedbackForm', 'a removed required callback', (s: string) => s.replace(/^ {2}onSend: .*\n/m, '')],
+    ['FeedbackForm', 'a changed default', (s: string) => s.replace('defaultOpen = false', 'defaultOpen = true')],
+  ])('%s: %s', (component, _what, edit) => {
+    expect(changed(component, edit)).toBe(true);
   });
 });
 
