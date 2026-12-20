@@ -10,14 +10,9 @@
   min-height: 300px;
   margin-top: 24px;
   padding: 40px 0 24px;
-  transition: opacity 200ms ease-out;
 }
 .eidotter-yolk-page__content[tabindex='-1']:focus {
   outline: none;
-}
-/* While the options are open the page steps back. */
-.eidotter-yolk-nav[data-hand] + .eidotter-yolk-page__content {
-  opacity: 0.3;
 }
 
 .eidotter-yolk-page__title {
@@ -59,11 +54,5 @@
   .eidotter-yolk-page__content {
     margin-top: 0;
     padding: 24px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eidotter-yolk-page__content {
-    transition: none;
   }
 }
