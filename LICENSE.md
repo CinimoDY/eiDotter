@@ -74,7 +74,7 @@ eidotter bundles the following third-party software into its distributed package
 
 ## pixelarticons
 
-[pixelarticons](https://github.com/halfmage/pixelarticons) — authentic DOS pixel art icons. Bundled into `dist/index.es.js` and `dist/index.umd.js` via `src/components/Icon/components/Icon.tsx`.
+[pixelarticons](https://github.com/halfmage/pixelarticons) — authentic DOS pixel art icons. Bundled into `dist/index.es.js` and `dist/index.umd.js` via `src/components/Icon/components/Icon.tsx` and `drawings.tsx`.
 
 ```
 MIT License

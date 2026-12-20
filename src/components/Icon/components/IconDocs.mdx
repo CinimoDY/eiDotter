@@ -6,9 +6,9 @@ import * as IconStories from './Icon.stories';
 
 # Icon
 
-SVG icon component backed by [`pixelarticons`](https://github.com/halfmage/pixelarticons) (MIT licensed), in a DOS pixel-art style.
+SVG icons in a DOS pixel-art style: [`pixelarticons`](https://github.com/halfmage/pixelarticons) (MIT licensed), and our own drawings on the same grid where it has none.
 
-The Icon component wraps pixelarticons React components behind one eidotter API.
+The Icon component puts both behind one eidotter API.
 Icons inherit the parent's `color` by default via `currentColor`, so they follow
 the theme. The pixel-art glyphs need no further styling.
 
@@ -29,8 +29,22 @@ the theme. The pixel-art glyphs need no further styling.
 | `Cancel` | Minus — Terminal minimize control | `Minus` |
 | `Fullscreen` | Expand — Terminal maximize control | `Expand` |
 | `Add` | Plus | `Plus` |
+| `Upload` | Arrow up from a tray | `Upload` |
+| `Calendar` | Calendar page | `Calendar` |
+| `Microphone` | Microphone, the base of its variations | `Mic` |
+| `Microphone Off` | The microphone, crossed out | `MicOff` |
+| `Microphone Recording` | The microphone with a recording dot | own, on `Mic` |
+| `Drum` | Drum with sticks | `Drum` |
+| `Music Keyboard` | Keys of a keyboard instrument | `KeyboardMusic` |
+| `Guitar` | Acoustic guitar | own |
+| `Violin` | Violin with its bow | own |
+| `Trumpet` | Trumpet from the side | own |
+| `Bass Clef` | Bass clef | own |
+| `Waves` | Three rows of waves | `Waves` |
 
-> **Visual note on `Close`:** pixelarticons v2 has no standalone X/close glyph, so `Close` renders a custom pixel-art ✕ mark (the `PixelX` component, defined inline in `Icon.tsx`). Visually it renders as a pixel-grid diagonal cross, not the slashed circle that the pixelarticons `Cancel` component would produce.
+The story **Icons And Sprites** shows all of them on one page, with the sprites.
+
+> **Visual note on `Close`:** pixelarticons v2 has no standalone X/close glyph, so `Close` is our own pixel-art ✕ mark (`PixelX` in `drawings.tsx`).
 
 > **Visual note on `Cancel`:** despite the name, this renders a minus glyph intended for the Terminal window's minimize control. It is **not** an abort/cancel action. Use `Close` for dismissal. A future release may rename `Cancel` → `Minimize` for clarity.
 
@@ -40,6 +54,7 @@ the theme. The pixel-art glyphs need no further styling.
 |------|-----------|----------|
 | `L` (default) | 56 x 56px | Hero icons, feature callouts |
 | `S` | 24 x 24px | Inline icons, buttons, labels |
+| `XS` | 16 x 16px | Beside a line of text |
 
 ```tsx
 <Icon name="Warning" size="L" />
@@ -86,12 +101,32 @@ Add `role="button"` and `onClick` to make icons interactive:
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `IconName` | — | Icon name (required) |
-| `size` | `'L' \| 'S'` | `'L'` | Icon dimensions (56px or 24px) |
+| `size` | `'L' \| 'S' \| 'XS'` | `'L'` | Icon dimensions (56px, 24px or 16px) |
 | `color` | `string` | — | CSS color override (inherits `currentColor` if omitted) |
 | `role` | `'button'` | — | Sets interactive icon behavior |
 | `onClick` | `() => void` | — | Click handler |
 | `className` | `string` | `''` | Additional CSS classes |
 | `aria-label` | `string` | `'{name} icon'` | Accessible label override |
+
+## Adding an icon
+
+The collection grows one icon at a time.
+
+1. Look at **Icons And Sprites** first. The icon may be there.
+2. If pixelarticons has it, use theirs: import it in `Icon.tsx` and give it a line in `ICON_MAP`.
+3. If not, draw it in `drawings.tsx`: a 24 by 24 grid, whole pixels, one fill in `currentColor`, no strokes, no curves. A test checks the grid.
+4. Look at it at 16 px, on a dark and a light theme, beside its neighbours. If it does not read there, draw something else that does: the bass guitar became a bass clef.
+5. Name it for what it shows (`Drum`), not for where it is used.
+6. Add a line to the table above and to the changelog.
+
+### A base and its variations
+
+A subject has one base drawing, and its variations are made from it. `Microphone` is the base; `Microphone Off` and `Microphone Recording` are its variations.
+
+- The name of a variation starts with the name of its base.
+- A variation that only adds something uses the base drawing itself: `drawing('…', Mic)` in `drawings.tsx`. When the base changes, it changes too.
+- If pixelarticons has the variation, use theirs.
+- The variation must differ in shape, never in colour alone.
 
 ## Design tokens used
 

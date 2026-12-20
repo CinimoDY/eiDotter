@@ -37,7 +37,7 @@ export { VitalsStrip } from './components/VitalsStrip';
 export { DecayStrip } from './components/DecayStrip';
 export { CalendarHeatmap } from './components/CalendarHeatmap';
 export { HoldToComplete } from './components/HoldToComplete';
-export { Icon } from './components/Icon';
+export { Icon, ICON_NAMES } from './components/Icon';
 export { Input } from './components/Input';
 export { Terminal } from './components/Terminal';
 export { Tabs } from './components/Tabs';
