@@ -152,6 +152,25 @@ export function displayMenuItems(
   return items;
 }
 
+const lightQuery = '(prefers-color-scheme: light)';
+
+/**
+ * Whether the device asks for a light screen. `false` on the server and where
+ * the browser cannot say: the DOS screen is dark.
+ */
+export function deviceIsLight(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(lightQuery).matches;
+}
+
+/** Calls back when the device changes between light and dark, for a site set to "System". Returns the function that stops it. */
+export function onDeviceLightChange(callback: (light: boolean) => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const query = window.matchMedia(lightQuery);
+  const listener = (event: MediaQueryListEvent) => callback(event.matches);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+
 /**
  * Point the browser chrome (the iPhone status bar, Android's toolbar) at the
  * page's ground: writes `<meta name="theme-color">` from the current theme's

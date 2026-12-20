@@ -86,6 +86,19 @@
   text-shadow: 0 0 4px var(--color-cga-amber-glow);
 }
 
+/* Groups: a muted heading, and a line between two of them. */
+.eidotter-cmdpal__group > ul { list-style: none; margin: 0; padding: 0; }
+.eidotter-cmdpal__group + .eidotter-cmdpal__group {
+  margin-top: var(--spacing-1, 4px);
+  padding-top: var(--spacing-1, 4px);
+  border-top: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+}
+.eidotter-cmdpal__group-name {
+  padding: var(--spacing-1, 4px) var(--spacing-4, 16px);
+  color: var(--color-semantic-text-muted);
+  font-size: var(--typography-font-size-text-base, 1rem);
+}
+
 /* The label wins the row (DMNC-1612): it does not shrink while the hint can,
    so the hint gives up width first and truncates with an ellipsis. A label
    wider than the whole row is capped at the row and truncates itself. */
@@ -184,6 +197,8 @@
     gap: var(--spacing-2, 8px);
     padding-inline: var(--spacing-3, 12px);
   }
+
+  .eidotter-cmdpal__group-name { padding-inline: var(--spacing-3, 12px); }
 
   .eidotter-cmdpal__item-hint,
   .eidotter-cmdpal__footer {

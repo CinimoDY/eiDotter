@@ -48,6 +48,7 @@ function App() {
 | ChatContainer | Composes ChatHistory + ChatInput |
 | Checkbox | Boolean form inputs with DOS bracket indicator |
 | CmdPalette | ⌘K / Ctrl+K command palette overlay with scored search + keyboard nav |
+| CodeBlock | Code in a window, with a copy button |
 | CommandPrompt | DOS command line display |
 | DosFigure | Demoscene-style painted-screen media placeholder with scanline sweep |
 | FilterBar | Multi-select toggle group |
@@ -67,6 +68,7 @@ function App() {
 | Nav | Responsive navigation (desktop + mobile) |
 | Notification | Toast popup with amber glow and auto-dismiss; `NotificationHost` + `notify()` for toasts raised from code |
 | Progress | Loading and completion bars |
+| RadioGroup | One choice out of a few, all in sight |
 | RetroEffects | CRT scanlines and phosphor glow |
 | Separator | Horizontal/vertical dividers |
 | Stat | Metric display with trends |
@@ -77,6 +79,7 @@ function App() {
 | Tag | Interactive labels and filter chips |
 | Terminal | Window container with title bar |
 | TextScramble | DOS text decode animation |
+| ThemePicker | Pictures of the themes for a settings page |
 | TimelineContainer | Multi-zoom timeline views |
 | TimelineNode | Timeline markers |
 

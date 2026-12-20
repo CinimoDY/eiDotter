@@ -1,4 +1,4 @@
-import { resolveDisplayTheme, displayMenuItems, syncThemeColor, type DisplayState } from './displayTheme';
+import { resolveDisplayTheme, displayMenuItems, syncThemeColor, deviceIsLight, onDeviceLightChange, type DisplayState } from './displayTheme';
 
 const DOS_ONLY = {};
 const DOS_AND_MODERN_LIGHT = { modernLight: 'light' };
@@ -312,5 +312,32 @@ describe('syncThemeColor', () => {
   it('does nothing when the token is not set', () => {
     syncThemeColor();
     expect(document.head.querySelector('meta[name="theme-color"]')).toBeNull();
+  });
+});
+
+describe('the setting of the device', () => {
+  const original = window.matchMedia;
+  afterEach(() => { window.matchMedia = original; });
+
+  it('is dark where the browser cannot say', () => {
+    (window as { matchMedia?: unknown }).matchMedia = undefined;
+    expect(deviceIsLight()).toBe(false);
+    expect(() => onDeviceLightChange(() => {})()).not.toThrow();
+  });
+
+  it('is read, and followed until stopped', () => {
+    const listeners = new Set<(event: { matches: boolean }) => void>();
+    window.matchMedia = ((query: string) => ({
+      matches: query === '(prefers-color-scheme: light)',
+      addEventListener: (_: string, listener: (event: { matches: boolean }) => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: (event: { matches: boolean }) => void) => listeners.delete(listener),
+    })) as unknown as typeof window.matchMedia;
+    expect(deviceIsLight()).toBe(true);
+    const seen: boolean[] = [];
+    const stop = onDeviceLightChange((light) => seen.push(light));
+    listeners.forEach((listener) => listener({ matches: false }));
+    stop();
+    expect(seen).toEqual([false]);
+    expect(listeners.size).toBe(0);
   });
 });

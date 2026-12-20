@@ -1,0 +1,33 @@
+{
+  "component": "CodeBlock",
+  "props": [
+    {
+      "name": "code",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "title",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": false,
+      "name": "wrap",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}
