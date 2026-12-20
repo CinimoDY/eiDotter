@@ -234,6 +234,8 @@ border-color: rgba(255, 255, 255, 0.1);
 
 - `llms.txt` — Machine-readable overview for AI agents
 - `solutions/` — Documented solutions and best practices (searchable by YAML frontmatter: module, tags, problem_type)
+- `CODING_STANDARDS.md` — Rules the code here follows; read it before writing or reviewing code, and update it when a change establishes or retires a rule
+- `REVIEW.md` — What blocks a merge; read it before reviewing, and update it when that changes
 - `CONCEPTS.md` — Shared domain vocabulary (entities, named processes, status concepts with project-specific meaning); relevant when orienting to the codebase or discussing domain concepts
 - `plans/` — Implementation plans (naming: `YYYY-MM-DD-NNN-<type>-<name>-plan.md`)
 
@@ -242,6 +244,7 @@ border-color: rgba(255, 255, 255, 0.1);
 **Storybook-safe locations for skill-generated content** (all at repo root):
 
 - `solutions/<category>/` — compound-engineering solutions (ce:compound)
+- `.compound-engineering/artifacts/` — new files from the Compound Engineering plugin (`docs_root` in `.compound-engineering/config.yaml`); the existing lessons stay in `solutions/`, so search both
 - `plans/` — implementation plans (ce:plan / superpowers:writing-plans); gitignored, local-only
 - `ideation/` — open ideation notes
 - `.superpowers/` — superpowers specs and plans
@@ -516,6 +519,8 @@ See the workspace-level `CLAUDE.md` for the full project portfolio.
 - **Timeline layout:** Nodes sit ON the axis line via `margin-left: calc(-1 * var(--spacing-6))` in views.css. All built-in views use `size="medium" variant="default"`. TimelineNode markers are `content-box` (rendered = width + 4px border).
 - **Timeline labels:** Always visible at all container widths, at the body size (`text-base`) at every width (0.46; they no longer shrink below 480px), never `display: none`
 - **Best practice docs:** `solutions/` are authoritative references — update them when changing the patterns they document
+- After a solved, verified problem, offer once to invoke the `ce-compound` skill at the completion checkpoint when the work corrected a wrong belief about how something behaves: an approach that failed, a review finding that exposed a real defect, or an assumption, document, or first diagnosis that turned out wrong. A naming, style, or preference change does not count. Work that went as first planned does not need the offer. Do not judge whether the lesson deserves a document: `ce-compound` decides whether it qualifies and what holds it (a test, a lint rule, a coding standard, or a learning), and writes nothing when nothing qualifies. Offer at the checkpoint so what it writes can ship in the PR that produced it, and only where the repository treats captured learnings as tracked, committed knowledge.
+- Write every report, summary, or handoff to the user through the `ce-noslop` skill. This applies when you are the top-level agent writing to the user, not when you are a subagent reporting to its caller. Do not apply it to code, config, verbatim quotes, or text the user asked to post as written.
 - **Branch protection:** `main` requires PRs — even version bumps need a branch + PR, can't push directly
 - **Overflow containment:** Use `max-width: 100%; min-width: 0` on flex containers + `overflow-x: auto` on scrollable content areas
 - **npm publish:** never from a machine. Publishing a GitHub release runs `.github/workflows/publish.yml`, which publishes to npm through trusted publishing (OIDC, no token, no `npm login`). If a run fails, start the same workflow by hand on the release's tag.
