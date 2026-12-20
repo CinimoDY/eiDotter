@@ -1532,6 +1532,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'The title stays clear of the controls in end on narrow phones' },
       { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
       { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.60.0', type: 'added', description: 'arms (springy, loose, comb), frame (line, corner, content) and neighbours (reinforce, fade, leave, stay); a third level; arrow keys, Home and End; --effect-web-yolk-size, -slack and -flow' },
@@ -1711,6 +1712,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'One quiet line at the end of a page that opens a small form (message, kind, optional mail) and hands it to the site',
     platforms: { react: { path: 'src/components/FeedbackForm', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'Stands at the left edge of its column instead of centring itself' },
       { version: '0.60.0', type: 'added', description: 'Initial FeedbackForm: onSend, timeout, defaultOpen, labels, className; FeedbackError picks the error text' },
     ],
   },
