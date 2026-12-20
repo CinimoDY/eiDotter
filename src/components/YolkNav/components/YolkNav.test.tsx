@@ -63,6 +63,20 @@ describe('YolkNav', () => {
     await waitFor(() => expect(state().m).toEqual([1, 1, 1]), { timeout: 4000 });
   }, 15000);
 
+  it('is in its place at once when the window gets another width', async () => {
+    const before = window.innerWidth;
+    const { rerender } = render(<YolkNav items={ITEMS} />);
+    await waitFor(() => expect(state().swinging).toBe(true));
+    try {
+      window.innerWidth = 320;
+      rerender(<YolkNav items={ITEMS.slice(0, 2)} />);
+      expect(state().m).toEqual([1, 1]);
+      expect(screen.getByText('Components').style).toMatchObject({ transform: '', opacity: '' });
+    } finally {
+      window.innerWidth = before;
+    }
+  });
+
   it('the page can change the arms while the menu is open', async () => {
     const { rerender } = await show();
     await waitFor(() => expect(state().m).toEqual([1, 1, 1]));

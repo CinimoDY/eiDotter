@@ -419,6 +419,8 @@ export function createEngine(o: EngineOptions) {
   const stance = (): Stance => ({ kind, down: vertical(), feel });
   const isActive = (i: number) => i === current;
 
+  /** The window's width at the last look. */
+  let windowWidth = win.innerWidth;
   /** Read where everything is and which colours it has. The only place that reads the page's layout. */
   function measure() {
     root.dataset.menu = vertical() ? 'vertical' : 'horizontal';
@@ -461,6 +463,12 @@ export function createEngine(o: EngineOptions) {
       canvas.style.height = `${h}px`;
     }
     trace();
+    // In a window of another width the menu is simply there: labels swinging over from where they stood would widen a narrow page.
+    if (windowWidth !== win.innerWidth) {
+      windowWidth = win.innerWidth;
+      settleMenu();
+      paintMenu();
+    }
     mini?.update();
   }
   function trace() {
