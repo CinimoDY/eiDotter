@@ -39,6 +39,25 @@ describe('where the fingers go', () => {
     }
   });
 
+  it('as a column: one edge, even steps, the first option nearest, at every place', () => {
+    for (let x = 4; x <= 1276; x += 106) {
+      for (let y = 4; y <= 896; y += 99) {
+        const way = at(x, y, { column: true });
+        expect(new Set(way.ends.map((e) => e.x)).size).toBe(1);
+        const steps = way.ends.slice(1).map((e, i) => Math.abs(e.y - way.ends[i].y));
+        expect(new Set(steps)).toEqual(new Set([44]));
+        expect(inside(way)).toBe(true);
+        expect([way.x, way.y]).toEqual([x, y]);
+        expect(touches(way, { l: x - 12, r: x + 12, t: y - 12, b: y + 12 })).toBe(false);
+      }
+    }
+    // At the right edge it opens to the left, and its arms stay beside the labels.
+    expect(at(1250, 450, { column: true }).side).toBe(-1);
+    const { ends } = at(600, 450, { column: true });
+    expect(ends.every((e) => e.x > 600 && e.y < 450)).toBe(true);
+    expect(ends[0].y).toBeGreaterThan(ends[2].y);
+  });
+
   it('fits a phone', () => {
     const room = { l: 8, t: 8, r: 312, b: 560 };
     for (let x = 4; x <= 316; x += 39) for (let y = 4; y <= 564; y += 56) expect(inside(at(x, y, { room, widths: [100, 150, 130] }), room)).toBe(true);

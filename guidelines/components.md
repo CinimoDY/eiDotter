@@ -455,6 +455,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 - On a surface people read on, set `rest={false}`: a resting mouse would keep opening the options
 - Links and text fields keep the browser's own menu on a right click
 - Put the likeliest option first: it is the nearest one to the hand. Three or four options fan out best; more than five stand in a column
+- `layout="fan"` (default) for two to four short options: each has its own direction. `layout="column"` for long labels, or labels that look alike: they share one edge and read like a list
 - The options stay clear of `nav` links and buttons and of the `Header` brand. Mark a site title of your own with `data-resting-hand-clear`
 - The options grow out of a ring around the pointer, never out of a yolk: a page has one yolk, and that is the site's
 
@@ -463,6 +464,7 @@ Options for a surface, for a hand that rests on it: the mouse lies still for abo
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | options | `RestingHandOption[]` or `(place) => RestingHandOption[]` | required | `label` with `onSelect` or `href`, and optionally `color`; none: the surface around it is asked |
+| layout | `'fan' \| 'column'` | `'fan'` | How the options stand |
 | label | `string` | `'Options'` | Name of the group of options |
 | rest | `boolean` | `true` | Whether a resting mouse opens them |
 | delay | `number` | `900` | How long the mouse lies still, in ms |

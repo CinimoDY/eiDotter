@@ -37,6 +37,8 @@ export interface SpreadInput {
   height: number;
   /** Width of the ring around the pointer. */
   ring: number;
+  /** A column beside the pointer from the start, not only where a fan finds no place. */
+  column?: boolean;
   /** What can be seen. */
   room: Box;
   /** The site title: covered only when there is no other place at all. */
@@ -51,7 +53,7 @@ const PITCH = 44;
 /** How far the labels move up or down, the best first. The far ones are for a hand on the menu itself. */
 const LIFTS = [0, 24, 64, 104, 144, -24, -64, -104, -144];
 
-export function spread({ x: mx, y: my, widths, height, ring, room, title = [], menu = [] }: SpreadInput): Way {
+export function spread({ x: mx, y: my, widths, height, ring, column: straight = false, room, title = [], menu = [] }: SpreadInput): Way {
   const n = widths.length;
   const h = height / 2;
   const hits = (list: Box[], q: Box) => list.some((p) => q.l < p.r + AIR && q.r > p.l - AIR && q.t < p.b + AIR && q.b > p.t - AIR);
@@ -63,7 +65,7 @@ export function spread({ x: mx, y: my, widths, height, ring, room, title = [], m
   let secondLeast = Infinity;
 
   const fans: { turned: number; fan: NonNullable<ReturnType<typeof goldenFan>> }[] = [];
-  for (let turned = 0; turned <= 100; turned += 4) {
+  for (let turned = 0; turned <= 100 && !straight; turned += 4) {
     for (const down of [false, true]) {
       const fan = goldenFan(n, turned, down, { pitch: Math.max(40, height + 5) });
       if (fan) fans.push({ turned, fan });
@@ -93,7 +95,7 @@ export function spread({ x: mx, y: my, widths, height, ring, room, title = [], m
   }
   if (best) return best;
 
-  // Too many options for a fan, or too little room: a column beside the pointer, upwards where it can.
+  // Asked for, too many options for a fan, or too little room: a column beside the pointer, upwards where it can.
   const wide = Math.max(...widths);
   const reach = ring / 2 + 40;
   const columns = ([1, -1] as const).flatMap((side) => [-1, 1].flatMap((up) => [0, 1, 2, 3, 4, 5, 6].map((shift): Way => {
@@ -108,6 +110,8 @@ export function spread({ x: mx, y: my, widths, height, ring, room, title = [], m
     const boxes = boxesOf(way);
     return boxes.filter((q) => hits(title, q)).length * 100 + boxes.filter((q) => hits(around, q)).length * 10 + boxes.filter((q) => hits(menu, q)).length;
   };
-  const column = columns.reduce((a, b) => (bad(b) < bad(a) ? b : a));
+  /** How far the window's edge pushes the column back over its own arms. */
+  const pushed = (way: Way) => Math.abs(way.ends[0].x - (mx + way.side * reach));
+  const column = columns.reduce((a, b) => (bad(b) - bad(a) || pushed(b) - pushed(a)) < 0 ? b : a);
   return second && bad(column) > 0 ? second : column;
 }

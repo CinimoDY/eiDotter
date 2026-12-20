@@ -2,6 +2,16 @@
   "component": "RestingHand",
   "props": [
     {
+      "default": "fan",
+      "name": "layout",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "fan",
+        "column"
+      ]
+    },
+    {
       "default": "Options",
       "name": "label",
       "required": false,

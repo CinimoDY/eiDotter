@@ -18,6 +18,7 @@ const meta: Meta<typeof RestingHand> = {
           'A right click, the keyboard\'s menu key (or Shift+F10) and a held finger open the same options.\n\n' +
           '**A shortcut, never the only way.** Everything in the options needs a visible way elsewhere too.\n\n' +
           '**Order.** The first option is the nearest one: put the likeliest there. Up to four options fan out well; more than five stand in a column.\n\n' +
+          '**Fan or column.** `layout="fan"`, the default, gives every option its own direction: quick to hit for two to four short options. `layout="column"` puts them one under the other on one edge: easier to read through, for long labels or labels that look alike.\n\n' +
           '**Placement.** Near an edge the fan turns, slides in or opens to the left. It stays clear of navigation and of the site title in `Header`; mark a title of your own with `data-resting-hand-clear`.\n\n' +
           '**Nested surfaces.** The innermost one with options answers. Where none has any, nothing happens; with `wink`, for building a page, the dot winks once.\n\n' +
           '**Where people read,** set `rest={false}`: a resting mouse would keep opening the options there. The other ways still work.\n\n' +
@@ -27,7 +28,7 @@ const meta: Meta<typeof RestingHand> = {
     },
   },
   tags: ['autodocs'],
-  args: { rest: true, delay: 900, wink: true },
+  args: { layout: 'fan', rest: true, delay: 900, wink: true },
   argTypes: {
     options: { control: false },
     label: { control: false },
@@ -42,7 +43,7 @@ type Story = StoryObj<typeof RestingHand>;
 
 const ground: React.CSSProperties = { background: 'var(--color-semantic-background-primary)', color: 'var(--color-semantic-text-primary)', padding: 24, minHeight: 420, boxSizing: 'border-box' };
 
-function Surfaces({ rest, delay, wink }: Pick<RestingHandProps, 'rest' | 'delay' | 'wink'>) {
+function Surfaces({ layout, rest, delay, wink }: Pick<RestingHandProps, 'layout' | 'rest' | 'delay' | 'wink'>) {
   const [said, setSaid] = useState('Nothing chosen yet.');
   const say = (...labels: string[]): RestingHandOption[] => labels.map((label) => ({ label, onSelect: () => setSaid(label) }));
   return (
@@ -50,14 +51,14 @@ function Surfaces({ rest, delay, wink }: Pick<RestingHandProps, 'rest' | 'delay'
       <div style={ground}>
         <p style={{ margin: '0 0 8px', maxWidth: '62ch' }}>Let the mouse lie still on a card or a row for a second, or right-click it. Here, beside them, the dot only winks.</p>
         <p role="status" style={{ margin: '0 0 24px' }}>{said}</p>
-        <RestingHand rest={rest} delay={delay} options={say('Open', 'Compare', 'Copy link')} label="Card options" className="max-w-sm">
+        <RestingHand layout={layout} rest={rest} delay={delay} options={say('Open', 'Compare', 'Copy link')} label="Card options" className="max-w-sm">
           <Card title="Principles">
             <p style={{ margin: 0 }}>A card with three options.</p>
           </Card>
         </RestingHand>
         <div style={{ marginTop: 24, maxWidth: 480 }}>
           {['Rent', 'Coffee'].map((row) => (
-            <RestingHand key={row} rest={rest} delay={delay} options={say(`Edit ${row}`, `Split ${row}`)} label={`${row} options`}>
+            <RestingHand key={row} layout={layout} rest={rest} delay={delay} options={say(`Edit ${row}`, `Split ${row}`)} label={`${row} options`}>
               <LedgerRow label={row} value="12.00" onPress={() => setSaid(row)} />
             </RestingHand>
           ))}
@@ -69,7 +70,7 @@ function Surfaces({ rest, delay, wink }: Pick<RestingHandProps, 'rest' | 'delay'
 
 /** Each surface has its own options; the page around them has none. */
 export const Default: Story = {
-  render: ({ rest, delay, wink }) => <Surfaces rest={rest} delay={delay} wink={wink} />,
+  render: ({ layout, rest, delay, wink }) => <Surfaces layout={layout} rest={rest} delay={delay} wink={wink} />,
   parameters: {
     docs: {
       source: {
@@ -90,8 +91,9 @@ export const Default: Story = {
 
 /** One surface whose options depend on the place: the heading, or the text. */
 export const ByPlace: Story = {
-  render: ({ rest, delay, wink }) => (
+  render: ({ layout, rest, delay, wink }) => (
     <RestingHand
+      layout={layout}
       rest={rest}
       delay={delay}
       wink={wink}
@@ -121,19 +123,33 @@ export const ByPlace: Story = {
   },
 };
 
+/** One under the other, for labels one has to read: long ones, or ones that look alike. Right-click the card. */
+export const Column: Story = {
+  args: { layout: 'column', wink: false },
+  render: ({ layout, rest, delay }) => (
+    <div style={{ ...ground, paddingTop: 200 }}>
+      <RestingHand layout={layout} rest={rest} delay={delay} label="Report options" className="max-w-sm" options={[{ label: 'Export this month' }, { label: 'Export this quarter' }, { label: 'Export this year' }, { label: 'Share a read-only link' }]}>
+        <Card title="Report">
+          <p style={{ margin: 0 }}>Four options that look alike.</p>
+        </Card>
+      </RestingHand>
+    </div>
+  ),
+};
+
 const PAGES = [{ label: 'Principles', href: '#principles' }, { label: 'Components', href: '#components' }, { label: 'Themes', href: '#themes' }];
 
 /** On a page with a YolkNav: the options stay clear of the menu. */
 export const WithYolkNav: Story = {
   args: { wink: false },
   parameters: { layout: 'fullscreen', noOverflowAt: [320, 390] },
-  render: function WithYolkNav({ rest, delay }) {
+  render: function WithYolkNav({ layout, rest, delay }) {
     const [said, setSaid] = useState('Nothing chosen yet.');
     const go = (label: string, top: number) => ({ label, onSelect: () => { setSaid(label); window.scrollTo({ top }); } });
     return (
       <div style={{ background: 'var(--color-semantic-background-primary)', color: 'var(--color-semantic-text-primary)', padding: '24px 32px', boxSizing: 'border-box' }}>
         <YolkPage items={PAGES} activeHref="#principles" title="Design principles">
-          <RestingHand rest={rest} delay={delay} label="Page options" options={() => [go('Read on', window.scrollY + window.innerHeight * 0.7), go('Back to top', 0), { label: 'Next page', onSelect: () => setSaid('Next page') }]}>
+          <RestingHand layout={layout} rest={rest} delay={delay} label="Page options" options={() => [go('Read on', window.scrollY + window.innerHeight * 0.7), go('Back to top', 0), { label: 'Next page', onSelect: () => setSaid('Next page') }]}>
             <p role="status" style={{ margin: '0 0 14px' }}>{said}</p>
             {Array.from({ length: 40 }, (_, i) => (
               <p key={i} style={{ maxWidth: '62ch', margin: '0 0 14px' }}>
@@ -153,11 +169,11 @@ const EDGES: React.CSSProperties[] = [{ left: 0, top: 0 }, { right: 0, top: 0 },
 export const Edges: Story = {
   args: { wink: false },
   parameters: { layout: 'fullscreen', noOverflowAt: [320, 390] },
-  render: ({ rest, delay }) => (
+  render: ({ layout, rest, delay }) => (
     <div style={{ position: 'relative', height: 'calc(100vh - 56px)', background: 'var(--color-semantic-background-primary)', color: 'var(--color-semantic-text-primary)' }}>
       {EDGES.map((at, i) => (
         <div key={i} style={{ position: 'absolute', ...at }}>
-          <RestingHand rest={rest} delay={delay} options={[{ label: 'Open' }, { label: 'Compare' }, { label: 'Copy link' }]}>
+          <RestingHand layout={layout} rest={rest} delay={delay} options={[{ label: 'Open' }, { label: 'Compare' }, { label: 'Copy link' }]}>
             <button type="button" aria-label={`Place ${i + 1}`} style={{ width: 64, height: 64, background: 'none', color: 'inherit', font: 'inherit', border: '1px solid var(--color-semantic-border-default)' }}>{i + 1}</button>
           </RestingHand>
         </div>

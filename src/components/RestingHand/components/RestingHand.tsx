@@ -40,6 +40,14 @@ export interface RestingHandProps {
    * nothing happens (a right click then opens the browser's own menu).
    */
   options: RestingHandOption[] | ((place: RestingHandPlace) => RestingHandOption[]);
+  /**
+   * How the options stand. `'fan'`: like the fingers of a hand, each in its own
+   * direction, for two to four short options. `'column'`: one under the other on
+   * one edge, easier to read through, for long or similar labels. A fan that
+   * finds no room, or has more than five options, becomes a column by itself.
+   * Default `'fan'`.
+   */
+  layout?: 'fan' | 'column';
   /** Name of the group of options, for screen readers. Default 'Options'. */
   label?: string;
   /** `false`: only a right click, the menu key and a held finger open the options. For a surface people read on. Default `true`. */
@@ -103,13 +111,14 @@ type Shown = { place: RestingHandPlace; options: RestingHandOption[]; reason: Re
  *
  * The first option is the nearest one: put the likeliest there. The fan turns
  * or slides near an edge and stays clear of navigation and the site title;
- * mark a title of your own with `data-resting-hand-clear`.
+ * mark a title of your own with `data-resting-hand-clear`. `layout="column"`
+ * puts the options one under the other instead.
  *
  * Surfaces can be nested: the innermost one with options answers. The options
  * are a shortcut; everything in them needs a visible way elsewhere too.
  */
 export const RestingHand: React.FC<RestingHandProps> = ({
-  options, label = 'Options', rest = true, delay = REST_DELAY, wink = false, onOpenChange, as = 'div', className, children,
+  options, layout = 'fan', label = 'Options', rest = true, delay = REST_DELAY, wink = false, onOpenChange, as = 'div', className, children,
 }) => {
   const Tag = as as 'div';
   const root = useRef<HTMLDivElement>(null);
@@ -122,9 +131,9 @@ export const RestingHand: React.FC<RestingHandProps> = ({
   const focusBack = useRef<HTMLElement | null>(null);
   const finger = useRef<{ x: number; y: number; timer: number; held: boolean } | null>(null);
 
-  const latest = useRef({ options, onOpenChange, wink });
+  const latest = useRef({ options, layout, onOpenChange, wink });
   useEffect(() => {
-    latest.current = { options, onOpenChange, wink };
+    latest.current = { options, layout, onOpenChange, wink };
   });
 
   useEffect(() => {
@@ -172,7 +181,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     if (!shown || !el) return;
     el.setAttribute('popover', 'manual');
     el.showPopover?.();
-    const made = openHand({ panel: el, place: shown.place, touch: shown.reason === 'hold', still: prefersReducedMotion() });
+    const made = openHand({ panel: el, place: shown.place, touch: shown.reason === 'hold', column: latest.current.layout === 'column', still: prefersReducedMotion() });
     hand.current = made;
     // Options that came by themselves leave the focus where it is.
     if (shown.reason === 'menu') el.querySelector<HTMLElement>('[data-option]')?.focus({ preventScroll: true });
