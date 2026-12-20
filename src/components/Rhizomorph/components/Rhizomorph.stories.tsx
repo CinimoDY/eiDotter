@@ -401,7 +401,7 @@ export const InHeader: Story = {
         story:
           'The yolk can replace the brand mark. Header ' +
           'gets `brand="none"` (opt-in: no brand link) and the Rhizomorph in its `nav` slot; the yolk is the ' +
-          'home link, named "Sample home" (`homeLabel`), 48px, with a focus ring.',
+          'home link, named "Sample home" (`homeLabel`), with a focus ring.',
       },
     },
   },
@@ -520,6 +520,32 @@ export const OpenPointMotion: Story = {
           ))}
         </div>
       </>,
+    ),
+};
+
+interface FeelArgs { size: number; weight: number; line: number; pulse: number; flow: number }
+/** The yolk's tokens set the sizes here as they do in YolkNav: on the page, or on one part of it as here. */
+export const Feel: StoryObj<FeelArgs> = {
+  name: 'Tokens',
+  args: { size: 44, weight: 1.2, line: 2, pulse: 1400, flow: 0.5 },
+  argTypes: {
+    size: { name: '--effect-web-yolk-size (px)', control: { type: 'range', min: 32, max: 72, step: 2 } },
+    weight: { name: '--effect-web-yolk-arm-weight', control: { type: 'range', min: 0.4, max: 2.4, step: 0.1 } },
+    line: { name: '--effect-web-yolk-line (px)', control: { type: 'range', min: 1, max: 4, step: 0.5 } },
+    pulse: { name: '--effect-web-yolk-pulse-speed (px a second)', control: { type: 'range', min: 200, max: 3000, step: 100 } },
+    flow: { name: '--effect-web-yolk-flow', control: { type: 'range', min: 0, max: 1, step: 0.05 } },
+  },
+  render: (feel) =>
+    pad(
+      <div
+        key={JSON.stringify(feel)}
+        style={{
+          '--effect-web-yolk-size': `${feel.size}px`, '--effect-web-yolk-arm-weight': feel.weight, '--effect-web-yolk-line': `${feel.line}px`,
+          '--effect-web-yolk-pulse-speed': feel.pulse, '--effect-web-yolk-flow': feel.flow,
+        } as React.CSSProperties}
+      >
+        <Demo items={tree} initial="/blog/2025" join="line" page={(h) => <SampleContent title={pageTitle(h)} />} />
+      </div>,
     ),
 };
 

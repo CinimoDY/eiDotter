@@ -393,6 +393,45 @@ describe('Rhizomorph: no comb', () => {
   });
 });
 
+describe('Rhizomorph: sizes from the yolk\'s tokens', () => {
+  const at = (key: string, l: number, t = 6): MeasuredLevel['items'][number] => ({ key, box: { l, t, r: l + 60, b: t + 32 }, colour: key, onPath: false });
+  const build = (n: number, weight: number, size = 44, line = 2) =>
+    buildArms({
+      node: { l: 0, t: 0, r: size, b: size },
+      levels: [{ depth: 1, colour: 'amber', items: Array.from({ length: n }, (_, i) => at(`i${i}`, 80 + i * 72)) }],
+      base: 'amber', border: line, line, weight,
+      join: { itemKey: 'i0', content: { l: 0, t: 120, r: 400, b: 300 } },
+    });
+
+  it('arm weight: the strands get thicker, and more than five share the room', () => {
+    expect(build(3, 1.2).strands[0].samples[0].h).toBeCloseTo(STRAND_HALF * 1.2, 5);
+    expect(build(10, 1.2).strands[0].samples[0].h).toBeCloseTo(STRAND_HALF * 0.6, 5);
+  });
+
+  it('line: a nested line goes over into the outline it meets, and the join is as wide', () => {
+    expect(build(3, 1.2, 44, 3).connectors[0].width).toBe(3);
+    const nested = buildArms({
+      node: { l: 0, t: 0, r: 44, b: 44 }, base: 'amber', border: 3,
+      levels: [{ depth: 1, colour: 'amber', items: [at('a', 80)] }, { depth: 2, parentKey: 'a', colour: 'a', items: [at('b', 120, 60)] }],
+    }).strands[1].samples;
+    expect(nested[0]).toMatchObject({ x: 81.5, y: 36.5, h: 1.5 }); // on the outline's centre line
+    expect(nested[nested.length - 1].h).toBe(1.5);
+  });
+
+  it('size: the strands leave the smaller yolk at its rim', () => {
+    expect(build(3, 1.2).strands[0].samples[0].x).toBeCloseTo(22 + 44 * 0.42, 5);
+  });
+
+  it('flow: the body runs further into the arms', async () => {
+    const { smoothPainter } = await import('./painters');
+    const reach = (flow: number) => {
+      const html = renderToStaticMarkup(<svg><smoothPainter.Node pulls={3} uid="t" junction={null} flow={flow} /></svg>);
+      return Math.max(...[...html.match(/__body" d="([^"]+)"/)![1].matchAll(/(-?\d+\.\d+) -?\d+\.\d+/g)].map((m) => Number(m[1])));
+    };
+    expect(reach(1)).toBeGreaterThan(reach(0));
+  });
+});
+
 describe('Rhizomorph: the junction', () => {
   it('fluid: the node body is one closed outline drawn out along the trunk, fading into the strands', async () => {
     const { smoothPainter, JUNCTION_REACH, JUNCTION_FADE } = await import('./painters');

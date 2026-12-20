@@ -6,10 +6,11 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { Tag } from '../../Tag';
 import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
-import { buildArms, chooseDropX, emphasisFor, pulseRoute, polylineLength, ROW_INDENT, STRAND_HALF, widthMul } from './geometry';
+import { buildArms, chooseDropX, emphasisFor, pulseRoute, polylineLength, ROW_INDENT, strandHalf, widthMul } from './geometry';
 import type { Box, Connector, MeasuredLevel, Strand } from './geometry';
 import { JUNCTION_REACH, smoothPainter } from './painters';
-import { yolkRadius, W8 } from '../../../utils/yolkGeometry';
+import { BODY, yolkRadius, W8, YOLK_BOX } from '../../../utils/yolkGeometry';
+import { readFeel } from '../../../utils/yolkPhysics';
 import './Rhizomorph.css';
 
 /**
@@ -34,7 +35,7 @@ export interface RhizomorphItem {
 export interface RhizomorphMotion {
   /** How fast a line grows. One tip at one speed: what is further from the node arrives later. */
   growSpeed: number;
-  /** How fast the pulse runs back from a pressed tag to the node. */
+  /** How fast the pulse runs back from a pressed tag to the node. Without a value: `--effect-web-yolk-pulse-speed` (1400). */
   pulseSpeed: number;
   /** Pulse size (half-height of the drop, px). */
   pulseSize: number;
@@ -170,6 +171,7 @@ function NodeArt(props: {
   pulls: number;
   junction: { half: number; rEnd: number } | null;
   hangs: boolean;
+  flow: number;
   bodyRef: React.Ref<SVGPathElement>;
   domeRef: React.Ref<SVGCircleElement>;
   tintRef: React.Ref<SVGCircleElement>;
@@ -259,7 +261,9 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
   const onlyPath = narrow && narrowPath;
   const systemReduced = useMedia('(prefers-reduced-motion: reduce)');
   const still = reducedMotion || systemReduced;
-  const m = { ...RHIZOMORPH_MOTION_DEFAULTS, ...motion };
+  /** The yolk's tokens as they were at the last measure, and how large the node is drawn. */
+  const [feel, setFeel] = useState({ weight: 1.2, line: 2, flow: BODY.flow as number, pulse: RHIZOMORPH_MOTION_DEFAULTS.pulseSpeed, scale: 1 });
+  const m = { ...RHIZOMORPH_MOTION_DEFAULTS, pulseSpeed: feel.pulse, ...motion };
 
   // The levels shown: the top row, then the children of each open branch.
   const levels = useMemo(() => {
@@ -325,6 +329,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
       if (layout === 'beside' && !narrow && depth <= 3) return depth === 2 ? 'node' : 'side';
       return 'tag';
     };
+    const { weight, line, flow, pulse } = readFeel(root);
     const nextIndents: Record<number, number> = {};
     levels.forEach((l) => {
       if (!l.parent || hangOf(l.depth) !== 'tag') return;
@@ -336,7 +341,7 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
       const siblings = [...parentUl.querySelectorAll<HTMLElement>(':scope > li > :first-child')]
         .filter((el) => el !== parentEl)
         .map(box);
-      const dropX = chooseDropX(pb, siblings, box(ul).t + 1);
+      const dropX = chooseDropX(pb, siblings, box(ul).t + 1, line / 2);
       const want = dropX == null ? 0 : dropX + ROW_INDENT - box(ul).l;
       const capped = Math.round(Math.max(0, Math.min(want, ul.clientWidth - 120)));
       // If the row cannot start beyond the drop, no line can reach it: a plain row at the column start.
@@ -356,10 +361,12 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
         .filter((x): x is NonNullable<typeof x> => !!x && x.box.r > x.box.l),
     }));
     const nodeBox = box(node);
+    const now = { weight, line, flow, pulse, scale: (nodeBox.r - nodeBox.l) / YOLK_BOX || 1 };
+    setFeel((prev) => (JSON.stringify(prev) === JSON.stringify(now) ? prev : now));
     measured.current = { node: nodeBox, levels: lv };
     const joinTarget =
       join === 'line' && contentRef.current && currentKey ? { itemKey: currentKey, content: box(contentRef.current) } : null;
-    const next = buildArms({ node: nodeBox, levels: lv, base: BASE, border: 1, join: joinTarget });
+    const next = buildArms({ node: nodeBox, levels: lv, base: BASE, border: line, line, weight, join: joinTarget });
     setArms((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, [levels, onPath, join, currentKey, layout, narrow, onlyPath]);
 
@@ -677,14 +684,15 @@ export const Rhizomorph: React.FC<RhizomorphProps> = ({
   const neck =
     junction === 'fluid' && top.length > 0
       ? {
-          half: top.length === 1 ? W8.mid * widest : (top.length - 1) * STRAND_HALF + STRAND_HALF * widest,
+          // In the node's own units: it is drawn in a 48px box, whatever its size.
+          half: (top.length === 1 ? W8.mid * feel.weight * widest : (top.length - 1 + widest) * strandHalf(top.length, feel.weight)) / feel.scale,
           rEnd: yolkRadius() + JUNCTION_REACH,
         }
       : null;
   const joined = join === 'line' && !!children && !!current;
   // A spine starts at the node only if a level below stands on a line of its own.
   const hangs = arms.strands.some((a) => a.level > 1 && a.dist === 0);
-  const nodeArt = <NodeArt uid={uid} pulls={pulls} junction={neck} hangs={hangs} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />;
+  const nodeArt = <NodeArt uid={uid} pulls={pulls} junction={neck} hangs={hangs} flow={feel.flow} bodyRef={bodyRef} domeRef={domeRef} tintRef={tintRef} />;
 
   return (
     <div

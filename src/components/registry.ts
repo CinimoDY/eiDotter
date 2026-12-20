@@ -1495,6 +1495,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/Rhizomorph', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'Sizes come from the yolk tokens, as YolkNav\'s do: 44px node, 2px outlines and lines, arm weight 1.2; pulse speed and flow too' },
       { version: '0.55.0', type: 'changed', description: 'On a phone only the path to the page shows (`narrowPath`, default true); `layout="beside"` puts the second level beside the content; tags that open a level have the body size' },
       { version: '0.48.0', type: 'added', description: 'Initial Rhizomorph: items (links and branches, NavItem fits), activeHref, activeMatch, activeCue, linkComponent, label, homeHref/homeLabel, join (none default), motion (defaults RHIZOMORPH_MOTION_DEFAULTS), reducedMotion, initialOpen, markClosedCurrent (on), junction (fluid default)' },
     ],

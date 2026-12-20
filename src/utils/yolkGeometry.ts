@@ -294,6 +294,8 @@ export const openBulge = (R = yolkRadius(), k = 1): Bump => ({ a: Math.PI / 2, h
 
 /** Connector's "delicate" weights. */
 export const W8 = { base: 5, mid: 3.2, tip: 3.6 } as const;
+/** More arms than five share the room beside the yolk: each is as much thinner. */
+export const armShare = (n: number) => Math.min(1, 5 / Math.max(1, n));
 /** The colour table's length and "Amber holds for" (24 entries, amber held for 0.35). */
 export const LUT_N = 24;
 export const HOLD = 0.35;
