@@ -108,8 +108,8 @@ Apps default to the `dos-86` theme (amber with honest functional colours) and of
 - Tag: Interactive labels, filter chips, closeable tags (+ TagGroup wrapper)
 - ChatMessage: Single chat message with role-based DOS styling (user >, assistant C:\>, system italic) and streaming cursor
 - ChatHistory: Scrollable message list with auto-scroll, role="log" accessibility, empty state
-- ChatInput: Multiline DOS-styled textarea with Enter-to-send, Shift+Enter for newlines, auto-grow
-- ChatContainer: Composes ChatHistory + ChatInput — place inside Terminal for full DOS chat window
+- ChatInput: Multiline DOS-styled textarea with Enter-to-send, Shift+Enter for newlines, auto-grow; `onStop` shows a stop button
+- ChatContainer: Composes ChatHistory + ChatInput; a message's `below` takes steps and sources, `onStop` stops a running answer — place inside Terminal for full DOS chat window
 - InlineExpand: Inline text disclosure widget
 - Nav: DOS-themed navigation (DesktopNav + MobileNav)
 - Separator: Horizontal/vertical content divider

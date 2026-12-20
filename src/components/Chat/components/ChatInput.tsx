@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useLayoutEffect } from 'react';
+import { Button } from '../../Button';
 import { cn } from '../../../utils/cn';
 import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
@@ -15,7 +16,11 @@ export interface ChatInputProps {
   placeholder?: string;
   /** Accessible name of the text field. Default 'Chat input'. */
   inputLabel?: string;
-  /** Whether the input is disabled */
+  /** Pass it while an answer runs: a button appears that calls it. */
+  onStop?: () => void;
+  /** Text of that button. Default 'Stop'. */
+  stopLabel?: string;
+  /** Whether the input is disabled. The stop button works all the same. */
   disabled?: boolean;
   /** Additional CSS class name */
   className?: string;
@@ -32,6 +37,8 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
   prompt = '>',
   placeholder,
   inputLabel = 'Chat input',
+  onStop,
+  stopLabel = 'Stop',
   disabled = false,
   className,
   ...props
@@ -45,6 +52,15 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [value]);
+
+  // The stop button goes with the answer; the focus that stood on it goes to the field.
+  const canStop = Boolean(onStop);
+  const hadFocusRef = useRef(false);
+  useLayoutEffect(() => {
+    if (canStop || !hadFocusRef.current) return;
+    hadFocusRef.current = false;
+    if (document.activeElement === document.body) textareaRef.current?.focus();
+  }, [canStop]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !disabled && !isComposing(e)) {
@@ -90,6 +106,17 @@ export const ChatInput: React.FC<ChatInputProps & React.HTMLAttributes<HTMLDivEl
         />
         <span className="eidotter-chat-input__cursor" aria-hidden="true">_</span>
       </div>
+      {onStop && (
+        // Not a press on the line around it, which focuses the field.
+        <span
+          className="eidotter-chat-input__stop"
+          onClick={(event) => event.stopPropagation()}
+          onFocus={() => { hadFocusRef.current = true; }}
+          onBlur={() => { hadFocusRef.current = false; }}
+        >
+          <Button size="sm" onPress={onStop}>{stopLabel}</Button>
+        </span>
+      )}
     </div>
   );
 };

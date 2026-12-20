@@ -167,4 +167,27 @@ describe('ChatInput', () => {
     );
     expect(container.firstChild).toHaveClass('eidotter-chat-input', 'custom');
   });
+
+  it('has a stop button while `onStop` is given, also when disabled', async () => {
+    const onStop = jest.fn();
+    const { rerender } = render(<ChatInput onSend={mockOnSend} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<ChatInput onSend={mockOnSend} onStop={onStop} stopLabel="Anhalten" disabled />);
+    await userEvent.click(screen.getByRole('button', { name: 'Anhalten' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the focus to the field when the focused stop button goes', async () => {
+    const { rerender } = render(<ChatInput onSend={mockOnSend} onStop={jest.fn()} disabled />);
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Stop' })).toHaveFocus();
+    rerender(<ChatInput onSend={mockOnSend} />);
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('leaves the focus alone when it was elsewhere', () => {
+    const { rerender } = render(<ChatInput onSend={mockOnSend} onStop={jest.fn()} />);
+    rerender(<ChatInput onSend={mockOnSend} />);
+    expect(document.body).toHaveFocus();
+  });
 });

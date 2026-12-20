@@ -812,10 +812,14 @@ export const componentRegistry: Record<string, ComponentMeta> = {
   },
 
   // Chat components
-  ChatMessage:   { origin: 'eidotter', consumers: [], originNote: 'Single chat message with role-based DOS styling and streaming cursor' },
-  ChatHistory:   { origin: 'eidotter', consumers: [], originNote: 'Scrollable message list with auto-scroll and role="log" accessibility' },
-  ChatInput:     { origin: 'eidotter', consumers: [], originNote: 'Multiline DOS-styled textarea with Enter-to-send' },
-  ChatContainer: { origin: 'eidotter', consumers: [], originNote: 'Composes ChatHistory + ChatInput into a complete chat interface' },
+  ChatMessage:   { origin: 'eidotter', consumers: [], originNote: 'Single chat message with role-based DOS styling and streaming cursor',
+    changelog: [{ version: '0.61.0', type: 'added', description: 'below: steps, sources or a button under the text' }] },
+  ChatHistory:   { origin: 'eidotter', consumers: [], originNote: 'Scrollable message list with auto-scroll and role="log" accessibility',
+    changelog: [{ version: '0.61.0', type: 'added', description: 'below on a message entry' }] },
+  ChatInput:     { origin: 'eidotter', consumers: [], originNote: 'Multiline DOS-styled textarea with Enter-to-send',
+    changelog: [{ version: '0.61.0', type: 'added', description: 'onStop and stopLabel: a stop button while an answer runs' }] },
+  ChatContainer: { origin: 'eidotter', consumers: [], originNote: 'Composes ChatHistory + ChatInput into a complete chat interface',
+    changelog: [{ version: '0.61.0', type: 'added', description: 'onStop and stopLabel; below on a message entry' }] },
 
   // Layout components
   Header: {
