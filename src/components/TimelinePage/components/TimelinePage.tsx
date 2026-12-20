@@ -31,6 +31,10 @@ export interface TimelinePageProps extends Omit<React.HTMLAttributes<HTMLElement
   linkComponent?: NavProps['linkComponent'];
   /** Strings of the filter, to translate; missing keys keep the English default. */
   labels?: Partial<TimelineFilterLabels>;
+  /** What the page says when there is nothing to show. Default 'C:\\LOG> No entries.'. */
+  emptyLabel?: string;
+  /** Heading level of the years; the titles of the entries are one below. Default 2. */
+  headingLevel?: 2 | 3 | 4 | 5;
 }
 
 const defaultCategoryOf = (entry: TimelineEntryData): string | undefined => entry.tags?.[0];
@@ -74,11 +78,15 @@ export function TimelinePage({
   preview = true,
   linkComponent,
   labels,
+  emptyLabel = 'C:\\LOG> No entries.',
+  headingLevel = 2,
   className,
   ...rest
 }: TimelinePageProps) {
   const text = { ...DEFAULT_TIMELINE_FILTER_LABELS, ...labels };
   const LinkTag = (linkComponent as React.ElementType | undefined) ?? 'a';
+  const Year = `h${headingLevel}` as React.ElementType;
+  const Title = `h${headingLevel + 1}` as React.ElementType;
   const isControlled = activeCategory !== undefined;
   const [internal, setInternal] = useState<string | null>(defaultCategory);
   const active = isControlled ? activeCategory! : internal;
@@ -166,7 +174,7 @@ export function TimelinePage({
         <div className="eidotter-blog__timeline">
           {groups.map((group) => (
             <div key={group.year} className="eidotter-blog__year-group">
-              <h2 className="eidotter-blog__year">{group.year}</h2>
+              <Year className="eidotter-blog__year">{group.year}</Year>
               <ol className="eidotter-blog__entries">
                 {group.entries.map((entry) => {
                   const href = entryHref(entry);
@@ -184,7 +192,7 @@ export function TimelinePage({
                       <time className="eidotter-blog__date" dateTime={entry.date}>
                         {formatDate(entry.date)}
                       </time>
-                      <h3 className="eidotter-blog__title">
+                      <Title className="eidotter-blog__title">
                         {safeHref ? (
                           <LinkTag href={safeHref} className="eidotter-blog__title-link">
                             {entry.title}
@@ -192,7 +200,7 @@ export function TimelinePage({
                         ) : (
                           entry.title
                         )}
-                      </h3>
+                      </Title>
                       {desc && <p className="eidotter-blog__desc">{desc}</p>}
                     </li>
                   );
@@ -200,7 +208,7 @@ export function TimelinePage({
               </ol>
             </div>
           ))}
-          {groups.length === 0 && <p className="eidotter-blog__empty">C:\LOG&gt; No entries.</p>}
+          {groups.length === 0 && <p className="eidotter-blog__empty">{emptyLabel}</p>}
         </div>
 
         {preview && (

@@ -831,11 +831,11 @@ export const componentRegistry: Record<string, ComponentMeta> = {
   ChatMessage:   { origin: 'eidotter', consumers: [], originNote: 'Single chat message with role-based DOS styling and streaming cursor',
     changelog: [{ version: '0.61.0', type: 'added', description: 'below: steps, sources or a button under the text' }] },
   ChatHistory:   { origin: 'eidotter', consumers: [], originNote: 'Scrollable message list with auto-scroll and role="log" accessibility',
-    changelog: [{ version: '0.61.0', type: 'added', description: 'below on a message entry' }] },
+    changelog: [{ version: '0.61.0', type: 'added', description: 'emptyLabel' }, { version: '0.61.0', type: 'added', description: 'below on a message entry' }] },
   ChatInput:     { origin: 'eidotter', consumers: [], originNote: 'Multiline DOS-styled textarea with Enter-to-send',
     changelog: [{ version: '0.61.0', type: 'added', description: 'onStop and stopLabel: a stop button while an answer runs' }] },
   ChatContainer: { origin: 'eidotter', consumers: [], originNote: 'Composes ChatHistory + ChatInput into a complete chat interface',
-    changelog: [{ version: '0.61.0', type: 'added', description: 'onStop and stopLabel; below on a message entry' }] },
+    changelog: [{ version: '0.61.0', type: 'added', description: 'emptyLabel' }, { version: '0.61.0', type: 'added', description: 'onStop and stopLabel; below on a message entry' }] },
 
   // Layout components
   Header: {
@@ -900,6 +900,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'In-flow navigational anchor — dotted amber underline, phosphor-invert hover, trailing `▸` / `↗`. Distinct from InlineExpand (destination vs disclosure). Closes rizomorf parity gap #03.',
     platforms: { react: { path: 'src/components/InlineLink', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'In AI-marked text the label stays visible on hover and focus, and the arrow shows in Safari' },
       { version: '0.39.0', type: 'changed', description: 'sanitizeHref now delegates to the shared isSafeHref util (extraSchemes tel/ftp/sms); behavior unchanged' },
       { version: '0.20.0', type: 'added', description: 'Initial InlineLink — internal + external variants, tabnabbing guard when consumer passes target="_blank"' },
     ],
@@ -1163,6 +1164,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'Bret-Victor-style blog timeline (the "K2" layout) — year-grouped, amber-only spine + dots, neutral dates, big titles + description, right-hand hover preview panel, optional Mark brand slot + category filter. Shares the TimelineEntryData model with TimelineContainer.',
     platforms: { react: { path: 'src/components/TimelinePage', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'headingLevel and emptyLabel' },
       { version: '0.39.0', type: 'added', description: 'Initial TimelinePage — grouped blog timeline with hover-preview panel and category filter' },
     ],
   },
@@ -1487,6 +1489,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'Progress bar with a leading label and a trailing value with its own suffix',
     platforms: { react: { path: 'src/components/LabeledProgress', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'A valueSuffix other than % stands behind value, not behind the percentage' },
       { version: '0.36.0', type: 'added', description: 'Initial LabeledProgress' },
     ],
   },
