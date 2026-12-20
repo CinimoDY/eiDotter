@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The form in `guidelines/report-a-component.md` has the fields of a component contract: parts, properties, states, words on screen, where it lives.
+
 ## [0.61.2] - 2026-12-20
 
 Patch: on phones the yolk writes the page's title in sight, on the first visit and after a page change. Nothing to change on your side; what can go is in [migrations/0.61.0.md](./migrations/0.61.0.md).
