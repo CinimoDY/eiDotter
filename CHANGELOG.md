@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `YolkNav`: on narrow phones the page title stays clear of the controls in `end` while the yolk pushes it to its place.
 - `InlineLink` in AI-marked text: the label no longer disappears under the mouse or with keyboard focus, and the arrow shows in Safari.
+- `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
 - `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 
 ## [0.60.0] - 2026-12-20
