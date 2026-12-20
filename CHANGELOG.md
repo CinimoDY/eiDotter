@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `RestingHand` `layout="column"`: the options one under the other on one edge, for labels one has to read through. The fan stays the default; with too little room or more than five options it still becomes a column by itself.
+
+### Fixed
+- `RestingHand`: a column of options at the right edge opens to the left; it was pushed back over its own arms.
+
 ## [0.59.1] - 2026-12-20
 
 ### Changed

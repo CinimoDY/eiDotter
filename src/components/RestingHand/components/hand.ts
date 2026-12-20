@@ -27,10 +27,11 @@ export interface HandOptions {
   place: { target: Element; x: number; y: number };
   /** Opened by a finger on a touch screen. */
   touch: boolean;
+  column: boolean;
   still: boolean;
 }
 
-export function openHand({ panel, place, touch, still }: HandOptions) {
+export function openHand({ panel, place, touch, column, still }: HandOptions) {
   const labels = [...panel.querySelectorAll<HTMLElement>('[data-option]')];
   const fingers = [...panel.querySelectorAll<SVGPathElement>('[data-finger]')];
   const gradients = [...panel.querySelectorAll<SVGLinearGradientElement>('linearGradient')];
@@ -40,7 +41,7 @@ export function openHand({ panel, place, touch, still }: HandOptions) {
   const height = Math.max(32, ...labels.map((l) => l.offsetHeight));
   const box = touch ? FINGER_RING : RING;
   const way = spread({
-    x: place.x, y: place.y, widths: labels.map((l) => l.offsetWidth), height, ring: box,
+    x: place.x, y: place.y, widths: labels.map((l) => l.offsetWidth), height, ring: box, column,
     room: { l: EDGE, t: EDGE, r: (document.documentElement.clientWidth || window.innerWidth) - EDGE, b: window.innerHeight - EDGE },
     title: boxesOf(TITLE, place.target), menu: boxesOf(MENU, place.target),
   });
