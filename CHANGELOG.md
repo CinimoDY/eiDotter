@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`YolkNav` `pulse`: a new page reaches the yolk.** When the current page changes while the menu is open, its label sends a drop of its colour home along its arm. The yolk swells and takes the colour for a moment, and then the colour runs round the frame. On by default; `pulse={false}` changes the frame at once, as do reduced motion and a phone. `--effect-web-yolk-pulse-speed` (1400 px a second) sets its pace. `YolkPage` takes it too.
 - **`Table`: rows and columns, with sorting, selection and a menu of actions for each row.** Built on React Aria, so arrow keys and screen readers work. Columns marked `wideOnly` go on a narrow place.
 - **`ActionMenu`: a button that opens a list of actions,** three dots or a button with text. Items can have a key beside them, a menu of their own, or be on or off. The options of a `RestingHand` are valid items.
 - **`ActionBar`: a bar for what waits for a decision,** such as "2 selected" or "Unsaved changes", with up to three buttons.

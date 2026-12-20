@@ -43,6 +43,12 @@
     },
     {
       "default": true,
+      "name": "pulse",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "default": true,
       "name": "defaultOpen",
       "required": false,
       "type": "boolean"

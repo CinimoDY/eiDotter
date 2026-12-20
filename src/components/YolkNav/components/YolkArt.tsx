@@ -25,7 +25,10 @@ export const YolkArt = React.memo(function YolkArt({ id }: { id: string }) {
       <g data-part="figure">
         <path data-part="body" className="eidotter-yolk-nav__body" fill={YOLK_COLOURS.body} d={membranePath()} />
         <g data-part="face">
-          <circle cx={dome.cx} cy={dome.cy} r={dome.r} fill={`url(#${id})`} />
+          <g data-part="dome">
+            <circle cx={dome.cx} cy={dome.cy} r={dome.r} fill={`url(#${id})`} />
+            <circle data-part="tint" cx={dome.cx} cy={dome.cy} r={dome.r} opacity="0" />
+          </g>
           <circle data-part="shine" cx={s.cx} cy={s.cy} r={s.r} fill={YOLK_COLOURS.shine} />
           <g data-part="eyes" className="eidotter-yolk-nav__ink"><ellipse opacity="0" /><ellipse opacity="0" /></g>
         </g>

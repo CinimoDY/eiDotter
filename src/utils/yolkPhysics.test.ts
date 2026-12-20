@@ -59,8 +59,8 @@ describe('the tokens', () => {
     return read;
   };
   it('have their standard values where none are set, and no value can break the drawing', () => {
-    expect(feel('')).toMatchObject({ weight: 1.2, line: 2, speed: 3.5, damping: 0.6, slack: 1.1, flow: 0.5 });
-    expect(feel('--effect-web-yolk-line: 0px; --effect-web-yolk-slack: 0.2; --effect-web-yolk-flow: 9; --effect-web-yolk-spring-speed: -1')).toMatchObject({ line: 1, slack: 1, flow: 1, speed: 0.2 });
+    expect(feel('')).toMatchObject({ weight: 1.2, line: 2, speed: 3.5, damping: 0.6, slack: 1.1, flow: 0.5, pulse: 1400 });
+    expect(feel('--effect-web-yolk-line: 0px; --effect-web-yolk-slack: 0.2; --effect-web-yolk-flow: 9; --effect-web-yolk-spring-speed: -1; --effect-web-yolk-pulse-speed: 0')).toMatchObject({ line: 1, slack: 1, flow: 1, speed: 0.2, pulse: 100 });
   });
   it('the resting hand keeps its own pace: 2.6 swings a second, damped by 0.7', () => {
     const { k, c } = feel('').spring;

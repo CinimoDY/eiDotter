@@ -252,6 +252,7 @@
   --effect-web-yolk-spring-speed: 3.5; /** How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it. */
   --effect-web-yolk-spring-damping: 0.6; /** How much they bounce: 1 is no bounce, lower is more. */
   --effect-web-yolk-slack: 1.1; /** How loose an arm hangs in YolkNav with arms=loose: its length next to the straight way. 1 is taut. */
+  --effect-web-yolk-pulse-speed: 1400; /** How fast the drop of YolkNav's pulse runs home to the yolk, in px a second. */
   --effect-web-yolk-flow: 0.5; /** How far the yolk's body runs into the arms of YolkNav, 0 to 1. */
   --motion-duration-warmup: 0.4s; /** phosphor-warmup — CRT ignition brightness flicker on hover entry. Matches var(--duration-slow) at the Button call site. */
   --motion-duration-energize: 0.15s; /** phosphor-energize — brightness flash on press / check. */

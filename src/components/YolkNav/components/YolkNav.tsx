@@ -152,6 +152,13 @@ export interface YolkNavProps {
    * other items nobody needs then) or `'stay'`.
    */
   neighbours?: YolkNavNeighbours;
+  /**
+   * When the current page changes while the menu is open, its label sends a drop
+   * of its colour home along its arm. The yolk swells and takes the colour for a
+   * moment, and then the frame takes it. Default `true`. With `false`, under
+   * reduced motion and on a phone, where the menu closes, the frame changes at once.
+   */
+  pulse?: boolean;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
   /** The menu started to open or to close: by a press on the yolk, by the mouse on the yolk or the title, by the page's `setOpen`, or by itself. */
@@ -221,6 +228,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     arms = 'springy',
     frame = 'line',
     neighbours = 'reinforce',
+    pulse = true,
     defaultOpen = true,
     onOpenChange,
     lively = false,
@@ -310,6 +318,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       arms,
       frame,
       neighbours,
+      pulse,
       defaultOpen,
       animateTitle: titleAnimation,
       reducedMotion,
@@ -341,6 +350,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
   useBrowserLayoutEffect(() => engine.current?.setFrame(frame), [frame]);
   useBrowserLayoutEffect(() => engine.current?.setNeighbours(neighbours), [neighbours]);
+  useBrowserLayoutEffect(() => engine.current?.setPulse(pulse), [pulse]);
   useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
   useBrowserLayoutEffect(() => engine.current?.setReadingMark(readingMark), [readingMark]);
   useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);
@@ -419,7 +429,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       data-frame={frame}
       data-wait=""
     >
-      <svg data-part="frame" className="eidotter-yolk-nav__frame" aria-hidden="true" focusable="false"><rect /></svg>
+      <svg data-part="frame" className="eidotter-yolk-nav__frame" aria-hidden="true" focusable="false"><rect /><rect /></svg>
       <canvas data-part="lines" className="eidotter-yolk-nav__lines" aria-hidden="true" />
       <span data-part="edge" className="eidotter-yolk-nav__edge" aria-hidden="true" hidden />
       <MiniYolkArt part="mini" className="eidotter-yolk-nav__mini" />
