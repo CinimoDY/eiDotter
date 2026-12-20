@@ -9,11 +9,14 @@ export interface LabeledProgressProps {
   value: number;
   /** Maximum value. @default 100 */
   max?: number;
-  /** Suffix appended to the trailing value (e.g. '%', ' EUR', '/24'). @default '%' */
+  /**
+   * What stands behind the number. With '%', the default, the number is the
+   * percentage; with any other suffix it is `value` (' EUR', '/24').
+   */
   valueSuffix?: string;
   /** Show the trailing value. @default true */
   showValue?: boolean;
-  /** Accessible label (falls back to a string `label`, else the percentage). */
+  /** Accessible label (falls back to a string `label`, else the number with its suffix). */
   'aria-label'?: string;
   /** Additional CSS class name. */
   className?: string;
@@ -39,6 +42,8 @@ export const LabeledProgress: React.FC<LabeledProgressProps> = ({
 }) => {
   const pct = max === 0 ? 0 : Math.min(100, Math.max(0, Math.round((value / max) * 100)));
 
+  const shown = `${valueSuffix === '%' ? pct : value}${valueSuffix}`;
+
   return (
     <div className={cn('eidotter-labeled-progress', 'flex items-center gap-3', className)}>
       {label && (
@@ -51,7 +56,8 @@ export const LabeledProgress: React.FC<LabeledProgressProps> = ({
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={ariaLabel ?? (typeof label === 'string' ? label : `${pct}${valueSuffix}`)}
+        aria-valuetext={shown}
+        aria-label={ariaLabel ?? (typeof label === 'string' ? label : shown)}
         className="eidotter-labeled-progress__track relative h-3 flex-1 overflow-hidden bg-dos-bg-primary border border-dos-border-disabled"
       >
         <div
@@ -61,8 +67,7 @@ export const LabeledProgress: React.FC<LabeledProgressProps> = ({
       </div>
       {showValue && (
         <span className="eidotter-labeled-progress__value font-dos text-dos-text-base text-dos-text-accent tabular-nums shrink-0">
-          {pct}
-          {valueSuffix}
+          {shown}
         </span>
       )}
     </div>

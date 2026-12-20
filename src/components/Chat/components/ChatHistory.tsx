@@ -32,6 +32,8 @@ export interface ChatHistoryProps {
   userPrefix?: string;
   /** Prefix shown before assistant messages */
   assistantPrefix?: string;
+  /** What an empty history says. Default 'Awaiting input...'. */
+  emptyLabel?: string;
   /** Additional CSS class name */
   className?: string;
 }
@@ -51,6 +53,7 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
   isStreaming = false,
   userPrefix,
   assistantPrefix,
+  emptyLabel = 'Awaiting input...',
   className,
   onScroll,
   ...props
@@ -95,7 +98,7 @@ export const ChatHistory: React.FC<ChatHistoryProps & React.HTMLAttributes<HTMLD
     return (
       <div className={classes} role="log" aria-live="polite" tabIndex={0} onScroll={onScroll} {...props}>
         <div className="flex items-center justify-center h-full min-h-16">
-          <span className="text-dos-text-muted font-dos text-dos-text-base">Awaiting input...</span>
+          <span className="text-dos-text-muted font-dos text-dos-text-base">{emptyLabel}</span>
         </div>
       </div>
     );

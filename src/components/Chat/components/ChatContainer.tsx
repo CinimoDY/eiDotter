@@ -26,6 +26,8 @@ export interface ChatContainerProps {
   placeholder?: string;
   /** Accessible name of the input field. Default 'Chat input'. */
   inputLabel?: string;
+  /** What an empty history says. Default 'Awaiting input...'. */
+  emptyLabel?: string;
   /** Whether the input is disabled */
   disabled?: boolean;
   /** Additional CSS class name */
@@ -55,6 +57,7 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
   assistantPrefix,
   placeholder,
   inputLabel,
+  emptyLabel,
   disabled = false,
   className,
   ...props
@@ -73,6 +76,7 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
         isStreaming={isStreaming}
         userPrefix={userPrefix}
         assistantPrefix={assistantPrefix}
+        emptyLabel={emptyLabel}
       />
       <ChatInput
         className="shrink-0"

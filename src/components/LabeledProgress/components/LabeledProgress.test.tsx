@@ -25,9 +25,11 @@ describe('LabeledProgress', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   });
 
-  it('supports a custom value suffix', () => {
+  it('puts the value, not the percentage, before a suffix of its own', () => {
     render(<LabeledProgress label="Filed" value={18} max={24} valueSuffix="/24 done" showValue />);
-    expect(screen.getByText('75/24 done')).toBeInTheDocument();
+    expect(screen.getByText('18/24 done')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '18/24 done');
   });
 
   it('hides the trailing value when showValue is false', () => {

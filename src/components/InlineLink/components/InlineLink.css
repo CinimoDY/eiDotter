@@ -33,6 +33,9 @@
 .eidotter-ilink:focus-visible {
   background-color: var(--color-semantic-background-brand);
   color: var(--color-semantic-text-on-brand);
+  /* In AI-marked text the inherited fill is transparent: without this the label
+     is gone from its own background. */
+  -webkit-text-fill-color: currentcolor;
   text-shadow: none;
   text-decoration-color: var(--color-semantic-text-on-brand);
 }
@@ -62,6 +65,11 @@
 /* External variant — slight glyph dim so ↗ doesn't outshine the label */
 .eidotter-ilink--external .eidotter-ilink__glyph {
   opacity: 0.85;
+}
+/* In AI-marked text the glyph is painted by the marker's gradient behind it,
+   which Safari leaves out under an opacity of its own. */
+:is([data-provenance="ai-draft"], [data-ai-block]) .eidotter-ilink__glyph {
+  opacity: 1;
 }
 
 /* =============================================================================

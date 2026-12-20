@@ -25,11 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`CodeBlock`:** code in a window, with a button that copies it.
 - Stories and a guide for a search without results and for applied filters.
 - **Storybook page "Yolk Tokens":** a slider for each of the eight yolk tokens, next to `YolkPage`, `Rhizomorph` and `RestingHand`, with the CSS for your own site. For eiDotter itself, `npm run tune-yolk -- size=48` opens a pull request with new defaults.
+- `TimelinePage` `headingLevel` (2 to 5) for a page inside another section, and `emptyLabel`. `ChatHistory` and `ChatContainer` `emptyLabel`, to translate "Awaiting input...".
 
 ### Changed
+- `LabeledProgress` with a `valueSuffix` other than `%` shows `value`, not the percentage: "18/24" where it said "75/24". The same text is its `aria-valuetext`.
 - **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).
 
 ### Fixed
+- `InlineLink` in AI-marked text: the label no longer disappears under the mouse or with keyboard focus, and the arrow shows in Safari.
 - `YolkNav`: the arms' canvas no longer makes a phone page wider than the window while it loads or turns.
 - `Checkbox`: the tick has no dark smear around it under `amber-paper` and `dos-86-light`.
 
@@ -1086,7 +1089,7 @@ Completes the April 2026 design-handoff token adoption by shipping the remaining
 ### Changed
 - Storybook docs rebuilt with latest component updates
 
-## [0.3.0] - 2025-01-03
+## [0.3.0] - 2026-01-03
 
 ### Added
 - Badge component with variant support
@@ -1111,13 +1114,13 @@ Completes the April 2026 design-handoff token adoption by shipping the remaining
 - Alert semantic tokens
 - Component amber theme color consistency
 
-## [0.2.1] - 2024-12-15
+## [0.2.1] - 2025-02-03
 
 ### Fixed
 - Shadow transform in token pipeline
 - Minor component styling issues
 
-## [0.2.0] - 2024-02-03
+## [0.2.0] - 2025-02-03
 
 ### Added
 - Proper type extraction from Figma components
@@ -1139,7 +1142,7 @@ Completes the April 2026 design-handoff token adoption by shipping the remaining
 - Improved documentation structure
 - Enhanced component organization
 
-## [0.1.0] - 2024-02-02
+## [0.1.0] - 2025-02-02
 
 ### Added
 - Initial release

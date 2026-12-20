@@ -68,4 +68,12 @@ describe('TimelinePage', () => {
     const { container } = render(<TimelinePage entries={entries} preview={false} />);
     expect(container.querySelector('.eidotter-blog__preview')).toBeNull();
   });
+
+  it('puts its headings at the level asked for, and says its own words when empty', () => {
+    const { rerender } = render(<TimelinePage entries={entries} headingLevel={4} />);
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(expect.arrayContaining([expect.stringMatching(/^\d{4}$/)]));
+    expect(screen.getByRole('heading', { name: 'Connector converges' }).tagName).toBe('H5');
+    rerender(<TimelinePage entries={[]} emptyLabel="Nichts da." />);
+    expect(screen.getByText('Nichts da.')).toBeInTheDocument();
+  });
 });

@@ -33,13 +33,14 @@ describe('translatable labels', () => {
         <Breadcrumb currentLabel="Hier" aria-label="Pfad" />
         <Footer linksLabel="Rechtliches" />
         <CommandPrompt onCommand={() => {}} aria-label="Befehl" />
-        <ChatContainer messages={[]} onSend={() => {}} inputLabel="Nachricht" />
+        <ChatContainer messages={[]} onSend={() => {}} inputLabel="Nachricht" emptyLabel="Schreib etwas." />
       </>,
     );
     expect(screen.getByRole('navigation', { name: 'Pfad' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Rechtliches' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Befehl' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Nachricht' })).toBeInTheDocument();
+    expect(screen.getByText('Schreib etwas.')).toBeInTheDocument();
   });
 
   it('HoldToComplete names its ring', () => {
