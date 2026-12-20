@@ -1,0 +1,61 @@
+/* ActionMenu: a framed list, one line per action; the chosen line inverts, as in a DOS menu. */
+.eidotter-action-menu__arrow { margin-left: 0.5em; }
+
+.eidotter-action-menu__popover {
+  box-sizing: border-box;
+  min-width: 10rem;
+  max-width: min(24rem, calc(100vw - 16px));
+  overflow-y: auto;
+  border: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand);
+  background: var(--color-semantic-background-primary);
+  color: var(--color-semantic-text-primary);
+  box-shadow: var(--shadow-drop);
+  font-family: var(--typography-font-family-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+}
+.eidotter-action-menu__popover[data-entering] { animation: eidotter-pop-in 150ms ease-out; }
+.eidotter-action-menu__popover[data-exiting] { animation: eidotter-pop-out 150ms ease-in forwards; }
+
+.eidotter-action-menu__list { padding: var(--spacing-1, 4px) 0; outline: none; }
+.eidotter-action-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: var(--spacing-1, 4px) var(--spacing-3, 12px);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+.eidotter-action-menu__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.eidotter-action-menu__check { white-space: pre; }
+.eidotter-action-menu__icon { display: flex; flex-shrink: 0; }
+.eidotter-action-menu__key { margin-left: var(--spacing-4, 16px); font: inherit; white-space: nowrap; }
+.eidotter-action-menu__item--destructive { color: var(--color-semantic-text-error); }
+
+/* Mouse and keyboard move the same mark. */
+.eidotter-action-menu__item[data-focused],
+.eidotter-action-menu__item[data-open] {
+  background: var(--color-semantic-background-brand);
+  color: var(--color-semantic-text-on-brand);
+}
+.eidotter-action-menu__item[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.eidotter-action-menu__separator {
+  height: 0;
+  margin: var(--spacing-1, 4px) 0;
+  border: 0;
+  border-top: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-action-menu__popover[data-entering],
+  .eidotter-action-menu__popover[data-exiting] { animation: none; }
+}
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-action-menu__popover { border-width: 2px; box-shadow: none; }
+  .eidotter-action-menu__item[data-focused] { outline: 2px solid currentColor; outline-offset: -4px; }
+}

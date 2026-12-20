@@ -21,7 +21,7 @@ import { Mic } from 'pixelarticons/react/Mic.js';
 import { MicOff } from 'pixelarticons/react/MicOff.js';
 import { Waves } from 'pixelarticons/react/Waves.js';
 import { cn } from '../../../utils/cn';
-import { BassClef, Guitar, MicRecording, PixelX, Trumpet, Violin } from './drawings';
+import { BassClef, Guitar, MicRecording, MoreDots, PixelX, Trumpet, Violin } from './drawings';
 import type { PixelIcon } from './drawings';
 import './Icon.css';
 
@@ -54,6 +54,7 @@ const ICON_MAP = {
   'Fullscreen':   Expand,
   'Add':          Plus,
   'Upload':       Upload,         // Dropzone featured icon (0.50)
+  'More':         MoreDots,       // ActionMenu trigger
   'Calendar':     Calendar,       // DateInput trigger (DMNC-1725)
   // Music and sound (DMNC-1829). A variation's name starts with its base's name.
   'Microphone':           Mic,

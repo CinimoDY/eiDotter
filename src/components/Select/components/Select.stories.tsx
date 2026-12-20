@@ -138,3 +138,21 @@ export const Sizes: Story = {
     </div>
   ),
 };
+
+const drives = [
+  { value: 'a', label: 'Floppy, 3.5 inch', group: 'Removable' },
+  { value: 'e', label: 'CD-ROM', group: 'Removable' },
+  { value: 'c', label: 'Hard disk', group: 'Fixed' },
+  { value: 'r', label: 'RAM disk', group: 'Fixed' },
+];
+
+/** Options with the same `group` stand under one heading, in every kind of Select. */
+export const Groups: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, width: 280 }}>
+      <Select label="Drive" options={drives} defaultValue="c" />
+      <Select label="Drive, with search" options={drives} searchable placeholder="Type a name" />
+      <Select label="Drives" options={drives} multiple defaultValue={['c']} />
+    </div>
+  ),
+};

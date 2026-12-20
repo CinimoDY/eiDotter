@@ -524,6 +524,136 @@ A short text about a control, with the key that does the same. `TooltipLayer` is
 
 ---
 
+## Table, ActionMenu and ActionBar
+
+The parts for working with a list: rows and columns, the actions of one row, and what to do with the selected ones.
+
+### When to Use
+
+- `Table`: the same facts about many things, to compare or to act on. For a list of amounts use `LedgerRow`, for events `TimelineFeed`
+- `ActionMenu`: more actions than fit beside a thing. One or two actions stay visible as buttons
+- `ActionBar`: rows are selected, or a form has changes. Keep it mounted and switch `open`
+- Not for choosing a value: that is `Select`
+
+### Behaviour
+
+- The table sorts by itself. With rows sorted elsewhere, give `sort` and `onSortChange`
+- Columns with `wideOnly` go below 480px of table width: show what they held in another way too
+- `rowActions` and a `RestingHand` around the table can share one list. Every row has `data-row-id`
+- Put the action that takes something away last, after a `'separator'`, with `destructive: true`
+
+### Examples
+
+```tsx
+<Table
+  label="Files"
+  columns={[
+    { id: 'name', label: 'Name', sortable: true },
+    { id: 'kind', label: 'Kind', wideOnly: true },
+    { id: 'size', label: 'Size', sortable: true, align: 'end' },
+  ]}
+  rows={files}
+  defaultSort={{ column: 'name', direction: 'ascending' }}
+  selectable
+  selected={selected}
+  onSelectedChange={setSelected}
+  rowActions={(file) => [
+    { label: 'Rename', onSelect: () => rename(file) },
+    'separator',
+    { label: 'Delete', onSelect: () => remove([file.id]), destructive: true },
+  ]}
+/>
+<ActionBar
+  open={selected.length > 0}
+  actions={[
+    { label: 'Clear', onPress: () => setSelected([]) },
+    { label: 'Delete', onPress: () => remove(selected), variant: 'destructive' },
+  ]}
+>
+  {selected.length} selected
+</ActionBar>
+```
+
+---
+
+## Choosing from a few: RadioGroup and ThemePicker
+
+- `RadioGroup`: two to six options that are worth comparing. With more, or little room, use `Select`, whose options can stand under headings (`group`). On and off is a `Switch`, several at once are `Checkbox`es
+- `ThemePicker`: the same choice with pictures of the themes, on a settings page. The header keeps the `DisplayMenu`
+
+**"System".** Store the word, not the theme it led to, and ask the device each time:
+
+```tsx
+import { ThemePicker, deviceIsLight, onDeviceLightChange, resolveDisplayTheme, syncThemeColor } from 'eidotter';
+
+const show = (choice, deviceLight) => {
+  const light = choice === 'system' ? deviceLight : choice === 'light';
+  document.documentElement.dataset.theme = resolveDisplayTheme({ dos: true, light });
+  syncThemeColor();
+};
+
+useEffect(() => {
+  show(choice, deviceIsLight());
+  return onDeviceLightChange((light) => show(choice, light));
+}, [choice]);
+```
+
+Set the theme once more in a small script in the page's `head`, so that the first paint is right. Import the stylesheet of every theme you offer: the pictures use the real colours.
+
+---
+
+## Searching and filtering: what to show
+
+- **No results.** Say what was searched for, and give one button that clears it: `EmptyState` with the title `No files for "zork"`. Story: Status/EmptyState, No Results
+- **Applied filters.** Show them as closeable `Tag`s under the `FilterBar`, with one "Clear all". A changed filter goes back to the first page of the `Pager`. When the pressed button goes away, move the focus to the count. Story: Navigation and search/FilterBar, Applied Filters
+- **A command palette** with more than one kind of item has headings: `<CmdPalette grouped>`. `recent` takes the ids used last; the site keeps them
+
+---
+
+## UploadList
+
+The files of a `Dropzone` and how far each one is: waiting, loading, done, or failed with the reason. It uploads nothing: the site does, and passes the state.
+
+- Say why a file failed, in words the person can act on: "Larger than 10 MB", not "Error 413".
+- Pass only the actions that work: without `onCancel`, `onRemove` or `onRetry` there is no such button.
+- A screen reader hears when a file is done or failed, not every percent.
+
+```tsx
+<Dropzone label="Files" multiple onFiles={start}>
+  <UploadList files={files} onCancel={stop} onRemove={takeOut} onRetry={again} />
+</Dropzone>
+```
+
+---
+
+## DateRangeInput
+
+From one date to another, typed or chosen in a calendar. Both days belong to the range. For one date use `DateInput`.
+
+- Offer presets wherever people look at the last days or weeks: one press instead of two dates.
+- The site writes the presets. `lastDays(7)` and `thisMonth()` cover the usual ones; they are asked each time the calendar opens.
+
+```tsx
+<DateRangeInput
+  label="Period"
+  value={range}
+  onChange={setRange}
+  presets={[{ label: 'Last 7 days', range: () => lastDays(7) }, { label: 'This month', range: thisMonth }]}
+/>
+```
+
+---
+
+## CodeBlock
+
+Code in a `DosWindow`, with a `CopyButton` in its strip. It brings no highlighter: pass the coloured code as `children` and the plain text as `code`, which is what the button copies.
+
+```tsx
+<CodeBlock title="autoexec.bat" code={text} />
+```
+
+---
+
 ## Sprite
 
 Small pixel drawings in the style of DOS games, 16 by 16 pixels.
@@ -928,7 +1058,7 @@ DOS-styled icons: pixelarticons (MIT), and our own drawings on the same 24 grid 
 
 ### Names
 
-- Interface: `Info`, `Warning`, `Error`, `Done`, `Check`, `Close`, `Chevron Up`, `Chevron Down`, `Chevron Left`, `Chevron Right`, `App`, `Cancel`, `Fullscreen`, `Add`, `Upload`, `Calendar`
+- Interface: `Info`, `Warning`, `Error`, `Done`, `Check`, `Close`, `Chevron Up`, `Chevron Down`, `Chevron Left`, `Chevron Right`, `App`, `Cancel`, `Fullscreen`, `Add`, `Upload`, `More`, `Calendar`
 - Music and sound: `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef`, `Waves`
 
 `ICON_NAMES` holds them all.
@@ -1036,6 +1166,7 @@ The eiDotter logo is the egg yolk. `Logo` is the static mark, `Mark` the breathi
 - **Meter / MeterGroup:** reserves against an optimal tick or range, vertical or horizontal.
 - **RangeBar:** how a total splits across consumer-defined bands.
 - **SeriesBars:** a short series (about a week) with a goal line.
+- **TrendLine:** one value over days or weeks, with a range the site supplies and names. Missing days are dashed, never filled in. A value outside the range has a hollow mark, and the read-out says it in words.
 - **DecayStrip:** what is still active over a time window, with required provenance.
 - **VitalsStrip:** a row of monitor-style tiles.
 

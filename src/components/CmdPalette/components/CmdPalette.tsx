@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { DosDialog } from '../../DosDialog/components/DosDialog';
 import { cn } from '../../../utils/cn';
+import { groupInOrder } from '../../../utils/groupInOrder';
 import { isComposing } from '../../../utils/isComposing';
 import '../../../styles/keyframes.css';
 import './CmdPalette.css';
@@ -24,7 +25,7 @@ export interface CmdPaletteItem {
   hint?: React.ReactNode;
   /** Additional keywords that contribute to search matching. */
   keywords?: string[];
-  /** Optional type tag used for grouping/filtering by callers. */
+  /** Kind of item, such as "Pages". The search finds it, and with `grouped` it is the heading. */
   type?: string;
   /** Called when the item is activated via click or Enter. */
   onSelect?: (item: CmdPaletteItem) => void;
@@ -57,6 +58,15 @@ export interface CmdPaletteProps {
    * larger value (e.g. `items.length`) to list every item up front.
    */
   maxResults?: number;
+  /** Puts the items under headings, drawn from their `type`. Items without one have no heading. */
+  grouped?: boolean;
+  /**
+   * Ids of the items used last, newest first; the site keeps the list. They
+   * stand on top, in a group of their own, until the person types.
+   */
+  recent?: string[];
+  /** Heading of that group. Default `'Recent'`. */
+  recentLabel?: string;
   /** Extra class names merged onto the dialog container. */
   className?: string;
   /** Accessible dialog label. */
@@ -128,6 +138,9 @@ export const CmdPalette = forwardRef<HTMLElement, CmdPaletteProps>(({
   footerHint = defaultFooterHint,
   renderItem,
   maxResults = 20,
+  grouped = false,
+  recent,
+  recentLabel = 'Recent',
   className,
   'aria-label': ariaLabel = 'Command palette',
 }, ref) => {
@@ -142,17 +155,25 @@ export const CmdPalette = forwardRef<HTMLElement, CmdPaletteProps>(({
   // a still cursor oscillate the selection.
   const suppressHoverRef = useRef(false);
 
-  // Ranked, filtered results
-  const results = useMemo(() => {
-    if (!query.trim()) return items.slice(0, maxResults);
-    const scored = items
-      .map(i => ({ item: i, score: scoreItem(i, query.trim()) }))
-      .filter(s => s.score >= 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, maxResults)
-      .map(s => s.item);
-    return scored;
-  }, [items, query, maxResults]);
+  // Ranked, filtered results, in the groups they are shown in
+  const groups = useMemo(() => {
+    const search = query.trim();
+    const byType = (list: CmdPaletteItem[]) =>
+      (grouped ? groupInOrder(list, (item) => item.type) : [{ name: undefined, items: list }]);
+    if (search) {
+      return byType(items
+        .map(i => ({ item: i, score: scoreItem(i, search) }))
+        .filter(s => s.score >= 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, maxResults)
+        .map(s => s.item));
+    }
+    const last = [...new Set(recent)].flatMap((id) => items.find((item) => item.id === id) ?? []).slice(0, maxResults);
+    const rest = items.filter((item) => !last.includes(item)).slice(0, maxResults - last.length);
+    return [...(last.length ? [{ name: recentLabel, items: last }] : []), ...byType(rest)];
+  }, [items, query, maxResults, grouped, recent, recentLabel]);
+  // The arrow keys walk through all groups as one list.
+  const results = useMemo(() => groups.flatMap((group) => group.items), [groups]);
 
   // Reset state when opened
   useEffect(() => {
@@ -248,6 +269,55 @@ export const CmdPalette = forwardRef<HTMLElement, CmdPaletteProps>(({
     }
   };
 
+  const renderRow = (item: CmdPaletteItem) => {
+    const i = results.indexOf(item);
+    const isSelected = i === selected;
+    return (
+      <li
+        key={item.id}
+        id={`${baseId}-item-${item.id}`}
+        role="option"
+        aria-selected={isSelected}
+        data-index={i}
+        className={cn(
+          'eidotter-cmdpal__item',
+          isSelected && 'eidotter-cmdpal__item--selected',
+        )}
+        onMouseMove={() => {
+          if (suppressHoverRef.current) return;
+          setSelected(i);
+        }}
+        onClick={() => handleSelect(item)}
+      >
+        {renderItem ? renderItem(item, isSelected) : (
+          <>
+            <span
+              className={cn(
+                'eidotter-cmdpal__item-label',
+                isSelected && 'eidotter-cmdpal__text--bright',
+              )}
+            >
+              <span className="eidotter-cmdpal__item-caret" aria-hidden="true">
+                {isSelected ? '▸' : ' '}
+              </span>
+              <span className="eidotter-cmdpal__item-text">{item.label}</span>
+            </span>
+            {item.hint !== undefined && (
+              <span
+                className={cn(
+                  'eidotter-cmdpal__item-hint',
+                  isSelected ? 'eidotter-cmdpal__text--bright' : 'eidotter-cmdpal__text--muted',
+                )}
+              >
+                {item.hint}
+              </span>
+            )}
+          </>
+        )}
+      </li>
+    );
+  };
+
   return (
     <DosDialog
       ref={ref}
@@ -302,53 +372,21 @@ export const CmdPalette = forwardRef<HTMLElement, CmdPaletteProps>(({
             {emptyMessage}
           </li>
         )}
-        {results.map((item, i) => {
-          const isSelected = i === selected;
-          return (
+        {grouped || groups.length > 1
+          ? groups.map((group, g) => group.items.length > 0 && (
             <li
-              key={item.id}
-              id={`${baseId}-item-${item.id}`}
-              role="option"
-              aria-selected={isSelected}
-              data-index={i}
-              className={cn(
-                'eidotter-cmdpal__item',
-                isSelected && 'eidotter-cmdpal__item--selected',
-              )}
-              onMouseMove={() => {
-                if (suppressHoverRef.current) return;
-                setSelected(i);
-              }}
-              onClick={() => handleSelect(item)}
+              key={g}
+              role="group"
+              aria-labelledby={group.name && `${baseId}-group-${g}`}
+              className="eidotter-cmdpal__group"
             >
-              {renderItem ? renderItem(item, isSelected) : (
-                <>
-                  <span
-                    className={cn(
-                      'eidotter-cmdpal__item-label',
-                      isSelected && 'eidotter-cmdpal__text--bright',
-                    )}
-                  >
-                    <span className="eidotter-cmdpal__item-caret" aria-hidden="true">
-                      {isSelected ? '▸' : ' '}
-                    </span>
-                    <span className="eidotter-cmdpal__item-text">{item.label}</span>
-                  </span>
-                  {item.hint !== undefined && (
-                    <span
-                      className={cn(
-                        'eidotter-cmdpal__item-hint',
-                        isSelected ? 'eidotter-cmdpal__text--bright' : 'eidotter-cmdpal__text--muted',
-                      )}
-                    >
-                      {item.hint}
-                    </span>
-                  )}
-                </>
+              {group.name && (
+                <div id={`${baseId}-group-${g}`} role="presentation" className="eidotter-cmdpal__group-name">{group.name}</div>
               )}
+              <ul role="presentation">{group.items.map(renderRow)}</ul>
             </li>
-          );
-        })}
+          ))
+          : results.map(renderRow)}
       </ul>
     </DosDialog>
   );

@@ -128,6 +128,21 @@
   font-size: var(--typography-font-size-text-base, 1rem);
 }
 
+/* Options under headings. */
+.eidotter-select__group + .eidotter-select__group {
+  margin-top: var(--spacing-1, 4px);
+  padding-top: var(--spacing-1, 4px);
+  border-top: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+}
+.eidotter-select__group-name {
+  padding: var(--spacing-1, 4px) var(--spacing-3, 12px);
+  color: var(--color-semantic-text-muted);
+  font-size: var(--typography-font-size-text-base, 1rem);
+}
+
+/* Indented, so that a heading is not taken for an option. */
+.eidotter-select__group .eidotter-select__option { padding-inline-start: var(--spacing-6, 24px); }
+
 /* Pointer hover + keyboard focus share the highlight treatment. */
 .eidotter-select__option[data-hovered],
 .eidotter-select__option[data-focused] {

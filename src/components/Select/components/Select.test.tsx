@@ -222,3 +222,39 @@ describe('Select (multiple)', () => {
     expect(screen.getByRole('listbox', { name: 'Years' })).toBeInTheDocument();
   });
 });
+
+describe('Select groups', () => {
+  const grouped = [
+    { value: 'a', label: 'Floppy', group: 'Removable' },
+    { value: 'c', label: 'Hard disk', group: 'Fixed' },
+    { value: 'e', label: 'CD-ROM', group: 'Removable' },
+  ];
+  const names = () => screen.getAllByRole('group').map((group) => [
+    document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent,
+    ...Array.from(group.querySelectorAll('[role=option]'), (option) => option.textContent),
+  ]);
+
+  it('puts options under their headings', async () => {
+    const onChange = jest.fn();
+    render(<Select label="Drive" options={grouped} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(names()).toEqual([['Removable', 'Floppy', 'CD-ROM'], ['Fixed', 'Hard disk']]);
+    await userEvent.click(screen.getByRole('option', { name: 'CD-ROM' }));
+    expect(onChange).toHaveBeenCalledWith('e');
+  });
+
+  it('a search leaves no empty heading', async () => {
+    render(<Select label="Drive" options={grouped} searchable />);
+    await userEvent.type(screen.getByRole('combobox'), 'hard');
+    expect(names()).toEqual([['Fixed', 'Hard disk']]);
+  });
+
+  it('works with several choices', async () => {
+    const onChange = jest.fn();
+    render(<Select label="Drives" options={grouped} multiple searchable onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Drives' }));
+    await userEvent.type(screen.getByRole('textbox'), 'o');
+    await userEvent.click(screen.getByRole('option', { name: /CD-ROM/ }));
+    expect(onChange).toHaveBeenCalledWith(['e']);
+  });
+});

@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FilterBar } from './FilterBar';
+import { Button } from '../../Button';
+import { EmptyState } from '../../EmptyState';
+import { Pager } from '../../Pager';
+import { Tag } from '../../Tag';
 import { componentRegistry } from '@/components/registry';
 
 const meta = {
@@ -163,5 +167,56 @@ export const WithDisabledItem: Story = {
       { id: 'draft', label: 'Draft' },
     ],
     'aria-label': 'Filter with disabled option',
+  },
+};
+
+const finds = [
+  ['cover.png', 'image'], ['tape-9.wav', 'sound'], ['notes.txt', 'text'], ['tape-10.wav', 'sound'], ['logo.png', 'image'], ['map.png', 'image'],
+].map(([name, kind]) => ({ name, kind }));
+const kinds = ['image', 'sound', 'text', 'data'].map((id) => ({
+  id, label: id[0].toUpperCase() + id.slice(1), count: finds.filter(({ kind }) => kind === id).length,
+}));
+
+/**
+ * What is applied stands below the filters as tags, each with its own close button, and one button clears
+ * them all. Changing a filter goes back to the first page.
+ */
+export const AppliedFilters: Story = {
+  parameters: { layout: 'padded', noOverflowAt: [320] },
+  render: function Applied() {
+    const [active, setActive] = useState<string[]>(['image', 'sound']);
+    const [page, setPage] = useState(0);
+    const count = useRef<HTMLParagraphElement>(null);
+    const apply = (next: string[]) => { setActive(next); setPage(0); };
+    // The button that was pressed goes away, so the focus goes to the count.
+    const remove = (next: string[]) => { apply(next); count.current?.focus(); };
+    const shown = finds.filter(({ kind }) => !active.length || active.includes(kind));
+    const pages = Math.ceil(shown.length / 3);
+    return (
+      <div style={{ display: 'grid', gap: 16, maxWidth: 560 }}>
+        <FilterBar aria-label="Kind of file" items={kinds} activeIds={active} onChange={apply} showAll />
+        {active.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            {kinds.filter(({ id }) => active.includes(id)).map(({ id, label }) => (
+              <Tag key={id} closeable onClose={() => remove(active.filter((other) => other !== id))}>{label}</Tag>
+            ))}
+            <Button size="sm" variant="link" onPress={() => remove([])}>Clear all</Button>
+          </div>
+        )}
+        <p ref={count} tabIndex={-1} role="status">{shown.length} of {finds.length} files</p>
+        {shown.length > 0 ? (
+          <ul>{shown.slice(page * 3, page * 3 + 3).map(({ name }) => <li key={name}>{name}</li>)}</ul>
+        ) : (
+          <EmptyState title="No files of this kind" action={<Button size="sm" onPress={() => remove([])}>Clear the filters</Button>} />
+        )}
+        {pages > 1 && (
+          <Pager
+            position={`Page ${page + 1} of ${pages}`}
+            previous={page > 0 ? { onPress: () => setPage(page - 1) } : undefined}
+            next={page < pages - 1 ? { onPress: () => setPage(page + 1) } : undefined}
+          />
+        )}
+      </div>
+    );
   },
 };

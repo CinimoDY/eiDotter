@@ -12,6 +12,10 @@ export interface ChatContainerProps {
   onSend: (message: string) => void;
   /** Whether the last assistant message is still streaming */
   isStreaming?: boolean;
+  /** Stops the running answer. While `isStreaming`, a button beside the input calls it. */
+  onStop?: () => void;
+  /** Text of that button. Default 'Stop'. */
+  stopLabel?: string;
   /** Prompt character for the input field */
   inputPrompt?: string;
   /** Prefix shown before user messages */
@@ -44,6 +48,8 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
   messages,
   onSend,
   isStreaming = false,
+  onStop,
+  stopLabel,
   inputPrompt,
   userPrefix,
   assistantPrefix,
@@ -74,6 +80,8 @@ export const ChatContainer: React.FC<ChatContainerProps & React.HTMLAttributes<H
         prompt={inputPrompt}
         placeholder={placeholder}
         inputLabel={inputLabel}
+        onStop={isStreaming ? onStop : undefined}
+        stopLabel={stopLabel}
         disabled={disabled}
       />
     </div>

@@ -20,6 +20,12 @@
   flex-shrink: 0;
 }
 
+/* Under the text: steps, sources. Their own line breaks, not the message's. */
+.eidotter-chat-message__below {
+  margin-top: var(--spacing-2);
+  white-space: normal;
+}
+
 /* High contrast mode — font-weight is single-weight (Perfect DOS VGA 437); use text-decoration for emphasis */
 @media (prefers-contrast: high), (prefers-contrast: more) {
   .eidotter-chat-message--system {

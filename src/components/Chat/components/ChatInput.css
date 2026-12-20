@@ -38,10 +38,20 @@
   display: none;
 }
 
-/* Disabled state */
+/* Stop: in the line of the prompt, without making it taller. */
+.eidotter-chat-input__stop {
+  flex-shrink: 0;
+  margin: -3px 0 -3px var(--spacing-2);
+  cursor: default;
+}
+
+/* Disabled state. The stop button works all the same, so it stays bright. */
 .eidotter-chat-input--disabled {
-  opacity: 0.5;
   cursor: not-allowed;
+}
+
+.eidotter-chat-input--disabled > :not(.eidotter-chat-input__stop) {
+  opacity: 0.5;
 }
 
 .eidotter-chat-input--disabled .eidotter-chat-input__cursor {
