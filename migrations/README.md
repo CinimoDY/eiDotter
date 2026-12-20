@@ -75,3 +75,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.58.0](./0.58.0.md) | The site title in the retro `Header` glows on hover; `RestingHand` draws a plain dot (two class names changed) |
 | [0.59.0](./0.59.0.md) | `RestingHand` options fan out, the first one nearest; a mini yolk in `YolkNav` follows the reading; four tokens for the feel of the yolk |
 | [0.60.0](./0.60.0.md) | Every label of `YolkNav` has an arm of its own (taller header, wider side menu); `YolkPage` has a frame (`frame="line"` is without); new defaults of the yolk's tokens; adopt `Tooltip` and `FeedbackForm` |
+| [0.61.0](./0.61.0.md) | `Rhizomorph` takes its sizes from the yolk's tokens (44px node, 2px outlines, stronger arms); `YolkNav` sends a pulse to the yolk when the page changes; adopt `site` for a landing page |

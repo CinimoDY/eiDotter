@@ -25,7 +25,7 @@
  *   down to the content: 2px, in the tag's colour.
  */
 
-import { clamp, ease, HOLD, lerp, W8 } from '../../../utils/yolkGeometry';
+import { armShare, clamp, ease, HOLD, lerp, W8 } from '../../../utils/yolkGeometry';
 
 export interface Box {
   l: number;
@@ -110,12 +110,18 @@ export interface GeometryInput {
   base: string;
   /** Item border width (px), default 1. */
   border?: number;
+  /** Width of the content join (px), default 2. */
+  line?: number;
+  /** How thick the arms are (`--effect-web-yolk-arm-weight`), default 1. */
+  weight?: number;
   /** Where the content starts, when `join="line"` and a current page exists. */
   join?: { itemKey: string; content: Box } | null;
 }
 
 /** Half-width of one strand (`W8.mid * 0.5`). */
 export const STRAND_HALF = W8.mid * 0.5;
+/** Half the width of one of `n` strands side by side, at an arm weight. */
+export const strandHalf = (n: number, weight: number) => STRAND_HALF * weight * armShare(n);
 /** Where a lower level's drop leaves its opened tag: on its left border line (half the border width in). */
 export const DROP_INSET = 0.5;
 /** How far the child row starts beyond the drop (22px). */
@@ -237,12 +243,13 @@ function nestedSamples(path: StrandPath, border: number): ArmSample[] {
  * Samples for strands, for one
  * group of strands that share a trunk (`mates`, sorted by where they leave).
  */
-function strandSamples(path: StrandPath, mates: StrandPath[], border: number): ArmSample[] {
+function strandSamples(path: StrandPath, mates: StrandPath[], border: number, weight: number, fan: number): ArmSample[] {
   const out: ArmSample[] = [];
   const z = path.pts[path.pts.length - 1];
   const p0 = path.pts[0];
   const side = Math.sign(path.horiz ? z.y - p0.y : z.x - p0.x) || 1;
-  const hS = STRAND_HALF;
+  const hS = strandHalf(mates.length, weight);
+  const single = W8.mid * weight;
   const tip = border / 2; // "at the item the arm is exactly as thick as the border" (line 653, weight 1)
   const idx = mates.indexOf(path);
   const lane = side * ((mates.length - 1) / 2 - idx) * 2 * hS;
@@ -250,7 +257,7 @@ function strandSamples(path: StrandPath, mates: StrandPath[], border: number): A
     const u = clamp((p.s - path.sB) / Math.max(path.L - path.sB, 1), 0, 1);
     if (mates.length > 1) {
       // fan out of the root, fold back in through the corner
-      const f = ease(clamp(p.s / 16, 0, 1)) * (1 - ease(clamp((p.s - path.sB) / 18, 0, 1)));
+      const f = ease(clamp(p.s / fan, 0, 1)) * (1 - ease(clamp((p.s - path.sB) / 18, 0, 1)));
       out.push({
         x: p.x + (path.horiz ? 0 : lane * f),
         y: p.y + (path.horiz ? lane * f : 0),
@@ -266,7 +273,7 @@ function strandSamples(path: StrandPath, mates: StrandPath[], border: number): A
       y: p.y,
       s: p.s,
       c: p.s <= path.sB ? 0 : HOLD + u * (1 - HOLD),
-      h: p.s <= path.sB ? W8.mid : lerp(W8.mid, tip, ease(u)),
+      h: p.s <= path.sB ? single : lerp(single, tip, ease(u)),
     });
   };
   for (const q of path.pts) put(q);
@@ -352,10 +359,10 @@ function bentPath(points: Array<[number, number]>): StrandPath {
 }
 
 /** The spine down from the node and its branch to an item: amber, as wide as a strand, then the item's colour and border width. */
-function spineSamples(path: StrandPath, branch: number, border: number): ArmSample[] {
+function spineSamples(path: StrandPath, branch: number, border: number, weight: number): ArmSample[] {
   return path.pts.map((p) => {
     const u = ease(clamp((p.s - (path.L - branch)) / Math.max(branch, 1), 0, 1));
-    return { x: p.x, y: p.y, s: p.s, c: u, h: lerp(STRAND_HALF, border / 2, u) };
+    return { x: p.x, y: p.y, s: p.s, c: u, h: lerp(STRAND_HALF * weight, border / 2, u) };
   });
 }
 
@@ -371,9 +378,9 @@ export function firstLine(items: MeasuredItem[], lineY?: number): MeasuredItem[]
  * crossing another item on its way down to `bottom`: from `l + DROP_INSET`
  * rightwards, the first x clear of every other item by 8px; null when none is.
  */
-export function chooseDropX(parent: Box, others: Box[], bottom: number): number | null {
-  const lo = parent.l + DROP_INSET;
-  const hi = Math.max(lo, parent.r - DROP_INSET);
+export function chooseDropX(parent: Box, others: Box[], bottom: number, inset = DROP_INSET): number | null {
+  const lo = parent.l + inset;
+  const hi = Math.max(lo, parent.r - inset);
   const blocked = (x: number) => others.some((o) => o.t < bottom && o.b > parent.b && o.l - 8 <= x && o.r + 8 >= x);
   for (let x = lo; x <= hi; x += 2) if (!blocked(x)) return x;
   return null;
@@ -387,10 +394,12 @@ export function polylineLength(points: Array<[number, number]>): number {
 }
 
 /** All strands and connectors for the measured layout. */
-export function buildArms({ node, levels, base, border = 1, join }: GeometryInput): { strands: Strand[]; connectors: Connector[] } {
+export function buildArms({ node, levels, base, border = 1, line: joinWidth = 2, weight = 1, join }: GeometryInput): { strands: Strand[]; connectors: Connector[] } {
   const strands: Strand[] = [];
   const connectors: Connector[] = [];
   const R = nodeRadius(node);
+  // The strands fan out over a third of the node: 16px at 48px.
+  const fan = (node.r - node.l) / 3;
   const ncx = cx(node);
   const ncy = cy(node);
   const sorted = [...levels].sort((a, b) => a.depth - b.depth);
@@ -417,7 +426,7 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
           const top = ncy + R * 0.9;
           if (y <= top || x <= ncx) return;
           path = bentPath([[ncx, top], [ncx, y], [x, y]]);
-          samples = spineSamples(path, x - ncx, border);
+          samples = spineSamples(path, x - ncx, border, weight);
         } else {
           // Out of the column, along the gutter, to the start of the line.
           const gutter = it.box.l - 14;
@@ -459,6 +468,7 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
         parent.box,
         (parentLevel?.items ?? []).filter((o) => o !== parent).map((o) => o.box),
         line[0].box.t,
+        border / 2,
       );
       if (px == null || line[0].box.t <= top) continue;
       // Vertical first: down from the tag, round the corner, onto each child's top-left corner.
@@ -478,7 +488,7 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
       .map(([p]) => p);
     line.forEach((it, i) => {
       const path = paths[i];
-      const raw = lv.depth === 1 ? strandSamples(path, mates, border) : nestedSamples(path, border);
+      const raw = lv.depth === 1 ? strandSamples(path, mates, border, weight, fan) : nestedSamples(path, border);
       strands.push({
         id: `strand-${lv.depth}-${it.key}`,
         level: lv.depth,
@@ -506,7 +516,7 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
           [join.content.l, y],
         ],
         colour: item.colour,
-        width: 2,
+        width: joinWidth,
         dist: reach.get(item.key) ?? 0,
         length: join.content.l - item.box.r,
       });
@@ -525,7 +535,7 @@ export function buildArms({ node, levels, base, border = 1, join }: GeometryInpu
             [x, bottom],
           ],
           colour: item.colour,
-          width: 2,
+          width: joinWidth,
           dist: reach.get(item.key) ?? 0,
           length: bottom - top,
         });

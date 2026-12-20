@@ -31,6 +31,8 @@ export interface RhizomorphPainter {
     junction?: { half: number; rEnd: number } | null;
     /** A level hangs from the node: the body sags towards it. */
     hangs?: boolean;
+    /** How far the body runs into the arms, 0 to 1 (`--effect-web-yolk-flow`). */
+    flow?: number;
   }>;
   /** One strand, at an emphasis (−0.45 … 1). */
   Strand: React.FC<{ strand: Strand; emph: number }>;
@@ -49,7 +51,7 @@ export const JUNCTION_REACH = 22;
 const fmt = (v: number) => (Math.round(v * 100) / 100).toString();
 
 export const smoothPainter: RhizomorphPainter = {
-  Node: ({ pulls, uid, bodyRef, domeRef, tintRef, junction, hangs }) => {
+  Node: ({ pulls, uid, bodyRef, domeRef, tintRef, junction, hangs, flow }) => {
     // The yolk, drawn from the one shared source (`src/utils/yolkGeometry.ts`, also used
     // by the Yolk): body, firm yolk, tint and shine.
     const g = domeGradient();
@@ -60,9 +62,10 @@ export const smoothPainter: RhizomorphPainter = {
       ? membranePath({
           pulls: pullsOf(pulls),
           bumps,
+          flow,
           junctions: [{ a: 0, e0: junction.half, r0: yolkRadius(), rEnd: junction.rEnd }],
         })
-      : membranePath({ pulls: pullsOf(pulls), bumps });
+      : membranePath({ pulls: pullsOf(pulls), bumps, flow });
     const fadeTo = 24 + (junction?.rEnd ?? 0);
     return (
       <>
@@ -152,7 +155,7 @@ export const smoothPainter: RhizomorphPainter = {
       </g>
     );
   },
-  /** The content join: one straight line, 2px, in the tag's colour. */
+  /** The content join: one straight line in the tag's colour. */
   Connector: ({ connector: c }) => (
     <path
       className="rhizomorph__connector"

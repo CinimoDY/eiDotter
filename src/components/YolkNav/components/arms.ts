@@ -3,7 +3,7 @@
  * An arm is thrown from the yolk's rim to its label, carries it there and ends
  * as the label's outline. Numbers in, numbers out; engine.ts draws them.
  */
-import { clamp, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
+import { armShare, clamp, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
 import {
   cornerPath, curve, inked, newRope, ropePoints, ropeToComb, separate, springOf, springSpeed, stepRope, strandPoints,
 } from '../../../utils/yolkPhysics';
@@ -181,10 +181,8 @@ export const offsetOf = ({ tip, goal }: Arm): Point => ({ x: tip.x - goal.x, y: 
 /** Whether an arm has brought its label, though it may still swing. */
 export const arrived = (arm: Arm) => arm.live && apart(arm.tip, arm.goal) < 12;
 
-/** However many arms there are, together they are no thicker at the yolk than these. */
-const FULL = 5;
 /** The arms' weight: many of them share the room around the yolk. */
-export const weightOf = (n: number, { feel }: Pick<Stance, 'feel'>) => feel.weight * Math.min(1, FULL / Math.max(1, n));
+export const weightOf = (n: number, { feel }: Pick<Stance, 'feel'>) => feel.weight * armShare(n);
 
 /** An arm's points, each with half its width. `weight`: from `weightOf`, more for the arm that is pointed at. */
 export function armPoints(arms: Arm[], i: number, { kind, down, feel, pixel = 1 }: Stance, weight: number): Inked[] {

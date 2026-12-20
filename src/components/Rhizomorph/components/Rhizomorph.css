@@ -1,6 +1,8 @@
 /* Rhizomorph: the navigation with arms.
  *
- * Layout: the node (48px) in its own column, the levels in the second column,
+ * Sizes come from the yolk's tokens (--effect-web-yolk-*), as YolkNav's do.
+ *
+ * Layout: the node in its own column, the levels in the second column,
  * one row per level. The arms are an SVG under the tags with pointer events
  * off. They run behind the tags, which have an opaque
  * ground, so no arm ever shows across a label. The arms are strands
@@ -12,19 +14,21 @@
 .rhizomorph {
   /* Dials (CSS custom properties) */
   --rhizomorph-amber: var(--color-semantic-background-brand);
-  --rhizomorph-node-size: 48px;
+  --rhizomorph-node-size: var(--effect-web-yolk-size, 44px);
   /* The yolk's dome and shine: the brand mark's colours (brand artwork, the
      same in every theme), overridable per instance. */
   --rhizomorph-yolk-light: #ffdc7a;
   --rhizomorph-yolk-mid: #ffb400;
   --rhizomorph-yolk-deep: #de8a00;
   --rhizomorph-yolk-shine: #ffe2a0;
-  /* The first tag sits at the yolk's centre + R + 34: 30px from the node's box, room for the strands to fan out (16px). */
-  --rhizomorph-node-gap: 30px;
+  /* Outline of the tags, and the width an arm thins to where it meets one. */
+  --rhizomorph-line: max(1px, var(--effect-web-yolk-line, 2px));
+  /* As in YolkNav: room for the strands to fan out. */
+  --rhizomorph-node-gap: calc(var(--rhizomorph-node-size) * 0.6);
   --rhizomorph-ground: var(--color-semantic-background-primary);
-  /* Nested lines (drops and the line along a nested row): 2px wide.
-     They narrow to the tags' 1px border where they meet a tag. */
-  --rhizomorph-nested-width: 2px;
+  /* Nested lines (drops and the line along a nested row) between the tags.
+     They go over into the tags' border where they meet a tag. */
+  --rhizomorph-nested-width: var(--rhizomorph-line);
   /* 12px between levels keeps the 44px hit areas (6px above and below each tag) apart. */
   --rhizomorph-level-gap: 12px;
   --rhizomorph-item-gap: 12px;
@@ -72,8 +76,8 @@
   grid-column: 1;
   grid-row: 1;
   display: block;
-  /* The node is taller than a tag (48 vs 32): it overhangs the first row by
-     8px instead of pushing the next level down, so levels sit the level gap
+  /* The node is taller than a tag (44 vs 32): it overhangs the first row
+     instead of pushing the next level down, so levels sit the level gap
      apart. */
   margin-bottom: calc((2rem - var(--rhizomorph-node-size)) / 2);
   width: var(--rhizomorph-node-size);
@@ -134,7 +138,7 @@ a.rhizomorph__node--link:focus-visible {
 }
 .rhizomorph__level--top {
   grid-row: 1;
-  /* (48 - 32) / 2: the first line of tags sits in line with the node. */
+  /* The first line of tags sits in line with the node. */
   margin-top: calc((var(--rhizomorph-node-size) - 2rem) / 2);
 }
 /* Nested rows: the script sets padding-left so each row starts just beyond
@@ -184,7 +188,7 @@ a.rhizomorph__node--link:focus-visible {
     flex-flow: column;
     align-items: flex-start;
     max-width: 18rem;
-    /* The spine runs down from the node's middle; the branches are 24px. */
+    /* The spine runs down from the node's middle; the branches are half a node long. */
     padding-left: var(--rhizomorph-node-size);
   }
   .rhizomorph--beside .rhizomorph__content {
@@ -227,6 +231,9 @@ a.rhizomorph__node--link:focus-visible {
 .rhizomorph .rhizomorph__item {
   position: relative;
   max-width: 100%;
+  border-width: var(--rhizomorph-line);
+  /* The Tag's own padding, less what the outline takes: the tag keeps its size. */
+  padding: calc(0.375rem + 1px - var(--rhizomorph-line)) calc(0.75rem + 1px - var(--rhizomorph-line));
   white-space: normal;
   line-height: 1.15;
   text-align: left;
@@ -318,14 +325,14 @@ button.rhizomorph__toggle:focus-visible {
   min-width: 0;
 }
 .rhizomorph__content--joined {
-  border: 1px solid var(--rz-join);
+  border: var(--rhizomorph-line) solid var(--rz-join);
   padding: 16px 18px;
 }
 
 /* Forced colours: lines vanish into the system colours anyway; the open
    branch keeps a visible cue as a double border, like the selected Tag. */
 @media (forced-colors: active) {
-  button.rhizomorph__toggle.rhizomorph__item--open {
+  .rhizomorph .rhizomorph__item:is(.rhizomorph__item--open, .eidotter-tag--selected) {
     border-width: 3px;
     border-style: double;
   }
@@ -333,7 +340,7 @@ button.rhizomorph__toggle:focus-visible {
 }
 
 @media (prefers-contrast: high), (prefers-contrast: more) {
-  button.rhizomorph__toggle { border-width: 2px; }
+  .rhizomorph .rhizomorph__item { border-width: max(2px, var(--rhizomorph-line)); }
   button.rhizomorph__toggle:focus-visible,
   a.rhizomorph__node--link:focus-visible { outline-width: 3px; }
 }
