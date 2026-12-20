@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The options of `RestingHand` are readable inside AI-marked prose.** Inside `data-ai-block` their labels were invisible.
+
 ## [0.58.0] - 2026-12-20
 
 Visible minor: the site title glows on hover, and the resting hand gesture draws a plain dot. Upgrade guide: [migrations/0.58.0.md](./migrations/0.58.0.md).
