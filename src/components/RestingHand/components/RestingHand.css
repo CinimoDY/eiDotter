@@ -30,19 +30,13 @@
   overflow: visible;
 }
 
-/* A plain dot where the page has no YolkNav: no yolk without one. */
-.eidotter-resting-hand__dot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 50%;
-  background: var(--color-semantic-arm-root);
+/* Forms around the pointer; the fingers grow out of it. */
+.eidotter-resting-hand__ring {
+  fill: var(--color-semantic-arm-root);
+  stroke: none;
 }
-.eidotter-resting-hand__mini {
-  position: absolute;
+.eidotter-resting-hand__ring [data-band] {
+  stroke: var(--color-semantic-arm-root);
 }
 
 .eidotter-resting-hand__list {
@@ -90,18 +84,31 @@
   outline-offset: 2px;
 }
 
-.eidotter-resting-hand__dot--wink {
+/* The ring alone, where there is nothing to do. */
+.eidotter-resting-hand__dot {
   position: fixed;
+  box-sizing: border-box;
+  width: 27px;
+  height: 27px;
+  margin: -13.5px 0 0 -13.5px;
+  border: 2.5px solid var(--color-semantic-arm-root);
+  border-radius: 50%;
   z-index: var(--z-index-modal);
   pointer-events: none;
   animation: eidotter-wink 900ms ease-in-out both;
 }
 
 @media (forced-colors: active) {
-  .eidotter-resting-hand__arms {
+  .eidotter-resting-hand__arms [data-finger] {
     display: none;
   }
+  .eidotter-resting-hand__ring {
+    fill: CanvasText;
+  }
+  .eidotter-resting-hand__ring [data-band] {
+    stroke: CanvasText;
+  }
   .eidotter-resting-hand__dot {
-    background: CanvasText;
+    border-color: CanvasText;
   }
 }

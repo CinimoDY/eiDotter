@@ -1,13 +1,11 @@
 /**
  * The mini yolk in a YolkNav: it comes out of the yolk when the page is
  * scrolled, goes down the left side of the content as the page is read, and
- * back into the yolk at the top. A RestingHand can borrow it. No React; it asks
- * for frames only while it moves.
+ * back into the yolk at the top. No React; it asks for frames only while it
+ * moves.
  */
 import { clamp, ease, lerp, membranePath, YOLK_BOX } from '../../../utils/yolkGeometry';
 import { createClock, readFeel, settled, sprung, stepSpring } from '../../../utils/yolkPhysics';
-import { miniLenders } from '../../../utils/miniYolk';
-import type { MiniLender, MiniPlace } from '../../../utils/miniYolk';
 
 /** Its width, a share of the yolk's. */
 const SHARE = 0.3;
@@ -39,16 +37,15 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
   const x = sprung(0);
   const y = sprung(0);
   const size = sprung(0);
-  let lent = false;
   let spring = readFeel(root).spring;
   let raf = 0;
 
   const centre = () => {
     const r = button.getBoundingClientRect();
-    return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, seen: r.bottom > 0 && r.top < win.innerHeight && r.width > 0, bottom: r.bottom };
+    return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, bottom: r.bottom };
   };
   /** Where it belongs now. Size 0: in the yolk. */
-  function wanted(): MiniPlace {
+  function wanted() {
     const yolk = centre();
     const inYolk = { x: yolk.x, y: yolk.y, size: 0 };
     const main = reading && !root.hasAttribute('data-away') ? content() : null;
@@ -68,7 +65,7 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
     };
   }
   function draw() {
-    const seen = !lent && size.v > 0.5;
+    const seen = size.v > 0.5;
     el.style.display = seen ? 'block' : 'none';
     if (!seen) return;
     // Longer along its way, as much narrower across it.
@@ -91,7 +88,6 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
   }
   function frame(now: number) {
     raf = 0;
-    if (lent) return;
     aim();
     if (still()) {
       for (const q of [x, y, size]) Object.assign(q, sprung(q.to));
@@ -101,38 +97,12 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
     if (!rest) raf = win.requestAnimationFrame(frame);
   }
   function wake() {
-    if (raf || lent || off.signal.aborted) return;
+    if (raf || off.signal.aborted) return;
     clock.start(win.performance.now());
     raf = win.requestAnimationFrame(frame);
   }
 
-  const lender: MiniLender = {
-    seen: () => size.v > 1 || centre().seen,
-    take(atX, atY) {
-      const yolk = centre();
-      lent = true;
-      win.cancelAnimationFrame(raf);
-      raf = 0;
-      draw();
-      if (size.v > 1) return { x: x.v, y: y.v, size: size.v };
-      return yolk.seen && !root.hasAttribute('data-away') ? { x: yolk.x, y: yolk.y, size: SIZE } : { x: atX, y: atY, size: 0 };
-    },
-    giveBack(from) {
-      lent = false;
-      Object.assign(x, sprung(from.x));
-      Object.assign(y, sprung(from.y));
-      Object.assign(size, sprung(from.size));
-      // With the yolk out of sight and nothing to follow it goes where it is.
-      const to = wanted();
-      if (still() || (!to.size && !centre().seen)) size.v = to.size;
-      // At once: the hand's yolk goes in this frame.
-      draw();
-      wake();
-    },
-  };
-
   body.setAttribute('d', membranePath());
-  miniLenders.add(lender);
   win.addEventListener('scroll', wake, { passive: true, signal: off.signal });
   win.addEventListener('resize', wake, { signal: off.signal });
   wake();
@@ -146,7 +116,6 @@ export function createMini({ el, root, button, content, edge, still, reading }: 
     destroy() {
       off.abort();
       win.cancelAnimationFrame(raf);
-      miniLenders.delete(lender);
       el.style.display = '';
     },
   };

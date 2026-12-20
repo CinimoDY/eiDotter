@@ -1,12 +1,14 @@
-/** Draws the open hand: the dot or the mini yolk, its fingers, and the labels on their tips. No React. */
-import { clamp, halfWidth, lerp, membranePath, YOLK_BOX } from '../../../utils/yolkGeometry';
-import { borrowMini } from '../../../utils/miniYolk';
+/** Draws the open hand: a ring around the pointer, the fingers that grow out of it, and the labels on their tips. No React. */
+import { clamp, halfWidth, membranePath, YOLK_BOX, yolkRadius } from '../../../utils/yolkGeometry';
 import { createClock, fingerPath, fingerReach, pointAt, readFeel, settled, sprung, stepSpring, taperPoints } from '../../../utils/yolkPhysics';
 import { spread } from './spread';
 import type { Box } from './spread';
 
-/** The width of the yolk while its options are out; the plain dot is half of it. */
-export const HAND = 28;
+/** The box of the ring around a mouse pointer, and around a finger, which covers more. Its radius is 0.42 of that. */
+const RING = 32;
+const FINGER_RING = 72;
+/** How wide the ring's band is. */
+const BAND = 2.5;
 const EDGE = 8;
 /** A site marks its own title with this; eidotter's headers are known. */
 const TITLE = '[data-resting-hand-clear], .eidotter-header__branding';
@@ -23,33 +25,41 @@ function boxesOf(selector: string, target: Element): Box[] {
 export interface HandOptions {
   panel: HTMLElement;
   place: { target: Element; x: number; y: number };
+  /** Opened by a finger on a touch screen. */
+  touch: boolean;
   still: boolean;
 }
 
-export function openHand({ panel, place, still }: HandOptions) {
+export function openHand({ panel, place, touch, still }: HandOptions) {
   const labels = [...panel.querySelectorAll<HTMLElement>('[data-option]')];
   const fingers = [...panel.querySelectorAll<SVGPathElement>('[data-finger]')];
   const gradients = [...panel.querySelectorAll<SVGLinearGradientElement>('linearGradient')];
-  const dot = panel.querySelector<HTMLElement>('[data-dot]');
-  const yolk = panel.querySelector<SVGSVGElement>('[data-mini]');
-  const yolkBody = yolk?.querySelector('[data-body]');
+  const ring = panel.querySelector<SVGGElement>('[data-ring]')!;
+  const swell = ring.querySelector('path')!;
   const { weight, line, spring } = readFeel(panel);
   const height = Math.max(32, ...labels.map((l) => l.offsetHeight));
-  const mini = yolk ? borrowMini() : undefined;
+  const box = touch ? FINGER_RING : RING;
   const way = spread({
-    x: place.x, y: place.y, widths: labels.map((l) => l.offsetWidth), height, dot: yolk ? HAND : HAND / 2,
+    x: place.x, y: place.y, widths: labels.map((l) => l.offsetWidth), height, ring: box,
     room: { l: EDGE, t: EDGE, r: (document.documentElement.clientWidth || window.innerWidth) - EDGE, b: window.innerHeight - EDGE },
     title: boxesOf(TITLE, place.target), menu: boxesOf(MENU, place.target),
   });
-  const from = mini?.take(way.x, way.y) ?? { x: way.x, y: way.y, size: 0 };
 
   const mid = Math.atan2(way.ends.reduce((s, e) => s + e.y - way.y, 0), way.ends.reduce((s, e) => s + e.x - way.x, 0));
-  const k = (weight * HAND) / YOLK_BOX;
+  const k = (weight * 28) / YOLK_BOX;
+  const inner = yolkRadius(box) - BAND * weight;
+  const hole = (inner * YOLK_BOX) / box;
+  const band = (BAND * weight * YOLK_BOX) / box;
+  ring.querySelector('[data-hole]')!.setAttribute('r', String(hole));
+  ring.querySelector('[data-band]')!.setAttribute('r', String(hole + band / 2));
+  ring.querySelector('[data-band]')!.setAttribute('stroke-width', String(band));
   const arms = way.ends.map((e) => {
-    // Into the corner that faces the yolk, and on into the border there.
+    // Into the corner that faces the ring, and on into the border there.
     const to = { x: e.x, y: e.y + Math.sign(Math.round(way.y - e.y)) * (height / 2 - line / 2) };
     const { pts, a } = fingerPath(way, to, mid);
-    return { pts, a, len: pts[pts.length - 1].s };
+    // It leaves from the band: the place the hand points at stays free.
+    const start = inner + BAND * weight;
+    return { pts: [pointAt(pts, start), ...pts.filter((p) => p.s > start)], a, start, len: pts[pts.length - 1].s };
   });
   arms.forEach(({ pts }, i) => {
     const end = pts[pts.length - 1];
@@ -60,27 +70,19 @@ export function openHand({ panel, place, still }: HandOptions) {
     l.style.transformOrigin = way.side > 0 ? '0 50%' : '100% 50%';
   });
 
-  /** The mini yolk's way to the hand, and how far the fingers are out. */
-  const call = sprung(yolk ? 0 : 1, 1);
+  /** How far the ring has formed, and how far the fingers are out. */
+  const formed = sprung(0, 1);
   const out = sprung(0);
-  const at = { ...from };
   function draw() {
-    const near = call.v;
-    Object.assign(at, { x: lerp(from.x, way.x, near), y: lerp(from.y, way.y, near), size: Math.max(0, lerp(from.size, HAND, near)) });
     const t = clamp(out.v, 0, 1);
-    if (yolk) {
-      yolk.style.transform = `translate(${at.x - YOLK_BOX / 2}px, ${at.y - YOLK_BOX / 2}px) scale(${at.size / YOLK_BOX})`;
-      yolkBody!.setAttribute('d', membranePath({ pulls: arms.map(({ a }) => ({ a, k: 0.8 * clamp(out.v * 2, 0, 1) })) }));
-    } else dot!.style.transform = `translate(${way.x}px, ${way.y}px)`;
-    arms.forEach(({ pts, len }, i) => {
+    // The band is even, and over it lies the yolk's own outline around the same hole: it swells towards every finger.
+    swell.setAttribute('d', membranePath({ pulls: arms.map(({ a }) => ({ a, k: 0.8 * clamp(out.v * 2, 0, 1) })) }));
+    const size = (Math.max(0, formed.v) * box) / YOLK_BOX;
+    ring.setAttribute('transform', `translate(${way.x} ${way.y}) scale(${size}) translate(${-YOLK_BOX / 2} ${-YOLK_BOX / 2})`);
+    arms.forEach(({ pts, start, len }, i) => {
       const reach = fingerReach(t, i);
-      const far = reach * len;
-      // The fingers hold on to the yolk while it is still settling.
-      const held = pts.map((p) => {
-        const q = (1 - p.s / len) ** 2;
-        return { x: p.x + (at.x - way.x) * q, y: p.y + (at.y - way.y) * q, s: p.s };
-      });
-      const shape = far > 1 ? taperPoints(held, far, (s) => Math.max(0.5, k * halfWidth(clamp(s / len, 0, 1), line / 2 / k))) : [];
+      const far = start + reach * (len - start);
+      const shape = reach > 0.01 ? taperPoints(pts, far, (s) => Math.max(0.5, k * halfWidth(clamp((s - start) / (len - start), 0, 1), line / 2 / k))) : [];
       fingers[i].setAttribute('d', shape.length ? `M${shape.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z` : '');
       // The label rides on the fingertip.
       const v = clamp(reach * 1.6 - 0.6, 0, 1);
@@ -95,16 +97,16 @@ export function openHand({ panel, place, still }: HandOptions) {
   const clock = createClock();
   function frame(now: number) {
     clock.run(now, (dt) => {
-      if (call.v > 0.9) out.to = 1;
-      stepSpring(call, spring, dt);
+      if (formed.v > 0.6) out.to = 1;
+      stepSpring(formed, spring, dt);
       stepSpring(out, spring, dt);
     });
-    const rest = [settled(call), settled(out)].every(Boolean) && out.v === 1;
+    const rest = [settled(formed), settled(out)].every(Boolean) && out.v === 1;
     draw();
     raf = rest ? 0 : requestAnimationFrame(frame);
   }
   if (still) {
-    call.v = 1;
+    formed.v = 1;
     out.v = 1;
     draw();
   } else {
@@ -117,12 +119,11 @@ export function openHand({ panel, place, still }: HandOptions) {
   const ys = way.ends.flatMap((e) => [e.y - height / 2, e.y + height / 2]);
   return {
     /** The options and the place the hand rests on. */
-    box: { l: Math.min(place.x, way.x, ...xs), r: Math.max(place.x, way.x, ...xs), t: Math.min(place.y, way.y, ...ys), b: Math.max(place.y, way.y, ...ys) },
+    box: { l: Math.min(way.x, ...xs), r: Math.max(way.x, ...xs), t: Math.min(way.y, ...ys), b: Math.max(way.y, ...ys) },
     /** The options from top to bottom. */
     order: way.ends.map((e, i) => ({ y: e.y, i })).sort((a, b) => a.y - b.y).map(({ i }) => labels[i]),
     close() {
       cancelAnimationFrame(raf);
-      mini?.giveBack(at);
     },
   };
 }

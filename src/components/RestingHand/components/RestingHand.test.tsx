@@ -1,7 +1,6 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
-import { miniLenders } from '../../../utils/miniYolk';
 import { RestingHand } from './RestingHand';
 
 const onSelect = jest.fn();
@@ -134,27 +133,14 @@ describe('RestingHand', () => {
     expect(group()).toBeNull();
   });
 
-  it('the options come out of a plain dot on a page without a YolkNav', () => {
+  it('grows out of a ring around the pointer, never a yolk', () => {
     render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
-    rightClick(screen.getByText('Text'));
-    expect(group()!.querySelector('.eidotter-resting-hand__dot')).toHaveAttribute('aria-hidden', 'true');
-    expect(group()!.querySelector('[class*="yolk"]')).toBeNull();
-  });
-
-  it('on a page with a YolkNav its mini yolk comes, and goes back', () => {
-    const lender = { seen: () => true, take: jest.fn(() => ({ x: 5, y: 5, size: 14 })), giveBack: jest.fn() };
-    miniLenders.add(lender);
-    try {
-      render(<RestingHand options={OPTIONS}><p>Text</p></RestingHand>);
-      rightClick(screen.getByText('Text'));
-      expect(group()!.querySelectorAll('.eidotter-mini-yolk')).toHaveLength(1);
-      expect(group()!.querySelector('.eidotter-resting-hand__dot')).toBeNull();
-      fireEvent.keyDown(window, { key: 'Escape' });
-      expect(lender.take).toHaveBeenCalledTimes(1);
-      expect(lender.giveBack).toHaveBeenCalledTimes(1);
-    } finally {
-      miniLenders.delete(lender);
-    }
+    fireEvent.contextMenu(screen.getByText('Text'), { clientX: 300, clientY: 200 });
+    const ring = group()!.querySelector('.eidotter-resting-hand__ring')!;
+    expect(ring.getAttribute('transform')).toContain('translate(300 200) scale(0)');
+    pass(3000);
+    expect(ring.getAttribute('transform')).toContain('translate(300 200) scale(0.66');
+    expect(group()!.querySelector('.eidotter-mini-yolk')).toBeNull();
   });
 
   it('the options grow to their places and then stop asking for frames', () => {

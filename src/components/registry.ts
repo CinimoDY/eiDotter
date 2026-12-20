@@ -497,7 +497,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: 'The resting hand gesture: options for a surface when the mouse lies still on it, on a right click, with the menu key or with a held finger; they fan out up and to the right on tapered arms. Surfaces nest',
     platforms: { react: { path: 'src/components/RestingHand', status: 'canonical' } },
     changelog: [
-      { version: '0.59.0', type: 'changed', description: 'The options fan out up and to the right, the first one nearest, clear of the menu and the site title (data-resting-hand-clear); on a page with a YolkNav its mini yolk comes to the hand' },
+      { version: '0.59.1', type: 'changed', description: 'The options always grow from the pointer, out of a ring around it (eidotter-resting-hand__ring); the wink is that ring' },
+      { version: '0.59.0', type: 'changed', description: 'The options fan out up and to the right, the first one nearest, clear of the menu and the site title (data-resting-hand-clear)' },
       { version: '0.58.1', type: 'changed', description: 'Option labels visible inside AI-marked prose' },
       { version: '0.58.0', type: 'changed', description: 'A plain dot in place of the small yolk, also for the wink; classes eidotter-resting-hand__dot and __dot--wink' },
       { version: '0.57.0', type: 'added', description: 'Initial RestingHand: options (list or function of the place), label, rest, delay, wink, onOpenChange, as' },
