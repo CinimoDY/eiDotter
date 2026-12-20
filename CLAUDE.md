@@ -22,6 +22,9 @@ npm run test -- --testPathPatterns="Button"  # Run tests matching pattern
 npm run build                       # TypeScript + Vite production build
 npm run build-storybook             # Build static Storybook to /docs, then fail if the output carries machine paths or environment (DMNC-1652)
 
+# Yolk tokens: open a pull request with new defaults, and only those (values from the Storybook page Foundations/Yolk Tokens)
+npm run tune-yolk -- size=48 flow=0.4   # add --dry-run to see the change first
+
 # Linting
 npm run lint                        # ESLint with TypeScript
 

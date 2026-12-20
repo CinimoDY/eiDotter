@@ -128,15 +128,15 @@
         "glow-fade-stop":         { "$type": "number",    "$value": 0.70,    "$description": "Warm wash gradient stop where it reaches transparent." }
       },
       "yolk": {
-        "$description": "The feel of the yolk and its arms: few values, read where they are drawn, so a theme, a site or one part of a page can set its own (web-only).",
-        "size":           { "$type": "dimension", "$value": "44px", "$description": "Width of the yolk in YolkNav and Rhizomorph, and the scale of YolkNav's page: arms, gaps, the frame's corner, the side menu and the mini yolk are shares of it." },
-        "arm-weight":     { "$type": "number",    "$value": 1.2,   "$description": "How thick the arms are: YolkNav's, Rhizomorph's and the fingers of RestingHand." },
-        "line":           { "$type": "dimension", "$value": "2px", "$description": "Outline of the labels in YolkNav, Rhizomorph and RestingHand, which an arm thins to, and the line on to the content. At least 1px." },
-        "spring-speed":   { "$type": "number",    "$value": 3.5,   "$description": "How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it." },
-        "spring-damping": { "$type": "number",    "$value": 0.6,   "$description": "How much they bounce: 1 is no bounce, lower is more." },
-        "slack":          { "$type": "number",    "$value": 1.1,   "$description": "How loose an arm hangs in YolkNav with arms=loose: its length next to the straight way. 1 is taut." },
-        "pulse-speed":    { "$type": "number",    "$value": 1400,  "$description": "How fast the drop of the pulse runs home to the yolk in YolkNav and Rhizomorph, in px a second." },
-        "flow":           { "$type": "number",    "$value": 0.5,   "$description": "How far the yolk's body runs into the arms of YolkNav and Rhizomorph, 0 to 1." }
+        "$description": "The feel of the yolk and its arms: few values, read where they are drawn, so a theme, a site or one part of a page can set its own (web-only). Each has a range (least, most, step) for the Storybook page Foundations/Yolk Tokens and for scripts/tune-yolk.mjs.",
+        "size":           { "$type": "dimension", "$value": "44px", "$description": "Width of the yolk in YolkNav and Rhizomorph, and the scale of YolkNav's page: arms, gaps, the frame's corner, the side menu and the mini yolk are shares of it.", "$extensions": { "com.eidotter.range": [32, 72, 2] } },
+        "arm-weight":     { "$type": "number",    "$value": 1.2,   "$description": "How thick the arms are: YolkNav's, Rhizomorph's and the fingers of RestingHand.", "$extensions": { "com.eidotter.range": [0.4, 2.4, 0.1] } },
+        "line":           { "$type": "dimension", "$value": "2px", "$description": "Outline of the labels in YolkNav, Rhizomorph and RestingHand, which an arm thins to, and the line on to the content. At least 1px.", "$extensions": { "com.eidotter.range": [1, 4, 0.5] } },
+        "spring-speed":   { "$type": "number",    "$value": 3.5,   "$description": "How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it.", "$extensions": { "com.eidotter.range": [1, 8, 0.1] } },
+        "spring-damping": { "$type": "number",    "$value": 0.6,   "$description": "How much they bounce: 1 is no bounce, lower is more.", "$extensions": { "com.eidotter.range": [0.2, 1.2, 0.05] } },
+        "slack":          { "$type": "number",    "$value": 1.1,   "$description": "How loose an arm hangs in YolkNav with arms=loose: its length next to the straight way. 1 is taut.", "$extensions": { "com.eidotter.range": [1, 1.5, 0.01] } },
+        "pulse-speed":    { "$type": "number",    "$value": 1400,  "$description": "How fast the drop of the pulse runs home to the yolk in YolkNav and Rhizomorph, in px a second.", "$extensions": { "com.eidotter.range": [200, 3000, 100] } },
+        "flow":           { "$type": "number",    "$value": 0.5,   "$description": "How far the yolk's body runs into the arms of YolkNav and Rhizomorph, 0 to 1.", "$extensions": { "com.eidotter.range": [0, 1, 0.05] } }
       }
     }
   }
