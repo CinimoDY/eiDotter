@@ -1194,6 +1194,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.61.0', type: 'changed', description: 'The number stands in the middle of the ring; secondary is under the ring at every size' },
       { version: '0.40.0', type: 'added', description: 'Initial Gauge (health metabolism family)' },
       { version: '0.41.0', type: 'changed', description: 'Centre text inset by the ring thickness so it stays in the hole; md secondary drops its unit onto a second line, sm secondary sits under the ring; full label stays when no shortLabel (data-has-short); value keeps its accent colour (DMNC-1573)' },
     ],

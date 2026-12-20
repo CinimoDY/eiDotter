@@ -1162,7 +1162,7 @@ The eiDotter logo is the egg yolk. `Logo` is the static mark, `Mark` the breathi
 
 ### When to Use
 
-- **Gauge:** one value as a percent ring with an optional secondary value.
+- **Gauge:** one value as a percent ring, with an optional secondary value under it.
 - **Meter / MeterGroup:** reserves against an optimal tick or range, vertical or horizontal.
 - **RangeBar:** how a total splits across consumer-defined bands.
 - **SeriesBars:** a short series (about a week) with a goal line.

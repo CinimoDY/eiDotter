@@ -196,28 +196,11 @@ describe('Gauge', () => {
       expect(value).toHaveClass('text-dos-text-accent', 'text-dos-display-xs');
     });
 
-    it('splits the md secondary at the first space so the unit can take its own line', () => {
-      const { container } = render(<Gauge label="Sample" value={72} secondary="720 units" size="md" />);
-      const sec = container.querySelector('.eidotter-gauge__center .eidotter-gauge__secondary');
-      expect(sec).toHaveTextContent(/^720 units$/);
-      expect(sec?.querySelector('.eidotter-gauge__secondary-head')).toHaveTextContent(/^720$/);
-      expect(sec?.querySelector('.eidotter-gauge__secondary-tail')).toHaveTextContent(/^units$/);
-      expect(css).toMatch(
-        /\[data-size="md"\] \.eidotter-gauge__center \.eidotter-gauge__secondary-tail \{\s*display: block;/,
-      );
+    it.each(['sm', 'md', 'lg'] as const)('keeps the number alone in the ring at %s, with the secondary under it', (size) => {
+      const { container } = render(<Gauge label="Sample" value={72} secondary="720 units" size={size} />);
+      expect(container.querySelector('.eidotter-gauge__center')).toHaveTextContent(/^72%$/);
+      expect(container.querySelector('.eidotter-gauge__secondary')).toHaveTextContent(/^720 units$/);
       expect(css).toMatch(/\.eidotter-gauge__secondary \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/);
-    });
-
-    it('renders a single-word secondary without a tail', () => {
-      const { container } = render(<Gauge label="Sample" value={72} secondary="720" />);
-      expect(container.querySelector('.eidotter-gauge__secondary-tail')).toBeNull();
-    });
-
-    it('puts the sm secondary under the ring, outside the hole', () => {
-      const { container } = render(<Gauge label="Sample" value={72} secondary="40 units" size="sm" />);
-      const sec = container.querySelector('.eidotter-gauge__secondary');
-      expect(sec).toHaveTextContent(/^40 units$/);
-      expect(container.querySelector('.eidotter-gauge__center .eidotter-gauge__secondary')).toBeNull();
     });
   });
 
