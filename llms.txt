@@ -23,6 +23,8 @@ Apps default to the `dos-86` theme (amber with honest functional colours) and of
 - guidelines/README.md: Overview, quick-start, anti-patterns
 - guidelines/components.md: Per-component usage guides
 - guidelines/patterns.md: Composition + layout patterns
+- guidelines/report-a-component.md: What to do when no component fits: build your own, then report it
+- guidelines/changelog-convention.md: Optional changelog style for the people who use your app
 - Note: docs/ is Storybook build output (wiped on every build) — do not rely on files there
 
 ## Upgrading

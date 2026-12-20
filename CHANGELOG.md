@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `guidelines/report-a-component.md`: what to do when no component fits (build your own, then report it). It replaces the lists in `COMPONENT_BACKLOG.md`.
+- `guidelines/changelog-convention.md`: an optional changelog style for the people who use your app.
 - **`Icon`: ten icons for music and sound.** `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef` and `Waves`. The guitar, violin, trumpet, bass clef and the recording dot are our own drawings; the rest are pixelarticons.
 - `Icon` `size="XS"`: 16 px, for an icon beside a line of text.
 - `ICON_NAMES`: every icon's name, e.g. for a picker.
