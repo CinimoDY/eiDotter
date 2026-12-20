@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.3] - 2026-12-20
+
+Patch: a Tailwind v4 app's own theme values win over eiDotter's, `TimelineContainer` drills down under a controlled `zoomLevel` again, and an open `Section` no longer widens a phone page. Nothing to change on your side.
+
 ### Fixed
 - `TimelineContainer`: drilling into a month from the default month level showed the days of the whole year; it shows that month's days now. The period filter used the number of breadcrumbs as if every drill started at the year.
 - `TimelineContainer` with a controlled `zoomLevel`: clicking a bucket drills in again. It asks for the next level through `onZoomChange`; set `zoomLevel` to it and the breadcrumb and the period filter follow. A level you set on your own drops the breadcrumbs that no longer fit. Before, a controlled `zoomLevel` turned drill-down off without a word.
