@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TimelinePage` `headingLevel` (2 to 5) for a page inside another section, and `emptyLabel`. `ChatHistory` and `ChatContainer` `emptyLabel`, to translate "Awaiting input...".
 
 ### Changed
+- `Gauge`: the number stands alone in the middle of the ring. `secondary` moves under the ring at every size, as `sm` already had it.
 - `FeedbackForm` stands at the left edge of its column, like the text around it, and no longer centres itself.
 - `LabeledProgress` with a `valueSuffix` other than `%` shows `value`, not the percentage: "18/24" where it said "75/24". The same text is its `aria-valuetext`.
 - **`Rhizomorph` takes its sizes from the yolk's tokens, as `YolkNav` does.** The node is `--effect-web-yolk-size` (44px, was 48px) and the first tag starts 1.6 nodes from the left (70px, was 78px). Tags, nested lines and the content's border are `--effect-web-yolk-line` wide (2px, was 1px), the arms follow `--effect-web-yolk-arm-weight` (1.2, a fifth thicker; more than five share the room), and the pulse and the yolk's body follow `--effect-web-yolk-pulse-speed` and `--effect-web-yolk-flow`. How to keep the old sizes: [migrations/0.61.0.md](migrations/0.61.0.md).

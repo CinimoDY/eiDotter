@@ -113,9 +113,8 @@ export const Tones: Story = {
 };
 
 /**
- * DMNC-1573: md gauges with a long secondary keep it inside the ring hole
- * (the unit takes its own line); sm gauges put it under the ring; without
- * `shortLabel` the full label stays visible. FIXTURE ONLY, illustrative.
+ * The number stands alone in the middle of the ring and the secondary value
+ * under it. Without `shortLabel` the full label stays visible. FIXTURE ONLY, illustrative.
  */
 export const LongSecondaryPhone375: Story = {
   render: () => (

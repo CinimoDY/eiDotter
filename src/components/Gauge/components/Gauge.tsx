@@ -24,7 +24,7 @@ export interface GaugeProps {
   max?: number;
   /** Unit of `value`, used only to flag mismatched band units in dev. */
   unit?: string;
-  /** Absolute value text shown beneath the percent, e.g. "890 kcal". */
+  /** Absolute value text shown under the ring, e.g. "890 kcal". */
   secondary?: string;
   /** Size variant. */
   size?: 'sm' | 'md' | 'lg';
@@ -61,12 +61,6 @@ const valueSizeClasses: Record<string, string> = {
 };
 
 const ringSizes: Record<string, number> = { sm: 72, md: 104, lg: 136 };
-
-/** Splits "720 units" at the first space into the reading and the rest, so the rest can wrap. */
-function splitSecondary(text: string): [string, string | null] {
-  const i = text.indexOf(' ');
-  return i > 0 ? [text.slice(0, i), text.slice(i + 1)] : [text, null];
-}
 
 const toneClasses: Record<string, string> = {
   neutral: 'eidotter-tone--neutral',
@@ -147,19 +141,10 @@ export const Gauge = forwardRef<HTMLDivElement, GaugeProps>(
     const sizeKey = size in ringSizes ? size : 'md';
     const diameter = ringSizes[sizeKey];
     const thickness = Math.round(diameter / 8);
-    // The small ring's hole cannot hold a secondary line, so it sits under the ring.
-    const secondaryBelow = sizeKey === 'sm';
-    const [secondaryHead, secondaryTail] = splitSecondary(secondary ?? '');
     const secondaryPart =
       secondary && !unknown && !loading ? (
         <span className="eidotter-gauge__secondary text-dos-text-brand text-dos-text-base tabular-nums leading-none">
-          <span className="eidotter-gauge__secondary-head">{secondaryHead}</span>
-          {secondaryTail !== null && (
-            <>
-              {' '}
-              <span className="eidotter-gauge__secondary-tail">{secondaryTail}</span>
-            </>
-          )}
+          {secondary}
         </span>
       ) : null;
     const tagText = provenanceLabel(labels, provenance);
@@ -198,7 +183,7 @@ export const Gauge = forwardRef<HTMLDivElement, GaugeProps>(
             glow={false}
             className={cn(glow && 'eidotter-health-glow')}
           />
-          {/* Inset by the ring thickness so the text lives in the hole, not over the ring. */}
+          {/* Inset by the ring thickness so the number lives in the hole, not over the ring. */}
           <div
             className="eidotter-gauge__center absolute flex flex-col items-center justify-center min-w-0 text-center leading-none"
             style={{ inset: thickness + 2 }}
@@ -208,22 +193,20 @@ export const Gauge = forwardRef<HTMLDivElement, GaugeProps>(
                 <Skeleton variant="figure" lines={2} animated={false} />
               </div>
             ) : (
-              <>
-                <span
-                  className={cn(
-                    'eidotter-gauge__value font-dos-heading text-dos-text-accent tabular-nums',
-                    valueSizeClasses[sizeKey],
-                    stale && 'eidotter-gauge__value--stale',
-                  )}
-                >
-                  {valueText}
-                </span>
-                {!secondaryBelow && secondaryPart}
-              </>
+              <span
+                className={cn(
+                  'eidotter-gauge__value font-dos-heading text-dos-text-accent tabular-nums',
+                  valueSizeClasses[sizeKey],
+                  'leading-none',
+                  stale && 'eidotter-gauge__value--stale',
+                )}
+              >
+                {valueText}
+              </span>
             )}
           </div>
         </div>
-        {secondaryBelow && secondaryPart}
+        {secondaryPart}
         <div className="flex flex-wrap items-center justify-center gap-1 text-dos-text-brand uppercase tracking-wider leading-tight max-w-full">
           {effectiveTone === 'critical' && (
             <span aria-hidden="true" className="eidotter-gauge__glyph text-dos-text-error">
