@@ -5,6 +5,7 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
+import type { YolkNavArms } from './arms';
 import { createEngine } from './engine';
 import type { YolkAct, YolkEngine, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
 import { YOLK_CENTRE } from '../../../utils/yolkGeometry';
@@ -14,6 +15,7 @@ import { YolkArt } from './YolkArt';
 import './MiniYolk.css';
 import './YolkNav.css';
 
+export type { YolkNavArms } from './arms';
 export type { YolkAct, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
 
 /** One entry of the menu. A `NavItem` fits. */
@@ -127,6 +129,12 @@ export interface YolkNavProps {
   defaultOrientation?: 'horizontal' | 'vertical';
   /** The visitor chose the other layout. Store it to keep their choice. */
   onOrientationChange?: (orientation: YolkNavOrientation) => void;
+  /**
+   * How the arms from the yolk to the labels move: `'springy'` (default),
+   * `'loose'` (they hang like ropes) or `'comb'` (thrown as ropes, then pulled
+   * straight side by side; the calmest at rest).
+   */
+  arms?: YolkNavArms;
   /** Whether the menu opens by itself once the title is in place. Default `true`; on a phone it always waits for a press. */
   defaultOpen?: boolean;
   /** The menu started to open or to close: by a press on the yolk, by the mouse on the yolk or the title, by the page's `setOpen`, or by itself. */
@@ -160,9 +168,9 @@ const isBranch = (item: YolkNavItem) => !!item.children?.length;
 
 /**
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
- * button. The menu's labels stand in line with it and a bundle of arms runs
- * through them, as in Rhizomorph. It brings in the page's title, and the
- * current item's line becomes the edge of the content.
+ * button. An arm grows out of it to each label, carries it to its place under
+ * the yolk's line and becomes its outline. It brings in the page's title, and
+ * the current item's line becomes the edge of the content.
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
@@ -182,6 +190,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     orientation,
     defaultOrientation = 'horizontal',
     onOrientationChange,
+    arms = 'springy',
     defaultOpen = true,
     onOpenChange,
     lively = false,
@@ -233,6 +242,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     const made = createEngine({
       root: root.current!,
       orientation: runs,
+      arms,
       defaultOpen,
       animateTitle: titleAnimation,
       reducedMotion,
@@ -261,6 +271,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
 
   useBrowserLayoutEffect(() => engine.current?.update(current));
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
+  useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
   useBrowserLayoutEffect(() => engine.current?.setLively(lively), [lively]);
   useBrowserLayoutEffect(() => engine.current?.setReadingMark(readingMark), [readingMark]);
   useBrowserLayoutEffect(() => engine.current?.setReducedMotion(reducedMotion), [reducedMotion]);

@@ -127,8 +127,8 @@
   position: relative;
   list-style: none;
   margin: 0;
-  /* (48 - 32) / 2: the first row stands in line with the yolk. */
-  padding: 8px 0 0;
+  /* The arms have the room between the yolk's line (24px) and the labels. */
+  padding: 79px 0 0;
   display: flex;
   flex-wrap: wrap;
   /* 12px: the labels' 44px hit areas do not overlap. */
@@ -185,9 +185,10 @@
   display: block;
   min-height: 32px;
   padding: 5px 12px;
-  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--yolk-nav-item);
+  border: max(1px, var(--effect-web-yolk-line, 2px)) solid var(--yolk-nav-item);
   border-radius: var(--border-radius-sm, 2px);
-  /* Opaque: the bundle runs behind it. */
+  /* Opaque: arms can run behind it. It rides on its arm by the top left corner. */
+  transform-origin: 0 0;
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
   font: inherit;
@@ -242,7 +243,7 @@
 .eidotter-yolk-nav[data-menu='vertical'] {
   flex-direction: column;
   gap: 8px;
-  width: 232px;
+  width: 264px;
 }
 .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__nav {
   flex: none;
@@ -253,18 +254,18 @@
   flex-wrap: nowrap;
   /* As wide as its text: the current item's line goes on from where the label ends. */
   align-items: flex-start;
-  /* The bundle can be seen between the yolk and the first label. */
-  padding: 16px 32px 0 0;
+  /* The arms come down beside the labels, with less room where the page is narrow. */
+  padding: 16px 18px 0 78px;
 }
 
-/* The second level beside the bundle that runs on to the labels below it. */
+/* The second level beside the line that runs down to it. */
 .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__sub {
   order: 0;
   flex: none;
   width: 100%;
   flex-direction: column;
   align-items: flex-start;
-  padding-left: 56px;
+  padding-left: 22px;
 }
 
 /* The options ---------------------------------------------------------- */
@@ -284,7 +285,7 @@
   box-sizing: border-box;
   min-height: 32px;
   padding: 5px 12px;
-  border: max(1px, var(--effect-web-yolk-line, 1px)) solid var(--yolk-nav-item);
+  border: max(1px, var(--effect-web-yolk-line, 2px)) solid var(--yolk-nav-item);
   border-radius: var(--border-radius-sm, 2px);
   background: var(--color-semantic-background-primary);
   color: var(--yolk-nav-item);
@@ -319,11 +320,12 @@
     flex: none;
     width: 100%;
   }
-  .eidotter-yolk-nav .eidotter-yolk-nav__list {
+  .eidotter-yolk-nav .eidotter-yolk-nav__list,
+  .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__list {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: flex-start;
-    padding: 24px 0 8px;
+    padding: 16px 0 0 clamp(56px, 27%, 78px);
   }
   .eidotter-yolk-nav .eidotter-yolk-nav__end {
     position: absolute;

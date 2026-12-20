@@ -50,6 +50,40 @@ describe('YolkNav', () => {
     expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'press'], [true, 'press']]);
   });
 
+  it.each(['springy', 'loose', 'comb'] as const)('with %s arms every label arrives in its place, goes home and comes back', async (arms) => {
+    render(<YolkNav items={ITEMS} arms={arms} />);
+    await waitFor(() => expect(state().swinging || !state().m.includes(0)).toBe(true));
+    await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], swinging: false, joinM: 1 }), { timeout: 8000 });
+    const label = screen.getByText('Components');
+    expect(label.style).toMatchObject({ transform: '', opacity: '' });
+    fireEvent.click(yolk());
+    await waitFor(() => expect(root()).not.toHaveAttribute('data-open'), { timeout: 3000 });
+    expect(label.style.opacity).toBe('0');
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]), { timeout: 4000 });
+  }, 15000);
+
+  it('is in its place at once when the window gets another width', async () => {
+    const before = window.innerWidth;
+    const { rerender } = render(<YolkNav items={ITEMS} />);
+    await waitFor(() => expect(state().swinging).toBe(true));
+    try {
+      window.innerWidth = 320;
+      rerender(<YolkNav items={ITEMS.slice(0, 2)} />);
+      expect(state().m).toEqual([1, 1]);
+      expect(screen.getByText('Components').style).toMatchObject({ transform: '', opacity: '' });
+    } finally {
+      window.innerWidth = before;
+    }
+  });
+
+  it('the page can change the arms while the menu is open', async () => {
+    const { rerender } = await show();
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    rerender(<YolkNav items={ITEMS} reducedMotion arms="comb" />);
+    expect(state()).toMatchObject({ kind: 'comb', m: [1, 1, 1] });
+  });
+
   it('waits for a press with defaultOpen={false}', async () => {
     await show({ defaultOpen: false });
     expect(yolk()).toHaveAttribute('aria-expanded', 'false');

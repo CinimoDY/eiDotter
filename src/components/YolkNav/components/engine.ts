@@ -7,11 +7,14 @@
  * Every move starts from the current value, so any of them can be interrupted
  * at any time and nothing jumps.
  */
-import { armLut, armWidth, clamp, lerp, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
+import { armLut, clamp, halfWidth, HOLD, lerp, LUT_N, membranePoints, mixOklab, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
 import { createRest } from '../../../utils/rest';
-import { readFeel } from '../../../utils/yolkPhysics';
+import { createClock, createWobble, readFeel, settled, springOf, sprung, stepSpring, stirWobble } from '../../../utils/yolkPhysics';
+import type { Inked, Sprung } from '../../../utils/yolkPhysics';
+import { armPoints, arrived, newArm, offsetOf, pullOf, settleArms, shownOf, stepArms, weightOf } from './arms';
+import type { Arm, Stance, YolkNavArms } from './arms';
 import { createMini } from './mini';
-import { armLines, comb, JOIN, lengthOf, line, STRAND } from './geometry';
+import { armLines, comb, INDENT, lengthOf, line, STRAND } from './geometry';
 import type { ArmLines, Edges, Pt } from './geometry';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
@@ -51,6 +54,7 @@ export interface YolkPlace {
 export interface EngineOptions {
   root: HTMLElement;
   orientation: YolkNavOrientation;
+  arms: YolkNavArms;
   defaultOpen: boolean;
   animateTitle: boolean;
   reducedMotion: boolean;
@@ -130,15 +134,13 @@ export function createEngine(o: EngineOptions) {
     names.split(' ').forEach((n) => t.addEventListener(n, f as EventListener, { ...more, signal: off.signal }));
 
   // ── state ──
-  let { orientation, lively, readingMark, current: pageHref } = o;
+  let { orientation, lively, readingMark, arms: kind, current: pageHref } = o;
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
   const still = () => reduced || motion.matches;
   const compact = () => narrow.matches;
   const vertical = () => compact() || orientation === 'vertical';
-  /** Which way the bundle leaves the yolk. */
-  const ahead = () => (vertical() ? Math.PI / 2 : 0);
   const p: Pose = { ...REST };
   /** Where a page has put the yolk, on top of its place in the header. */
   const away = { ...HOME };
@@ -190,6 +192,22 @@ export function createEngine(o: EngineOptions) {
       win.requestAnimationFrame(tick);
       wake();
     });
+  /** Waits for something that has no fixed length. */
+  const until = (ch: Channel, mine: number, done: () => boolean) =>
+    new Promise<void>((ok, no) => {
+      running++;
+      const tick = () => {
+        if (mine === tok[ch] && !done()) {
+          win.requestAnimationFrame(tick);
+          return;
+        }
+        running--;
+        if (mine === tok[ch]) ok();
+        else no(new Stop());
+      };
+      win.requestAnimationFrame(tick);
+      wake();
+    });
   const to = (want: Partial<Pose>, dur: number, m: number) => {
     const from = { ...p };
     return run('pose', m, dur, (t) => {
@@ -211,8 +229,9 @@ export function createEngine(o: EngineOptions) {
     raf = 0;
     const want = restLife();
     life = !onScreen || still() ? want : Math.abs(want - life) < 0.01 ? want : life + (want - life) * 0.04;
+    swing(now);
     draw(now);
-    if (running || easing || life > 0 || want > 0) wake();
+    if (running || easing || swinging || life > 0 || want > 0) wake();
   }
 
   // ── the yolk ──
@@ -224,10 +243,17 @@ export function createEngine(o: EngineOptions) {
     root.toggleAttribute('data-away', Math.hypot(away.x, away.y) > 48);
     const pulls = [];
     // The arms leave from the header, so the body only reaches for them there.
-    if (armPull > 0 && home) pulls.push({ a: ahead(), k: 0.95 * armPull * (1 - p.block) });
+    const bumps: { a: number; h: number; sig: number }[] = [];
+    if (home) {
+      own.forEach((it) => {
+        if (it.arm.live) pulls.push({ a: it.arm.a, k: pullOf(it.arm) * (1 - p.block) });
+        // It reaches out a little towards the label you point at.
+        if (it.arm.live && it.e > 0) bumps.push({ a: it.arm.a, h: 4 * it.e, sig: 0.45 });
+      });
+    }
     if (push.m > 0 && !push.tag) pulls.push({ a: Math.atan2(push.y - C, push.x - C), k: 0.95 * push.m * (1 - p.block) });
     if (hand.m > 0 && home) pulls.push({ a: Math.PI / 2, k: 0.95 * hand.m });
-    const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet, ph: s * (lively ? 1.3 : 0.75) }, pulls });
+    const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet + wobble.amp * (1 - p.block), ph: s * (lively ? 1.3 : 0.75) + wobble.ph }, flow: feel.flow, pulls, bumps });
     const cx = C + p.block * (PROMPT.w / 2 - 20);
     const d = pts.map(([x, y]) => {
       const a = Math.atan2(y - C, x - C);
@@ -255,9 +281,9 @@ export function createEngine(o: EngineOptions) {
       const a = (i * Math.PI) / 4 + p.ray * 0.2;
       const r0 = R * 1.12;
       const r1 = r0 + p.ray * (i % 2 ? 6 : 9);
-      // No ray where the arms leave.
-      const atArms = home && Math.cos(a - ahead()) > 0.86;
-      set(l, { opacity: atArms ? 1 - armPull : 1, x1: C + Math.cos(a) * r0, y1: Y + C + Math.sin(a) * r0, x2: C + Math.cos(a) * r1, y2: Y + C + Math.sin(a) * r1 });
+      // No ray where an arm leaves.
+      const atArm = home ? Math.max(0, ...own.filter((it) => Math.cos(a - it.arm.a) > 0.9).map((it) => pullOf(it.arm))) : 0;
+      set(l, { opacity: 1 - atArm, x1: C + Math.cos(a) * r0, y1: Y + C + Math.sin(a) * r0, x2: C + Math.cos(a) * r1, y2: Y + C + Math.sin(a) * r1 });
     });
     set(rays, { opacity: clamp(p.ray * 2, 0, 1) });
     legEls.forEach((l, i) => {
@@ -275,7 +301,6 @@ export function createEngine(o: EngineOptions) {
     });
     set(legs, { opacity: p.leg > 0.15 ? 1 : 0 });
     set(prompt, { x: cx, opacity: clamp((p.block - 0.75) * 4, 0, 1) });
-    if (p.dx !== tracedDx) trace();
     drawLines();
   }
 
@@ -364,18 +389,23 @@ export function createEngine(o: EngineOptions) {
 
   // ── the menu's lines ──
   interface Tag { box: Edges; label: HTMLElement; colour: string }
-  interface Item { li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; m: number; hot: boolean; e: number }
+  /** `arm`: for an item in line with the yolk. `reach`: how far the line to any other item is out. `e`: pointed at (1), or another one is (-1). */
+  interface Item { li: HTMLElement; label: HTMLElement; parent: number; lut: string[]; arm: Arm; reach: Sprung; hot: boolean; e: number }
   let items: Item[] = [];
+  /** The items with an arm of their own. */
+  let own: Item[] = [];
+  const shareOf = (it: Item) => (own.includes(it) ? shownOf(it.arm) : clamp(it.reach.v, 0, 1));
   let boxes: Edges[] = [];
   let page: Edges | null = null;
-  let lines: ArmLines = { arms: [], width: 0, join: [], edge: null };
+  let lines: ArmLines = { own: [], under: [], join: [], edge: null };
   /** The join's share of the way along the content's edge. */
   let joinShare = 1;
   let joinM = 0;
   let armPull = 0;
-  let tracedDx = 0;
   let easing = false;
   let dirty = true;
+  /** How far the yolk had walked when the arms were last drawn: their roots stay with it. */
+  let drawnDx = 0;
   let ink = { root: '#ffb000', ground: '#000000', hand: [] as string[] };
 
   /** Any CSS colour as `#rrggbb`, the way the canvas reads it. */
@@ -385,12 +415,17 @@ export function createEngine(o: EngineOptions) {
     ctx.fillStyle = colour.trim();
     return /^#[0-9a-f]{6}$/i.test(ctx.fillStyle) ? ctx.fillStyle : fallback;
   };
-  let weight = 1;
+  let feel = readFeel(root);
+  const stance = (): Stance => ({ kind, down: vertical(), feel });
   const isActive = (i: number) => i === current;
 
+  /** The window's width at the last look. */
+  let windowWidth = win.innerWidth;
   /** Read where everything is and which colours it has. The only place that reads the page's layout. */
   function measure() {
     root.dataset.menu = vertical() ? 'vertical' : 'horizontal';
+    // Where the labels belong, not where an arm has them right now; `trace` puts them back.
+    items.forEach((it) => { it.label.style.transform = ''; });
     const at = root.getBoundingClientRect();
     const rel = (e: Element): Edges => {
       const r = e.getBoundingClientRect();
@@ -401,19 +436,19 @@ export function createEngine(o: EngineOptions) {
       const sub = it.li.querySelector<HTMLElement>('ul');
       if (!sub) return;
       const room = list.getBoundingClientRect();
-      const x = it.label.getBoundingClientRect().left - room.left + 44;
+      const x = it.label.getBoundingClientRect().left - room.left + INDENT;
       sub.style.paddingLeft = vertical() ? '' : `${clamp(x, 0, Math.max(0, room.width - 280))}px`;
     });
     boxes = items.map((i) => rel(i.label));
     const content = o.content();
     page = content && !compact() ? rel(content) : null;
     const css = win.getComputedStyle(root);
-    weight = readFeel(root).weight;
+    feel = readFeel(root);
     const token = (name: string, fallback: string) => hex(css.getPropertyValue(`--color-semantic-${name}`), fallback);
     ink = { root: token('arm-root', '#ffb000'), ground: token('background-primary', '#000000'), hand: handButtons().map((_, i) => token(`arm-${i + 1}`, '#ffb000')) };
     const colour = (it: Item) => hex(win.getComputedStyle(it.li).color, ink.root);
     items.forEach((it) => {
-      it.lut = armLut(items[it.parent] ? colour(items[it.parent]) : ink.root, colour(it), 0.12);
+      it.lut = armLut(items[it.parent] ? colour(items[it.parent]) : ink.root, colour(it), items[it.parent] ? 0.12 : HOLD);
     });
     // The canvas covers the menu, the title and the hand, not the whole page: a long page would be more than a browser can draw.
     const title = h1 ? rel(h1) : null;
@@ -428,28 +463,109 @@ export function createEngine(o: EngineOptions) {
       canvas.style.height = `${h}px`;
     }
     trace();
+    // In a window of another width the menu is simply there: labels swinging over from where they stood would widen a narrow page.
+    if (windowWidth !== win.innerWidth) {
+      windowWidth = win.innerWidth;
+      settleMenu();
+      paintMenu();
+    }
     mini?.update();
   }
   function trace() {
-    tracedDx = p.dx;
-    lines = armLines({ boxes, parents: items.map((i) => i.parent), current, vertical: vertical(), dx: p.dx, page });
+    lines = armLines({ boxes, parents: items.map((i) => i.parent), current, vertical: vertical(), page, width: feel.line });
+    const before = own;
+    own = lines.own.map((i) => items[i]);
+    own.forEach((it) => {
+      const goal = { x: boxes[items.indexOf(it)].l + feel.line / 2, y: boxes[items.indexOf(it)].t + feel.line / 2 };
+      if (goal.x !== it.arm.goal.x || goal.y !== it.arm.goal.y) swinging = true;
+      it.arm.goal = goal;
+      // It stood in a wrapped row until now: its arm is simply there.
+      if (before.includes(it) || it.reach.v < 0.5) return;
+      it.arm.on = open;
+      settleArms([it.arm], stance());
+    });
+    items.filter((it) => !own.includes(it) && before.includes(it)).forEach((it) => { Object.assign(it.reach, sprung(shownOf(it.arm))); });
+    if (still()) settleMenu();
     const { edge, join } = lines;
     const bend = lengthOf(join);
     joinShare = edge ? bend / Math.max(1, bend + Math.min(600, edge.b - edge.t)) : 1;
     edgeEl.hidden = !edge;
     if (edge) {
       // Ten times as wide and scaled down: a plain width would be rounded to whole pixels, and look thicker than the line it continues.
-      Object.assign(edgeEl.style, { left: `${edge.x - JOIN / 2}px`, top: `${edge.t}px`, height: `${edge.b - edge.t}px`, width: `${JOIN * 10}px` });
+      Object.assign(edgeEl.style, { left: `${edge.x - feel.line / 2}px`, top: `${edge.t}px`, height: `${edge.b - edge.t}px`, width: `${feel.line * 10}px` });
     }
     paintMenu();
   }
   function paintMenu() {
     const top = items.filter((i) => i.parent < 0);
-    armPull = top.length ? top.reduce((s, i) => s + i.m, 0) / top.length : 0;
-    items.forEach((it) => { it.label.style.opacity = it.m < 1 ? String(clamp((it.m - 0.6) / 0.4, 0, 1)) : ''; });
+    armPull = top.length ? top.reduce((s, i) => s + shareOf(i), 0) / top.length : 0;
+    items.forEach((it) => {
+      const m = shareOf(it);
+      const { style } = it.label;
+      if (!own.includes(it)) {
+        style.opacity = m < 1 ? String(clamp((m - 0.6) / 0.4, 0, 1)) : '';
+        style.transform = '';
+        return;
+      }
+      // The label rides on the tip of its arm.
+      const { x, y } = offsetOf(it.arm);
+      style.opacity = m < 1 ? String(m) : '';
+      style.transform = m < 1 || Math.hypot(x, y) > 0.05 ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${m.toFixed(3)})` : '';
+    });
     nav.style.height = compact() ? `${armPull * list.offsetHeight}px` : '';
     dirty = true;
     wake();
+  }
+
+  // ── the arms' movement ──
+  const clock = createClock();
+  const wobble = createWobble();
+  /** Something of the menu still moves. */
+  let swinging = false;
+  let clocked = false;
+  /** The second level grows out of its item once that has arrived, one after the other. */
+  function aim(it: Item, i: number) {
+    const above = items[it.parent];
+    const sibling = items[i - 1]?.parent === it.parent && above ? items[i - 1] : null;
+    it.reach.to = open && (!above || shareOf(above) === 1) && (!sibling || sibling.reach.v > 0.4) ? 1 : 0;
+  }
+  function settleMenu() {
+    settleArms(own.map((it) => it.arm), stance());
+    items.forEach((it) => Object.assign(it.reach, sprung(open ? 1 : 0)));
+    wobble.amp = 0;
+    swinging = false;
+  }
+  /** Moves the menu on to `now`. */
+  function swing(now: number) {
+    if (!swinging && wobble.amp < 0.02) {
+      clocked = false;
+      wobble.amp = 0;
+      return;
+    }
+    if (still()) {
+      settleMenu();
+      paintMenu();
+      return;
+    }
+    if (!clocked) clock.start(now);
+    clocked = true;
+    const arms = own.map((it) => it.arm);
+    const held = stance();
+    const others = items.filter((it) => !own.includes(it));
+    const spring = springOf(feel.speed * 1.14);
+    clock.run(now, (dt) => {
+      const moves = stepArms(arms, held, dt);
+      items.forEach((it, i) => {
+        if (own.includes(it)) return;
+        aim(it, i);
+        stepSpring(it.reach, spring, dt);
+      });
+      stirWobble(wobble, clamp(moves / 600, 0, 1) * 0.5, dt);
+      // Every one is asked: `settled` also puts a line that is nearly there in its place.
+      swinging = moves > 2 || others.map((it) => settled(it.reach)).includes(false);
+    });
+    if (!swinging) arms.forEach((arm) => { if (arm.live) Object.assign(arm.tip, arm.goal, { vx: 0, vy: 0 }); });
+    paintMenu();
   }
 
   /** Draw the first `m` of a line, in short strokes of one colour and one width each. */
@@ -477,6 +593,20 @@ export function createEngine(o: EngineOptions) {
       ctx.stroke();
     }
   }
+  /** Draw an arm: each piece as wide as it is there, in the colour it has there. */
+  function strokeArm(pts: Inked[], lut: string[]) {
+    if (!ctx) return;
+    ctx.lineCap = 'round';
+    for (let j = 1; j < pts.length; j++) {
+      const { x, y, c, h } = pts[j - 1];
+      ctx.strokeStyle = lut[Math.min(LUT_N - 1, Math.floor(c * LUT_N))];
+      ctx.lineWidth = 2 * h;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(pts[j].x, pts[j].y);
+      ctx.stroke();
+    }
+  }
   function drawLines() {
     const anyHot = items.some((i) => i.hot);
     easing = false;
@@ -488,22 +618,28 @@ export function createEngine(o: EngineOptions) {
       dirty = true;
     });
     const moving = push.m > 0 || hand.m > 0;
-    if (!ctx || (!dirty && !moving)) return;
+    if (!ctx || (!dirty && !moving && p.dx === drawnDx)) return;
     dirty = moving;
+    drawnDx = p.dx;
     const dpr = canvas.width / Math.max(1, parseFloat(canvas.style.width) || 1);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineJoin = 'round';
+    const now = stance();
+    const arms = own.map((it) => it.arm);
+    const weight = weightOf(arms.length, now);
     // The others step back towards the ground; the one you point at gets wider and lies on top.
     [...items.keys()].sort((a, b) => items[a].e - items[b].e).forEach((i) => {
       const it = items[i];
       const back = 0.6 * Math.max(0, -it.e);
       const lut = back > 0.01 ? it.lut.map((x) => mixOklab(x, ink.ground, back)) : it.lut;
-      const w = lines.width * weight * (1 + 0.6 * Math.max(0, it.e));
-      if (lines.arms[i]) stroke(lines.arms[i], it.m, lut, () => w);
+      const more = 1 + 0.6 * Math.max(0, it.e);
+      const at = own.indexOf(it);
+      if (at < 0) stroke(lines.under[i], shareOf(it), lut, () => feel.line * more);
+      else if (it.arm.live) strokeArm(armPoints(arms, at, now, weight * more).map((q) => ({ ...q, x: q.x + p.dx * (1 - q.c) })), lut);
       if (!isActive(i) || !lines.join.length) return;
       const tip = lut[lut.length - 1];
-      stroke(lines.join, clamp(joinM / joinShare, 0, 1), [tip], () => JOIN);
+      stroke(lines.join, clamp(joinM / joinShare, 0, 1), [tip], () => feel.line);
       edgeEl.style.background = tip;
       edgeEl.style.transform = `scale(0.1, ${joinShare < 1 ? clamp((joinM - joinShare) / (1 - joinShare), 0, 1) : 0})`;
     });
@@ -516,11 +652,11 @@ export function createEngine(o: EngineOptions) {
           : line(a.x, a.y).sweep(a.x, a.y + y * 0.6, push.x, push.y - y * 0.6, push.x, push.y)).points()
         : line(C, C).turn(C + x / 2 + y * push.bend, C + y / 2 - x * push.bend, push.x, push.y).points();
       // From the yolk it draws back to the yolk; from an item it follows the title.
-      stroke(push.tag ? pts.reverse() : pts, push.m, [a.colour], push.tag ? () => STRAND : (t) => armWidth(t) * 1.6);
+      stroke(push.tag ? pts.reverse() : pts, push.m, [a.colour], push.tag ? () => STRAND : (t) => 2 * halfWidth(t, 2) * feel.weight);
     }
     if (hand.m > 0) {
       ink.hand.forEach((colour, i) => {
-        stroke(comb(i, ink.hand.length).points(), hand.m, armLut(ink.root, colour), () => STRAND * weight);
+        stroke(comb(i, ink.hand.length).points(), hand.m, armLut(ink.root, colour), () => STRAND * feel.weight);
       });
     }
   }
@@ -534,24 +670,25 @@ export function createEngine(o: EngineOptions) {
       root.dataset.open = '';
       measure();
     } else mini?.update(); // the content's drawn edge goes with the menu
-    const from = items.map((i) => i.m);
-    const j0 = joinM;
-    const goal = want ? 1 : 0;
-    // An answer to a click moves in its first frame.
-    const curve = quick ? (t: number) => 1 - (1 - t) ** 3 : soft;
-    const each = want ? (quick ? 420 : 760) : 340;
-    const gap = want ? (quick ? 40 : 90) : 30;
-    const tail = want ? (quick ? 260 : 420) : 0;
-    const last = gap * Math.max(0, items.length - 1);
-    const total = each + last + tail;
-    await run('menu', m, total, (t) => {
-      const now = t * total;
-      items.forEach((it, i) => {
-        it.m = lerp(from[i] ?? 0, goal, curve(clamp((now - (want ? i : items.length - 1 - i) * gap) / each, 0, 1)));
-      });
-      joinM = lerp(j0, goal, soft(clamp((now - (want ? each + last - 200 : 0)) / (want ? tail + 200 : 220), 0, 1)));
-      paintMenu();
+    // One after the other: in reading order, and back the other way.
+    const gap = want && !quick ? 0.07 : 0.03;
+    items.forEach(({ arm }, i) => {
+      if (arm.on === want) return;
+      arm.on = want;
+      arm.wait = gap * (want ? i : items.length - 1 - i);
     });
+    swinging = true;
+    const join = (goal: number, dur: number) => {
+      const from = joinM;
+      return run('menu', m, dur, (t) => {
+        joinM = lerp(from, goal, soft(t));
+        dirty = true;
+      });
+    };
+    if (want) {
+      await until('menu', m, () => items.every((it) => (own.includes(it) ? arrived(it.arm) : it.reach.v > 0.9)));
+      await join(1, quick ? 320 : 460);
+    } else await Promise.all([join(0, 220), until('menu', m, () => items.every((it) => shareOf(it) < 0.01))]);
     if (want) {
       mini?.update();
       return;
@@ -707,7 +844,7 @@ export function createEngine(o: EngineOptions) {
   async function arrive(first: boolean, again = false) {
     const next = o.title();
     const it = items[current];
-    const tag: Tag | null = !first && it && it.m > 0.9 && boxes[current] ? { box: boxes[current], label: it.label, colour: it.lut[it.lut.length - 1] } : null;
+    const tag: Tag | null = !first && it && shareOf(it) > 0.9 && boxes[current] ? { box: boxes[current], label: it.label, colour: it.lut[it.lut.length - 1] } : null;
     if (hand.open) closeHand();
     if (compact() && !first) wanted = false;
     win.clearTimeout(timer);
@@ -908,8 +1045,8 @@ export function createEngine(o: EngineOptions) {
     hand.rested = false;
     handBox.hidden = false;
     root.dataset.hand = '';
-    // The options hang under the yolk. A menu in one row beside it can stay.
-    if (open && (vertical() || list.offsetHeight > 60)) menuTo(false);
+    // The options hang where the arms are, so the menu goes home first and comes back afterwards.
+    if (open) menuTo(false);
     home(m, { eye: 1, lx: 0.3, ly: 1 }).catch(ignore);
     handTo(1);
     if (focus) handButtons()[0]?.focus();
@@ -964,7 +1101,7 @@ export function createEngine(o: EngineOptions) {
     // The page moves over to make room; the title keeps its place for a moment and then follows.
     const was = h1?.getBoundingClientRect();
     orientation = asked;
-    items.forEach((i) => { i.m = 0; });
+    items.forEach((it) => { it.arm.live = false; it.reach = sprung(0); });
     joinM = 0;
     measure();
     const now = h1?.getBoundingClientRect();
@@ -1238,8 +1375,8 @@ export function createEngine(o: EngineOptions) {
         const parent = lis.indexOf(li.parentElement!.closest('li')!);
         const old = before.find((i) => i.li === li);
         const it = known.get(label);
-        if (it) return Object.assign(it, { parent, m: old?.m ?? 0, hot: !!old && it.hot });
-        const made: Item = { li, label, parent, lut: [], m: old?.m ?? 0, hot: false, e: 0 };
+        if (it) return Object.assign(it, { parent, hot: !!old && it.hot }, old ? {} : { arm: newArm(), reach: sprung(0) });
+        const made: Item = { li, label, parent, lut: [], arm: old?.arm ?? newArm(), reach: old?.reach ?? sprung(0), hot: false, e: 0 };
         known.set(label, made);
         bind(made);
         return made;
@@ -1293,6 +1430,13 @@ export function createEngine(o: EngineOptions) {
       watch();
     },
     setOrientation: (next: YolkNavOrientation) => void switchTo(next),
+    setArms(next: YolkNavArms) {
+      if (next === kind) return;
+      kind = next;
+      if (!started) return;
+      settleArms(own.map((it) => it.arm), stance());
+      paintMenu();
+    },
     setLively(next: boolean) {
       if (next === lively) return;
       lively = next;
@@ -1341,7 +1485,7 @@ export function createEngine(o: EngineOptions) {
       dropTitle();
       // As it was rendered, so a nav that is mounted again (React's strict mode) starts over.
       if (h1) delete h1.dataset.yolkReady;
-      items.forEach((i) => { i.label.style.opacity = ''; });
+      items.forEach(({ label }) => Object.assign(label.style, { opacity: '', transform: '' }));
       delete root.dataset.open;
       delete root.dataset.hand;
       delete root.dataset.away;
@@ -1349,7 +1493,7 @@ export function createEngine(o: EngineOptions) {
       handBox.hidden = true;
     },
     /** For tests. */
-    state: () => ({ p, away, T, push, hand, m: items.map((i) => i.m), joinM, open, wanted, playing, switching, started, placed: !!placed, idle: !raf, orientation, vertical: vertical() }),
+    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
   };
   engines.set(root, engine);
   return engine;

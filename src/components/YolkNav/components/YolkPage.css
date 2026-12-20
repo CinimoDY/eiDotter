@@ -32,7 +32,7 @@
   /* The menu stands beside the page, whose left edge is the current item's line. */
   .eidotter-yolk-page:has(> .eidotter-yolk-nav[data-menu='vertical']) {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: 264px minmax(0, 1fr);
   }
   .eidotter-yolk-nav[data-menu='vertical'] + .eidotter-yolk-page__content {
     min-height: 330px;
@@ -46,7 +46,7 @@
   .eidotter-yolk-page > .eidotter-yolk-nav[data-menu='vertical'] > .eidotter-yolk-nav__end {
     position: absolute;
     top: 2px;
-    right: calc(232px - 100cqi);
+    right: calc(264px - 100cqi);
   }
 }
 

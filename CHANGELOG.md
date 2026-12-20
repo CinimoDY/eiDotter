@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
+- **Two more tokens for the feel of the yolk:** `--effect-web-yolk-slack` (how loose a `loose` arm hangs) and `--effect-web-yolk-flow` (how far the yolk's body runs into the arms). The story `YolkNav/Arms` has a control for each of the six.
 - `guidelines/report-a-component.md`: what to do when no component fits (build your own, then report it). It replaces the lists in `COMPONENT_BACKLOG.md`.
 - `guidelines/changelog-convention.md`: an optional changelog style for the people who use your app.
 - **`Icon`: ten icons for music and sound.** `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef` and `Waves`. The guitar, violin, trumpet, bass clef and the recording dot are our own drawings; the rest are pixelarticons.
@@ -16,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Storybook shows all icons and sprites on one page (Content/Icon, Icons And Sprites), and the Icon guide says how to add an icon or a variation of one.
 - `RestingHand` `layout="column"`: the options one under the other on one edge, for labels one has to read through. The fan stays the default; with too little room or more than five options it still becomes a column by itself.
 - `RestingHand` options take an `icon`. With one on every option and labels of a word or two, the fan draws round buttons: the stem grows out of the fingertip and widens into the button in one outline, the icon in the middle and the label on the rim. A label too long for the rim, a column or a tight place keeps the boxes, with the icon before the label. Options without icons look as before.
+
+### Changed
+- **Every label of `YolkNav` has an arm of its own.** It carries the label out of the yolk and runs into the label's outline, where one bundle of thin lines ran behind all of them. Labels in a row stand below the yolk's line, so the header is about 70px taller; a column stands to the right of the yolk and is 264px wide instead of 232px. The labels of a wrapped row have no arm.
+- **New defaults of the yolk's tokens:** arm weight 1.2 (was 1), line 2px (1px), spring speed 3.5 (2.6), damping 0.6 (0.7). `RestingHand` gets the stronger outline and arms and keeps its pace: it moves at three quarters of the spring speed. A site that sets the speed or damping itself will see `RestingHand` and the mini yolk move a little slower and calmer.
+- The options of the yolk always close an open menu while they are there; it comes back afterwards.
 
 ### Fixed
 - `RestingHand`: a column of options at the right edge opens to the left; it was pushed back over its own arms.
