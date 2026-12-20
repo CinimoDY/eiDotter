@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-20
+
+Visible minor: nine new components for lists, forms, uploads and code; `YolkNav` gets a pulse and a landing page; `Rhizomorph` takes the sizes of `YolkNav`; the number of a `Gauge` stands in the middle of its ring. Upgrade guide: [migrations/0.61.0.md](./migrations/0.61.0.md).
+
 ### Added
 - **`YolkNav` `site`: the site's name, and a landing page.** `site={{ title, href }}` puts the name above the yolk's line as a link. With up to six items, `href` is the landing page: the frame closes, the name comes down and becomes the page's `<h1>`, and the menu hangs below it with each item's new `description`. Choosing an item goes back the same way. With more items it is a page like the others. `YolkPage` takes it too.
 - **`YolkNav` `pulse`: a new page reaches the yolk.** When the current page changes while the menu is open, its label sends a drop of its colour home along its arm. The yolk swells and takes the colour for a moment, and then the colour runs round the frame. On by default; `pulse={false}` changes the frame at once, as do reduced motion and a phone. `--effect-web-yolk-pulse-speed` (1400 px a second) sets its pace. `YolkPage` takes it too.
