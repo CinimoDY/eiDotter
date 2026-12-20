@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`FeedbackForm`: a way to give feedback at the end of a page.** One quiet line opens a small form: a message, its kind (idea, problem, other) and an optional mail address. `onSend` does the sending and returns a reference. If it fails, the form says so and keeps the text. All texts can be replaced with `labels`.
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
 - **`YolkNav` has a third level.** `children` of an item can have `children` too, and the way to the current page is open from the start. The vertical menu is the clearer one for it.
 - **`YolkNav` `neighbours`: what the items beside an opened one do.** `reinforce` (default): the opened item's arm gets heavier and theirs thinner. `fade`: their arms step back. `leave`: they go until it is closed. `stay`: nothing. Labels keep at least 85% of their brightness, and all of it with more contrast.
