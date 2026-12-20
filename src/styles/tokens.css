@@ -246,14 +246,14 @@
   --effect-web-boot-glow-extent-x: 80; /** Warm wash radial-gradient ellipse X size in %. */
   --effect-web-boot-glow-extent-y: 60; /** Warm wash radial-gradient ellipse Y size in %. */
   --effect-web-boot-glow-fade-stop: 0.7; /** Warm wash gradient stop where it reaches transparent. */
-  --effect-web-yolk-size: 44px; /** Width of the yolk in YolkNav, and the scale of its page: arms, gaps, the frame's corner, the side menu and the mini yolk are shares of it. */
-  --effect-web-yolk-arm-weight: 1.2; /** How thick the arms are: YolkNav's and the fingers of RestingHand. */
-  --effect-web-yolk-line: 2px; /** Outline of the labels in YolkNav and RestingHand, which an arm thins to, and the line on to the content. At least 1px. */
+  --effect-web-yolk-size: 44px; /** Width of the yolk in YolkNav and Rhizomorph, and the scale of YolkNav's page: arms, gaps, the frame's corner, the side menu and the mini yolk are shares of it. */
+  --effect-web-yolk-arm-weight: 1.2; /** How thick the arms are: YolkNav's, Rhizomorph's and the fingers of RestingHand. */
+  --effect-web-yolk-line: 2px; /** Outline of the labels in YolkNav, Rhizomorph and RestingHand, which an arm thins to, and the line on to the content. At least 1px. */
   --effect-web-yolk-spring-speed: 3.5; /** How fast the arms of YolkNav open, in swings a second. RestingHand and the mini yolk move at three quarters of it. */
   --effect-web-yolk-spring-damping: 0.6; /** How much they bounce: 1 is no bounce, lower is more. */
   --effect-web-yolk-slack: 1.1; /** How loose an arm hangs in YolkNav with arms=loose: its length next to the straight way. 1 is taut. */
-  --effect-web-yolk-pulse-speed: 1400; /** How fast the drop of YolkNav's pulse runs home to the yolk, in px a second. */
-  --effect-web-yolk-flow: 0.5; /** How far the yolk's body runs into the arms of YolkNav, 0 to 1. */
+  --effect-web-yolk-pulse-speed: 1400; /** How fast the drop of the pulse runs home to the yolk in YolkNav and Rhizomorph, in px a second. */
+  --effect-web-yolk-flow: 0.5; /** How far the yolk's body runs into the arms of YolkNav and Rhizomorph, 0 to 1. */
   --motion-duration-warmup: 0.4s; /** phosphor-warmup — CRT ignition brightness flicker on hover entry. Matches var(--duration-slow) at the Button call site. */
   --motion-duration-energize: 0.15s; /** phosphor-energize — brightness flash on press / check. */
   --motion-duration-blink: 1s; /** blink — cursor / indicator blink cycle (paired with the stepped easing). */
