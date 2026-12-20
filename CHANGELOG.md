@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`ActionMenu`: a button that opens a list of actions,** three dots or a button with text. Items can have a key beside them, a menu of their own, or be on or off. The options of a `RestingHand` are valid items.
 - **`ActionBar`: a bar for what waits for a decision,** such as "2 selected" or "Unsaved changes", with up to three buttons.
 - `Icon` `More`: three dots.
+- **`CmdPalette` groups and recents:** `grouped` puts the items under headings drawn from their `type`; `recent` shows the items used last on top.
+- **`Select` groups:** options with the same `group` stand under one heading, in every kind of Select.
+- **`RadioGroup`:** one choice out of a few, all of them in sight.
+- **`ThemePicker`:** pictures of the themes for a settings page, with "System" as a choice. `deviceIsLight()` and `onDeviceLightChange()` read and follow the setting of the device.
+- **`CodeBlock`:** code in a window, with a button that copies it.
+- Stories and a guide for a search without results and for applied filters.
 - **`FeedbackForm`: a way to give feedback at the end of a page.** One quiet line opens a small form: a message, its kind (idea, problem, other) and an optional mail address. `onSend` does the sending and returns a reference. If it fails, the form says so and keeps the text. All texts can be replaced with `labels`.
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
 - **`YolkNav` has a third level.** `children` of an item can have `children` too, and the way to the current page is open from the start. The vertical menu is the clearer one for it.

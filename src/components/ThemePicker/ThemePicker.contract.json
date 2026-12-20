@@ -1,0 +1,28 @@
+{
+  "component": "ThemePicker",
+  "props": [
+    {
+      "name": "value",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "Theme",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

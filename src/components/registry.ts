@@ -491,6 +491,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
       swiftui: { status: 'planned' },
     },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'group on an option: options stand under headings' },
       { version: '0.41.0', type: 'changed', description: 'Popover enter/exit use the shared eidotter-pop-in/out at 150ms (select-pop-in/out removed, DMNC-1592)' },
       { version: '0.41.0', type: 'changed', description: 'Keyboard focus ring: 2px amber outline at 2px offset on the trigger (searchable: when its input has focus-visible) (DMNC-1436)' },
       { version: '0.38.0', type: 'changed', description: 'Rebuild on React Aria (Select/ComboBox/ListBox) with phosphor glow; add searchable + multiple modes, label/description/error chrome, sizes. Backward-compatible value/options/onChange API (DMNC-593)' },
@@ -1031,6 +1032,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     originNote: '⌘K / Ctrl+K command palette overlay. Built on React Aria ModalOverlay/Modal/Dialog (same primitives as Modal). Generic items + scored search + keyboard navigation.',
     platforms: { react: { path: 'src/components/CmdPalette', status: 'canonical' } },
     changelog: [
+      { version: '0.61.0', type: 'added', description: 'grouped puts items under headings drawn from type; recent shows the items used last on top' },
       { version: '0.42.0', type: 'changed', description: 'Row label keeps every character (label text in eidotter-cmdpal__item-text); the hint shrinks first and truncates with an ellipsis; default footer wraps between key hints, never inside ESC CLOSE; narrow rules are a container query on the palette (DMNC-1612)' },
       { version: '0.41.0', type: 'changed', description: 'Rebuilt on DosDialog (top placement, lg width, decorative strip); the JUMP TO head loses its amber fill (dark strip, yellow text); placeholder and row hints use text-muted, the selected row label and hint text-brand; the panel pops in/out (150ms) instead of the 8px drop; own cmdpal-enter/exit and backdrop keyframes removed (DMNC-1592)' },
       { version: '0.20.0', type: 'added', description: 'Initial CmdPalette — generic items with keywords, mod+k global hotkey, custom renderItem, useId() per-instance DOM ids, selected-clamp on items mutation' },
@@ -1541,6 +1543,36 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     platforms: { react: { path: 'src/components/Table', status: 'canonical' } },
     changelog: [
       { version: '0.61.0', type: 'added', description: 'Initial Table: columns, rows, sort, defaultSort, selectable, selected, rowActions, empty, labels' },
+    ],
+  },
+  CodeBlock: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'Code in a DosWindow with a CopyButton in its strip; brings no highlighter',
+    platforms: { react: { path: 'src/components/CodeBlock', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial CodeBlock: code, title, children, copy, wrap' },
+    ],
+  },
+  RadioGroup: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'One choice out of a few, all in sight, on React Aria RadioGroup in the look of Checkbox',
+    platforms: { react: { path: 'src/components/RadioGroup', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial RadioGroup: options with descriptions, orientation, errorMessage' },
+    ],
+  },
+  ThemePicker: {
+    origin: 'eidotter',
+    consumers: [],
+    since: '0.61.0',
+    originNote: 'Pictures of the themes for a settings page, with "System" as a choice',
+    platforms: { react: { path: 'src/components/ThemePicker', status: 'canonical' } },
+    changelog: [
+      { version: '0.61.0', type: 'added', description: 'Initial ThemePicker: choices, value, onChange, label' },
     ],
   },
   Pager: {

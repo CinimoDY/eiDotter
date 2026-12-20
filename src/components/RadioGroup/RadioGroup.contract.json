@@ -1,0 +1,67 @@
+{
+  "component": "RadioGroup",
+  "props": [
+    {
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "aria-label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "errorMessage",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "default": "vertical",
+      "name": "orientation",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ]
+    },
+    {
+      "name": "disabled",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "isRequired",
+      "required": false,
+      "type": "boolean"
+    },
+    {
+      "name": "name",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}

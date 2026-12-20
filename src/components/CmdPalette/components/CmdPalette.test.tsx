@@ -274,3 +274,43 @@ describe('CmdPalette', () => {
     expect(css).toMatch(/\.eidotter-cmdpal__item--selected\s*\{[^}]*background-color:/);
   });
 });
+
+describe('CmdPalette groups', () => {
+  const items: CmdPaletteItem[] = [
+    { id: 'a', label: 'Home', type: 'Pages' },
+    { id: 'b', label: 'New', type: 'Actions' },
+    { id: 'c', label: 'Notes', type: 'Pages' },
+    { id: 'd', label: 'Loose' },
+  ];
+  const show = (props: Partial<React.ComponentProps<typeof CmdPalette>> = {}) =>
+    render(<CmdPalette open onOpenChange={() => {}} items={items} hotkey={false} {...props} />);
+  const options = () => screen.getAllByRole('option').map((option) => option.textContent?.replace(/[▸\s]/g, ''));
+
+  it('has a heading for each type, and arrow keys follow what is seen', async () => {
+    const onSelect = jest.fn();
+    show({ grouped: true, items: items.map((item) => ({ ...item, onSelect })) });
+    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby') && document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent)).toEqual(['Pages', 'Actions', null]);
+    expect(options()).toEqual(['Home', 'Notes', 'New', 'Loose']);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onSelect.mock.calls[0][0].id).toBe('c');
+  });
+
+  it('puts the recent ones first, once, and drops ids it does not know', () => {
+    show({ grouped: true, recent: ['b', 'gone', 'b', 'c'], recentLabel: 'Zuletzt' });
+    expect(screen.getByText('Zuletzt')).toBeInTheDocument();
+    expect(options()).toEqual(['New', 'Notes', 'Home', 'Loose']);
+  });
+
+  it('a search has no recent group, and the best match comes first', async () => {
+    show({ grouped: true, recent: ['a'] });
+    await userEvent.type(screen.getByRole('combobox'), 'ne');
+    expect(screen.queryByText('Recent')).toBeNull();
+    expect(options()).toEqual(['New']);
+  });
+
+  it('without groups the list is as before', () => {
+    show();
+    expect(screen.queryByRole('group')).toBeNull();
+    expect(options()).toEqual(['Home', 'New', 'Notes', 'Loose']);
+  });
+});

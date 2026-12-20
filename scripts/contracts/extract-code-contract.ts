@@ -259,6 +259,24 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'CodeBlock',
+    sourcePath: 'src/components/CodeBlock/components/CodeBlock.tsx',
+    outputPath: 'src/components/CodeBlock/CodeBlock.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'RadioGroup',
+    sourcePath: 'src/components/RadioGroup/components/RadioGroup.tsx',
+    outputPath: 'src/components/RadioGroup/RadioGroup.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'ThemePicker',
+    sourcePath: 'src/components/ThemePicker/components/ThemePicker.tsx',
+    outputPath: 'src/components/ThemePicker/ThemePicker.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'Sprite',
     sourcePath: 'src/components/Sprite/components/Sprite.tsx',
     outputPath: 'src/components/Sprite/Sprite.contract.json',

@@ -535,6 +535,50 @@ The parts for working with a list: rows and columns, the actions of one row, and
 
 ---
 
+## Choosing from a few: RadioGroup and ThemePicker
+
+- `RadioGroup`: two to six options that are worth comparing. With more, or little room, use `Select`, whose options can stand under headings (`group`). On and off is a `Switch`, several at once are `Checkbox`es
+- `ThemePicker`: the same choice with pictures of the themes, on a settings page. The header keeps the `DisplayMenu`
+
+**"System".** Store the word, not the theme it led to, and ask the device each time:
+
+```tsx
+import { ThemePicker, deviceIsLight, onDeviceLightChange, resolveDisplayTheme, syncThemeColor } from 'eidotter';
+
+const show = (choice, deviceLight) => {
+  const light = choice === 'system' ? deviceLight : choice === 'light';
+  document.documentElement.dataset.theme = resolveDisplayTheme({ dos: true, light });
+  syncThemeColor();
+};
+
+useEffect(() => {
+  show(choice, deviceIsLight());
+  return onDeviceLightChange((light) => show(choice, light));
+}, [choice]);
+```
+
+Set the theme once more in a small script in the page's `head`, so that the first paint is right. Import the stylesheet of every theme you offer: the pictures use the real colours.
+
+---
+
+## Searching and filtering: what to show
+
+- **No results.** Say what was searched for, and give one button that clears it: `EmptyState` with the title `No files for "zork"`. Story: Status/EmptyState, No Results
+- **Applied filters.** Show them as closeable `Tag`s under the `FilterBar`, with one "Clear all". A changed filter goes back to the first page of the `Pager`. When the pressed button goes away, move the focus to the count. Story: Navigation and search/FilterBar, Applied Filters
+- **A command palette** with more than one kind of item has headings: `<CmdPalette grouped>`. `recent` takes the ids used last; the site keeps them
+
+---
+
+## CodeBlock
+
+Code in a `DosWindow`, with a `CopyButton` in its strip. It brings no highlighter: pass the coloured code as `children` and the plain text as `code`, which is what the button copies.
+
+```tsx
+<CodeBlock title="autoexec.bat" code={text} />
+```
+
+---
+
 ## Sprite
 
 Small pixel drawings in the style of DOS games, 16 by 16 pixels.
