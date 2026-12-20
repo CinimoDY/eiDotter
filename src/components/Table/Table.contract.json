@@ -7,10 +7,76 @@
       "type": "string"
     },
     {
+      "name": "columns",
+      "required": true,
+      "type": "other",
+      "typeText": "TableColumn<Row>[]"
+    },
+    {
+      "name": "rows",
+      "required": true,
+      "type": "other",
+      "typeText": "Row[]"
+    },
+    {
+      "name": "sort",
+      "required": false,
+      "type": "other",
+      "typeText": "TableSort"
+    },
+    {
+      "name": "defaultSort",
+      "required": false,
+      "type": "other",
+      "typeText": "TableSort"
+    },
+    {
+      "name": "onSortChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(sort: TableSort) => void"
+    },
+    {
       "default": false,
       "name": "selectable",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "selected",
+      "required": false,
+      "type": "other",
+      "typeText": "string[]"
+    },
+    {
+      "name": "defaultSelected",
+      "required": false,
+      "type": "other",
+      "typeText": "string[]"
+    },
+    {
+      "name": "onSelectedChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(ids: string[]) => void"
+    },
+    {
+      "name": "rowActions",
+      "required": false,
+      "type": "other",
+      "typeText": "(row: Row) => ActionMenuEntry[]"
+    },
+    {
+      "name": "empty",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<TableLabels>"
     },
     {
       "name": "className",

@@ -12,6 +12,12 @@
       "type": "string"
     },
     {
+      "name": "options",
+      "required": true,
+      "type": "other",
+      "typeText": "RadioOption[]"
+    },
+    {
       "name": "value",
       "required": false,
       "type": "string"
@@ -20,6 +26,12 @@
       "name": "defaultValue",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: string) => void"
     },
     {
       "name": "description",

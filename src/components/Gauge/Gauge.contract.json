@@ -12,6 +12,17 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": true,
+      "type": "other",
+      "typeText": "number | null"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "number"
+    },
+    {
       "name": "unit",
       "required": false,
       "type": "string"
@@ -33,10 +44,41 @@
       ]
     },
     {
+      "name": "tone",
+      "required": false,
+      "type": "other",
+      "typeText": "Tone"
+    },
+    {
+      "default": "ok",
+      "name": "status",
+      "required": false,
+      "type": "other",
+      "typeText": "ValueStatus"
+    },
+    {
+      "name": "provenance",
+      "required": false,
+      "type": "other",
+      "typeText": "Provenance"
+    },
+    {
+      "name": "bands",
+      "required": false,
+      "type": "other",
+      "typeText": "Band[]"
+    },
+    {
       "default": "en",
       "name": "locale",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "default": false,

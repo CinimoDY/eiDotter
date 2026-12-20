@@ -2,10 +2,40 @@
   "component": "UploadList",
   "props": [
     {
+      "name": "files",
+      "required": true,
+      "type": "other",
+      "typeText": "UploadListItem[]"
+    },
+    {
       "default": "Files",
       "name": "label",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "required": false,
+      "type": "other",
+      "typeText": "(id: string) => void"
+    },
+    {
+      "name": "onRemove",
+      "required": false,
+      "type": "other",
+      "typeText": "(id: string) => void"
+    },
+    {
+      "name": "onRetry",
+      "required": false,
+      "type": "other",
+      "typeText": "(id: string) => void"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<UploadListLabels>"
     },
     {
       "name": "className",

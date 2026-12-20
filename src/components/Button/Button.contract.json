@@ -55,6 +55,24 @@
       "type": "boolean"
     },
     {
+      "name": "children",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "onPress",
+      "required": false,
+      "type": "other",
+      "typeText": "(e: PressEvent) => void"
+    },
+    {
+      "name": "onClick",
+      "required": false,
+      "type": "other",
+      "typeText": "(event: React.MouseEvent<HTMLButtonElement>) => void"
+    },
+    {
       "name": "className",
       "required": false,
       "type": "string"
@@ -80,9 +98,27 @@
       "type": "string"
     },
     {
+      "name": "aria-pressed",
+      "required": false,
+      "type": "other",
+      "typeText": "React.AriaAttributes['aria-pressed']"
+    },
+    {
+      "name": "aria-expanded",
+      "required": false,
+      "type": "other",
+      "typeText": "React.AriaAttributes['aria-expanded']"
+    },
+    {
       "name": "aria-controls",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "aria-haspopup",
+      "required": false,
+      "type": "other",
+      "typeText": "React.AriaAttributes['aria-haspopup']"
     },
     {
       "default": false,
@@ -95,6 +131,12 @@
       "name": "iconOnly",
       "required": false,
       "type": "boolean"
+    },
+    {
+      "name": "href",
+      "required": false,
+      "type": "other",
+      "typeText": "undefined"
     }
   ],
   "source": "code",

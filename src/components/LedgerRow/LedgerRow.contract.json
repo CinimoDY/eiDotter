@@ -2,9 +2,33 @@
   "component": "LedgerRow",
   "props": [
     {
+      "name": "label",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "note",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
+      "name": "value",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
       "name": "copyValue",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "trailing",
+      "required": false,
+      "type": "other",
+      "typeText": "React.ReactNode"
     },
     {
       "name": "pending",

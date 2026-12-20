@@ -57,6 +57,24 @@
       "type": "string"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "other",
+      "typeText": "string | null"
+    },
+    {
+      "name": "defaultValue",
+      "required": false,
+      "type": "other",
+      "typeText": "string | null"
+    },
+    {
+      "name": "onChange",
+      "required": false,
+      "type": "other",
+      "typeText": "(value: string | null) => void"
+    },
+    {
       "name": "minValue",
       "required": false,
       "type": "string"
@@ -65,6 +83,12 @@
       "name": "maxValue",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "isDateUnavailable",
+      "required": false,
+      "type": "other",
+      "typeText": "(iso: string) => boolean"
     },
     {
       "name": "firstDayOfWeek",
@@ -79,6 +103,12 @@
         "fri",
         "sat"
       ]
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<DateInputLabels>"
     }
   ],
   "source": "code",

@@ -2,9 +2,36 @@
   "component": "SeriesBars",
   "props": [
     {
+      "name": "points",
+      "required": true,
+      "type": "other",
+      "typeText": "SeriesBarsPoint[]"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "name": "goal",
+      "required": false,
+      "type": "number"
+    },
+    {
       "name": "goalLabel",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "toneFor",
+      "required": false,
+      "type": "other",
+      "typeText": "{ from: number; tone: Tone }[]"
+    },
+    {
+      "name": "tickEvery",
+      "required": false,
+      "type": "number"
     },
     {
       "default": "md",
@@ -27,6 +54,18 @@
       "name": "unit",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "format",
+      "required": false,
+      "type": "other",
+      "typeText": "Pick<FormatValueOptions, 'digits' | 'percent' | 'signed'>"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<HealthLabels>"
     },
     {
       "name": "className",

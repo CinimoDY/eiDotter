@@ -2,6 +2,12 @@
   "component": "Tag",
   "props": [
     {
+      "name": "children",
+      "required": true,
+      "type": "other",
+      "typeText": "React.ReactNode"
+    },
+    {
       "default": "default",
       "name": "variant",
       "required": false,
@@ -50,6 +56,18 @@
       "type": "boolean"
     },
     {
+      "name": "onClick",
+      "required": false,
+      "type": "other",
+      "typeText": "(event: React.MouseEvent<HTMLElement>) => void"
+    },
+    {
+      "name": "onClose",
+      "required": false,
+      "type": "other",
+      "typeText": "() => void"
+    },
+    {
       "name": "className",
       "required": false,
       "type": "string"
@@ -63,6 +81,12 @@
       "name": "href",
       "required": false,
       "type": "string"
+    },
+    {
+      "name": "linkComponent",
+      "required": false,
+      "type": "other",
+      "typeText": "NavLinkComponent"
     },
     {
       "default": false,
