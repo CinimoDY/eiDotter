@@ -34,6 +34,34 @@ const sampleEntries: TimelineEntryData[] = [
 ];
 
 describe('TimelineContainer', () => {
+  describe('drill-down', () => {
+    const twoMonths: TimelineEntryData[] = [
+      { id: 'a', date: '2024-07-10T10:00:00Z', title: 'July thing', kind: 'text' as const },
+      { id: 'b', date: '2024-03-05T10:00:00Z', title: 'March thing', kind: 'text' as const },
+    ];
+
+    it('from the default month level shows only the chosen month', () => {
+      render(<TimelineContainer entries={twoMonths} />);
+      fireEvent.click(screen.getByLabelText(/Zoom in/));
+      expect(screen.getByText(/Showing days in July 2024/)).toBeInTheDocument();
+      expect(screen.getByText('July thing')).toBeInTheDocument();
+      expect(screen.queryByText('March thing')).toBeNull();
+    });
+
+    it('works with a controlled zoomLevel whose parent follows onZoomChange', () => {
+      function Parent() {
+        const [level, setLevel] = React.useState<'year' | 'month' | 'day' | 'hour'>('month');
+        return <TimelineContainer entries={twoMonths} zoomLevel={level} onZoomChange={setLevel} />;
+      }
+      render(<Parent />);
+      fireEvent.click(screen.getByLabelText(/Zoom in/));
+      expect(screen.getByText(/Showing days in July 2024/)).toBeInTheDocument();
+      expect(screen.queryByText('March thing')).toBeNull();
+      fireEvent.click(screen.getByLabelText(/Zoom out/));
+      expect(screen.getByText('March thing')).toBeInTheDocument();
+    });
+  });
+
   it('renders with aria-label', () => {
     render(<TimelineContainer entries={sampleEntries} aria-label="Test timeline" />);
     expect(screen.getByRole('region', { name: 'Test timeline' })).toBeInTheDocument();
