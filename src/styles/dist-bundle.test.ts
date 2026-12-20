@@ -234,18 +234,38 @@ describeIfBuilt('dist/eidotter.css — built-bundle contract', () => {
     const setsAny = (rule: Rule, props: string[]) =>
       rule.some((node) => node.type === 'decl' && props.includes(node.prop));
 
-    it('ships only the layer-order statement and the two nested eidotter layers (Tailwind v3 safe)', () => {
+    it('ships only the layer-order statement and the three nested eidotter layers (Tailwind v3 safe)', () => {
       // Tailwind v3 rejects `@layer base|components|utilities` blocks in
       // vendor CSS; it passes an ordering statement and nested names through.
       const layers = [...css.matchAll(/@layer\s+([^{;]+?)\s*([{;])/g)].map((m) => `${m[1]}${m[2]}`);
       expect(layers).toEqual([
         'properties, theme, base, components, utilities;',
+        'theme.eidotter{',
         'base.eidotter{',
         'utilities.eidotter{',
       ]);
       expect(css.indexOf('@layer properties, theme, base, components, utilities;')).toBe(
         css.search(/@layer/)
       );
+    });
+
+    // DMNC-1607: unlayered, Tailwind's theme variables beat a Tailwind v4
+    // consumer's own `@theme`, so a custom `--spacing` changed every `p-*`
+    // back to eidotter's scale. They live in `@layer theme.eidotter`.
+    it('declares Tailwind theme variables only inside theme.eidotter', () => {
+      // `--spacing-0` … are eidotter's own tokens and stay unlayered; Tailwind's is the bare `--spacing`.
+      const tailwindVar = /^--(spacing$|font-weight-|tracking-|leading-|ease-|default-transition-)/;
+      const outside: string[] = [];
+      let inside = 0;
+      postcss.parse(css).walkDecls((decl) => {
+        if (!tailwindVar.test(decl.prop)) return;
+        let p = decl.parent?.parent;
+        while (p && !(p.type === 'atrule' && (p as unknown as { name: string }).name === 'layer')) p = p.parent;
+        if (p && (p as unknown as { params: string }).params === 'theme.eidotter') inside += 1;
+        else outside.push(decl.prop);
+      });
+      expect(outside).toEqual([]);
+      expect(inside).toBeGreaterThan(0);
     });
 
     // A safelist class no component uses is only there for consumers. Unlayered,

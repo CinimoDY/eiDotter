@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Tailwind v4 apps: your own `@theme` values for Tailwind's variables (`--spacing`, `--leading-tight`, `--ease-out` and the like) now win over the ones `eidotter/styles` ships, whichever stylesheet loads first. They used to put every `p-*` and `m-*` back on eiDotter's scale. Pages without Tailwind keep eiDotter's values.
+
 ## [0.61.2] - 2026-12-20
 
 Patch: on phones the yolk writes the page's title in sight, on the first visit and after a page change. Nothing to change on your side; what can go is in [migrations/0.61.0.md](./migrations/0.61.0.md).
