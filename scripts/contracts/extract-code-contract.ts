@@ -259,6 +259,24 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'UploadList',
+    sourcePath: 'src/components/UploadList/components/UploadList.tsx',
+    outputPath: 'src/components/UploadList/UploadList.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'DateRangeInput',
+    sourcePath: 'src/components/DateRangeInput/components/DateRangeInput.tsx',
+    outputPath: 'src/components/DateRangeInput/DateRangeInput.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'TrendLine',
+    sourcePath: 'src/components/TrendLine/components/TrendLine.tsx',
+    outputPath: 'src/components/TrendLine/TrendLine.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'CodeBlock',
     sourcePath: 'src/components/CodeBlock/components/CodeBlock.tsx',
     outputPath: 'src/components/CodeBlock/CodeBlock.contract.json',

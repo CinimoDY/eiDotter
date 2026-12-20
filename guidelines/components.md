@@ -610,6 +610,40 @@ Set the theme once more in a small script in the page's `head`, so that the firs
 
 ---
 
+## UploadList
+
+The files of a `Dropzone` and how far each one is: waiting, loading, done, or failed with the reason. It uploads nothing: the site does, and passes the state.
+
+- Say why a file failed, in words the person can act on: "Larger than 10 MB", not "Error 413".
+- Pass only the actions that work: without `onCancel`, `onRemove` or `onRetry` there is no such button.
+- A screen reader hears when a file is done or failed, not every percent.
+
+```tsx
+<Dropzone label="Files" multiple onFiles={start}>
+  <UploadList files={files} onCancel={stop} onRemove={takeOut} onRetry={again} />
+</Dropzone>
+```
+
+---
+
+## DateRangeInput
+
+From one date to another, typed or chosen in a calendar. Both days belong to the range. For one date use `DateInput`.
+
+- Offer presets wherever people look at the last days or weeks: one press instead of two dates.
+- The site writes the presets. `lastDays(7)` and `thisMonth()` cover the usual ones; they are asked each time the calendar opens.
+
+```tsx
+<DateRangeInput
+  label="Period"
+  value={range}
+  onChange={setRange}
+  presets={[{ label: 'Last 7 days', range: () => lastDays(7) }, { label: 'This month', range: thisMonth }]}
+/>
+```
+
+---
+
 ## CodeBlock
 
 Code in a `DosWindow`, with a `CopyButton` in its strip. It brings no highlighter: pass the coloured code as `children` and the plain text as `code`, which is what the button copies.
@@ -1132,6 +1166,7 @@ The eiDotter logo is the egg yolk. `Logo` is the static mark, `Mark` the breathi
 - **Meter / MeterGroup:** reserves against an optimal tick or range, vertical or horizontal.
 - **RangeBar:** how a total splits across consumer-defined bands.
 - **SeriesBars:** a short series (about a week) with a goal line.
+- **TrendLine:** one value over days or weeks, with a range the site supplies and names. Missing days are dashed, never filled in. A value outside the range has a hollow mark, and the read-out says it in words.
 - **DecayStrip:** what is still active over a time window, with required provenance.
 - **VitalsStrip:** a row of monitor-style tiles.
 

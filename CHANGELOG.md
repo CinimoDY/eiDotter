@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Select` groups:** options with the same `group` stand under one heading, in every kind of Select.
 - **`RadioGroup`:** one choice out of a few, all of them in sight.
 - **`ThemePicker`:** pictures of the themes for a settings page, with "System" as a choice. `deviceIsLight()` and `onDeviceLightChange()` read and follow the setting of the device.
+- **`UploadList`:** the files of a `Dropzone` and how far each one is, with cancel, remove and try again.
+- **`DateRangeInput`:** from one date to another, with common ranges beside the calendar.
+- **`TrendLine`:** one value over days, with a range that the site supplies. Missing days are dashed.
 - **`CodeBlock`:** code in a window, with a button that copies it.
 - Stories and a guide for a search without results and for applied filters.
 

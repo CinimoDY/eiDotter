@@ -62,6 +62,9 @@ function App() {
 | NumberInput | Number field with step buttons and locale formatting |
 | DateInput | One date, typed by segments, with a calendar popover |
 | Slider | One value or a range, with centre-marked thumbs |
+| DateRangeInput | From one date to another, with presets |
+| UploadList | The files of a Dropzone and how far each one is |
+| TrendLine | One value over days, with a range to compare it with |
 | Dropzone | File drop area with a browse button |
 | FeedbackForm | One quiet line that opens a small feedback form |
 | Modal | Dialog overlays |

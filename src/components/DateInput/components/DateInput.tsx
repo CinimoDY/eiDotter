@@ -9,22 +9,15 @@ import {
   Popover as AriaPopover,
   Dialog as AriaDialog,
   Calendar as AriaCalendar,
-  CalendarGrid as AriaCalendarGrid,
-  CalendarGridHeader as AriaCalendarGridHeader,
-  CalendarHeaderCell as AriaCalendarHeaderCell,
-  CalendarGridBody as AriaCalendarGridBody,
-  CalendarCell as AriaCalendarCell,
-  Heading as AriaHeading,
   Label as AriaLabel,
   Text as AriaText,
   FieldError as AriaFieldError,
-  ButtonContext,
-  useSlottedContext,
   type DateValue,
 } from 'react-aria-components';
-import { parseDate, toCalendarDate, type CalendarDate } from '@internationalized/date';
+import { toCalendarDate, type CalendarDate } from '@internationalized/date';
 import { IconButton } from '../../IconButton/components/IconButton';
 import { cn } from '../../../utils/cn';
+import { CalendarMonth, textClass, toBound, toDate, toIso } from './calendar';
 import '../../../styles/keyframes.css';
 import './DateInput.css';
 
@@ -84,40 +77,6 @@ export interface DateInputProps {
   /** Translated names for the buttons. */
   labels?: Partial<DateInputLabels>;
 }
-
-/** ISO string to CalendarDate; anything that is not a valid date is `null`. */
-function toDate(iso: string | null | undefined): CalendarDate | null {
-  if (!iso) return null;
-  try {
-    return parseDate(iso);
-  } catch {
-    return null;
-  }
-}
-
-/** Optional ISO bound to CalendarDate, `undefined` when absent or invalid. */
-const toBound = (iso: string | undefined): CalendarDate | undefined => toDate(iso) ?? undefined;
-
-const toIso = (value: DateValue | null): string | null => (value ? toCalendarDate(value).toString() : null);
-
-/**
- * An IconButton that takes the props React Aria gives a slotted button
- * (the calendar's previous / next). IconButton does not pass `slot`, so the
- * slot's props are handed on as plain button context.
- */
-function SlotIconButton({
-  slot,
-  ...props
-}: { slot: string } & React.ComponentProps<typeof IconButton>) {
-  const slotProps = useSlottedContext(ButtonContext, slot);
-  return (
-    <ButtonContext.Provider value={slotProps ?? null}>
-      <IconButton {...props} />
-    </ButtonContext.Provider>
-  );
-}
-
-const textClass = 'font-dos text-dos-text-base';
 
 /**
  * DateInput: one date in a form field, typed by segments or chosen in a
@@ -216,23 +175,7 @@ export const DateInput: React.FC<DateInputProps> = ({
           <AriaPopover className="eidotter-date-input__popover" placement="bottom start">
             <AriaDialog className="eidotter-date-input__dialog">
               <AriaCalendar className="eidotter-date-input__calendar">
-                <header className="eidotter-date-input__header">
-                  <SlotIconButton slot="previous" icon="Chevron Left" label={text.previousMonth} variant="bare" />
-                  <AriaHeading className={cn('eidotter-date-input__month text-dos-text-brand', textClass)} />
-                  <SlotIconButton slot="next" icon="Chevron Right" label={text.nextMonth} variant="bare" />
-                </header>
-                <AriaCalendarGrid className="eidotter-date-input__grid" weekdayStyle="short">
-                  <AriaCalendarGridHeader>
-                    {(day) => (
-                      <AriaCalendarHeaderCell className={cn('eidotter-date-input__weekday text-dos-text-muted', textClass)}>
-                        {day}
-                      </AriaCalendarHeaderCell>
-                    )}
-                  </AriaCalendarGridHeader>
-                  <AriaCalendarGridBody>
-                    {(date) => <AriaCalendarCell date={date} className={cn('eidotter-date-input__day', textClass)} />}
-                  </AriaCalendarGridBody>
-                </AriaCalendarGrid>
+                <CalendarMonth previousMonth={text.previousMonth} nextMonth={text.nextMonth} />
               </AriaCalendar>
             </AriaDialog>
           </AriaPopover>

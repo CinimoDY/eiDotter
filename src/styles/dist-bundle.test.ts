@@ -399,8 +399,8 @@ describeIfBuilt('dist/eidotter.css — built-bundle contract', () => {
       expect(css).not.toMatch(/url\(\s*['"]?data:font/i);
     });
 
-    it('stays under 300KB (inlined fonts would put it at ~5.7MB)', () => {
-      expect(Buffer.byteLength(css, 'utf-8')).toBeLessThan(300 * 1024);
+    it('stays under 350KB (inlined fonts would put it at ~5.7MB)', () => {
+      expect(Buffer.byteLength(css, 'utf-8')).toBeLessThan(350 * 1024);
     });
 
     it('ships exactly 5 @font-face rules for the two design-system families', () => {

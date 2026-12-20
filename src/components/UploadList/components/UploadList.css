@@ -1,0 +1,40 @@
+.eidotter-upload-list {
+  color: var(--color-semantic-text-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+}
+.eidotter-upload-list__list { margin: 0; padding: 0; list-style: none; }
+.eidotter-upload-list__list:focus { outline: none; }
+
+/* Name, size and button; the state stands below them. */
+.eidotter-upload-list__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--spacing-3, 12px);
+  padding-block: var(--spacing-2, 8px);
+  border-bottom: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+}
+.eidotter-upload-list__name { overflow-wrap: anywhere; }
+.eidotter-upload-list__name a { color: var(--color-semantic-text-brand); text-decoration: underline; }
+.eidotter-upload-list__name a:focus-visible { outline: 2px solid var(--color-semantic-border-focus); outline-offset: 2px; }
+.eidotter-upload-list__size { color: var(--color-semantic-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Keeps its place, so that a file that ends moves nothing. */
+.eidotter-upload-list__end { min-height: 36px; }
+
+.eidotter-upload-list__state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2, 8px) var(--spacing-3, 12px);
+  min-height: 1.75rem;
+  color: var(--color-semantic-text-muted);
+}
+.eidotter-upload-list__state > .eidotter-labeled-progress { flex: 1; }
+.eidotter-upload-list__file--done .eidotter-upload-list__state { color: var(--color-semantic-text-success); }
+.eidotter-upload-list__file--error .eidotter-upload-list__state { color: var(--color-semantic-text-error); }
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-upload-list__file { border-bottom-color: currentColor; }
+}
