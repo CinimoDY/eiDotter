@@ -198,6 +198,7 @@ border-color: rgba(255, 255, 255, 0.1);
 | One date in a form | `<DateInput>` |
 | One value or a range on a track | `<Slider>` |
 | File upload area | `<Dropzone>` |
+| A way to give feedback, at the end of a page | `<FeedbackForm>` (in `<Footer>`) |
 | Loading state (known progress) | `<Progress>` |
 | Loading placeholder (pending content) | `<Skeleton>` |
 | Small pixel illustration (under construction, empty page, 404) | `<Sprite>` |
@@ -329,7 +330,7 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 
 ## Current Component Status (v0.59.1, December 2026)
 
-**Components** (77, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DateInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Tabs, Tag, Terminal, Textarea, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip (TooltipLayer), VitalsStrip, Yolk, YolkNav (YolkPage)
+**Components** (78, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CommandPrompt, Connector, CopyButton, DateInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FeedbackForm, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Tabs, Tag, Terminal, Textarea, TextScramble, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip (TooltipLayer), VitalsStrip, Yolk, YolkNav (YolkPage)
 
 **v0.41.2 (2026-10-23):** Patch. `useTextScramble` renders the target text on the server and first client render (DMNC-1609), so `Stat scramble` and `TextScramble` hydrate cleanly and static HTML carries real text.
 

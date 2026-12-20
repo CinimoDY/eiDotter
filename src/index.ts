@@ -74,6 +74,7 @@ export { Amount, AmountMaskProvider, useAmountMask, DEFAULT_MASKED_LABEL, format
 export { Pager } from './components/Pager';
 export { Slider } from './components/Slider';
 export { Dropzone, DROPZONE_DEFAULT_LABELS } from './components/Dropzone';
+export { FeedbackForm, FeedbackError, FEEDBACK_DEFAULT_LABELS } from './components/FeedbackForm';
 export { DateInput, DEFAULT_DATE_INPUT_LABELS } from './components/DateInput';
 export { NumberInput } from './components/NumberInput';
 export { Stepper } from './components/Stepper';
@@ -209,6 +210,7 @@ export type { AmountProps, FormatAmountOptions } from './components/Amount';
 export type { PagerProps, PagerTarget, PagerEndName } from './components/Pager';
 export type { SliderProps, SliderValue, SliderValueLabel } from './components/Slider';
 export type { DropzoneProps, DropzoneLabels, DropzoneRejection, DropzoneRejectionReason } from './components/Dropzone';
+export type { FeedbackFormProps, FeedbackFormLabels, FeedbackKind, FeedbackEntry } from './components/FeedbackForm';
 export type { DateInputProps, DateInputLabels, DateInputFirstDayOfWeek } from './components/DateInput';
 export type { NumberInputProps, NumberInputControls, NumberInputAlign, NumberInputLabels } from './components/NumberInput';
 export type { StepperProps, StepperStep, StepperLabels } from './components/Stepper';

@@ -60,6 +60,7 @@ function App() {
 | DateInput | One date, typed by segments, with a calendar popover |
 | Slider | One value or a range, with centre-marked thumbs |
 | Dropzone | File drop area with a browse button |
+| FeedbackForm | One quiet line that opens a small feedback form |
 | Modal | Dialog overlays |
 | Nav | Responsive navigation (desktop + mobile) |
 | Notification | Toast popup with amber glow and auto-dismiss; `NotificationHost` + `notify()` for toasts raised from code |
