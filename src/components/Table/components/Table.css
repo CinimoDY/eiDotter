@@ -1,0 +1,51 @@
+/* Table: thin lines between rows, no frame of its own and no ground, so it stands on a page or in a DosWindow. */
+.eidotter-table {
+  container: eidotter-table / inline-size;
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--color-semantic-text-primary);
+  font-size: var(--typography-font-size-text-base);
+  line-height: var(--typography-line-height-text-base, 1.25);
+}
+.eidotter-table__table { width: 100%; border-collapse: collapse; outline: none; }
+
+.eidotter-table__cell {
+  padding: var(--spacing-2, 8px);
+  border-bottom: var(--border-width-thin, 1px) solid var(--color-semantic-border-brand-dim);
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.eidotter-table__cell--end { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eidotter-table__cell--tight { width: 1%; white-space: nowrap; }
+
+th.eidotter-table__cell { color: var(--color-semantic-text-muted); white-space: nowrap; }
+.eidotter-table__cell--sortable { cursor: pointer; }
+.eidotter-table__cell--sortable[data-hovered],
+.eidotter-table__cell[data-sort-direction] { color: var(--color-semantic-text-brand); }
+/* Its place is kept, so that sorting moves nothing. */
+.eidotter-table__sort { display: inline-block; width: 1.25em; text-align: center; }
+
+.eidotter-table__row { outline: none; }
+.eidotter-table__row[data-hovered],
+.eidotter-table__row[data-selected] { background: color-mix(in srgb, var(--color-semantic-background-brand) 12%, transparent); }
+.eidotter-table__row[data-focus-visible],
+.eidotter-table__cell[data-focus-visible] {
+  outline: 2px solid var(--color-semantic-border-focus);
+  outline-offset: -2px;
+}
+
+.eidotter-table__empty { padding: var(--spacing-6, 24px) var(--spacing-2, 8px); text-align: center; }
+
+/* The same width as WIDE in Table.tsx. */
+@container eidotter-table (max-width: 479.98px) {
+  .eidotter-table__cell { padding-inline: var(--spacing-1, 4px); }
+  .eidotter-table__cell--wide { display: none; }
+}
+
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  .eidotter-table__cell { border-bottom-color: currentColor; }
+  .eidotter-table__row[data-selected] { outline: 1px dashed currentColor; outline-offset: -3px; }
+}

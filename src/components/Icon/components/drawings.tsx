@@ -26,6 +26,9 @@ export const PixelX = drawing(
   'M5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM11 11h2v2h-2zM13 13h2v2h-2zM15 15h2v2h-2zM17 17h2v2h-2zM17 5h2v2h-2zM15 7h2v2h-2zM13 9h2v2h-2zM9 13h2v2H9zM7 15h2v2H7zM5 17h2v2H5z',
 );
 
+/** Three dots. Those of pixelarticons are hollow and vanish at 20 px. */
+export const MoreDots = drawing('M3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4z');
+
 /** The microphone with a recording dot at its top right. */
 export const MicRecording = drawing('M19 1h4v1h-4zM18 2h6v4h-6zM19 6h4v1h-4z', Mic);
 

@@ -241,6 +241,24 @@ export const PILOT_COMPONENTS: ExtractCodeContractConfig[] = [
     variantMapNames: {},
   },
   {
+    component: 'ActionBar',
+    sourcePath: 'src/components/ActionBar/components/ActionBar.tsx',
+    outputPath: 'src/components/ActionBar/ActionBar.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'ActionMenu',
+    sourcePath: 'src/components/ActionMenu/components/ActionMenu.tsx',
+    outputPath: 'src/components/ActionMenu/ActionMenu.contract.json',
+    variantMapNames: {},
+  },
+  {
+    component: 'Table',
+    sourcePath: 'src/components/Table/components/Table.tsx',
+    outputPath: 'src/components/Table/Table.contract.json',
+    variantMapNames: {},
+  },
+  {
     component: 'Tooltip',
     sourcePath: 'src/components/Tooltip/components/Tooltip.tsx',
     outputPath: 'src/components/Tooltip/Tooltip.contract.json',

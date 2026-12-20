@@ -15,7 +15,7 @@
 [![license](https://img.shields.io/badge/license-CC--BY--NC--4.0-ffb000?labelColor=020003)](./LICENSE.md)
 [![React](https://img.shields.io/badge/React-18%20%7C%2019-ffb000?labelColor=020003)](https://react.dev/)
 
-**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 78 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
+**eiDotter** is a React component library that takes the DOS/CGA terminal aesthetic seriously: authentic 16-color palette, bitmap-accurate typography, phosphor glow physics, keyboard-first interactions. 81 components across forms, navigation, windowing, timelines, health displays, and terminal chrome — shipped as ES modules with a prebuilt stylesheet so consumers don't need Tailwind to use it.
 
 → **[Storybook](https://storybook.eidotter.com/)** &nbsp;·&nbsp; **[CHANGELOG](./CHANGELOG.md)** &nbsp;·&nbsp; **[Accessibility](./ACCESSIBILITY.md)** &nbsp;·&nbsp; **[Issues](https://github.com/CinimoDY/eiDotter/issues)** &nbsp;·&nbsp; **[npm](https://www.npmjs.com/package/eidotter)**
 
@@ -138,7 +138,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 
 ## Components
 
-78 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
+81 components across six families — [complete catalog in Storybook](https://storybook.eidotter.com/). Also exported but not tabled below: Amount, Bench, CalendarHeatmap, Connector, CopyButton, ChecklistRow, DisplayMenu, EmptyState, HeaderButton, HoldToComplete, LabeledProgress, LedgerRow, PageShell (with PageSection), Pager, ProgressRing, Rhizomorph, SectionHeading, Select, TimelineFeed, TimelinePage and the `Mark` brand component.
 
 <details>
 <summary><strong>Windowing &amp; shell</strong> — Terminal, DosDialog, DosWindow, IconButton, Modal, Lightbox, CommandPrompt, CmdPalette, Header, Footer, Nav, Tooltip, Brand</summary>
@@ -203,11 +203,14 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 </details>
 
 <details>
-<summary><strong>Input</strong> — Button, Input, Textarea, NumberInput, DateInput, Slider, Dropzone, FeedbackForm, Checkbox, Switch, Tabs, FilterBar</summary>
+<summary><strong>Input</strong> — Button, ActionMenu, ActionBar, Table, Input, Textarea, NumberInput, DateInput, Slider, Dropzone, FeedbackForm, Checkbox, Switch, Tabs, FilterBar</summary>
 
 | Component | Purpose |
 |---|---|
 | `Button` | DOS-style buttons (primary, secondary, ghost, link) on React Aria `Button` |
+| `ActionMenu` | A button that opens a list of actions, React Aria `Menu`; takes the same list as `RestingHand` |
+| `ActionBar` | A bar for selected rows or unsaved changes: a text and up to three buttons |
+| `Table` | Rows and columns with sorting, selection and a menu per row, React Aria `Table` |
 | `Input` | Text input with error variant, React Aria `TextField` |
 | `Textarea` | Multiline text field: Input's frame, `rows`, vertical resize, character limit with counter, `autoGrow` |
 | `NumberInput` | Number field with step buttons, locale formatting, min/max, prefix and suffix, React Aria `NumberField` |

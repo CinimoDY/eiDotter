@@ -1,0 +1,34 @@
+{
+  "component": "ActionBar",
+  "props": [
+    {
+      "name": "open",
+      "required": true,
+      "type": "boolean"
+    },
+    {
+      "default": "bottom",
+      "name": "position",
+      "required": false,
+      "type": "enum",
+      "values": [
+        "bottom",
+        "top",
+        "static"
+      ]
+    },
+    {
+      "default": "Actions",
+      "name": "label",
+      "required": false,
+      "type": "string"
+    },
+    {
+      "name": "className",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "source": "code",
+  "variants": {}
+}
