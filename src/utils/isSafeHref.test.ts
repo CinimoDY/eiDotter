@@ -96,6 +96,22 @@ describe('isSafeHref', () => {
       expect(isSafeHref('da\tta:text/html,alert(1)')).toBe(false);
     });
 
+    it.each(['\u0000', '\u0001', '\u001f', '\u0001 \u0002', ' \u0001\t'])(
+      'blocks javascript: behind leading control characters (%j)',
+      lead => {
+        expect(isSafeHref(`${lead}javascript:alert(1)`)).toBe(false);
+      },
+    );
+
+    it('rejects a string of control characters only', () => {
+      expect(isSafeHref('\u0000\u0001')).toBe(false);
+    });
+
+    it('does not over-block a safe URL or route behind a control character', () => {
+      expect(isSafeHref('\u0001https://example.com')).toBe(true);
+      expect(isSafeHref('\u0001/path')).toBe(true);
+    });
+
     it('does not over-block a relative path that happens to contain a tab', () => {
       // After stripping control chars the string is still scheme-less → relative → safe.
       expect(isSafeHref('/foo\tbar')).toBe(true);

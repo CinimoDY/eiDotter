@@ -30,9 +30,15 @@ const DEFAULT_SAFE_SCHEME_PATTERN = /^(?:https?:|mailto:)/i;
 /** Captures the leading scheme (the part before the first `:`), if any. */
 const SCHEME_PATTERN = /^([a-z][a-z0-9+\-.]*):/i;
 
+/**
+ * Control characters and spaces at either end. Browsers drop them before they
+ * read the scheme, and `trim()` leaves most control characters in place.
+ */
+const EDGE_CONTROLS_PATTERN = /^[\p{Cc} ]+|[\p{Cc} ]+$/gu;
+
 export function isSafeHref(href: string, options?: SafeHrefOptions): boolean {
   if (typeof href !== 'string') return false;
-  const trimmed = href.trim();
+  const trimmed = href.trim().replace(EDGE_CONTROLS_PATTERN, '');
   if (trimmed.length === 0) return false;
 
   // Browsers strip ASCII tab (U+0009), LF (U+000A) and CR (U+000D) while parsing
