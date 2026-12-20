@@ -230,7 +230,7 @@ All six are presentational and server-safe; bands, targets and clinical copy are
 | `ChatInput` | Multiline textarea with Enter-to-send |
 | `ChatContainer` | Composes ChatHistory + ChatInput — drop inside Terminal |
 | `DosFigure` | Demoscene painted-screen media placeholder with scanline sweep |
-| `Icon` | SVG icons backed by pixelarticons |
+| `Icon` | Pixel icons: pixelarticons, and our own drawings where it has none |
 | `InlineLink` | In-flow anchor with dotted underline + `▸` / `↗` glyph |
 | `InlineExpand` | Inline disclosure widget for prose |
 | `AIText` | Inline AI-content marker (`data-provenance="ai-draft"`) with shimmer gradient |

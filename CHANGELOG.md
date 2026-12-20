@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`Icon`: ten icons for music and sound.** `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef` and `Waves`. The guitar, violin, trumpet, bass clef and the recording dot are our own drawings; the rest are pixelarticons.
+- `Icon` `size="XS"`: 16 px, for an icon beside a line of text.
+- `ICON_NAMES`: every icon's name, e.g. for a picker.
+- Storybook shows all icons and sprites on one page (Content/Icon, Icons And Sprites), and the Icon guide says how to add an icon or a variation of one.
 - `RestingHand` `layout="column"`: the options one under the other on one edge, for labels one has to read through. The fan stays the default; with too little room or more than five options it still becomes a column by itself.
 - `RestingHand` options take an `icon`. With one on every option and labels of a word or two, the fan draws round buttons: the stem grows out of the fingertip and widens into the button in one outline, the icon in the middle and the label on the rim. A label too long for the rim, a column or a tight place keeps the boxes, with the icon before the label. Options without icons look as before.
 

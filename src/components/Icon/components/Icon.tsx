@@ -15,28 +15,23 @@ import { Expand } from 'pixelarticons/react/Expand.js';
 import { Plus } from 'pixelarticons/react/Plus.js';
 import { Upload } from 'pixelarticons/react/Upload.js';
 import { Calendar } from 'pixelarticons/react/Calendar.js';
+import { Drum } from 'pixelarticons/react/Drum.js';
+import { KeyboardMusic } from 'pixelarticons/react/KeyboardMusic.js';
+import { Mic } from 'pixelarticons/react/Mic.js';
+import { MicOff } from 'pixelarticons/react/MicOff.js';
+import { Waves } from 'pixelarticons/react/Waves.js';
 import { cn } from '../../../utils/cn';
+import { BassClef, Guitar, MicRecording, PixelX, Trumpet, Violin } from './drawings';
+import type { PixelIcon } from './drawings';
 import './Icon.css';
 
-type PixelIcon = FC<React.SVGProps<SVGSVGElement>>;
-
-/**
- * Custom pixel-art X mark — pixelarticons v2 has no standalone close/X glyph.
- * Matches pixelarticons' style: 24×24 viewBox, fill-based single path,
- * currentColor inheritance, 2×2 unit "pixels" on the grid.
- */
-const PixelX: PixelIcon = (props) => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <path d="M5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9zM11 11h2v2h-2zM13 13h2v2h-2zM15 15h2v2h-2zM17 17h2v2h-2zM17 5h2v2h-2zM15 7h2v2h-2zM13 9h2v2h-2zM9 13h2v2H9zM7 15h2v2H7zM5 17h2v2H5z" />
-  </svg>
-);
-
-// 15 public icon names mapping to 14 unique glyphs (13 pixelarticons + PixelX).
+// Public icon names: pixelarticons where it has the glyph, our own drawings
+// (drawings.tsx) where it does not.
 // Done and Check both map to the Check component intentionally — consumers
 // can use either semantic name for a checkmark glyph.
 //
 // Non-obvious mappings:
-// - 'Close' → custom PixelX component: pixelarticons v2 has no standalone
+// - 'Close' → PixelX (drawings.tsx): pixelarticons v2 has no standalone
 //   X/close glyph, so we draw a pixel-art X mark matching their style
 //   (24×24 viewBox, fill-based single path, 2×2 unit pixels).
 // - 'Cancel' → pixelarticons Minus: this name carries Terminal-window semantics
@@ -60,9 +55,23 @@ const ICON_MAP = {
   'Add':          Plus,
   'Upload':       Upload,         // Dropzone featured icon (0.50)
   'Calendar':     Calendar,       // DateInput trigger (DMNC-1725)
+  // Music and sound (DMNC-1829). A variation's name starts with its base's name.
+  'Microphone':           Mic,
+  'Microphone Off':       MicOff,
+  'Microphone Recording': MicRecording,
+  'Drum':                 Drum,
+  'Music Keyboard':       KeyboardMusic,
+  'Guitar':               Guitar,
+  'Violin':               Violin,
+  'Trumpet':              Trumpet,
+  'Bass Clef':            BassClef,
+  'Waves':                Waves,
 } satisfies Record<string, PixelIcon>;
 
 export type IconName = keyof typeof ICON_MAP;
+
+/** Every icon's name, e.g. for a picker. */
+export const ICON_NAMES = Object.keys(ICON_MAP) as IconName[];
 
 /**
  * Runtime guard for arbitrary icon-name strings (e.g. Header context
@@ -74,14 +83,14 @@ export function isIconName(name: string): name is IconName {
   return name in ICON_MAP;
 }
 
-export type IconSize = 'L' | 'S';
+export type IconSize = 'L' | 'S' | 'XS';
 
-const SIZE_MAP: Record<IconSize, number> = { L: 56, S: 24 };
+const SIZE_MAP: Record<IconSize, number> = { L: 56, S: 24, XS: 16 };
 
 export interface IconProps {
   /** The name of the icon to display */
   name: IconName;
-  /** Size of the icon */
+  /** Size of the icon: L 56 px, S 24 px, XS 16 px (beside a line of text) */
   size?: IconSize;
   /** Optional CSS class name */
   className?: string;

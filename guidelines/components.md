@@ -876,24 +876,28 @@ import Link from 'next/link';
 
 ## Icon
 
-DOS-styled icons backed by pixelarticons (MIT).
+DOS-styled icons: pixelarticons (MIT), and our own drawings on the same 24 grid where it has none. All of them, with the sprites, are on one page in Storybook: Content/Icon, Icons And Sprites.
 
 ### Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| name | `string` | - | **Required.** Icon name |
-| size | `'S' \| 'M' \| 'L' \| 'XL'` | `'M'` | Icon size |
+| name | `IconName` | - | **Required.** Icon name |
+| size | `'L' \| 'S' \| 'XS'` | `'L'` | 56, 24 or 16 px |
 
-### Common Icons
+### Names
 
-`Add`, `Cancel`, `Check`, `Chevron Down`, `Chevron Up`, `Close`, `Done`, `Error`, `Info`, `Warning`, `Calendar`, `Star`, `Search`, `Settings`, `User`, `File`, `Folder`, `App`, `Fullscreen`
+- Interface: `Info`, `Warning`, `Error`, `Done`, `Check`, `Close`, `Chevron Up`, `Chevron Down`, `Chevron Left`, `Chevron Right`, `App`, `Cancel`, `Fullscreen`, `Add`, `Upload`, `Calendar`
+- Music and sound: `Microphone`, `Microphone Off`, `Microphone Recording`, `Drum`, `Music Keyboard`, `Guitar`, `Violin`, `Trumpet`, `Bass Clef`, `Waves`
+
+`ICON_NAMES` holds them all.
 
 ### Examples
 
 ```tsx
-<Icon name="Check" size="M" />
+<Icon name="Check" size="S" />
 <Icon name="Warning" size="L" />
+<Icon name="Drum" size="XS" decorative /> Drums
 ```
 
 ---
