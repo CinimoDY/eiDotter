@@ -118,7 +118,7 @@ describe('TooltipLayer', () => {
     render(<Page />);
     point(button('Save'));
     pass(450);
-    fireEvent.scroll(document.body);
+    fireEvent.scroll(document);
     expect(tip()).toBeNull();
   });
 
@@ -142,6 +142,118 @@ describe('TooltipLayer', () => {
     render(<><span data-tip="Choose a colour"><input aria-label="Colour" /></span><TooltipLayer /></>);
     focus(screen.getByRole('textbox'));
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', tip()!.id);
+  });
+
+  it('focus that comes from a press shows nothing, also in a text field', () => {
+    render(<><span data-tip="Choose a colour"><input aria-label="Colour" /></span><TooltipLayer /></>);
+    const field = screen.getByRole('textbox');
+    fireEvent.pointerDown(field);
+    act(() => field.focus());
+    expect(tip()).toBeNull();
+  });
+
+  it('a control that only has the focus of a click does not keep its tooltip', () => {
+    render(<Page />);
+    fireEvent.pointerDown(button('Save'));
+    act(() => button('Save').focus());
+    point(null);
+    point(button('Save'));
+    pass(450);
+    expect(tip()).toBeInTheDocument();
+    point(null);
+    expect(tip()).toBeNull();
+  });
+
+  it('a click before the delay is over counts as a press', () => {
+    render(<Page />);
+    point(button('Save'));
+    fireEvent.pointerDown(button('Save'));
+    point(button('Save'));
+    pass(1000);
+    expect(tip()).toBeNull();
+  });
+
+  it('goes when the pointer leaves the window, and does not come after that', () => {
+    render(<Page />);
+    const out = () => fireEvent(document.body, new MouseEvent('pointerout', { bubbles: true }));
+    point(button('Save'));
+    out();
+    pass(1000);
+    expect(tip()).toBeNull();
+    point(button('Save'));
+    pass(450);
+    expect(tip()).toBeInTheDocument();
+    out();
+    expect(tip()).toBeNull();
+  });
+
+  it('a scroll keeps the tooltip of a focused control, and one elsewhere changes nothing', () => {
+    render(<><ul data-testid="list" /><Page /></>);
+    focus(button('Save'));
+    fireEvent.scroll(document);
+    expect(tip()).toBeInTheDocument();
+    act(() => button('Save').blur());
+    point(button('Save'));
+    pass(450);
+    fireEvent.scroll(screen.getByTestId('list'));
+    expect(tip()).toBeInTheDocument();
+  });
+
+  it('describes the field that has the focus, and the field before its buttons under the mouse', () => {
+    render(<><span data-tip="How many"><button>Less</button><input aria-label="Amount" /></span><TooltipLayer /></>);
+    const field = screen.getByRole('textbox');
+    focus(field);
+    expect(field).toHaveAttribute('aria-describedby', tip()!.id);
+    act(() => field.blur());
+    point(field);
+    pass(450);
+    expect(field).toHaveAttribute('aria-describedby', tip()!.id);
+    expect(button('Less')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('does not describe a hidden native control', () => {
+    render(<><span data-tip="Pick one"><span aria-hidden="true"><select /></span><button>Colour</button></span><TooltipLayer /></>);
+    point(button('Colour'));
+    pass(450);
+    expect(button('Colour')).toHaveAttribute('aria-describedby', tip()!.id);
+  });
+
+  it('follows a text that changes, and goes with the control', async () => {
+    const Toggle = ({ text }: { text?: string }) => <>{text !== undefined && <Button data-tip={text}>Sound</Button>}<TooltipLayer /></>;
+    const { rerender } = render(<Toggle text="Mute" />);
+    focus(button('Sound'));
+    await act(async () => rerender(<Toggle text="Unmute" />));
+    expect(tip()).toHaveTextContent('Unmute');
+    await act(async () => rerender(<Toggle />));
+    expect(tip()).toBeNull();
+  });
+
+  it('an empty text is no tooltip', () => {
+    render(<><Page /><Button data-tip="">Empty</Button></>);
+    point(button('Save'));
+    pass(450);
+    point(button('Empty'));
+    expect(tip()).toBeNull();
+  });
+
+  it('leaves no description behind when the layer goes', () => {
+    const { rerender } = render(<><Button data-tip="More">Own</Button><TooltipLayer /></>);
+    focus(button('Own'));
+    rerender(<><Button data-tip="More">Own</Button></>);
+    expect(button('Own')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('has the theme of its control, and is not hidden by an open dialog', () => {
+    render(<><div data-theme="light"><Button data-tip="More">Own</Button></div><TooltipLayer /></>);
+    focus(button('Own'));
+    expect(tip()!.parentElement).toHaveAttribute('data-theme', 'light');
+    expect(tip()!.parentElement).toHaveAttribute('data-react-aria-top-layer', 'true');
+  });
+
+  it('works on a Button that is a link', () => {
+    render(<><Button href="/a" data-tip="Go there">Link</Button><TooltipLayer /></>);
+    focus(screen.getByRole('link'));
+    expect(tip()).toHaveTextContent('Go there');
   });
 
   it('renders nothing on the server', () => {

@@ -492,7 +492,7 @@ A short text about a control, with the key that does the same. `TooltipLayer` is
 - To say in a few words what a control does, or why it is disabled, and to teach its key
 - Never the only place for something a person must know: touch shows no tooltip
 - It does not name a control. `IconButton` keeps its `label`
-- Mount one `TooltipLayer`, near the end of the app and outside any element with a `transform`
+- Mount one `TooltipLayer`, anywhere in the app. The tooltip itself is drawn at the end of the page, so it also works over a `Modal`
 - Screen readers hear the text, not the key: list the keys of your app somewhere else too
 
 ### On the control

@@ -6,6 +6,7 @@ import type { PressEvent } from 'react-aria-components';
 import { Icon } from '../../Icon/components/Icon';
 import type { IconName } from '../../Icon/components/Icon';
 import { cn } from '../../../utils/cn';
+import { dataAttributes } from '../../../utils/dataAttributes';
 import './IconButton.css';
 
 /**
@@ -85,10 +86,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(({
   excludeFromTabOrder,
   slot,
   className,
-  ...dataAttributes
+  ...rest
 }, ref) => (
   <AriaButton
-    {...dataAttributes}
+    {...dataAttributes(rest)}
     ref={ref}
     slot={slot}
     aria-label={label}

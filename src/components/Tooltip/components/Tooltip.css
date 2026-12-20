@@ -20,6 +20,12 @@
   box-shadow: var(--shadow-drop);
   animation: eidotter-fade-in 0.12s steps(2) both;
 }
+/* A long word, such as a file name, breaks instead of leaving the box. */
+.eidotter-tooltip__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .eidotter-tooltip__keys {
   display: flex;
   flex-shrink: 0;

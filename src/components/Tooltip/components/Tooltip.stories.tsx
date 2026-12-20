@@ -13,13 +13,14 @@ const meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
+    noOverflowAt: [320],
     docs: {
       // The layer listens to its whole page, so every story gets a page of its own.
       story: { inline: false, height: '260px' },
       description: {
         component:
           'A short text about a control, with the key that does the same. Mount `TooltipLayer` once; then any element with `data-tip`, and `data-tip-key` for its key, has a tooltip.\n\n' +
-          '**When it shows.** After a short delay under the mouse, at once on keyboard focus, never on touch. Escape, a press, scrolling or leaving takes it away. It stays while the pointer is on it.\n\n' +
+          '**When it shows.** After a short delay under the mouse, at once on keyboard focus, never on touch. Escape, a press, scrolling or leaving takes it away. It stays while the pointer is on it, and one that came with keyboard focus stays until the focus moves on.\n\n' +
           '**An addition, never the only place.** Touch shows no tooltip, so a control needs its name and anything a person must know elsewhere too. `IconButton` keeps its `label`.\n\n' +
           '**Keys.** Write the parts with a space between them, `data-tip-key="⌘ ⇧ S"`. Screen readers hear the text, not the key: list the keys of your app somewhere else too.\n\n' +
           '**A disabled button** shows its tooltip under the mouse: a good place to say why it is disabled.\n\n' +
@@ -84,6 +85,7 @@ export const Look: Story = {
         <Tooltip text="Without a key" keys={keys} style={style} />
         <Tooltip text="Fill the screen" keyHint="F" keys={keys} style={style} />
         <Tooltip text="Keep a copy of this page" keyHint="⌘ ⇧ S" keys={keys} style={style} />
+        <Tooltip text="annual-report-with-a-very-long-file-name-that-has-no-spaces-at-all.pdf" keyHint="F" keys={keys} style={style} />
         <Tooltip text="A long text wraps at the widest a tooltip may get, and its key stays on the right of the first line." keyHint="⌘ K" keys={keys} style={style} />
       </div>
     );
