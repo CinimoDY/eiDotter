@@ -289,7 +289,7 @@
   padding: 16px 18px 0 calc(var(--effect-web-yolk-size, 44px) * 1.6);
 }
 
-/* The second level beside the line that runs down to it. */
+/* A level beside the line that runs down to it. */
 .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__sub {
   order: 0;
   flex: none;

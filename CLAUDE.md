@@ -228,7 +228,7 @@ border-color: rgba(255, 255, 255, 0.1);
 | Step progress for a multi-step flow | `<Stepper>` |
 | The eiDotter logo | `<Logo>` (static) / `<Mark>` (breathing); the brand mark itself, with sizes and animated states: `<Yolk>` |
 | Site navigation with arms from the brand mark, nested levels (no Breadcrumb needed beside it) | `<Rhizomorph>` |
-| Site header where the yolk is the menu button and brings in the page title (one or two levels) | `<YolkNav>` / `<YolkPage>` |
+| Site header where the yolk is the menu button and brings in the page title (up to three levels) | `<YolkNav>` / `<YolkPage>` |
 | Short text about a control on hover or focus, with its key | `data-tip` on the control, `<TooltipLayer>` once in the app |
 | Context options on a card, row or page area: resting mouse, right click, menu key, held finger | `<RestingHand>` |
 

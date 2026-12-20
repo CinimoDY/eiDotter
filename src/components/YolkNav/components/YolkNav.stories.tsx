@@ -5,7 +5,7 @@ import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
 import { YolkNav } from './YolkNav';
-import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavOrientation } from './YolkNav';
+import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavNeighbours, YolkNavOrientation } from './YolkNav';
 import { YolkPage } from './YolkPage';
 
 const ITEMS: YolkNavItem[] = [
@@ -26,9 +26,20 @@ const NESTED: YolkNavItem[] = [
   { label: 'Library', children: [{ label: 'Components', href: '/components' }, { label: 'Themes', href: '/themes' }, { label: 'Icons', href: '/icons' }] },
   { label: 'Start', children: [{ label: 'Install', href: '/install' }, { label: 'Guidelines', href: '/guidelines' }] },
 ];
+const DEEP: YolkNavItem[] = [
+  { label: 'Principles', href: '/principles' },
+  { label: 'Library', children: [
+    { label: 'Button', href: '/button' },
+    { label: 'Forms', children: [{ label: 'Input', href: '/input' }, { label: 'Select', href: '/select' }, { label: 'Slider', href: '/slider' }] },
+    { label: 'Tabs', href: '/tabs' },
+  ] },
+  { label: 'Themes', children: [{ label: 'Amber', href: '/amber' }, { label: 'Paper', href: '/paper' }, { label: 'Pure', href: '/pure' }] },
+  { label: 'Install', href: '/install' },
+];
 const TITLES: Record<string, string> = {
   '/': 'A DOS design system', '/principles': 'Design principles', '/components': 'Components', '/themes': 'Themes', '/install': 'Get started',
   '/icons': 'Icons', '/tokens': 'Design tokens', '/guidelines': 'Guidelines',
+  '/button': 'Button', '/input': 'Input', '/select': 'Select', '/slider': 'Slider', '/tabs': 'Tabs', '/amber': 'Amber', '/paper': 'Paper', '/pure': 'Pure',
 };
 
 /** Links that stay in the story, as a router's would. */
@@ -48,8 +59,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, frame, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, frame, neighbours, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -70,6 +81,7 @@ function Site({ items = ITEMS, start = '/', arms, frame, defaultOrientation, red
           linkComponent={StoryLink}
           arms={arms}
           frame={frame}
+          neighbours={neighbours}
           defaultOrientation={defaultOrientation}
           reducedMotion={reducedMotion}
           lively={lively}
@@ -109,7 +121,7 @@ const meta: Meta<typeof YolkNav> = {
         component:
           'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: an arm for each label, which carries it to its place and becomes its outline (`arms`: springy, loose or comb). ' +
           'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The yolk\'s arm runs on and becomes a frame around the page (`frame`: corner, content or line). `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
-          'One or two levels of items: an item with `children` opens its own below it. For more levels use `Rhizomorph`.',
+          'Up to three levels of items: an item with `children` opens its own below it, and `neighbours` says what the items beside it do meanwhile.',
       },
     },
   },
@@ -134,6 +146,27 @@ export const TwoLevels: Story = { render: () => <Site items={NESTED} start="/the
 
 /** Two levels in the vertical menu, as on a phone: the second stands under its item. */
 export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" defaultOrientation="vertical" length={12} /> };
+
+interface SubmenuArgs { neighbours: YolkNavNeighbours; orientation: YolkNavOrientation; frame: YolkNavFrame }
+/**
+ * Three levels. Beside an opened item the others stay, fade, leave, or get
+ * thinner arms while the opened one's gets heavier (`reinforce`, the default).
+ * Arrow keys go along a level, into the next and out again; Escape closes one.
+ */
+export const Submenus: StoryObj<SubmenuArgs> = {
+  args: { neighbours: 'reinforce', orientation: 'vertical', frame: 'corner' },
+  argTypes: {
+    neighbours: { control: 'inline-radio', options: ['reinforce', 'fade', 'leave', 'stay'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+  },
+  render: ({ neighbours, orientation, frame }) => (
+    <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} defaultOrientation={orientation} frame={frame} length={10} />
+  ),
+};
+
+/** Three levels in a horizontal menu: each one a row of its own. */
+export const SubmenusHorizontal: Story = { render: () => <Site items={DEEP} start="/input" /> };
 
 interface FrameArgs { frame: YolkNavFrame; orientation: YolkNavOrientation; size: number }
 /**

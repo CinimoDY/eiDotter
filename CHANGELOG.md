@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`FeedbackForm`: a way to give feedback at the end of a page.** One quiet line opens a small form: a message, its kind (idea, problem, other) and an optional mail address. `onSend` does the sending and returns a reference. If it fails, the form says so and keeps the text. All texts can be replaced with `labels`.
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
+- **`YolkNav` has a third level.** `children` of an item can have `children` too, and the way to the current page is open from the start. The vertical menu is the clearer one for it.
+- **`YolkNav` `neighbours`: what the items beside an opened one do.** `reinforce` (default): the opened item's arm gets heavier and theirs thinner. `fade`: their arms step back. `leave`: they go until it is closed. `stay`: nothing. Labels keep at least 85% of their brightness, and all of it with more contrast.
+- **Arrow keys in the `YolkNav` menu.** They go along a level, into the next and out again; Home and End go to its ends. Escape closes one level, now also on the opened item itself. Tab works as before.
 - **`YolkNav` `frame`: the yolk's arm becomes a frame around the page.** `corner`: the yolk is the frame's corner, with the menu and the content inside. `content`: round the content, held by the current label; beside a vertical menu `corner` is this too. `line`: the top or left edge of before. The frame has the colour of the current label. `YolkPage` starts with `corner`, `YolkNav` alone with `line`.
 - **`--effect-web-yolk-size` (44px): one token for the scale of a `YolkNav` page.** The yolk, its arms, the gaps, the frame's corner, the side menu and the mini yolk are shares of it. The story `YolkNav/Frame` has a control for it.
 - **Two more tokens for the feel of the yolk:** `--effect-web-yolk-slack` (how loose a `loose` arm hangs) and `--effect-web-yolk-flow` (how far the yolk's body runs into the arms). The story `YolkNav/Arms` has a control for each of the six.
@@ -30,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`YolkPage` has a frame.** Its text stands one yolk and a gap from the left, where the labels start, and 0.6 yolks from the other sides. `frame="line"` is the page without one.
 - The yolk of `YolkNav` is 44px wide (was 48px), and what belongs to it is as much smaller. `place({ scale })` counts from the new size.
 - `YolkNav` `end` is centred on the yolk's line, and no longer fades while the options are open.
+- `YolkNav` shows `neighbours="reinforce"` beside an opened item; `neighbours="stay"` is the look of before.
 - The options of the yolk always close an open menu while they are there; it comes back afterwards.
 
 ### Fixed
