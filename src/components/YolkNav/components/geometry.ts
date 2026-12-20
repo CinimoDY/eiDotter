@@ -1,7 +1,8 @@
 /**
  * Where the lines of a YolkNav run. Pure functions: label boxes in, points
- * out. Coordinates are px from the nav's top left corner, where the yolk's
- * 48px box sits.
+ * out. The yolk is always 48 wide here, whatever its size on the page
+ * (engine.ts converts), so every length is a share of it. Coordinates count
+ * from the nav's top left corner, where the yolk's box sits.
  */
 import { clamp, lerp, YOLK_CENTRE as C } from '../../../utils/yolkGeometry';
 
@@ -136,6 +137,16 @@ function underArms(b: Edges, under: Edges[], vertical: boolean, width: number): 
   });
 }
 
+/** Where the left border of a label in a row can run on down to the page; null where another label or line is in the way. The fill says enough then. */
+function freeBelow(boxes: Edges[], parents: number[], current: number, width: number): number | null {
+  const b = boxes[current];
+  const x = b.l + width / 2;
+  if (boxes.some((o) => o.t >= b.b && o.l - 8 < x && o.r + 8 > x)) return null;
+  // Nor across the line to an opened item's own.
+  const below = boxes.filter((o, i) => (parents[i] ?? -1) >= 0 && o.t >= b.b);
+  return below.some((o) => o.l - 32 < x) && below.some((o) => o.r > x) ? null : x;
+}
+
 /** Every line that does not come from the yolk itself: to the second level, and from the current item to the content. */
 export function armLines({ boxes, parents = [], current, vertical, page, width = 2 }: ArmInput): ArmLines {
   const parent = (i: number) => parents[i] ?? -1;
@@ -156,14 +167,69 @@ export function armLines({ boxes, parents = [], current, vertical, page, width =
     return { ...none, join, edge: { x: page.l, t: y + 12, b: Math.max(page.b, y + 40) } };
   }
   if (page.t < Math.max(...boxes.map((x) => x.b)) + 6) return none;
-  // The label's left border runs on down and along the content's top. With another label below it the fill says enough.
-  const x = b.l + width / 2;
-  if (boxes.some((o) => o.t >= b.b && o.l - 8 < x && o.r + 8 > x)) return none;
-  // Nor across the line to an opened item's own.
-  const below = boxes.filter((o, i) => parent(i) >= 0 && o.t >= b.b);
-  if (below.some((o) => o.l - 32 < x) && below.some((o) => o.r > x)) return none;
+  // The label's left border runs on down and along the content's top.
+  const x = freeBelow(boxes, parents, current, width);
+  if (x === null) return none;
   const q = Math.min(12, (page.t - b.b) / 2);
   return { ...none, join: line(x, b.b).to(x, page.t - q).turn(x, page.t, x + q, page.t).to(page.r, page.t).points() };
+}
+
+/** The frame around the page, a closed outline that a yolk's arm runs on into. */
+export interface Frame {
+  box: Edges;
+  round: number;
+  /** Where the arm meets it, and all the way round: px along the outline, clockwise from the end of its top left corner, as an SVG `rect` runs. */
+  at: number;
+  length: number;
+  /** The frame's own arms, straight out of the yolk: the angle, and how far until they are as thin as the frame. */
+  roots: { a: number; length: number }[];
+  /** From the current label to the frame. Empty when the yolk itself holds it. */
+  join: Pt[];
+}
+export interface FrameInput extends Pick<ArmInput, 'boxes' | 'parents' | 'current' | 'width'> {
+  /** The yolk is the frame's own corner, and the menu stands inside. Otherwise it goes round the content only. */
+  corner: boolean;
+  /** The labels stand in a column: beside the content, or above it on a phone. */
+  column: 'beside' | 'above' | null;
+  page: Edges;
+  /** Where something stands on the frame's top line. The arm is as thin as the line before it. */
+  end?: number;
+}
+/** The frame's corners: a quarter of the yolk. */
+const ROUND = C / 2;
+/** How far the arms run until they are the frame's line: 3.2 yolks. */
+const ROOT = C * 6.4;
+
+/** The frame, or null where there is no room for one. */
+export function frameOf({ boxes, parents = [], current, width = 2, corner, column, page, end = Infinity }: FrameInput): Frame | null {
+  const half = width / 2;
+  const box: Edges = {
+    l: corner ? C : column === 'beside' ? page.l + half : Math.max(C, page.l + half),
+    t: corner ? C : page.t + half,
+    r: page.r - half,
+    b: page.b - half,
+  };
+  const across = box.r - box.l - 2 * ROUND;
+  const along = box.b - box.t - 2 * ROUND;
+  if (across <= 0 || along <= 0) return null;
+  const bend = (ROUND * Math.PI) / 2;
+  const length = 2 * (across + along) + 4 * bend;
+  const made = (at: number, roots: Frame['roots'], join: Pt[] = []): Frame => ({ box, round: ROUND, at, length, roots, join });
+  const atCorner = length - bend / 2;
+  const down = (far: number) => ({ a: Math.PI / 2, length: far });
+  if (corner) return made(atCorner, [down(Math.min(ROOT, along)), { a: 0, length: clamp(end - C - 12, ROUND, Math.min(ROOT, across)) }]);
+
+  const b = boxes[current];
+  if (column === 'beside') {
+    if (!b || box.l < b.r + 18) return made(atCorner, []);
+    const y = (b.t + b.b) / 2;
+    const meet = clamp(y, box.t + ROUND, box.b - ROUND);
+    const x = (b.r + box.l) / 2;
+    return made(length - bend - (meet - box.t - ROUND), [], line(b.r, y).sweep(x, y, x, meet, box.l, meet).points());
+  }
+  const x = column || !b || box.t < Math.max(...boxes.map((o) => o.b)) + 6 ? null : freeBelow(boxes, parents, current, width);
+  if (x !== null && x > box.l + ROUND && x < box.r - ROUND) return made(x - box.l - ROUND, [], line(x, b.b).to(x, box.t).points());
+  return made(atCorner, box.l === C ? [down(box.t + ROUND - C)] : []);
 }
 
 /** The strand to option `i` of `n`, from the yolk's centre at (x, y). The strands lie side by side, so none crosses another. */

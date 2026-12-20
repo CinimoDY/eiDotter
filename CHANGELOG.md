@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **`YolkNav` `arms`: three kinds of arms.** `springy` (default) is thrown out of the yolk and swings into place, `loose` hangs like a rope, `comb` is thrown as ropes and then pulled straight side by side. `YolkPage` takes it too.
+- **`YolkNav` `frame`: the yolk's arm becomes a frame around the page.** `corner`: the yolk is the frame's corner, with the menu and the content inside. `content`: round the content, held by the current label; beside a vertical menu `corner` is this too. `line`: the top or left edge of before. The frame has the colour of the current label. `YolkPage` starts with `corner`, `YolkNav` alone with `line`.
+- **`--effect-web-yolk-size` (44px): one token for the scale of a `YolkNav` page.** The yolk, its arms, the gaps, the frame's corner, the side menu and the mini yolk are shares of it. The story `YolkNav/Frame` has a control for it.
 - **Two more tokens for the feel of the yolk:** `--effect-web-yolk-slack` (how loose a `loose` arm hangs) and `--effect-web-yolk-flow` (how far the yolk's body runs into the arms). The story `YolkNav/Arms` has a control for each of the six.
 - `guidelines/report-a-component.md`: what to do when no component fits (build your own, then report it). It replaces the lists in `COMPONENT_BACKLOG.md`.
 - `guidelines/changelog-convention.md`: an optional changelog style for the people who use your app.
@@ -22,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Every label of `YolkNav` has an arm of its own.** It carries the label out of the yolk and runs into the label's outline, where one bundle of thin lines ran behind all of them. Labels in a row stand below the yolk's line, so the header is about 70px taller; a column stands to the right of the yolk and is 264px wide instead of 232px. The labels of a wrapped row have no arm.
 - **New defaults of the yolk's tokens:** arm weight 1.2 (was 1), line 2px (1px), spring speed 3.5 (2.6), damping 0.6 (0.7). `RestingHand` gets the stronger outline and arms and keeps its pace: it moves at three quarters of the spring speed. A site that sets the speed or damping itself will see `RestingHand` and the mini yolk move a little slower and calmer.
+- **`YolkPage` has a frame.** Its text stands one yolk and a gap from the left, where the labels start, and 0.6 yolks from the other sides. `frame="line"` is the page without one.
+- The yolk of `YolkNav` is 44px wide (was 48px), and what belongs to it is as much smaller. `place({ scale })` counts from the new size.
+- `YolkNav` `end` is centred on the yolk's line, and no longer fades while the options are open.
 - The options of the yolk always close an open menu while they are there; it comes back afterwards.
 
 ### Fixed

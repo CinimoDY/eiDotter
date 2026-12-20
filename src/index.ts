@@ -223,7 +223,7 @@ export type { DosFigureProps, DosFigurePin } from './components/DosFigure';
 export type { CmdPaletteProps, CmdPaletteItem } from './components/CmdPalette';
 export type { LogoProps, WordmarkProps, BrandLockupProps, MarkProps, MarkArmsConfig } from './components/Brand';
 export type { YolkProps, MorphId as YolkState } from './components/Yolk';
-export type { YolkNavProps, YolkNavItem, YolkNavTarget, YolkNavLabels, YolkNavHandle, YolkNavArms, YolkNavOrientation, YolkOpenReason, YolkAct, YolkPlace, YolkPose, YolkPageProps } from './components/YolkNav';
+export type { YolkNavProps, YolkNavItem, YolkNavTarget, YolkNavLabels, YolkNavHandle, YolkNavArms, YolkNavFrame, YolkNavOrientation, YolkOpenReason, YolkAct, YolkPlace, YolkPose, YolkPageProps } from './components/YolkNav';
 export type { RhizomorphProps, RhizomorphItem, RhizomorphMotion } from './components/Rhizomorph';
 export type { AITextProps } from './components/AIText';
 export type { SkeletonProps, SkeletonVariant } from './components/Skeleton';

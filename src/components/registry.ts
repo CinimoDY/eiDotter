@@ -1493,7 +1493,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'eidotter',
     consumers: [],
     since: '0.55.0',
-    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the current item\'s line becomes the edge of the content. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
+    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the yolk\'s arm runs on into a frame around the page. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
     variants: {
       'orientation:horizontal': { description: 'A row of labels the lines run through; wraps (default)' },
       'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
