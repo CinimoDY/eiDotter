@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.1] - 2026-12-21
+
+Patch: a link at the start of the last line can be pressed again beside YolkNav's mini yolk. Nothing to change on your side.
+
 ### Fixed
 
 - `YolkNav`: the mini yolk's touch area no longer covers the start of the text beside it, so a link at the start of the last line opens again instead of pressing the yolk. It stops 2px before the text and at the screen's edge. Close to the text it reaches out on the free side instead, at least 24px.
