@@ -200,7 +200,7 @@
     "postcss": "^8.5.8",
     "remark-gfm": "^4.0.1",
     "storybook": "^11.0.2",
-    "style-dictionary": "5.8.0",
+    "style-dictionary": "5.8.1",
     "tailwindcss": "^4.3.3",
     "tailwindcss-react-aria-components": "^2.0.1",
     "ts-jest": "^29.4.15",
