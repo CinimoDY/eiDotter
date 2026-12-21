@@ -1041,7 +1041,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'eidotter',
     consumers: [],
     since: '0.17.0',
-    originNote: 'Toast: five colour types, featured icon rings, layered amber glow, auto-dismiss. Purely presentational; consumers own positioning.',
+    originNote: 'Toast: five colour types, featured icon in a dotted ring, layered amber glow, auto-dismiss. Purely presentational; consumers own positioning.',
     changelog: [
       { version: '0.49.0', type: 'added', description: 'NotificationHost and notify() (DMNC-1725): a host mounted once that renders a queue into NotificationStack, raised from anywhere with notify({ title, message, type }); dismissNotification, clearNotifications, createNotificationStore, DEFAULT_NOTIFY_DURATION_MS; max (default 3) with later notices waiting; errors and notices with an action stay; host timers pause on hover and focus; host labels (close, dismiss, icon). Notification gains pausable, closeLabel and iconLabel (defaults keep the 0.48 markup and timer)' },
       { version: '0.48.0', type: 'added', description: 'action (one Button, runs once), persist (default true with an action; a timer is at least 15 s and pauses on hover and focus, never firing while the action has focus), dismissLabel, confirmation, and a minimal NotificationStack landmark; MIN_ACTION_TIMEOUT_MS and CONFIRMATION_TIMEOUT_MS exported. Without an action the markup and timer are unchanged' },

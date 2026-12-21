@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `Alert` and `Notification`: the icon sits in one ring of square pixel dots in the colour of the message, in place of the two faint circles.
+
+### Fixed
+
+- `Alert`: the text is beside the icon at every width. It was under the icon, also in a wide alert, because the rule for the wide layout never applied. The close button is part of the row and no longer lies over the content.
+
 ## [0.62.2] - 2026-12-21
 
 Patch: YolkNav's mini yolk is easier to press on a phone, where it stops under the last line of the text. Nothing to change on your side.

@@ -7,6 +7,7 @@ import { Icon } from '../../Icon/components/Icon';
 import { IconButton } from '../../IconButton/components/IconButton';
 import { useAnimatedDismiss } from '../../../hooks/useAnimatedDismiss';
 import '../../../styles/keyframes.css';
+import '../../../styles/icon-ring.css';
 import './Alert.css';
 
 export type AlertColor = 'brand' | 'gray' | 'default' | 'error' | 'warning' | 'success';
@@ -71,7 +72,7 @@ function resolveSize(size?: string): 'floating' | 'full-width' {
 
 /**
  * DOS-styled Alert with V.37 design: uniform dark background, featured icon
- * with outline rings, optional actions, and container-query responsive layout.
+ * in a dotted ring with the text beside it at every width, optional actions.
  *
  * Backward-compatible with `type` and `onClickHere` props from pre-V.37.
  */
@@ -100,7 +101,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(({
     <div
       ref={ref}
       className={cn(
-        'relative w-full flex flex-col gap-4 p-4',
+        'w-full flex flex-row gap-4 p-4',
         'font-dos text-dos-text-base',
         'border border-dos-border-default',
         'eidotter-alert',
@@ -115,7 +116,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(({
       data-color={resolvedColor}
       data-size={resolvedSize}
     >
-      {/* Featured icon with outline rings */}
+      {/* Featured icon in its dotted ring */}
       <div className="eidotter-alert__icon">
         <Icon
           name={COLOR_ICONS[resolvedColor] || 'Info'}
@@ -125,7 +126,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(({
       </div>
 
       {/* Content: title + supporting text + actions */}
-      <div className={cn('flex-1 flex flex-col gap-3 min-w-0', onClose && 'pr-6')}>
+      <div className="flex-1 flex flex-col gap-3 min-w-0">
         {(title || children) && (
           <div className="flex flex-col gap-1">
             {title && (

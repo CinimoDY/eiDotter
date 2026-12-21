@@ -1,6 +1,6 @@
-/* eiDotter Alert V.37 — Featured Icon + Container-Query Responsive */
+/* eiDotter Alert V.37. The icon and its ring: src/styles/icon-ring.css. */
 
-/* Container query host */
+/* A size container, so a long action label cannot widen the page around it. */
 .eidotter-alert {
   container: eidotter-alert / inline-size;
   animation: eidotter-pop-in var(--duration-slow, 400ms) ease-out;
@@ -12,44 +12,6 @@
 
 .eidotter-alert--closing {
   animation: eidotter-pop-out var(--duration-normal, 200ms) ease-in forwards;
-}
-
-/* --- Featured icon with outline rings --- */
-
-.eidotter-alert__icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-self: flex-start;
-}
-
-.eidotter-alert__icon .icon__svg {
-  width: 20px !important;
-  height: 20px !important;
-}
-
-.eidotter-alert__icon::before,
-.eidotter-alert__icon::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-}
-
-/* Inner ring: 28px centered in 40px = 6px inset */
-.eidotter-alert__icon::before {
-  inset: 6px;
-  opacity: 0.2;
-}
-
-/* Outer ring: 36px centered in 40px = 2px inset */
-.eidotter-alert__icon::after {
-  inset: 2px;
-  opacity: 0.1;
 }
 
 /* --- Color variants (text color only — bg is uniform dark via Tailwind) --- */
@@ -113,11 +75,12 @@
 
 /* --- Close button (36x36) --- */
 
-/* Close: an IconButton (md, 36x36). Placement only. */
-.eidotter-alert__close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+/* Close: an IconButton (md, 36x36). Placement only. Compound selector: beats
+   IconButton's `margin: 0` on specificity, not on stylesheet order. */
+.eidotter-alert__close.eidotter-icon-button {
+  align-self: flex-start;
+  margin-top: -4px;
+  margin-right: -4px;
 }
 
 /* --- Full-width banner --- */
@@ -128,27 +91,6 @@
   border-right: none;
   border-radius: 0;
   padding: 12px 32px;
-}
-
-/* --- Container queries: desktop horizontal layout --- */
-
-@container eidotter-alert (min-width: 480px) {
-  .eidotter-alert {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .eidotter-alert__icon {
-    margin-top: 2px;
-  }
-
-  .eidotter-alert__close {
-    position: static;
-    align-self: flex-start;
-    margin-top: -4px;
-    margin-right: -4px;
-  }
 }
 
 /* --- Accessibility --- */

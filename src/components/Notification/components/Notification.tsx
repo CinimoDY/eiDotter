@@ -11,6 +11,7 @@ import { Progress } from '../../Progress/components/Progress';
 import { useAnimatedDismiss } from '../../../hooks/useAnimatedDismiss';
 import type { AlertAction } from '../../Alert/components/Alert';
 import '../../../styles/keyframes.css';
+import '../../../styles/icon-ring.css';
 import './Notification.css';
 import {
   CONFIRMATION_TIMEOUT_MS,
