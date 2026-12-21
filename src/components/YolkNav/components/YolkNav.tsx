@@ -190,7 +190,8 @@ export interface YolkNavProps {
   /**
    * A mini yolk comes out of the yolk when the page is scrolled and follows the
    * reading down the left side of `contentTarget`, where there are 16px beside
-   * its text (its padding counts), and stops level with its last line. Only on
+   * its text (its padding counts), and stops level with its last line, or
+   * under it where the text starts less than 26px from the screen's edge. Only on
    * pages that scroll by at least half a window. A press on it opens the
    * options of a `RestingHand` around the text beside it. Default `true`.
    */

@@ -1,7 +1,8 @@
 /**
  * The mini yolk in a YolkNav: it comes out of the yolk when the page is
  * scrolled, goes down the left side of the content as the page is read, stops
- * level with the last line of the text, and goes back into the yolk at the top.
+ * level with the last line of the text (under it where the margin is too narrow
+ * for a finger), and goes back into the yolk at the top.
  * It leans towards a pointer that comes near and grows to meet it; a press on
  * it asks the RestingHand of the text beside it for its options. No React; it
  * asks for frames only while it moves.
@@ -25,6 +26,10 @@ const NOTICE = 120;
 const GROW = 0.5;
 /** How long its nod lasts, as `eidotter-nod`. */
 const NOD = 600;
+/** The narrowest touch area (WCAG 2.2, 2.5.8). With less room beside the text it stops under the last line. */
+const LEAST = 24;
+/** A last line inside one of these ends where the control does. */
+const CONTROL = 'a, button, [role="button"], [role="link"]';
 /** Text inside these is not the page's last line. */
 const NOT_TEXT = '[popover], [hidden], [aria-hidden="true"]';
 
@@ -42,8 +47,8 @@ export interface MiniOptions {
   grab?: HTMLElement;
 }
 
-/** The baseline of the last line of text in `main`, in viewport px. */
-export function lastLine(main: HTMLElement): number | null {
+/** The last line of text in `main`, in viewport px: its baseline, and where it (or the link or button it is in) starts and ends. */
+export function lastLine(main: HTMLElement): { baseline: number; left: number; bottom: number } | null {
   const doc = main.ownerDocument;
   const walk = doc.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.nodeValue?.trim() && !n.parentElement?.closest(NOT_TEXT) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
@@ -57,7 +62,17 @@ export function lastLine(main: HTMLElement): number | null {
     if (!last?.height) continue;
     const size = parseFloat(doc.defaultView!.getComputedStyle(n.parentElement!).fontSize) || 16;
     // The text's box runs down to its descenders, about a fifth of the type size below the baseline.
-    return last.bottom - size * 0.2;
+    const control = n.parentElement!.closest(CONTROL);
+    // A line starts where its paragraph does, not where a word in bold or a second link in it does.
+    let block = control ?? n.parentElement!;
+    const css = (e: Element) => doc.defaultView!.getComputedStyle(e);
+    while (!control && block !== main && css(block).display === 'inline') block = block.parentElement!;
+    const box = block.getBoundingClientRect();
+    return {
+      baseline: last.bottom - size * 0.2,
+      left: box.left + (control ? 0 : parseFloat(css(block).paddingLeft) || 0),
+      bottom: control ? Math.max(last.bottom, box.bottom) : last.bottom,
+    };
   }
   return null;
 }
@@ -80,6 +95,8 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
   let drawnBody = '';
   /** Where the content's text starts: the touch area never reaches past it. */
   let textLeft = Infinity;
+  /** The last line's baseline and end while the yolk belongs under it, else null. */
+  let over: ReturnType<typeof lastLine> = null;
   /** The event that last sent the hand away, so the press that did it does not open it again. */
   let shutBy: Event | null = null;
   let shutting = false;
@@ -92,13 +109,15 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
   /** Where it belongs now. Size 0: in the yolk. */
   function wanted() {
     const yolk = centre();
+    over = null;
     const inYolk = { x: yolk.x, y: yolk.y, size: 0 };
     const main = reading && !root.hasAttribute('data-away') ? content() : null;
     const way = page.scrollHeight - win.innerHeight;
     const line = edge();
     if (!main || way < win.innerHeight / 2) return inYolk;
     // Where the text starts: a page can have its margin inside the content, as padding.
-    const left = main.getBoundingClientRect().left + (parseFloat(win.getComputedStyle(main).paddingLeft) || 0);
+    const box = main.getBoundingClientRect();
+    const left = box.left + (parseFloat(win.getComputedStyle(main).paddingLeft) || 0);
     textLeft = left;
     if (line === null && left < GUTTER) return inYolk;
     const out = ease(clamp(win.scrollY / OUT, 0, 1));
@@ -106,7 +125,17 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
     const top = Math.max(EDGE, yolk.bottom + yolk.mini);
     // It stops with its foot on the baseline of the last line, where that is in sight.
     const foot = (yolk.mini * yolkRadius()) / YOLK_BOX;
-    const end = Math.max(top, Math.min(win.innerHeight - EDGE, (lastLine(main) ?? Infinity) - foot));
+    const last = lastLine(main);
+    if (left - 2 < LEAST && last && last.bottom > top && last.bottom + GRAB <= Math.min(win.innerHeight, box.bottom)) {
+      // Too little room beside the text for a finger: under the last line, once there is room for it in sight.
+      over = last;
+      return {
+        x: lerp(yolk.x, Math.max(left, last.left) + yolk.mini / 2, out),
+        y: lerp(yolk.y, last.bottom + GRAB / 2, out),
+        size: yolk.mini * out,
+      };
+    }
+    const end = Math.max(top, Math.min(win.innerHeight - EDGE, (last?.baseline ?? Infinity) - foot));
     return {
       x: lerp(yolk.x, line ?? left - Math.min(yolk.mini, left / 2), out),
       y: lerp(yolk.y, lerp(top, end, clamp(win.scrollY / way, 0, 1)), out),
@@ -120,9 +149,11 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
     if (!seen) return;
     if (grab) {
       // A finger wide, but never over the text, where a link may start, nor off the screen.
-      // Close to the text it reaches out on the free side, at least half a finger.
-      const to = Math.min(x.v + GRAB / 2, textLeft - 2);
-      const from = Math.max(0, Math.min(x.v - GRAB / 2, to - GRAB / 2));
+      // Close to the text it reaches out on the free side, up to LEAST where the
+      // screen's edge leaves room. Under the last line there is no text to spare.
+      const under = over && y.v - GRAB / 2 >= over.bottom - 1;
+      const to = under ? x.v + GRAB / 2 : Math.min(x.v + GRAB / 2, textLeft - 2);
+      const from = Math.max(0, Math.min(x.v - GRAB / 2, to - LEAST));
       grab.style.width = `${to - from}px`;
       grab.style.transform = `translate(${from}px, ${y.v - GRAB / 2}px)`;
     }
@@ -180,8 +211,10 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
     if (!main) return null;
     const r = main.getBoundingClientRect();
     let first: Element | null = null;
+    // From under the last line it asks that line.
+    const line = over ? over.baseline - 2 : y.v;
     for (let at = r.left + 2; at < r.right; at += 16) {
-      const el = doc.elementFromPoint?.(at, y.v);
+      const el = doc.elementFromPoint?.(at, line);
       if (!el || !main.contains(el)) continue;
       first ??= el;
       if (el.closest('[data-resting-hand]')) return el;
