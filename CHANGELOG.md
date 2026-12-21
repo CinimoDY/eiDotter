@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.3] - 2026-12-21
+
+Patch: `Alert` puts its text beside the icon, and the icons of `Alert` and `Notification` sit in one dotted ring. Nothing to change on your side; expect both to look different, and an `Alert` to be lower than before.
+
 ### Changed
 
 - `Alert` and `Notification`: the icon sits in one ring of square pixel dots in the colour of the message, in place of the two faint circles.
