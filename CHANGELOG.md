@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.2] - 2026-12-21
+
+Patch: YolkNav's mini yolk is easier to press on a phone, where it stops under the last line of the text. Nothing to change on your side.
+
 ### Fixed
 
 - `YolkNav`: where the text starts less than 26px from the screen's edge, as on most phones, the mini yolk stops under the last line instead of beside it, so its touch area there is at least 24px wide. It clears the whole of a link or button at the end of the text. Without 48px of free content under the last line it stays beside it, and on its way down the page its touch area is still as narrow as the margin.
