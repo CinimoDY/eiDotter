@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.62.3] - 2026-12-21
 
-Patch: `Alert` puts its text beside the icon, and the icons of `Alert` and `Notification` sit in one dotted ring. Nothing to change on your side; expect both to look different, and an `Alert` to be lower than before.
+Patch: `Alert` puts its text beside the icon, and the icons of `Alert` and `Notification` sit in one dotted ring. Nothing to change on your side; expect both to look different. A wide `Alert` is lower than before; a narrow one with longer text, as on a phone, can be taller, because the icon and the close button stand beside the text.
 
 ### Changed
 
