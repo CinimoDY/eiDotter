@@ -117,6 +117,64 @@ describe('the mini yolk by the last line', () => {
     mini.destroy();
   });
 
+  describe('with too little room beside the text for a finger', () => {
+    const atTheEnd = ({ left = 16, html = '<p>The last line</p>', bottom = 400 } = {}) => {
+      const spy = lastLineAt(bottom);
+      const { mini, el, root, scroll, at } = setUp({ left });
+      const main = document.querySelector('main')!;
+      main.innerHTML = html;
+      const control = main.querySelector('a');
+      if (control) control.getBoundingClientRect = () => rect(66, bottom - 32, 200, 44);
+      const grab = document.createElement('span');
+      root.append(grab);
+      mini.destroy();
+      const again = createMini({ el, root, button: root.querySelector('button')!, content: () => main, edge: () => null, still: () => true, reading: true, grab });
+      scroll(4000 - window.innerHeight);
+      const [from, top] = grab.style.transform.match(/translate\((.+?)px, (.+?)px\)/)!.slice(1).map(Number);
+      return { at, main, grab, from, top, wide: parseFloat(grab.style.width), end: () => { again.destroy(); spy.mockRestore(); } };
+    };
+
+    it('stops under the last line, with a touch area of at least 24px that covers no text', () => {
+      const { at, from, top, wide, end } = atTheEnd();
+      expect(at()[0]).toBeGreaterThan(16);
+      expect(top).toBeGreaterThanOrEqual(400);
+      expect(from).toBeGreaterThanOrEqual(0);
+      expect(wide).toBeGreaterThanOrEqual(24);
+      end();
+    });
+
+    it('clears the whole of a link the last line is in', () => {
+      const { at, top, end } = atTheEnd({ html: '<p>First</p><a href="#x">The last link</a>' });
+      expect(top).toBeGreaterThanOrEqual(412);
+      // Under the link, which stands further in than the text does.
+      expect(at()[0]).toBeGreaterThan(66);
+      end();
+    });
+
+    it('asks the last line for options, not the space it stands in', () => {
+      const { main, grab, end } = atTheEnd();
+      const p = main.querySelector('p')!;
+      p.setAttribute('data-resting-hand', '');
+      const real = document.elementFromPoint;
+      document.elementFromPoint = (_x, y) => (y < 400 ? p : main);
+      const ask = jest.fn();
+      p.addEventListener(HAND_EVENT, ask);
+      grab.click();
+      expect(ask).toHaveBeenCalledTimes(1);
+      document.elementFromPoint = real;
+      end();
+    });
+
+    it.each([
+      ['the margin is wide enough', { left: 26, bottom: 400 }],
+      ['there is no room under it', { left: 16, bottom: window.innerHeight - 40 }],
+    ])('stays beside the text when %s', (_, o) => {
+      const { at, end } = atTheEnd(o);
+      expect(at()[0]).toBeLessThan(o.left);
+      end();
+    });
+  });
+
   it('a press asks the text beside it for options, and nods when there are none or they go unchosen', () => {
     const { mini, el, root, scroll } = setUp();
     const grab = document.createElement('span');

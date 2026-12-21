@@ -7,13 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `YolkNav`: where the text starts less than 26px from the screen's edge, as on most phones, the mini yolk stops under the last line instead of beside it, so its touch area there is at least 24px wide. It clears the whole of a link or button at the end of the text. Without 48px of free content under the last line it stays beside it, and on its way down the page its touch area is still as narrow as the margin.
+
 ## [0.62.1] - 2026-12-21
 
 Patch: a link at the start of the last line can be pressed again beside YolkNav's mini yolk. Nothing to change on your side.
 
 ### Fixed
 
-- `YolkNav`: the mini yolk's touch area no longer covers the start of the text beside it, so a link at the start of the last line opens again instead of pressing the yolk. It stops 2px before the text and at the screen's edge. Close to the text it reaches out on the free side instead, at least 24px.
+- `YolkNav`: the mini yolk's touch area no longer covers the start of the text beside it, so a link at the start of the last line opens again instead of pressing the yolk. It stops 2px before the text and at the screen's edge. Close to the text it reaches out on the free side instead, up to 24px where the screen's edge leaves room.
 
 ## [0.62.0] - 2026-12-21
 
