@@ -74,7 +74,7 @@
   display: none;
   z-index: 1;
 }
-/* Its touch area, a finger wide whatever size it is drawn at. A press asks the text beside it for options; the keyboard has the menu key for that. */
+/* Its touch area, a finger wide whatever size it is drawn at, cut off by mini.ts where the text starts and at the screen's edge. A press asks the text beside it for options; the keyboard has the menu key for that. */
 .eidotter-yolk-nav__grab {
   display: none;
   position: fixed;
@@ -83,7 +83,7 @@
   z-index: 1;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: 24px;
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;

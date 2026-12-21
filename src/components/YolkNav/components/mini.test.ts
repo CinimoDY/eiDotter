@@ -178,3 +178,33 @@ describe('the mini yolk by the last line', () => {
     mini.destroy();
   });
 });
+
+describe('the mini yolk\'s touch area', () => {
+  it('never covers the text, where a link may start, nor reaches off the screen', () => {
+    const { mini, el, root, scroll } = setUp({ left: 0 });
+    document.querySelector('main')!.style.paddingLeft = '16px';
+    const grab = document.createElement('span');
+    root.append(grab);
+    mini.destroy();
+    const again = createMini({ el, root, button: root.querySelector('button')!, content: () => document.querySelector('main'), edge: () => null, still: () => true, reading: true, grab });
+    scroll(800);
+    const from = Number(grab.style.transform.match(/translate\((.+?)px/)![1]);
+    expect(from).toBeGreaterThanOrEqual(0);
+    expect(from + parseFloat(grab.style.width)).toBeLessThanOrEqual(16 - 2);
+    again.destroy();
+  });
+
+  it('stops 2px short of the text and reaches out on the free side, at least half a finger', () => {
+    const { mini, el, root, scroll } = setUp({ left: 200 });
+    const grab = document.createElement('span');
+    root.append(grab);
+    mini.destroy();
+    const again = createMini({ el, root, button: root.querySelector('button')!, content: () => document.querySelector('main'), edge: () => null, still: () => true, reading: true, grab });
+    scroll(800);
+    const yolkX = Number(el.style.transform.match(/translate\((.+?)px/)![1]) + 24;
+    const from = Number(grab.style.transform.match(/translate\((.+?)px/)![1]);
+    expect(from).toBeCloseTo(Math.min(yolkX - 24, 198 - 24));
+    expect(from + parseFloat(grab.style.width)).toBeCloseTo(198);
+    again.destroy();
+  });
+});

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `YolkNav`: the mini yolk's touch area no longer covers the start of the text beside it, so a link at the start of the last line opens again instead of pressing the yolk. It stops 2px before the text and at the screen's edge. Close to the text it reaches out on the free side instead, at least 24px.
+
 ## [0.62.0] - 2026-12-21
 
 Visible minor: the mini yolk of `YolkNav` stops by the last line of the text, and a press on it opens the options of a `RestingHand`; a fan opened by a press has a slice to touch for each option. Upgrade guide: [migrations/0.62.0.md](./migrations/0.62.0.md).
