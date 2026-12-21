@@ -340,7 +340,7 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 - **Figma:** UTI Figma library is set up with eiDotter's DOS tokens. eiDotter's Figma file is the source of truth for component design.
 - **License rationale:** eidotter is published under CC-BY-NC-4.0. UTI Pro is a paid commercial license that does not permit sublicensing/redistribution. Bundling UTI Pro assets into `dist/eidotter.css` / `dist/index.es.js` would have been a license violation. Pixelarticons (MIT) avoids this entirely.
 
-## Current Component Status (v0.62.0, December 2026)
+## Current Component Status (v0.62.1, December 2026)
 
 **Components** (87, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, ActionBar, ActionMenu, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CodeBlock, CommandPrompt, Connector, CopyButton, DateInput, DateRangeInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FeedbackForm, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RadioGroup, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Table, Tabs, Tag, Terminal, Textarea, TextScramble, ThemePicker, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip, TrendLine, UploadList, VitalsStrip, Yolk, YolkNav (YolkPage)
 
@@ -351,6 +351,8 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 **v0.61.2 (2026-12-20):** Patch. While `YolkNav` moves the title it shows a copy in its own layer (`titleCopy.ts`), because a sticky header covers the page's heading; on a phone a page chosen in the menu is typed too. Film such motion in WebKit (`recordVideo`): a screenshot forces a repaint and hides the fault. Also `Input` `defaultValue`, `DisplayMenu` `defaultOpen` focus, `FeedbackForm` centred in `Footer`. In `0.61.0.md`.
 
 **v0.61.1 (2026-12-20):** Patch. `isSafeHref` drops control characters and spaces at either end before it reads the scheme, as browsers do, so a `javascript:` address behind one no longer counts as safe. No migration guide.
+
+**v0.62.1 (2026-12-21):** Patch. The mini yolk's touch area (`.eidotter-yolk-nav__grab`) stops 2px before `contentTarget`'s text and at the screen's edge; close to the text it reaches out on the free side, at least 24px. A link at the start of the last line was pressing the yolk.
 
 **v0.62.0 (2026-12-21):** Visible minor (DMNC-1873). The mini yolk of `YolkNav` stops level with the last line of `contentTarget` (`lastLine()` in `mini.ts`), has a ring in the border colour, leans and grows towards a near pointer, and has a 48px touch area (`.eidotter-yolk-nav__grab`). A press there dispatches `HAND_EVENT` (`src/utils/rest.ts`) on the text beside it, and the `RestingHand` around that text opens with reason `'yolk'`. Opened by a press or a held finger, the fan has a slice per option (`slices.ts`: three in a quarter, five in a half circle, a 48px centre that cancels); the option about to be chosen lights up and its arm thickens. Guide `migrations/0.62.0.md`. Consumers: `^0.62.0`.
 
