@@ -78,6 +78,8 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
   let raf = 0;
   let pointer: { x: number; y: number } | null = null;
   let drawnBody = '';
+  /** Where the content's text starts: the touch area never reaches past it. */
+  let textLeft = Infinity;
   /** The event that last sent the hand away, so the press that did it does not open it again. */
   let shutBy: Event | null = null;
   let shutting = false;
@@ -97,6 +99,7 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
     if (!main || way < win.innerHeight / 2) return inYolk;
     // Where the text starts: a page can have its margin inside the content, as padding.
     const left = main.getBoundingClientRect().left + (parseFloat(win.getComputedStyle(main).paddingLeft) || 0);
+    textLeft = left;
     if (line === null && left < GUTTER) return inYolk;
     const out = ease(clamp(win.scrollY / OUT, 0, 1));
     if (!out) return inYolk;
@@ -115,7 +118,14 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
     el.style.display = seen ? 'block' : 'none';
     if (grab) grab.style.display = seen && reading ? 'block' : 'none';
     if (!seen) return;
-    if (grab) grab.style.transform = `translate(${x.v - GRAB / 2}px, ${y.v - GRAB / 2}px)`;
+    if (grab) {
+      // A finger wide, but never over the text, where a link may start, nor off the screen.
+      // Close to the text it reaches out on the free side, at least half a finger.
+      const to = Math.min(x.v + GRAB / 2, textLeft - 2);
+      const from = Math.max(0, Math.min(x.v - GRAB / 2, to - GRAB / 2));
+      grab.style.width = `${to - from}px`;
+      grab.style.transform = `translate(${from}px, ${y.v - GRAB / 2}px)`;
+    }
     // It leans towards a pointer that comes near.
     const lean = near.v > 0.01 && pointer ? [{ a: Math.atan2(pointer.y - y.v, pointer.x - x.v), k: 0.45 * near.v }] : [];
     const d = membranePath({ pulls: lean });
@@ -218,7 +228,7 @@ export function createMini({ el, root, button, content, edge, still, reading, gr
       win.cancelAnimationFrame(raf);
       win.clearTimeout(nodding);
       el.style.display = '';
-      if (grab) grab.style.display = '';
+      if (grab) Object.assign(grab.style, { display: '', width: '', transform: '' });
     },
   };
 }

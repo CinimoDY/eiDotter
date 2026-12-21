@@ -1538,6 +1538,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     changelog: [
       { version: '0.61.0', type: 'changed', description: 'The title stays clear of the controls in end on narrow phones' },
       { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
+      { version: '0.62.1', type: 'changed', description: 'The mini yolk\'s touch area stops 2px before the text and at the screen\'s edge, so a link at the start of the last line can be pressed' },
       { version: '0.62.0', type: 'changed', description: 'The mini yolk stops level with the last line of the text, has a ring in the border colour, leans and grows when the pointer comes near, and a press on it (48px) opens the RestingHand of the text beside it; it nods when nothing was chosen (DMNC-1873)' },
       { version: '0.61.0', type: 'added', description: 'pulse: a new current page sends a drop of its colour along its arm to the yolk, and the frame takes the colour after it' },
       { version: '0.60.0', type: 'added', description: 'arms (springy, loose, comb), frame (line, corner, content) and neighbours (reinforce, fade, leave, stay); a third level; arrow keys, Home and End; --effect-web-yolk-size, -slack and -flow' },
