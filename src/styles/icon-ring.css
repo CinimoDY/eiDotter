@@ -1,0 +1,39 @@
+/* The icon of a message (Alert, Notification): a 20px glyph inside one ring of
+   16 square pixel dots, in the colour of the message. */
+
+.eidotter-alert__icon,
+.eidotter-notification__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.eidotter-alert__icon .icon__svg,
+.eidotter-notification__icon .icon__svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* The dots are a mask, so they take the text colour in every theme. Each is
+   3px square and sits on whole pixels of the 40px box. */
+.eidotter-alert__icon::before,
+.eidotter-notification__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' shape-rendering='crispEdges'%3E%3Cpath d='M36 22h3v3h-3zM33 28h3v3h-3zM28 33h3v3h-3zM22 36h3v3h-3zM15 36h3v3h-3zM9 33h3v3h-3zM4 28h3v3h-3zM1 22h3v3h-3zM1 15h3v3h-3zM4 9h3v3h-3zM9 4h3v3h-3zM15 1h3v3h-3zM22 1h3v3h-3zM28 4h3v3h-3zM33 9h3v3h-3zM36 15h3v3h-3z'/%3E%3C/svg%3E") center / 40px 40px no-repeat;
+}
+
+/* Forced colours replace every background with the page's ground. */
+@media (forced-colors: active) {
+  .eidotter-alert__icon::before,
+  .eidotter-notification__icon::before {
+    background-color: CanvasText;
+  }
+}

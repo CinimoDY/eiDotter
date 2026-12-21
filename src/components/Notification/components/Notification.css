@@ -15,44 +15,6 @@
   animation: eidotter-pop-out var(--duration-normal, 200ms) ease-in forwards;
 }
 
-/* --- Featured icon with outline rings --- */
-
-.eidotter-notification__icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-self: flex-start;
-}
-
-.eidotter-notification__icon .icon__svg {
-  width: 20px !important;
-  height: 20px !important;
-}
-
-.eidotter-notification__icon::before,
-.eidotter-notification__icon::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-}
-
-/* Inner ring: 28px centered in 40px = 6px inset */
-.eidotter-notification__icon::before {
-  inset: 6px;
-  opacity: 0.2;
-}
-
-/* Outer ring: 36px centered in 40px = 2px inset */
-.eidotter-notification__icon::after {
-  inset: 2px;
-  opacity: 0.1;
-}
-
 /* --- Avatar --- */
 
 .eidotter-notification__avatar {

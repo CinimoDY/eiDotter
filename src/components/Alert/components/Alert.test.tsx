@@ -40,6 +40,16 @@ describe('Alert', () => {
       render(<Alert />);
       expect(document.querySelector('.eidotter-alert__icon')).toBeInTheDocument();
     });
+
+    it('puts icon, text and close button in one row', () => {
+      render(<Alert title="Saved" onClose={() => {}} />);
+      const alert = getAlert();
+      expect(alert).toHaveClass('flex-row');
+      expect(alert?.children).toHaveLength(3);
+      expect(alert?.children[0]).toHaveClass('eidotter-alert__icon');
+      expect(alert?.children[1]).toHaveTextContent('Saved');
+      expect(alert?.children[2]).toHaveClass('eidotter-alert__close');
+    });
   });
 
   describe('color prop (V.37)', () => {
