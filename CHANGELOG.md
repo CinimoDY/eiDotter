@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-21
+
+Visible minor: the mini yolk of `YolkNav` stops by the last line of the text, and a press on it opens the options of a `RestingHand`; a fan opened by a press has a slice to touch for each option. Upgrade guide: [migrations/0.62.0.md](./migrations/0.62.0.md).
+
 ### Added
 
 - `RestingHand` opens from YolkNav's mini yolk: a press on the mini yolk opens the options of the text beside it, out of the yolk (`onOpenChange` reason `'yolk'`). Opened that way or by a held finger, each option in the fan has a slice to touch, from a little way out from the middle to beyond its button: up to three share a quarter, four or five a half circle. The circle in the middle cancels, as a press beside the options does. The option about to be chosen lights up and its arm thickens.
