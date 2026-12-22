@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 
@@ -18,9 +18,13 @@ const TOKENS = `{
 }
 `;
 
+const sandboxes: string[] = [];
+afterAll(() => sandboxes.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
 /** A checkout with its own origin, a token build of one line and a `gh` that writes down what it is asked. */
 function sandbox(build = "cp src/tokens/effects-params.tokens.json src/styles/tokens.json", tokens = TOKENS) {
   const dir = mkdtempSync(join(tmpdir(), 'tune-yolk-test-'));
+  sandboxes.push(dir);
   const [origin, checkout, bin] = ['origin.git', 'checkout', 'bin'].map((name) => join(dir, name));
   const write = (file: string, text: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); };
   const git = (...args: string[]) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8' }).trim();
