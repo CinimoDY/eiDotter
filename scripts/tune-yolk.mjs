@@ -11,7 +11,7 @@
 // started from keeps its branch and its uncommitted changes.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -105,7 +105,13 @@ try {
   process.exitCode = 1;
 } finally {
   // The link first, so that nothing follows it into the real node_modules.
-  rmSync(join(tree, 'node_modules'), { force: true });
+  // unlinkSync removes the link itself; rmSync without recursive refuses a
+  // link to a directory on Node 24 (ERR_FS_EISDIR).
+  try {
+    unlinkSync(join(tree, 'node_modules'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   rmSync(temp, { recursive: true, force: true });
   run(root, 'git', 'worktree', 'prune');
 }
