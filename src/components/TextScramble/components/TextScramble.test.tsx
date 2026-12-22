@@ -43,6 +43,32 @@ describe('TextScramble', () => {
     expect(document.querySelector('.eidotter-text-scramble--scrambling')).toBeInTheDocument();
   });
 
+  it('gives screen readers the whole text once while the frames change', () => {
+    render(<TextScramble>Hello</TextScramble>);
+    const label = document.querySelector('.eidotter-text-scramble__label');
+    expect(label).toHaveTextContent('Hello');
+    expect(label?.nextElementSibling).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('phosphor is the default and starts with a block', () => {
+    render(<TextScramble>Hello</TextScramble>);
+    const root = document.querySelector('.eidotter-text-scramble');
+    expect(root).toHaveAttribute('data-variant', 'phosphor');
+    expect(root?.querySelector('[aria-hidden]')?.textContent?.[0]).toBe('█');
+  });
+
+  it('typed shows the DOS underscore cursor and keeps the width with the hidden rest', () => {
+    render(<TextScramble variant="typed">Hello</TextScramble>);
+    expect(document.querySelector('.eidotter-text-scramble__cursor')).toHaveTextContent('_');
+    expect(document.querySelector('.eidotter-text-scramble__rest')).toHaveTextContent('ello');
+  });
+
+  it('beam puts the newest character in the reverse-video block', () => {
+    render(<TextScramble variant="beam">Hello</TextScramble>);
+    expect(document.querySelector('.eidotter-text-scramble__beam')).toHaveTextContent('H');
+    expect(document.querySelector('.eidotter-text-scramble__rest')).toHaveTextContent('ello');
+  });
+
   it('renders target text immediately with reduced motion', () => {
     mockMatchMedia(true);
     render(<TextScramble>Hello</TextScramble>);

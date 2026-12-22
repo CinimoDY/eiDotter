@@ -260,7 +260,7 @@ export type {
 
 // Hooks
 export { useTextScramble } from './hooks/useTextScramble';
-export type { UseTextScrambleOptions } from './hooks/useTextScramble';
+export type { UseTextScrambleOptions, UseTextScrambleResult, TextScrambleVariant } from './hooks/useTextScramble';
 
 // Utilities
 export { isSafeUrl, isSafeHref } from './utils';

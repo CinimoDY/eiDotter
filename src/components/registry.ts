@@ -819,11 +819,12 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'eidotter',
     consumers: [],
     since: '0.10.0',
-    originNote: 'DOS text decode effect — rAF-driven character scramble reveal; used by Stat (scramble prop) and standalone',
+    originNote: 'DOS text effect that writes one cell at a time (variants phosphor, typed, count, beam, random); used by Stat (scramble prop) and standalone',
     platforms: {
       react: { path: 'src/components/TextScramble', status: 'canonical' },
     },
     changelog: [
+      { version: '0.63.0', type: 'changed', description: 'variant: phosphor (default), typed, count, beam; the earlier random glyphs are variant random. Screen readers get the whole text once while it runs' },
       { version: '0.41.2', type: 'changed', description: 'SSR-safe: server HTML and first client render show the final text; scramble and reduced-motion check run after mount (no hydration mismatch, DMNC-1609)' },
       { version: '0.18.0', type: 'changed', description: 'Migrate BEM to Tailwind-first; adopt cn() and forwardRef' },
       { version: '0.10.0', type: 'added',   description: 'Initial TextScramble — children string, speed, characters, delay; rAF-based reveal' },

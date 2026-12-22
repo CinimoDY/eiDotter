@@ -5,3 +5,51 @@
 .eidotter-text-scramble--scrambling {
   opacity: 0.9;
 }
+
+/* The whole text for screen readers while the frames change. */
+.eidotter-text-scramble__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* `typed` and `beam`: the part not written yet holds the line's width. */
+.eidotter-text-scramble__rest {
+  visibility: hidden;
+}
+
+/* `typed`: the DOS underscore cursor. */
+.eidotter-text-scramble__cursor {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* `beam`: the reverse-video block, in the text's own colour, with the
+   character in the page's ground. */
+.eidotter-text-scramble__beam {
+  background-color: currentColor;
+}
+.eidotter-text-scramble__beam > span {
+  color: var(--color-semantic-background-primary);
+}
+
+@media (forced-colors: active) {
+  .eidotter-text-scramble__beam {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  .eidotter-text-scramble__beam > span {
+    color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-text-scramble__cursor {
+    animation: none;
+  }
+}
