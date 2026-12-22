@@ -203,6 +203,24 @@ module.exports = {
 };
 ```
 
+## Every new site: icons in the `<head>`
+
+A site built on eiDotter gives browsers and phones its own icons. Before the first release, put these in every page's `<head>`:
+
+```html
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Short name">
+<meta property="og:image" content="https://example.com/og.png">
+```
+
+- **iOS home-screen icon** (`apple-touch-icon`): a 180×180 PNG, used when someone adds the page to the home screen from Safari. `apple-mobile-web-app-title` suggests the name under it; keep it short.
+- **Solid background.** Transparent areas usually turn black on iOS. Leave the corners square; iOS rounds them.
+- **Publicly reachable.** The PNG must load without a login (also behind Cloudflare Access or a password); otherwise iOS shows a letter instead.
+- **One icon per site.** Each site has its own icon, drawn from the yolk and changed to fit the site; the plain mark (`eidotter/brand/eidotter-mark-180.png`) is for eiDotter itself.
+- **Next.js:** `app/apple-icon.png` and `appleWebApp.title` in the metadata write the two lines for you.
+- **Check it** on an iPhone: Safari, Share, Add to Home Screen. An icon already on the home screen doesn't reliably update; delete it and add the page again.
+
 ## Anti-Patterns
 
 These patterns break the eidotter aesthetic:
