@@ -50,7 +50,7 @@ describe('useTextScramble', () => {
       renders.push(r);
       return r;
     });
-    expect(renders[0]).toEqual({ text: 'Hello', isScrambling: false });
+    expect(renders[0]).toEqual({ text: 'Hello', isScrambling: false, cursor: null });
     // The post-mount effect swaps in a scrambled frame (spaces preserved, no target chars yet)
     expect(result.current.isScrambling).toBe(true);
     expect(result.current.text).not.toBe('Hello');
@@ -89,5 +89,27 @@ describe('useTextScramble', () => {
 
     expect(result.current.text).toBe('Hi');
     expect(result.current.isScrambling).toBe(false);
+  });
+});
+
+describe('useTextScramble variants', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    Object.defineProperty(window, 'matchMedia', { writable: true, value: jest.fn().mockReturnValue({ matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() }) });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it.each(['phosphor', 'typed', 'count', 'beam', 'random'] as const)('%s ends on the target text', async (variant) => {
+    const { result } = renderHook(() => useTextScramble('Go 7', { variant, speed: 10 }));
+    expect(result.current.isScrambling).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      await act(async () => { jest.advanceTimersByTime(10); });
+    }
+    expect(result.current).toEqual({ text: 'Go 7', isScrambling: false, cursor: null });
+  });
+
+  it('typed reports where the cursor stands', () => {
+    const { result } = renderHook(() => useTextScramble('Go', { variant: 'typed' }));
+    expect(result.current).toEqual({ text: '', isScrambling: true, cursor: 0 });
   });
 });

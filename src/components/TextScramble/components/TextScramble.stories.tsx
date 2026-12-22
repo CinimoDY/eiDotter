@@ -8,6 +8,10 @@ const meta: Meta<typeof TextScramble> = {
   component: TextScramble,
   tags: ['autodocs'],
   argTypes: {
+    variant: {
+      control: 'inline-radio',
+      options: ['phosphor', 'typed', 'count', 'beam', 'random'],
+    },
     speed: {
       control: { type: 'range', min: 10, max: 100, step: 5 },
     },
@@ -30,6 +34,48 @@ export const Default: Story = {
   },
 };
 
+/** Each cell lights up █ ▓ ▒ ░ and then shows its character, left to right. The default. */
+export const Phosphor: Story = {
+  args: { children: 'SYSTEM READY. LOADING EIDOTTER...', variant: 'phosphor' },
+};
+
+/** The text appears behind the DOS underscore cursor. */
+export const Typed: Story = {
+  args: { children: 'SYSTEM READY. LOADING EIDOTTER...', variant: 'typed' },
+};
+
+/** Each cell counts up through the code page (A, B, C …) to its character. */
+export const Count: Story = {
+  args: { children: 'SYSTEM READY. LOADING EIDOTTER...', variant: 'count', speed: 35 },
+};
+
+/** A reverse-video block runs along the line and leaves the text behind it. */
+export const Beam: Story = {
+  args: { children: 'SYSTEM READY. LOADING EIDOTTER...', variant: 'beam' },
+};
+
+const AllVariantsDemo = () => {
+  const [run, setRun] = useState(0);
+  return (
+    <div style={{ display: 'grid', gap: '12px' }}>
+      {(['phosphor', 'typed', 'count', 'beam', 'random'] as const).map((variant) => (
+        <div key={variant} style={{ display: 'grid', gridTemplateColumns: '7rem 1fr', gap: '8px' }}>
+          <span className="text-dos-text-muted">{variant}</span>
+          <TextScramble key={run} variant={variant}>SYSTEM READY. LOADING EIDOTTER...</TextScramble>
+        </div>
+      ))}
+      <button type="button" onClick={() => setRun((r) => r + 1)} style={{ width: 'fit-content', padding: '4px 12px', cursor: 'pointer' }}>
+        Replay
+      </button>
+    </div>
+  );
+};
+
+/** All five effects with the same text. */
+export const AllVariants: Story = {
+  render: () => <AllVariantsDemo />,
+};
+
 export const SlowReveal: Story = {
   args: {
     children: 'LOADING COMPLETE',
@@ -44,8 +90,10 @@ export const FastScramble: Story = {
   },
 };
 
+/** The effect before 0.63: random glyphs that settle from left to right. `characters` sets the glyphs. */
 export const CustomCharacters: Story = {
   args: {
+    variant: 'random',
     children: 'ENCRYPTED DATA',
     characters: '01',
     speed: 30,

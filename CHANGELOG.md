@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Visible minor. Upgrade guide: [migrations/0.63.0.md](./migrations/0.63.0.md).
+
+### Changed
+
+- `TextScramble` and `useTextScramble`: four DOS effects that write the text one cell at a time, in a fixed order, as `variant`: `phosphor` (each cell lights up █ ▓ ▒ ░ and then shows its character, left to right; the new default), `typed` (behind the DOS underscore cursor), `count` (each cell counts up through the code page to its character) and `beam` (a reverse-video block runs along the line). The random glyphs of earlier versions are `variant="random"`; `characters` applies only to it. Visible: a `TextScramble` or a `Stat` with `scramble` that sets no `variant` now shows the phosphor effect. While the effect runs, screen readers get the whole text once. The hook also returns `cursor`.
+
+
 ## [0.62.3] - 2026-12-21
 
 Patch: `Alert` puts its text beside the icon, and the icons of `Alert` and `Notification` sit in one dotted ring. Nothing to change on your side; expect both to look different. A wide `Alert` is lower than before; a narrow one with longer text, as on a phone, can be taller, because the icon and the close button stand beside the text.
