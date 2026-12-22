@@ -86,9 +86,16 @@ const preview: Preview = {
       }
       // The other themes paint their own ground; the DOS dark themes keep the
       // pre-toolbar wrapper, so a capture compares only the theme's colours.
-      const wrapperStyle = isDosDarkTheme(theme)
+      const wrapperStyle: React.CSSProperties = isDosDarkTheme(theme)
         ? { padding: '1rem' }
         : { padding: '1rem', background: 'var(--color-semantic-background-primary)' };
+      // A centred story's root shrinks to its content, so a component's own
+      // width (Notification: min(400px, …)) widened the page past a phone
+      // screen. Cap the frame at the screen less the root's 1rem padding.
+      if (context.parameters.layout === 'centered') {
+        wrapperStyle.boxSizing = 'border-box';
+        wrapperStyle.maxWidth = 'calc(100vw - 2rem)';
+      }
       return React.createElement('div', { 'data-theme': theme, style: wrapperStyle },
         // text-primary (not cga-brown): the banner is on every story, and
         // brown (#AA5500, ~3.7:1) failed the axe color-contrast gate as
