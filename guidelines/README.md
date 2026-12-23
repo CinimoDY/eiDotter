@@ -221,6 +221,25 @@ A site built on eiDotter gives browsers and phones its own icons. Before the fir
 - **Next.js:** `app/apple-icon.png` and `appleWebApp.title` in the metadata write the two lines for you.
 - **Check it** on an iPhone: Safari, Share, Add to Home Screen. An icon already on the home screen doesn't reliably update; delete it and add the page again.
 
+## Several sites, one menu
+
+When several sites belong together, they show the same menu: the same entries in the same order, and a way back to the site they all start from (the front door). Keep the menu as data, in one JSON file that every site reads, never as a list typed into each site.
+
+```ts
+import { checkSiteMenu, siteMenuFor, type SiteMenu } from 'eidotter';
+import menu from './menu.json';
+
+const problems = checkSiteMenu(menu);       // run in the build or a test: a bad menu fails there
+if (problems.length) throw new Error(problems.join('\n'));
+
+const items = siteMenuFor(menu as SiteMenu, 'https://blog.example.com');
+// <YolkNav items={items} site={{ title: 'blog.example.com', href: '/' }} activeHref={pathname} />
+```
+
+- Addresses in the file are absolute (`https://…`), because entries point across sites. `siteMenuFor` turns those on the site's own origin into paths.
+- At most six top entries and three levels, as YolkNav draws them.
+- A site adds only its own `site` (its name, top left) and may hang its own pages under the entry that is itself.
+
 ## Anti-Patterns
 
 These patterns break the eidotter aesthetic:

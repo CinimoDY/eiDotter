@@ -13,6 +13,10 @@ Visible minor. Upgrade guide: [migrations/0.63.0.md](./migrations/0.63.0.md).
 
 - `TextScramble` and `useTextScramble`: four DOS effects that write the text one cell at a time, in a fixed order, as `variant`: `phosphor` (each cell lights up █ ▓ ▒ ░ and then shows its character, left to right; the new default), `typed` (behind the DOS underscore cursor), `count` (each cell counts up through the code page to its character) and `beam` (a reverse-video block runs along the line). The random glyphs of earlier versions are `variant="random"`; `characters` applies only to it. Visible: a `TextScramble` or a `Stat` with `scramble` that sets no `variant` now shows the phosphor effect. While the effect runs, screen readers get the whole text once. The hook also returns `cursor`.
 
+### Added
+
+- `checkSiteMenu()` and `siteMenuFor()` with the types `SiteMenu` and `SiteMenuEntry`: one menu shared by several sites, kept as data. `checkSiteMenu` lists what is wrong with a menu read from a file (version, a front door with an absolute address, at most six top entries and three levels, absolute and safe addresses, no label twice in one level). `siteMenuFor` turns the entries on a site's own origin into paths, so its router opens them and `activeHref` matches. The entries fit `YolkNav` and `Rhizomorph` as they are.
+
 
 ## [0.62.3] - 2026-12-21
 
