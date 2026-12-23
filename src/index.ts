@@ -264,6 +264,8 @@ export type { UseTextScrambleOptions, UseTextScrambleResult, TextScrambleVariant
 
 // Utilities
 export { isSafeUrl, isSafeHref } from './utils';
+export { checkSiteMenu, siteMenuFor, SITE_MENU_MOST_ITEMS, SITE_MENU_MOST_LEVELS } from './utils';
+export type { SiteMenu, SiteMenuEntry } from './utils';
 // Health family value model, types only (DMNC-1610)
 export type { Tone, ValueStatus, Provenance, Band, HealthLabels } from './utils/health';
 export type { SafeHrefOptions } from './utils';
