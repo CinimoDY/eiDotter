@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Deprecated
+
+- `Connector`: a site uses the whole menu (`YolkNav` or `Rhizomorph`, fed by one `SiteMenu`), not arms alone. It still works and is removed in a later minor.
+
 ## [0.63.0] - 2026-12-24
 
 Visible minor. Upgrade guide: [migrations/0.63.0.md](./migrations/0.63.0.md).
