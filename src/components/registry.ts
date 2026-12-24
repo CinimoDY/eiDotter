@@ -1149,6 +1149,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     platforms: { react: { path: 'src/components/Connector', status: 'canonical' } },
     changelog: [
       { version: '0.39.0', type: 'added', description: 'Initial Connector — tapered filled-path ribbons, per-target amber→category gradient, attach-at-edge geometry, idle sway' },
+      { version: '0.64.0', type: 'deprecated', description: 'Deprecated: every site uses the whole menu (YolkNav or Rhizomorph, fed by a SiteMenu), not arms alone. Removed in a later minor.' },
     ],
   },
   TimelineFeed: {
