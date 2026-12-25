@@ -340,7 +340,7 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 - **Figma:** UTI Figma library is set up with eiDotter's DOS tokens. eiDotter's Figma file is the source of truth for component design.
 - **License rationale:** eidotter is published under CC-BY-NC-4.0. UTI Pro is a paid commercial license that does not permit sublicensing/redistribution. Bundling UTI Pro assets into `dist/eidotter.css` / `dist/index.es.js` would have been a license violation. Pixelarticons (MIT) avoids this entirely.
 
-## Current Component Status (v0.63.0, December 2026)
+## Current Component Status (v0.63.1, December 2026)
 
 **Components** (87, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, ActionBar, ActionMenu, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CodeBlock, CommandPrompt, Connector, CopyButton, DateInput, DateRangeInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FeedbackForm, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RadioGroup, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Table, Tabs, Tag, Terminal, Textarea, TextScramble, ThemePicker, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip, TrendLine, UploadList, VitalsStrip, Yolk, YolkNav (YolkPage)
 
@@ -351,6 +351,8 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 **v0.61.2 (2026-12-20):** Patch. While `YolkNav` moves the title it shows a copy in its own layer (`titleCopy.ts`), because a sticky header covers the page's heading; on a phone a page chosen in the menu is typed too. Film such motion in WebKit (`recordVideo`): a screenshot forces a repaint and hides the fault. Also `Input` `defaultValue`, `DisplayMenu` `defaultOpen` focus, `FeedbackForm` centred in `Footer`. In `0.61.0.md`.
 
 **v0.61.1 (2026-12-20):** Patch. `isSafeHref` drops control characters and spaces at either end before it reads the scheme, as browsers do, so a `javascript:` address behind one no longer counts as safe. No migration guide.
+
+**v0.63.1 (2026-12-26):** Patch. An animated `Yolk` writes its frames into the SVG directly, with no React update per frame (a looping yolk had held up transitions and lazy pages, DMNC-1791). `YolkNav` labels are near-black text under the light themes (`text-on-light`). `Connector` is deprecated: sites use the whole menu. No migration guide.
 
 **v0.63.0 (2026-12-24):** Visible minor. `TextScramble` and `useTextScramble` write the text one cell at a time in a fixed order, as `variant`: `phosphor` (new default; each cell lights █ ▓ ▒ ░ then shows its character), `typed`, `count`, `beam`; the old random glyphs are `variant="random"`. New: `checkSiteMenu()` / `siteMenuFor()` and the `SiteMenu` type, one menu shared by several sites. Guide `migrations/0.63.0.md`. Consumers: `^0.63.0`.
 

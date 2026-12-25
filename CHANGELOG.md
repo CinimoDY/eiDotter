@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.1] - 2026-12-26
+
+Patch. Nothing to change on your side.
+
 ### Fixed
 
+- `Yolk`: an animated yolk no longer re-renders React on every frame; the frames are written into the SVG directly. A looping yolk had kept normal-priority work waiting, so page changes in a transition (React Router, Next.js) and lazy pages waited for it (DMNC-1791, found in Musikant).
 - `YolkNav` under the light themes (`light`, `amber-paper`, `dos-86-light`): the labels' text is near-black in every state (`text-on-light`), because the CGA hues are pale there and fell to about 2:1 against the ground and under a fill. The border, the arm and the fill keep the hue.
 
 ### Deprecated
@@ -38,7 +43,6 @@ Patch: `Alert` puts its text beside the icon, and the icons of `Alert` and `Noti
 
 ### Fixed
 
-- `Yolk`: an animated yolk no longer re-renders React on every frame; the frames are written into the SVG directly. A looping yolk had kept normal-priority work waiting, so page changes in a transition (React Router, Next.js) and lazy pages waited for it (DMNC-1791, found in Musikant).
 - `Alert`: the text is beside the icon at every width. It was under the icon, also in a wide alert, because the rule for the wide layout never applied. The close button is part of the row and no longer lies over the content.
 
 ## [0.62.2] - 2026-12-21
