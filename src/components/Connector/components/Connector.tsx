@@ -49,6 +49,9 @@ const SWAY_AMPLITUDE = 4;
  * structure (one `<path>` + gradient per target). The amber base is
  * `currentColor` (themeable via `text-dos-text-accent`); the sway loop is
  * compositor-friendly and disabled under `prefers-reduced-motion`.
+ *
+ * @deprecated Since 0.64.0. A site uses the whole menu, not arms alone: `YolkNav` or
+ * `Rhizomorph`, fed by one `SiteMenu`. Connector is removed in a later minor.
  */
 export const Connector = forwardRef<SVGSVGElement, ConnectorProps>(
   ({ sourceRef, targets, weight = 'delicate', sway = true, refreshKey, className, ...rest }, ref) => {
