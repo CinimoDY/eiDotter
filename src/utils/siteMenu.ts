@@ -1,11 +1,11 @@
 import { isSafeHref } from './isSafeHref';
 
 /**
- * One menu shared by several sites: the same entries, in the same order, on
- * every site, and a way back to the site they all start from.
+ * The menu of a site that belongs to a group of sites: its own entries, and
+ * the way back to the site they all start from (the front door).
  *
- * The menu is data (usually one JSON file that every site reads), so a site
- * cannot drift from it. Entries have the shape of `YolkNavItem` and also fit
+ * The menus are data (usually one JSON file with one menu per site, which
+ * every site reads), so no site types its own list. Entries have the shape of `YolkNavItem` and also fit
  * `RhizomorphItem`, so one definition feeds either header.
  */
 
