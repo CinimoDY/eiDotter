@@ -1,8 +1,8 @@
 'use client';
 
-import React, { forwardRef, useEffect, useId, useMemo, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { cn } from '../../../utils/cn';
-import { markTree, opticalTier } from './markTree';
+import { markTree, opticalTier, serialise } from './markTree';
 import type { El, OpticalTier } from './markTree';
 import { MORPHS, STUB, arcAngle } from './morphs';
 import type { MorphId, MorphParams, YolkFrame } from './morphs';
@@ -67,14 +67,15 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** Progress from the clock. The only side effect: the frame itself is a pure function of progress. */
-function useProgress(run: boolean, duration: number, loop: boolean, speed: number, repeatAfter: number | undefined): number | null {
-  const [p, setP] = useState<number | null>(null);
+/**
+ * Runs the clock and hands each frame's progress to `draw`. No React state: a
+ * state update on every frame keeps normal-priority work waiting, so a page
+ * change in a transition (Next.js, React Router) or a lazy page waits for the
+ * animation (DMNC-1791).
+ */
+function useFrames(run: boolean, duration: number, loop: boolean, speed: number, repeatAfter: number | undefined, draw: React.RefObject<(p: number) => void>) {
   useEffect(() => {
-    if (!run || duration <= 0 || typeof requestAnimationFrame === 'undefined') {
-      setP(null);
-      return;
-    }
+    if (!run || duration <= 0 || typeof requestAnimationFrame === 'undefined') return;
     const span = duration / speed;
     const cycle = loop ? span : repeatAfter != null ? span + repeatAfter : Infinity;
     let raf = 0;
@@ -83,14 +84,17 @@ function useProgress(run: boolean, duration: number, loop: boolean, speed: numbe
       const t = (now - t0) / 1000;
       const inCycle = cycle === Infinity ? t : t % cycle;
       const next = Math.min(1, inCycle / span);
-      setP(next);
+      draw.current(next);
       if (cycle !== Infinity || next < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [run, duration, loop, speed, repeatAfter]);
-  return p;
+  }, [run, duration, loop, speed, repeatAfter, draw]);
 }
+
+/** As React escapes text. */
+const escText = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
 const REACT_NAMES: Record<string, string> = {
   class: 'className',
@@ -153,13 +157,11 @@ export const Yolk = forwardRef<SVGSVGElement, YolkProps>(({
   const reduced = usePrefersReducedMotion();
   const m = MORPHS[state];
   const run = progress == null && (animated ?? !reduced) && m.duration > 0;
-  const live = useProgress(run, m.duration, m.loop, speed, repeatAfter);
-  const p = progress ?? (run && live != null ? live : m.still);
+  const p = progress ?? m.still;
   const tier = optical === 'auto' ? opticalTier(size) : optical;
-  const frame = useMemo(() => frameFor(state, p, arms), [state, p, arms]);
   const isRest = state === 'rest';
-  const tree = markTree({
-    frame,
+  const treeAt = (at: number) => markTree({
+    frame: frameFor(state, at, arms),
     tier,
     variant,
     idPrefix: `bm${uid}`,
@@ -169,10 +171,24 @@ export const Yolk = forwardRef<SVGSVGElement, YolkProps>(({
     junction,
     viewBox: isRest ? undefined : m.viewBox,
   });
+  const tree = useMemo(() => treeAt(p), [state, p, arms, tier, variant, uid, monoColour, keyline, size, junction]); // eslint-disable-line react-hooks/exhaustive-deps
   const [, , w, h] = tree.viewBox;
+  const svg = useRef<SVGSVGElement>(null);
+  useImperativeHandle(ref, () => svg.current as SVGSVGElement);
+  // While it runs, the frames are written into the SVG directly; React only
+  // renders the first (the same markup as a still Yolk at that progress).
+  const titleMarkup = title ? `<title>${escText(title)}</title>` : '';
+  const draw = useRef<(at: number) => void>(() => {});
+  draw.current = (at) => {
+    const el = svg.current;
+    if (!el) return;
+    el.innerHTML = titleMarkup + serialise(treeAt(at).children);
+    el.setAttribute('data-progress', String(Math.round(at * 1000) / 1000));
+  };
+  useFrames(run, m.duration, m.loop, speed, repeatAfter, draw);
   return (
     <svg
-      ref={ref}
+      ref={svg}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={tree.viewBox.join(' ')}
       width={(size * w) / 48}
@@ -192,10 +208,10 @@ export const Yolk = forwardRef<SVGSVGElement, YolkProps>(({
       data-progress={Math.round(p * 1000) / 1000}
       style={style}
       {...rest}
-    >
-      {title ? <title>{title}</title> : null}
-      {toReact(tree.children)}
-    </svg>
+      {...(run
+        ? { dangerouslySetInnerHTML: { __html: titleMarkup + serialise(tree.children) } }
+        : { children: [title ? <title key="t">{title}</title> : null, ...toReact(tree.children)] })}
+    />
   );
 });
 
