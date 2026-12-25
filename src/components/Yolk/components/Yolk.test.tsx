@@ -206,3 +206,38 @@ describe('Yolk: static assets', () => {
     expect(faviconSvg()).toContain('prefers-color-scheme: light');
   });
 });
+
+describe('Yolk animation without React updates (DMNC-1791)', () => {
+  it('draws each frame into the SVG and renders React only once', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    const caf = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    const now = jest.spyOn(performance, 'now').mockReturnValue(0);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    let renders = 0;
+    act(() => {
+      root.render(
+        <React.Profiler id="y" onRender={() => { renders += 1; }}>
+          <Yolk state="breathe" animated title="Logo" />
+        </React.Profiler>,
+      );
+    });
+    const svg = host.querySelector('svg')!;
+    const before = svg.innerHTML;
+    const commits = renders;
+    const step = (t: number) => act(() => { frames.shift()?.(t); });
+    step(MORPHS.breathe.duration * 250);
+    step(MORPHS.breathe.duration * 500);
+    expect(svg.innerHTML).not.toBe(before);
+    expect(svg.querySelector('title')?.textContent).toBe('Logo');
+    expect(Number(svg.dataset.progress)).toBeGreaterThan(0);
+    expect(renders).toBe(commits);
+    act(() => root.unmount());
+    host.remove();
+    raf.mockRestore();
+    caf.mockRestore();
+    now.mockRestore();
+  });
+});
