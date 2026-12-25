@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `YolkNav` under the light themes (`light`, `amber-paper`, `dos-86-light`): the labels' text is near-black in every state (`text-on-light`), because the CGA hues are pale there and fell to about 2:1 against the ground and under a fill. The border, the arm and the fill keep the hue.
+
 ### Deprecated
 
 - `Connector`: a site uses the whole menu (`YolkNav` or `Rhizomorph`, fed by one `SiteMenu`), not arms alone. It still works and is removed in a later minor.
