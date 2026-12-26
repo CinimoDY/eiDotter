@@ -167,11 +167,11 @@
   stroke: var(--color-semantic-text-on-light);
   stroke-width: 1.1px;
 }
-/* Light grounds: the CGA hues are pale there and fall below 4.5:1, as text on the
-   ground and as a fill under it. So the labels' text is near-black in every state;
-   the border, the arm and the fill keep the hue. */
+/* Light grounds: the CGA hues are pale there and fall below 4.5:1 as text on the
+   ground. So a resting label's text is near-black; the border and the arm keep the
+   hue. A filled label (current, opened, hovered, focused) keeps its own text on the fill. */
 :is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light)
-  .eidotter-yolk-nav__label.eidotter-yolk-nav__label {
+  .eidotter-yolk-nav__label:not([aria-current], [data-opened]):not(:is(a, button):is(:hover, :focus-visible)) {
   color: var(--color-semantic-text-on-light);
 }
 
