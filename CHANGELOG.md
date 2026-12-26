@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.2] - 2026-12-26
+
+Patch. Nothing to change on your side; sites that stayed on 0.63.0 can take this one.
+
 ### Fixed
 
 - `YolkNav` under the light themes: the current, opened, hovered or focused label keeps its own text on the fill again. 0.63.1 made it near-black there too, 2:1 on a dark arm colour. Only a resting label takes `text-on-light`.
