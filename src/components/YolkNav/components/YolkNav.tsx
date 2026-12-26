@@ -35,6 +35,8 @@ export interface YolkNavItem {
    * CSS custom property for the label and its line, as Tag's and Rhizomorph's
    * `color` (e.g. `'--color-cga-bright-cyan'`). Default: the theme's four arm
    * colours in turn (`--color-semantic-arm-1` to `-4`); in a level below, the colour of the item above.
+   * Prefer the arm tokens: they reach 4.5:1 in every theme, filled or not. A raw
+   * CGA hue such as `--color-cga-bright-magenta` is pale under `light`, too pale as a fill.
    */
   color?: string;
   /** A line about the page. The landing page shows it beside the label (`site`); other pages do not. */
