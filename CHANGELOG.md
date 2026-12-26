@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `YolkNav`: the yolk's options are real options only. Sunglasses, Walk and Sun are no longer offered; the desktop menu keeps the layout switch, and a phone or the landing page has no yolk options. The `sunglasses`, `sun` and `walk` labels are deprecated and unused; the tricks stay in the engine (`play()`).
+
 ## [0.63.2] - 2026-12-26
 
 Patch. Nothing to change on your side; sites that stayed on 0.63.0 can take this one.
