@@ -114,11 +114,10 @@ describe('YolkNav', () => {
     yolk().focus();
     fireEvent.keyDown(yolk(), { key: 'ArrowDown' });
     const options = within(screen.getByRole('group', { name: 'Yolk options' })).getAllByRole('button');
-    expect(options.map((o) => o.textContent)).toEqual(['Vertical menu', 'Sunglasses', 'Walk']);
+    // Real options only: no tricks such as sunglasses or a walk (Dom, 2026-12-26).
+    expect(options.map((o) => o.textContent)).toEqual(['Vertical menu']);
     expect(options[0]).toHaveFocus();
-    fireEvent.keyDown(options[0], { key: 'ArrowUp' });
-    expect(options[2]).toHaveFocus();
-    fireEvent.keyDown(options[2], { key: 'Escape' });
+    fireEvent.keyDown(options[0], { key: 'Escape' });
     expect(yolk()).toHaveFocus();
     await waitFor(() => expect(group).not.toBeVisible());
     // The menu had made room for the options.
@@ -143,13 +142,14 @@ describe('YolkNav', () => {
     expect(state().orientation).toBe('horizontal');
   });
 
-  it('a phone has the vertical menu, closed, and a third trick in place of the layout', async () => {
+  it('a phone has the vertical menu, closed, and no yolk options', async () => {
     matching('max-width: 719px');
     await show({ reducedMotion: false });
     expect(root().dataset.menu).toBe('vertical');
     expect(yolk()).toHaveAttribute('aria-expanded', 'false');
     fireEvent.contextMenu(yolk());
-    expect(screen.getByRole('button', { name: 'Sun' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sun' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Horizontal menu' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /menu$/i, hidden: false })).toBe(yolk());
   });
 
@@ -741,7 +741,7 @@ describe('YolkNav', () => {
     expect(button).toHaveAccessibleDescription('Mehr mit Pfeil nach unten.');
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
     fireEvent.contextMenu(button);
-    expect(within(screen.getByRole('group', { name: 'Optionen' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Senkrecht', 'Sonnenbrille', 'Spaziergang']);
+    expect(within(screen.getByRole('group', { name: 'Optionen' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Senkrecht']);
   });
 });
 

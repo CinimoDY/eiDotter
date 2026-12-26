@@ -75,8 +75,11 @@ export interface YolkNavLabels {
   /** The options: what each one switches to or does. */
   horizontal: string;
   vertical: string;
+  /** @deprecated Not shown: the yolk's options are real options only (Dom, 2026-12-26). Kept so existing `labels` still type-check. */
   sunglasses: string;
+  /** @deprecated Not shown; see `sunglasses`. */
   sun: string;
+  /** @deprecated Not shown; see `sunglasses`. */
   walk: string;
 }
 
@@ -274,7 +277,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   const engine = useRef<YolkEngine | null>(null);
   const [chosen, setChosen] = useState(defaultOrientation);
   const [open, setOpen] = useState(false);
-  const [{ compact, still }, setMode] = useState({ compact: false, still: false });
+  const [{ compact }, setMode] = useState({ compact: false, still: false });
   const runs = orientation ?? chosen;
   // Only for the first render; from then on the engine turns the menu, between closing and opening it.
   const landing = isLanding({ site, items, activeHref });
@@ -400,11 +403,9 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     replayTitle: () => engine.current?.replayTitle(),
   }), []);
 
-  // A phone and the landing page always have the vertical menu, so they get a third trick instead of the layout. Without motion there are no tricks.
+  // Options are real options only, no tricks (Dom, 2026-12-26). A phone and the landing page always have the vertical menu, so they have none.
   const oneLayout = compact || landing;
-  const layoutOption = ['layout', runs === 'horizontal' ? text.vertical : text.horizontal];
-  const tricks = [['sunglasses', text.sunglasses], ['walk', text.walk]];
-  const options = still ? (oneLayout ? [] : [layoutOption]) : [oneLayout ? ['sun', text.sun] : layoutOption, ...tricks];
+  const options = oneLayout ? [] : [['layout', runs === 'horizontal' ? text.vertical : text.horizontal]];
 
   const colour = (name: string | undefined) => (name ? ({ '--yolk-nav-item': `var(${name})` } as React.CSSProperties) : undefined);
   const about = ({ description }: YolkNavItem) => landing && description && <span className="eidotter-yolk-nav__about">{description}</span>;
