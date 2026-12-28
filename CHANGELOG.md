@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-28
+
+Visible minor. Upgrade guide: [migrations/0.65.0.md](./migrations/0.65.0.md).
+
 ### Added
 
 - Two more arm colours, `--color-semantic-arm-5` and `--color-semantic-arm-6`, in every theme (also `dos-arm-5` and `dos-arm-6` in the Tailwind preset and the Swift tokens): light blue and white under `dos-86` and `cga-amber`, violet and black under `light` and `dos-86-light`. Each reaches 4.5:1 on the page (DMNC-1896).
