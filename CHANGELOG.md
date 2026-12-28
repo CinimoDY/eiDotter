@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `YolkNav`: the row of labels no longer gives up width to the `end` slot, which stands above it, so six labels stay on one row down to about 900px. On the landing page every description sits the same way: beside its label, and below it on a phone (DMNC-1896).
 - `YolkNav` takes less of the main thread, which a page change needs on a slow computer (DMNC-1791). At rest the yolk is drawn about 20 times a second instead of in every frame; it goes back to every frame as soon as something moves. Where its frames take long, it leaves every second one to the page while it moves; the movement takes as long as before. Attributes that have not changed are no longer set again, and the outline's angles take less time.
 
 ## [0.64.0] - 2026-12-28
