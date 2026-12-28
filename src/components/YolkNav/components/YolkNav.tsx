@@ -8,7 +8,7 @@ import type { NavLinkComponent } from '../../Nav';
 import type { YolkNavArms } from './arms';
 import { createEngine } from './engine';
 import type { YolkAct, YolkEngine, YolkNavFrame, YolkNavNeighbours, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
-import { YOLK_BOX, YOLK_CENTRE } from '../../../utils/yolkGeometry';
+import { YOLK_BOX, YOLK_CENTRE, armToken } from '../../../utils/yolkGeometry';
 import { optionAt } from './geometry';
 import { MiniYolkArt } from './MiniYolkArt';
 import { YolkArt } from './YolkArt';
@@ -33,8 +33,8 @@ export interface YolkNavItem {
   children?: YolkNavItem[];
   /**
    * CSS custom property for the label and its line, as Tag's and Rhizomorph's
-   * `color` (e.g. `'--color-cga-bright-cyan'`). Default: the theme's four arm
-   * colours in turn (`--color-semantic-arm-1` to `-4`); in a level below, the colour of the item above.
+   * `color` (e.g. `'--color-cga-bright-cyan'`). Default: the theme's six arm
+   * colours in turn (`--color-semantic-arm-1` to `-6`); in a level below, the colour of the item above.
    * Prefer the arm tokens: they reach 4.5:1 in every theme, filled or not. A raw
    * CGA hue such as `--color-cga-bright-magenta` is pale under `light`, too pale as a fill.
    */
@@ -216,7 +216,6 @@ const find = (t: YolkNavTarget | undefined): HTMLElement | null => {
 };
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-const armToken = (n: number) => `--color-semantic-arm-${n}`;
 /** A length in the yolk's own 48px box, at the size the yolk has on the page. */
 const inYolks = (n: number) => `calc(var(--effect-web-yolk-size, 44px) * ${n / YOLK_BOX})`;
 const isElsewhere = (item: YolkNavItem) => !!item.target || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(item.href ?? '');
@@ -516,7 +515,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
             style={{
               left: inYolks(YOLK_CENTRE + optionAt(i).x),
               top: inYolks(YOLK_CENTRE + optionAt(i).y),
-              '--yolk-nav-item': `var(${armToken(i + 1)})`,
+              '--yolk-nav-item': `var(${armToken(i)})`,
             } as React.CSSProperties}
           >
             {label}
@@ -526,7 +525,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       {name}
       <nav data-part="nav" className="eidotter-yolk-nav__nav" aria-label={text.nav}>
         <ul data-part="list" id={`${uid}-menu`} className="eidotter-yolk-nav__list" onKeyDown={onMenuKey}>
-          {items.map((item, i) => renderItem(item, i, item.color ?? armToken((i % 4) + 1)))}
+          {items.map((item, i) => renderItem(item, i, item.color ?? armToken(i)))}
         </ul>
       </nav>
       {end != null && <div className="eidotter-yolk-nav__end">{end}</div>}

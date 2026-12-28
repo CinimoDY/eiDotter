@@ -36,6 +36,13 @@ const show = async (props: Partial<YolkNavProps> = {}) => {
 };
 
 describe('YolkNav', () => {
+  it('gives six items six arm colours, and a seventh the first again', () => {
+    const items = Array.from({ length: 7 }, (_, i) => ({ label: `Page ${i}`, href: `/${i}` }));
+    const html = renderToString(<YolkNav items={items} />);
+    const nav = html.slice(html.indexOf('<nav'));
+    expect([...nav.matchAll(/--yolk-nav-item:var\(--color-semantic-arm-(\d)\)/g)].map((m) => m[1])).toEqual(['1', '2', '3', '4', '5', '6', '1']);
+  });
+
   it('opens by itself, and the yolk closes and opens the menu it names', async () => {
     const onOpenChange = jest.fn();
     await show({ onOpenChange });
