@@ -46,7 +46,7 @@ export const YOLK_COLOURS = {
 /** The dome gradient's stop offsets. */
 export const DOME_STOPS = [0, 0.72, 1] as const;
 
-export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+export const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** Ease in-out (quadratic). */

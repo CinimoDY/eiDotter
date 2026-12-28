@@ -745,6 +745,28 @@ describe('YolkNav', () => {
   });
 });
 
+it('at rest the yolk is drawn about 20 times a second, and in every frame again once something moves', async () => {
+  render(<YolkNav items={ITEMS} />);
+  const body = root().querySelector('[data-part="body"]')!;
+  const drawn = async (ms: number) => {
+    const set = jest.spyOn(body, 'setAttribute');
+    await act(() => new Promise((ok) => setTimeout(ok, ms)));
+    const { length } = set.mock.calls.filter(([name]) => name === 'd');
+    set.mockRestore();
+    return length / (ms / 1000);
+  };
+  // A glance or a blink in between is drawn in every frame, so it may take a second look.
+  await waitFor(async () => {
+    expect(state().resting).toBe(true);
+    const rate = await drawn(400);
+    expect(rate).toBeGreaterThan(4);
+    expect(rate).toBeLessThan(27);
+  }, { timeout: 15000 });
+  fireEvent.click(yolk());
+  await waitFor(() => expect(state().swinging).toBe(true));
+  expect(state().resting).toBe(false);
+}, 20000);
+
 describe('YolkPage', () => {
   it('has title, menu and content in the server HTML', () => {
     const html = renderToString(<YolkPage items={ITEMS} title="Themes" activeHref="/principles" contentId="main"><p>Text</p></YolkPage>);
