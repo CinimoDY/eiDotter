@@ -42,6 +42,7 @@
   --color-semantic-text-ai-gradient-to-light: #7a3cc0; /** AI-marker gradient end under light themes — violet, contrast on white. Static, brand-locked. Gradient-only; no Tailwind utility (DMNC-946). */
   --color-semantic-text-muted: #d39e69; /** CGA brown #AA5500 lightened at the same hue: 4.88:1 on background.secondary #3A3935 and 8.70:1 on background.primary #050300. The brown itself is 2.20:1 and 3.93:1. A deliberate non-CGA value, like dos-86's background.error. */
   --color-semantic-text-error: #ff8080; /** CGA bright red #FF5555 lightened at the same hue: 4.76:1 on background.secondary, 8.49:1 on background.primary. Bright red itself is 3.68:1 on background.secondary. A deliberate non-CGA value, like text.muted. */
+  --color-semantic-arm-5: #8c8cff; /** Arm colour 5 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. Lighter than CGA bright blue (#5555FF), which is 4.1:1 on the DOS-86 ground. */
   --color-semantic-alert-info: #0a1828;
   --color-semantic-alert-success: #122010;
   --color-semantic-alert-warning: #352800;
@@ -74,10 +75,11 @@
   --color-semantic-border-focus: var(--color-cga-amber);
   --color-semantic-border-hover: var(--color-cga-amber-bright);
   --color-semantic-border-disabled: var(--color-cga-dark-gray);
-  --color-semantic-arm-1: var(--color-cga-bright-cyan); /** Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-2: var(--color-cga-bright-green); /** Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-3: var(--color-cga-bright-magenta); /** Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-4: var(--color-cga-bright-red); /** Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-1: var(--color-cga-bright-cyan); /** Arm colour 1 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-2: var(--color-cga-bright-green); /** Arm colour 2 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-3: var(--color-cga-bright-magenta); /** Arm colour 3 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-4: var(--color-cga-bright-red); /** Arm colour 4 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-6: var(--color-cga-white); /** Arm colour 6 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
   --color-semantic-arm-root: var(--color-cga-amber); /** Where an arm leaves the yolk: the brand amber. */
   --color-semantic-link-default: var(--color-cga-bright-cyan);
   --color-semantic-link-hover: var(--color-cga-white);

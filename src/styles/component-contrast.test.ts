@@ -234,7 +234,7 @@ describe('component contrast pairings, every theme', () => {
     // dos-86-light is a second rule in amber-paper's file: read the two apart.
     const variant = { ...parse(paper), ...parse([...paper.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => !m[1].includes('"amber-paper"')).map((m) => m[2]).join('')) };
     const all = [...themes, { name: 'dos-86-light', decls: { ...base, ...variant } }];
-    it.each(['root', '1', '2', '3', '4'])('arm %s reaches 4.5:1 on the page in every theme', (k) => {
+    it.each(['root', '1', '2', '3', '4', '5', '6'])('arm %s reaches 4.5:1 on the page in every theme', (k) => {
       for (const { name, decls } of all) {
         expect({ name, ok: ratio(decls, `color-semantic-arm-${k}`, 'color-semantic-background-primary') >= 4.5 }).toEqual({ name, ok: true });
       }

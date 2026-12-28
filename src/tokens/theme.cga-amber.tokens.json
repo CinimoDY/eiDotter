@@ -66,10 +66,12 @@
       },
       "arm": {
         "root": { "$value": "{color.cga.amber}", "$description": "Where an arm leaves the yolk: the brand amber." },
-        "1": { "$value": "{color.cga.brightCyan}", "$description": "Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
-        "2": { "$value": "{color.cga.brightGreen}", "$description": "Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
-        "3": { "$value": "{color.cga.brightMagenta}", "$description": "Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
-        "4": { "$value": "{color.cga.brightRed}", "$description": "Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." }
+        "1": { "$value": "{color.cga.brightCyan}", "$description": "Arm colour 1 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "2": { "$value": "{color.cga.brightGreen}", "$description": "Arm colour 2 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "3": { "$value": "{color.cga.brightMagenta}", "$description": "Arm colour 3 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "4": { "$value": "{color.cga.brightRed}", "$description": "Arm colour 4 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." },
+        "5": { "$value": "#8C8CFF", "$description": "Arm colour 5 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. Lighter than CGA bright blue (#5555FF), which is 4.1:1 on the DOS-86 ground." },
+        "6": { "$value": "{color.cga.white}", "$description": "Arm colour 6 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary." }
       },
       "link": {
         "default": { "$value": "{color.cga.brightCyan}" },

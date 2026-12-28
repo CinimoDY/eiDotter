@@ -127,6 +127,8 @@ const preset = {
         "dos-arm-2": "var(--color-semantic-arm-2)",
         "dos-arm-3": "var(--color-semantic-arm-3)",
         "dos-arm-4": "var(--color-semantic-arm-4)",
+        "dos-arm-5": "var(--color-semantic-arm-5)",
+        "dos-arm-6": "var(--color-semantic-arm-6)",
         "dos-arm-root": "var(--color-semantic-arm-root)"
       },
       "fontFamily": {

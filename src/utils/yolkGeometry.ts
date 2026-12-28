@@ -404,3 +404,8 @@ export function contrast(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/** How many arm colours a theme has (`color.semantic.arm`). */
+export const ARM_COLOURS = 6;
+/** The arm colour token of the item at index `i`: the theme's colours in turn. */
+export const armToken = (i: number) => `--color-semantic-arm-${(i % ARM_COLOURS) + 1}`;

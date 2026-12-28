@@ -22,10 +22,12 @@
     "semantic": {
       "arm": {
         "root": { "$value": "#2A1A00", "$description": "Where an arm leaves the yolk: the keyline ink." },
-        "1": { "$value": "#00407A", "$description": "Arm colour 1 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
-        "2": { "$value": "#004D26", "$description": "Arm colour 2 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
-        "3": { "$value": "#7A0060", "$description": "Arm colour 3 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
-        "4": { "$value": "#8A1500", "$description": "Arm colour 4 of 4 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." }
+        "1": { "$value": "#00407A", "$description": "Arm colour 1 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
+        "2": { "$value": "#004D26", "$description": "Arm colour 2 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
+        "3": { "$value": "#7A0060", "$description": "Arm colour 3 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
+        "4": { "$value": "#8A1500", "$description": "Arm colour 4 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
+        "5": { "$value": "#4A1A8C", "$description": "Arm colour 5 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." },
+        "6": { "$value": "#000000", "$description": "Arm colour 6 of 6 on the amber ground. Coloured here, ink in amber-paper, as dos-86 is coloured and Pure Amber is not." }
       }
     }
   },
