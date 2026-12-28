@@ -45,7 +45,7 @@ jobs:
 
       - name: Run Chromatic
         if: steps.token.outputs.present == 'true'
-        uses: chromaui/action@v17
+        uses: chromaui/action@v19
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           buildScriptName: build-storybook
