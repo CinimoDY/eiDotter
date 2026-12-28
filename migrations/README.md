@@ -51,6 +51,8 @@ node_modules/eidotter/migrations/0.59.0.md
 node_modules/eidotter/migrations/0.60.0.md
 node_modules/eidotter/migrations/0.61.0.md
 node_modules/eidotter/migrations/0.62.0.md
+node_modules/eidotter/migrations/0.63.0.md
+node_modules/eidotter/migrations/0.64.0.md
 ```
 
 It is also exported, so tooling can resolve a guide by path:
@@ -80,3 +82,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.61.0](./0.61.0.md) | `Rhizomorph` takes its sizes from the yolk's tokens (44px node, 2px outlines, stronger arms); `YolkNav` sends a pulse to the yolk when the page changes; adopt `site` for a landing page; `Gauge` shows `secondary` under the ring; `FeedbackForm` stands left; `LabeledProgress` puts the value before a suffix of yours; adopt nine new components |
 | [0.62.0](./0.62.0.md) | The mini yolk of `YolkNav` stops by the last line, has a ring, and a press on it opens a `RestingHand`; a fan opened by a press has a slice to touch for each option; `RestingHandReason` gains `'yolk'` |
 | [0.63.0](./0.63.0.md) | `TextScramble` writes one cell at a time: `variant` `phosphor` (new default), `typed`, `count`, `beam`; the old random glyphs are `variant="random"` |
+| [0.64.0](./0.64.0.md) | The yolk of `YolkNav` offers real options only: Sunglasses, Walk and Sun are gone from them, the layout switch stays |
