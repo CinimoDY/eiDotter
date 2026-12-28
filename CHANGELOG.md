@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.1] - 2026-12-28
+
+Patch. Nothing to change on your side.
+
 ### Fixed
 
 - `YolkNav`: the row of labels no longer gives up width to the `end` slot, which stands above it, so six labels stay on one row down to about 900px. On the landing page every description sits the same way: beside its label, and below it on a phone (DMNC-1896).
