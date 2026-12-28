@@ -53,6 +53,7 @@ node_modules/eidotter/migrations/0.61.0.md
 node_modules/eidotter/migrations/0.62.0.md
 node_modules/eidotter/migrations/0.63.0.md
 node_modules/eidotter/migrations/0.64.0.md
+node_modules/eidotter/migrations/0.65.0.md
 ```
 
 It is also exported, so tooling can resolve a guide by path:
@@ -83,3 +84,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.62.0](./0.62.0.md) | The mini yolk of `YolkNav` stops by the last line, has a ring, and a press on it opens a `RestingHand`; a fan opened by a press has a slice to touch for each option; `RestingHandReason` gains `'yolk'` |
 | [0.63.0](./0.63.0.md) | `TextScramble` writes one cell at a time: `variant` `phosphor` (new default), `typed`, `count`, `beam`; the old random glyphs are `variant="random"` |
 | [0.64.0](./0.64.0.md) | The yolk of `YolkNav` offers real options only: Sunglasses, Walk and Sun are gone from them, the layout switch stays |
+| [0.65.0](./0.65.0.md) | Six arm colours instead of four: the fifth and sixth item of `YolkNav` and option of `RestingHand` have colours of their own |

@@ -6,7 +6,7 @@ import { isSafeHref } from '../../../utils/isSafeHref';
 import { createRest, HAND_EVENT, REST_DELAY } from '../../../utils/rest';
 import type { HandAsk, Rest } from '../../../utils/rest';
 import { prefersReducedMotion } from '../../../utils/prefersReducedMotion';
-import { armColour } from '../../../utils/yolkGeometry';
+import { armColour, armToken } from '../../../utils/yolkGeometry';
 import { openHand } from './hand';
 import '../../../styles/keyframes.css';
 import '../../YolkNav/components/MiniYolk.css';
@@ -23,7 +23,7 @@ export interface RestingHandOption {
   icon?: React.ReactNode;
   onSelect?: () => void;
   href?: string;
-  /** CSS custom property for the option and its arm. Default: the theme's four arm colours in turn. */
+  /** CSS custom property for the option and its arm. Default: the theme's six arm colours in turn. */
   color?: string;
 }
 
@@ -337,7 +337,7 @@ export const RestingHand: React.FC<RestingHandProps> = ({
     all[(all.indexOf(document.activeElement as HTMLElement) + step + all.length) % all.length].focus();
   };
 
-  const colour = (o: RestingHandOption, i: number) => `var(${o.color ?? `--color-semantic-arm-${(i % 4) + 1}`})`;
+  const colour = (o: RestingHandOption, i: number) => `var(${o.color ?? armToken(i)})`;
   const choose = (o: RestingHandOption) => {
     close(true, true);
     o.onSelect?.();

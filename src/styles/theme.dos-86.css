@@ -43,6 +43,7 @@
   --color-semantic-text-accent: #e5b936; /** Pure Amber's accent yellow (its color.cga.yellow), kept as a value because color.cga.yellow is the honest warning yellow here. Accent text is not a functional colour. */
   --color-semantic-background-error: #d00000; /** DMNC-1643 (PR E): the critical and destructive fill, Dom's pick. A deliberate non-CGA value, like the four lighter signal steps: a pure red with margin above the 3:1 a graphical object needs, 3.61:1 on the screen #050300 and 3.66:1 on the card surface #010103, with text.white (#FFFFFF) on it at 5.70:1. CGA red #AA0000 is 2.66:1 on the screen; #B90000 is the minimum that passes (3.00:1). Pure Amber uses amberDim here. */
   --color-semantic-border-hover: #e5b936; /** Pure Amber's hover yellow (its color.cga.yellow), kept as a value; see text.accent. */
+  --color-semantic-arm-5: #8c8cff; /** Arm colour 5 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. Lighter than CGA bright blue (#5555FF), which is 4.1:1 on the DOS-86 ground. */
   --color-semantic-alert-info: #0a1828; /** DMNC-1643: dark blue alert ground, as in cga-amber. */
   --color-semantic-alert-success: #122010; /** DMNC-1643: dark green alert ground; the DOS-86 added-line fill. */
   --color-semantic-alert-warning: #352800; /** DMNC-1643: dark yellow alert ground, as in cga-amber. */
@@ -80,10 +81,11 @@
   --color-semantic-border-disabled: var(--color-cga-amber-dim);
   --color-semantic-border-success: var(--color-cga-bright-green); /** DMNC-1643: honest green border, the DOS-86 success role. */
   --color-semantic-border-error: var(--color-cga-bright-red); /** DMNC-1643: honest red border, the DOS-86 error role. */
-  --color-semantic-arm-1: var(--color-cga-bright-cyan); /** Arm colour 1 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-2: var(--color-cga-bright-green); /** Arm colour 2 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-3: var(--color-cga-bright-magenta); /** Arm colour 3 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
-  --color-semantic-arm-4: var(--color-cga-bright-red); /** Arm colour 4 of 4: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-1: var(--color-cga-bright-cyan); /** Arm colour 1 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-2: var(--color-cga-bright-green); /** Arm colour 2 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-3: var(--color-cga-bright-magenta); /** Arm colour 3 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-4: var(--color-cga-bright-red); /** Arm colour 4 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
+  --color-semantic-arm-6: var(--color-cga-white); /** Arm colour 6 of 6: a menu line and its label, in turn (YolkNav). At least 4.5:1 on background.primary. */
   --color-semantic-arm-root: var(--color-cga-amber); /** Where an arm leaves the yolk: the brand amber. */
   --color-semantic-link-default: var(--color-cga-amber);
   --color-semantic-link-hover: var(--color-cga-amber-bright);

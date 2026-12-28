@@ -673,7 +673,7 @@ describe('dos-86-light variant (DMNC-1643)', () => {
   };
 
   // The fluid body size is in the base tokens (DMNC-1739), so the variant adds the text family, YolkNav's arm colours and Sprite's colours only.
-  const ARMS = ['root', '1', '2', '3', '4'].map((k) => `--color-semantic-arm-${k}`);
+  const ARMS = ['root', '1', '2', '3', '4', '5', '6'].map((k) => `--color-semantic-arm-${k}`);
   const SPRITE = ['black', 'blue', 'cyan', 'red', 'brown', 'light-gray', 'dark-gray', 'bright-blue', 'bright-cyan', 'bright-red', 'yellow', 'white', 'outline'].map((k) => `--color-sprite-${k}`);
   const VARIANT_DECLS = ['--typography-font-family-primary', ...ARMS, ...SPRITE];
 
