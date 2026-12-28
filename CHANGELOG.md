@@ -7,8 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Two more arm colours, `--color-semantic-arm-5` and `--color-semantic-arm-6`, in every theme (also `dos-arm-5` and `dos-arm-6` in the Tailwind preset and the Swift tokens): light blue and white under `dos-86` and `cga-amber`, violet and black under `light` and `dos-86-light`. Each reaches 4.5:1 on the page (DMNC-1896).
+
+### Changed
+
+- `YolkNav` and `RestingHand` take six colours in turn instead of four, so the fifth and sixth item no longer repeat the first two. Items with their own `color` stay as they are.
+
+## [0.64.1] - 2026-12-28
+
+Patch. Nothing to change on your side.
+
 ### Fixed
 
+- `YolkNav`: the row of labels no longer gives up width to the `end` slot, which stands above it, so six labels stay on one row down to about 900px. On the landing page every description sits the same way: beside its label, and below it on a phone (DMNC-1896).
 - `YolkNav` takes less of the main thread, which a page change needs on a slow computer (DMNC-1791). At rest the yolk is drawn about 20 times a second instead of in every frame; it goes back to every frame as soon as something moves. Where its frames take long, it leaves every second one to the page while it moves; the movement takes as long as before. Attributes that have not changed are no longer set again, and the outline's angles take less time.
 
 ## [0.64.0] - 2026-12-28

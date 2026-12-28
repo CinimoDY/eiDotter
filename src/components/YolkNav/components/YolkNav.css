@@ -289,6 +289,16 @@
   align-items: center;
   min-height: var(--effect-web-yolk-size, 44px);
 }
+/* It stands above the labels, so it takes no width from their row. */
+.eidotter-yolk-nav[data-menu='horizontal'] .eidotter-yolk-nav__end {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+/* The labels stay clear of the frame's right side. */
+.eidotter-yolk-nav[data-frame='corner'][data-menu='horizontal'] .eidotter-yolk-nav__list {
+  padding-right: 16px;
+}
 /* It stands on the frame's line as a name in a DOS box does. */
 .eidotter-yolk-nav[data-frame='corner']:not([data-menu='vertical']) .eidotter-yolk-nav__end {
   margin-right: 16px;
@@ -408,12 +418,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 20px;
+  width: 100%;
 }
 .eidotter-yolk-nav[data-landing] .eidotter-yolk-nav__sub {
   order: 1;
   flex: 1 0 100%;
 }
 .eidotter-yolk-nav__about {
+  /* Beside its label whatever its length: a long one wraps within its own column. */
+  flex: 1 1 0;
+  min-width: 0;
   color: var(--color-semantic-text-primary);
   animation: eidotter-fade-in 400ms ease-out both;
 }
@@ -508,6 +522,10 @@
   .eidotter-yolk-nav__site--heading {
     max-width: 73%;
     margin-left: min(27%, calc(var(--effect-web-yolk-size, 44px) * 1.6));
+  }
+  /* Every description below its label, also one short enough to fit beside it. */
+  .eidotter-yolk-nav__about {
+    flex-basis: 100%;
   }
 }
 

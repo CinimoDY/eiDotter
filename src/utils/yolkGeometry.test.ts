@@ -1,7 +1,9 @@
 /**
  * @jest-environment node
  */
-import { armColour, armLut, armWidth, LUT_N, membranePath, membranePoints, openBulge, yolkRadius } from './yolkGeometry';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ARM_COLOURS, armColour, armLut, armToken, armWidth, LUT_N, membranePath, membranePoints, openBulge, yolkRadius } from './yolkGeometry';
 import type { Junction, MembraneOptions } from './yolkGeometry';
 
 const R = yolkRadius();
@@ -111,5 +113,16 @@ describe('arms', () => {
 
   it('the colour table is armColour at even steps', () => {
     expect(armLut('var(--color-cga-amber)', 'var(--color-cga-cyan)')[12]).toBe(armColour(12 / (LUT_N - 1), 'var(--color-cga-amber)', 'var(--color-cga-cyan)'));
+  });
+});
+
+describe('armToken', () => {
+  it('gives the arm colours of the theme in turn, then starts again', () => {
+    expect(Array.from({ length: ARM_COLOURS + 1 }, (_, i) => armToken(i).slice(-1))).toEqual(['1', '2', '3', '4', '5', '6', '1']);
+  });
+
+  it('names as many colours as the tokens hold', () => {
+    const { arm } = JSON.parse(readFileSync(resolve(__dirname, '../tokens/web.tokens.json'), 'utf-8')).color.semantic;
+    expect(Object.keys(arm).filter((k) => k !== 'root')).toHaveLength(ARM_COLOURS);
   });
 });
