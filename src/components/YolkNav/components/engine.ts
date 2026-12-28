@@ -15,6 +15,7 @@ import { armPoints, arrived, newArm, offsetOf, pullOf, settleArms, shownOf, step
 import type { Arm, Stance, YolkNavArms } from './arms';
 import { createMini } from './mini';
 import { armLines, comb, frameOf, INDENT, lengthOf, line, STRAND } from './geometry';
+import { createFrames } from './frames';
 import type { ArmLines, Edges, Frame, Pt } from './geometry';
 import { CALM, dropAt, hitAt, SWELL, swellAt } from './pulse';
 import { copyOfTitle } from './titleCopy';
@@ -112,6 +113,8 @@ const STRIDE = (5.5 * 2) / Math.PI;
 const R = yolkRadius();
 /** Set once the yolk has typed a title in this browser tab. */
 const TYPED = 'eidotter:yolk-typed';
+/** Ms between two frames while it only breathes: about 20 a second. Its outline moves less than a pixel a second then, and every frame takes time from the page. */
+const BREATH_GAP = 40;
 
 class Stop extends Error {}
 const ignore = (e: unknown) => {
@@ -201,7 +204,8 @@ export function createEngine(o: EngineOptions) {
   // ── time ──
   type Channel = 'pose' | 'menu' | 'title' | 'hand' | 'lag' | 'frame';
   const tok: Record<Channel, number> = { pose: 0, menu: 0, title: 0, hand: 0, lag: 0, frame: 0 };
-  let raf = 0;
+  const nextFrame = createFrames(win);
+  let awake = false;
   let running = 0;
   const run = (ch: Channel, mine: number, dur: number, f: (t: number) => void) =>
     new Promise<void>((ok, no) => {
@@ -216,13 +220,13 @@ export function createEngine(o: EngineOptions) {
         }
         const t = len ? clamp((now - t0) / len, 0, 1) : 1;
         f(t);
-        if (t < 1) win.requestAnimationFrame(tick);
+        if (t < 1) nextFrame(tick);
         else {
           running--;
           ok();
         }
       };
-      win.requestAnimationFrame(tick);
+      nextFrame(tick);
       wake();
     });
   /** Waits for something that has no fixed length. */
@@ -231,14 +235,14 @@ export function createEngine(o: EngineOptions) {
       running++;
       const tick = () => {
         if (mine === tok[ch] && !done()) {
-          win.requestAnimationFrame(tick);
+          nextFrame(tick);
           return;
         }
         running--;
         if (mine === tok[ch]) ok();
         else no(new Stop());
       };
-      win.requestAnimationFrame(tick);
+      nextFrame(tick);
       wake();
     });
   const to = (want: Partial<Pose>, dur: number, m: number) => {
@@ -254,21 +258,38 @@ export function createEngine(o: EngineOptions) {
   };
 
   const restLife = () => (still() || !onScreen || (alone >= 3 && !lively) ? 0 : 1);
+  let nap = 0;
   /** Draw the next frame, and go on for as long as something moves. */
   function wake() {
-    if (!raf && !off.signal.aborted) raf = win.requestAnimationFrame(tick);
+    win.clearTimeout(nap);
+    nap = 0;
+    if (awake || off.signal.aborted) return;
+    awake = true;
+    nextFrame(tick);
   }
   function tick(now: number) {
-    raf = 0;
+    awake = false;
+    if (off.signal.aborted) return;
     const want = restLife();
     life = !onScreen || still() ? want : Math.abs(want - life) < 0.01 ? want : life + (want - life) * 0.04;
     swing(now);
     stepBeat(now);
     draw(now);
-    if (running || beat || easing || swinging || life > 0 || want > 0) wake();
+    if (running || beat || easing || swinging || life !== want) wake();
+    else if (life > 0) nap = win.setTimeout(wake, BREATH_GAP);
   }
 
   // ── the yolk ──
+  const drawn = new WeakMap<Element, Record<string, string>>();
+  /** Sets what has changed since the last frame: each attribute set costs the browser work, even with the same value. */
+  function set(e: Element, attrs: Record<string, string | number>) {
+    let was = drawn.get(e);
+    if (!was) drawn.set(e, (was = {}));
+    for (const [k, v] of Object.entries(attrs)) {
+      const next = String(v);
+      if (was[k] !== next) e.setAttribute(k, (was[k] = next));
+    }
+  }
   function draw(now: number) {
     const s = now / 1000;
     const quiet = life * (lively ? 1.8 : 1) * (1 - p.block);
@@ -295,29 +316,24 @@ export function createEngine(o: EngineOptions) {
       const r = Math.min(PROMPT.w / 2 / Math.max(1e-6, Math.abs(Math.cos(a))), PROMPT.h / 2 / Math.max(1e-6, Math.abs(Math.sin(a))));
       return `${lerp(x, cx + r * Math.cos(a), p.block).toFixed(2)} ${lerp(y, C + r * Math.sin(a), p.block).toFixed(2)}`;
     });
-    body.setAttribute('d', `M${d.join('L')}Z`);
+    set(body, { d: `M${d.join('L')}Z` });
     const hit = beat ? swellAt(beat.t, beat.run) : { swell: 0, tint: 0 };
     const grown = (share: number) => `translate(${C} ${C}) scale(${1 + (SWELL - 1) * share * hit.swell}) translate(${-C} ${-C})`;
-    body.setAttribute('transform', grown(0.45));
-    dome.setAttribute('transform', grown(1));
-    tint.setAttribute('opacity', String(hit.tint));
-    if (beat) tint.setAttribute('fill', colourOf(beat.it));
+    set(body, { transform: grown(0.45) });
+    set(dome, { transform: grown(1) });
+    set(tint, { opacity: hit.tint });
+    if (beat) set(tint, { fill: colourOf(beat.it) });
     svg.style.transform = p.dx || !home || away.k !== 1 ? `translate(${p.dx * unit + away.x}px, ${away.y}px) scale(${away.k})` : '';
     // It stands on the ground: squash and lean turn about its underside.
     const foot = 40;
     const Y = -p.leg * 9 - p.leg * Math.abs(Math.sin(p.step)) * 1.4 * (1 - p.moon);
-    figure.setAttribute('transform', `translate(${C} ${Y + foot}) rotate(${p.rot}) scale(${p.sx * (1 - breath * 0.5)} ${p.sy * (1 + breath)}) translate(${-C} ${-foot})`);
-    const set = (e: Element, attrs: Record<string, number>) => {
-      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-    };
-    set(face, { opacity: clamp(1 - p.block * 2.2, 0, 1) });
-    face.setAttribute('transform', `translate(${p.lx * 2.6} ${p.ly * 2.2})`);
+    set(figure, { transform: `translate(${C} ${Y + foot}) rotate(${p.rot}) scale(${p.sx * (1 - breath * 0.5)} ${p.sy * (1 + breath)}) translate(${-C} ${-foot})` });
+    set(face, { opacity: clamp(1 - p.block * 2.2, 0, 1), transform: `translate(${p.lx * 2.6} ${p.ly * 2.2})` });
     set(shineEl, { opacity: 1 - 0.75 * p.eye });
     eyes.forEach((e, i) => set(e, {
       cx: C + (i ? 3.5 : -3.5) + p.lx * 1.5, cy: C - 0.3 + p.ly * 1.3, rx: 1.45, ry: Math.max(0, 2.5 * p.eye), opacity: p.eye > 0.04 ? 1 : 0,
     }));
-    set(glasses, { opacity: clamp(p.gl * 3, 0, 1) * (1 - p.block) });
-    glasses.setAttribute('transform', `translate(${p.lx * 3} ${lerp(-17, 0, p.gl) + p.ly * 2})`);
+    set(glasses, { opacity: clamp(p.gl * 3, 0, 1) * (1 - p.block), transform: `translate(${p.lx * 3} ${lerp(-17, 0, p.gl) + p.ly * 2})` });
     rayEls.forEach((l, i) => {
       const a = (i * Math.PI) / 4 + p.ray * 0.2;
       const r0 = R * 1.12;
@@ -339,7 +355,7 @@ export function createEngine(o: EngineOptions) {
       const heel = clamp(0.5 - Math.cos(ph) * 2.5, 0, 1) * p.moon;
       const ax = fx + 3.4 * (1 - Math.cos(heel));
       const ay = fy - 3.4 * Math.sin(heel);
-      l.setAttribute('d', `M${hx} ${Y + 36}L${(hx + ax) / 2 + 2.6 * heel} ${(Y + 36 + ay) / 2}L${ax} ${ay}L${fx + 3.4} ${fy}`);
+      set(l, { d: `M${hx} ${Y + 36}L${(hx + ax) / 2 + 2.6 * heel} ${(Y + 36 + ay) / 2}L${ax} ${ay}L${fx + 3.4} ${fy}` });
     });
     set(legs, { opacity: p.leg > 0.15 ? 1 : 0 });
     set(prompt, { x: cx, opacity: clamp((p.block - 0.75) * 4, 0, 1) });
@@ -1873,7 +1889,7 @@ export function createEngine(o: EngineOptions) {
       win.clearTimeout(leaving);
       win.clearTimeout(timer);
       win.clearTimeout(holdTimer);
-      win.cancelAnimationFrame(raf);
+      win.clearTimeout(nap);
       win.cancelAnimationFrame(queued);
       (Object.keys(tok) as Channel[]).forEach((k) => { tok[k]++; });
       sizes?.disconnect();
@@ -1891,7 +1907,7 @@ export function createEngine(o: EngineOptions) {
       handBox.hidden = true;
     },
     /** For tests. */
-    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, beat: beat && { t: beat.t, taken: beat.taken, landed: landed() }, tone: tone(), looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !raf, swinging, kind, orientation, vertical: vertical() }),
+    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, beat: beat && { t: beat.t, taken: beat.taken, landed: landed() }, tone: tone(), looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !awake && !nap, resting: !!nap, swinging, kind, orientation, vertical: vertical() }),
   };
   engines.set(root, engine);
   return engine;
