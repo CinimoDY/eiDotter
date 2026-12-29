@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `YolkNav` in a `<header>`: with the vertical menu, the `end` slot stays at the top right, as with the horizontal one. It stood under the last item (DMNC-1910).
+
 ## [0.65.0] - 2026-12-28
 
 Visible minor. Upgrade guide: [migrations/0.65.0.md](./migrations/0.65.0.md).
