@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-30
+
+Visible minor. Upgrade guide: [migrations/0.66.0.md](./migrations/0.66.0.md).
+
 ### Added
 
 - `YolkNav` and `YolkPage`: `frame="none"`, no line and no frame at the content.
