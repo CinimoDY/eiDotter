@@ -332,6 +332,19 @@
   padding: 16px 18px 0 calc(var(--effect-web-yolk-size, 44px) * 1.6);
 }
 
+/* In a site's header it has no page beside it (YolkPage does), so it keeps the
+   header's width and the end slot stays at the top right. */
+@media (min-width: 720px) {
+  header .eidotter-yolk-nav[data-menu='vertical']:has(> .eidotter-yolk-nav__end) {
+    width: 100%;
+  }
+  header .eidotter-yolk-nav[data-menu='vertical'] > .eidotter-yolk-nav__end {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+
 /* A level beside the line that runs down to it. */
 .eidotter-yolk-nav[data-menu='vertical'] .eidotter-yolk-nav__sub {
   order: 0;

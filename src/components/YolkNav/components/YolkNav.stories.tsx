@@ -266,6 +266,15 @@ export const TwoItems: Story = { render: () => <Site items={ITEMS.slice(0, 2)} s
 /** Reduced motion: everything is in its place from the start, and a press changes the menu at once. */
 export const ReducedMotion: Story = { render: () => <Site reducedMotion start="/principles" /> };
 
+/** The vertical menu in a site's header: the `end` slot stays at the top right. */
+export const HeaderVertical: Story = {
+  render: () => (
+    <header style={{ padding: '12px 16px 0' }}>
+      <YolkNav items={ITEMS} defaultOrientation="vertical" linkComponent={StoryLink} activeHref="/principles" end={<HeaderButton>Search</HeaderButton>} />
+    </header>
+  ),
+};
+
 /**
  * YolkNav alone, in a sticky header, pointed at the page's own heading and
  * content by selector. While the page scrolls through the story, the page
