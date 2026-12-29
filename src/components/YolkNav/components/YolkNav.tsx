@@ -146,7 +146,7 @@ export interface YolkNavProps {
    * with the `reducedMotion` prop, leave the attribute out).
    */
   titleTarget?: YolkNavTarget;
-  /** The page's content, which the line or the frame goes to (`frame`). */
+  /** The page's content: a line or a frame goes round it (`frame`), and the mini yolk follows the reading in it (`readingMark`). */
   contentTarget?: YolkNavTarget;
   /** `false`: the title stays where it is. Default `true`. */
   titleAnimation?: boolean;
@@ -166,8 +166,9 @@ export interface YolkNavProps {
    * What the yolk's arm becomes around `contentTarget`. `'corner'`: a frame
    * that starts at the yolk, with the menu and the content inside; beside a
    * vertical menu it goes round the content only. `'content'`: always round the
-   * content only, held by the current label. `'line'` (default here): just the
-   * content's top edge, or its left edge beside a vertical menu. A frame needs
+   * content only, held by the current label. `'line'`: just the content's top
+   * edge from the current label to the right, or its left edge beside a vertical
+   * menu. `'none'` (default here): the arms end at their labels. A frame needs
    * room inside: pad the content by 1.6 yolks on the left and 0.6 on the other
    * sides (`--effect-web-yolk-size`). `YolkPage` does, and starts with `'corner'`.
    */
@@ -232,7 +233,7 @@ const startsWith = (way: string[], path: string[]) => path.every((label, i) => w
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
  * button. An arm grows out of it to each label, carries it to its place under
  * the yolk's line and becomes its outline. It brings in the page's title, and
- * its arm runs on into the content's edge or a frame around it (`frame`).
+ * its arm can run on into the content's edge or a frame around it (`frame`).
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
  * arrow opens its options; arrow keys move through them and Escape goes back.
@@ -256,7 +257,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     defaultOrientation = 'horizontal',
     onOrientationChange,
     arms = 'springy',
-    frame = 'line',
+    frame = 'none',
     neighbours = 'reinforce',
     pulse = true,
     defaultOpen = true,

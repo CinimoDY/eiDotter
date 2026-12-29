@@ -335,8 +335,22 @@ describe('YolkNav', () => {
       wiped.forEach((i) => expect(calls[i - 1]).toEqual(['setTransform', 1, 0, 0, 1, 0, 0]));
     });
 
-    it('a line is not a frame, and the page can change one for the other', async () => {
-      const { rerender } = render(page({ frame: 'line' }));
+    it('a line stands beside the content only where the page asks for it', async () => {
+      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box(this: Element) {
+        return this.id === 'c' ? { ...size(900, 1000, 60), x: 300, left: 300, right: 1200 } : size(200, 32, 80);
+      });
+      const edge = () => document.querySelector('[data-part="edge"]');
+      const { rerender } = render(page({ frame: undefined, orientation: 'vertical', activeHref: '/principles' }));
+      await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], frame: null }));
+      expect(edge()).not.toBeVisible();
+      rerender(page({ frame: 'line', orientation: 'vertical', activeHref: '/principles' }));
+      await waitFor(() => expect(edge()).toBeVisible());
+      rerender(page({ frame: 'none', orientation: 'vertical', activeHref: '/principles' }));
+      await waitFor(() => expect(edge()).not.toBeVisible());
+    });
+
+    it.each(['line', 'none'] as const)('%s is not a frame, and the page can change one for the other', async (frame) => {
+      const { rerender } = render(page({ frame }));
       await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
       expect(rect().parentElement).toHaveStyle({ display: 'none' });
       rerender(page());

@@ -25,9 +25,10 @@ export type YolkNavOrientation = 'horizontal' | 'vertical';
  * What the yolk's arm becomes around the page. `'corner'`: a frame with the
  * yolk as its corner, the menu and the content inside (round the content only
  * beside a vertical menu). `'content'`: a frame round the content, held by the
- * current label. `'line'`: only the content's top or left edge.
+ * current label. `'line'`: only the content's top or left edge. `'none'`: the
+ * arms end at their labels.
  */
-export type YolkNavFrame = 'corner' | 'content' | 'line';
+export type YolkNavFrame = 'corner' | 'content' | 'line' | 'none';
 /** What the yolk can do on its own. */
 export type YolkAct = 'look' | 'sunglasses' | 'sun' | 'walk';
 
@@ -625,7 +626,7 @@ export function createEngine(o: EngineOptions) {
     lines = armLines({ boxes, parents, gone, current: holder, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line });
     // On the way to the landing page the frame of before closes first.
     if (landing) frame = frameM > 0 ? frame : null;
-    else frame = framing === 'line' || !page ? null : frameOf({
+    else frame = framing === 'line' || framing === 'none' || !page ? null : frameOf({
       boxes, parents, current: holder, width: feel.line, page, end: slotLeft,
       corner: framing === 'corner' && (!vertical() || compact()), column: compact() ? 'above' : vertical() ? 'beside' : null,
     });

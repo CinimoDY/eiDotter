@@ -85,7 +85,7 @@
       "typeText": "YolkNavArms"
     },
     {
-      "default": "line",
+      "default": "none",
       "name": "frame",
       "required": false,
       "type": "other",
