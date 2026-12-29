@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `YolkNav` and `YolkPage`: `frame="none"`, no line and no frame at the content.
+
+### Changed
+
+- `YolkNav`: `frame` is `'none'` by default, was `'line'`. The line ran from the current label to the right end of `contentTarget`, whatever stood below it, and read as a loose end. Set `frame="line"` to keep it. `YolkPage` still starts with its frame (`'corner'`).
+
 ### Fixed
 
 - `YolkNav` in a `<header>`: with the vertical menu, the `end` slot stays at the top right, as with the horizontal one. It stood under the last item (DMNC-1910).

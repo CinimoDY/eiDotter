@@ -160,7 +160,7 @@ export const Submenus: StoryObj<SubmenuArgs> = {
   argTypes: {
     neighbours: { control: 'inline-radio', options: ['reinforce', 'fade', 'leave', 'stay'] },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
-    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line', 'none'] },
   },
   render: ({ neighbours, orientation, frame }) => (
     <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} defaultOrientation={orientation} frame={frame} length={10} />
@@ -193,7 +193,7 @@ export const Pulse: StoryObj<PulseArgs> = {
   args: { pulse: true, orientation: 'horizontal', frame: 'corner', speed: 1400 },
   argTypes: {
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
-    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line', 'none'] },
     speed: { name: '--effect-web-yolk-pulse-speed (px a second)', control: { type: 'range', min: 200, max: 3000, step: 100 } },
   },
   render: ({ pulse, orientation, frame, speed }) => (
@@ -209,13 +209,13 @@ export const SubmenusHorizontal: Story = { render: () => <Site items={DEEP} star
 interface FrameArgs { frame: YolkNavFrame; orientation: YolkNavOrientation; size: number }
 /**
  * What the yolk's arm becomes around the page: `corner` (`YolkPage`'s default),
- * `content`, or only a `line`. One token scales the yolk, the arms, the gaps,
+ * `content`, only a `line`, or `none` (`YolkNav`'s default). One token scales the yolk, the arms, the gaps,
  * the frame's corner, the side menu and the mini yolk.
  */
 export const Frame: StoryObj<FrameArgs> = {
   args: { frame: 'corner', orientation: 'horizontal', size: 44 },
   argTypes: {
-    frame: { control: 'inline-radio', options: ['corner', 'content', 'line'] },
+    frame: { control: 'inline-radio', options: ['corner', 'content', 'line', 'none'] },
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
     size: { name: '--effect-web-yolk-size (px)', control: { type: 'range', min: 32, max: 72, step: 2 } },
   },
