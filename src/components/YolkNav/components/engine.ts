@@ -606,6 +606,14 @@ export function createEngine(o: EngineOptions) {
   const stance = (): Stance => ({ kind, down: vertical(), feel, pixel: 1 / unit, hold: valuesNow().hold });
   const isActive = (i: number) => i === current;
 
+  /** In one row with the labels, the controls in `end` become icons before a label goes into a second row. */
+  function makeRoom() {
+    delete root.dataset.tight;
+    if (!serving() || vertical()) return;
+    const tops = items.filter((it) => it.parent < 0).map((it) => it.label.getBoundingClientRect().top);
+    if (tops.some((t) => t - tops[0] > 8)) root.dataset.tight = '';
+  }
+
   /** The window's width at the last look. */
   let windowWidth = win.innerWidth;
   /** Read where everything is and which colours it has. The only place that reads the page's layout. */
@@ -614,6 +622,7 @@ export function createEngine(o: EngineOptions) {
     readUnit();
     // Where the labels belong, not where an arm has them right now; `trace` puts them back.
     items.forEach((it) => { it.label.style.transform = ''; });
+    makeRoom();
     const at = root.getBoundingClientRect();
     const rel = (e: Element): Edges => {
       const r = e.getBoundingClientRect();
@@ -1941,6 +1950,8 @@ export function createEngine(o: EngineOptions) {
     items.forEach((it) => { it.opened = it.label.hasAttribute('data-opened'); });
     makeWay();
     if (started) measure();
+    // The controls are there from the first moment, the labels come later.
+    else makeRoom();
     return changed;
   }
 
@@ -2094,6 +2105,7 @@ export function createEngine(o: EngineOptions) {
       delete root.dataset.hand;
       delete root.dataset.away;
       delete root.dataset.shape;
+      delete root.dataset.tight;
       root.dataset.wait = '';
       handBox.hidden = true;
     },

@@ -19,7 +19,8 @@ export interface HeaderButtonProps extends Omit<AriaButtonProps, 'children' | 'c
   'aria-label'?: string;
   /**
    * `'label'` (default): icon and text always. `'responsive'`: icon only
-   * below 640px of viewport width. `'icon'`: always icon only. Hidden text
+   * below 640px of viewport width, and in `YolkNav`'s `end` slot where the
+   * menu's labels would not fit in one row otherwise. `'icon'`: always icon only. Hidden text
    * stays the accessible name through `aria-label`.
    */
   labelDisplay?: 'label' | 'responsive' | 'icon';
