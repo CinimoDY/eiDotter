@@ -121,7 +121,7 @@ helpers are at `eidotter/display-theme`. Type-only imports from the barrel cost 
 
 ## Upgrading
 
-Every minor with breaking or visible changes ships an upgrade guide in the package, at `node_modules/eidotter/migrations/<version>.md` (source: [`migrations/`](./migrations/)). Read every guide between your installed version and the target, oldest first. Start with [0.41.0](./migrations/0.41.0.md), then [0.43.0](./migrations/0.43.0.md), [0.44.0](./migrations/0.44.0.md) , [0.45.0](./migrations/0.45.0.md), [0.46.0](./migrations/0.46.0.md), [0.47.0](./migrations/0.47.0.md), [0.48.0](./migrations/0.48.0.md) and [0.51.0](./migrations/0.51.0.md), [0.52.0](./migrations/0.52.0.md), [0.53.0](./migrations/0.53.0.md), [0.54.0](./migrations/0.54.0.md), [0.55.0](./migrations/0.55.0.md), [0.56.0](./migrations/0.56.0.md), [0.57.0](./migrations/0.57.0.md), [0.58.0](./migrations/0.58.0.md), [0.59.0](./migrations/0.59.0.md), [0.60.0](./migrations/0.60.0.md), [0.61.0](./migrations/0.61.0.md), [0.62.0](./migrations/0.62.0.md), [0.63.0](./migrations/0.63.0.md), [0.64.0](./migrations/0.64.0.md), [0.65.0](./migrations/0.65.0.md), [0.66.0](./migrations/0.66.0.md).
+Every minor with breaking or visible changes ships an upgrade guide in the package, at `node_modules/eidotter/migrations/<version>.md` (source: [`migrations/`](./migrations/)). Read every guide between your installed version and the target, oldest first. Start with [0.41.0](./migrations/0.41.0.md), then [0.43.0](./migrations/0.43.0.md), [0.44.0](./migrations/0.44.0.md) , [0.45.0](./migrations/0.45.0.md), [0.46.0](./migrations/0.46.0.md), [0.47.0](./migrations/0.47.0.md), [0.48.0](./migrations/0.48.0.md) and [0.51.0](./migrations/0.51.0.md), [0.52.0](./migrations/0.52.0.md), [0.53.0](./migrations/0.53.0.md), [0.54.0](./migrations/0.54.0.md), [0.55.0](./migrations/0.55.0.md), [0.56.0](./migrations/0.56.0.md), [0.57.0](./migrations/0.57.0.md), [0.58.0](./migrations/0.58.0.md), [0.59.0](./migrations/0.59.0.md), [0.60.0](./migrations/0.60.0.md), [0.61.0](./migrations/0.61.0.md), [0.62.0](./migrations/0.62.0.md), [0.63.0](./migrations/0.63.0.md), [0.64.0](./migrations/0.64.0.md), [0.65.0](./migrations/0.65.0.md), [0.66.0](./migrations/0.66.0.md), [0.67.0](./migrations/0.67.0.md).
 
 0.x caret ranges stop at the next minor (`^0.40.2` never resolves to 0.41.0), so bump the range explicitly: `npm install eidotter@^0.66.0`.
 
@@ -156,7 +156,7 @@ Every minor with breaking or visible changes ships an upgrade guide in the packa
 | `Header` | Sticky site header (retro / modern variants), composes branding + Nav |
 | `Footer` | Site footer with default legal links (Impressum + Datenschutz) |
 | `Nav` | Responsive navigation with desktop + mobile variants |
-| `YolkNav` | Site header whose yolk is the menu button: it brings in the page title and grows arms to the menu; `YolkPage` renders title and content too |
+| `YolkNav` | Site header whose yolk is the menu button: it brings in the page title, and its arms put the menu's labels in their places and draw back; `YolkPage` renders title and content too |
 | `RestingHand` | Options for any surface when the mouse lies still on it, on a right click, with the menu key or a held finger |
 | `Tooltip` | A short text about a control, with the key that does the same; `TooltipLayer`, mounted once, serves every element with `data-tip` |
 | `Brand` | Logo, Mark, Wordmark, BrandLockup — the eiDotter brand mark (the egg yolk, drawn by `Yolk`) and wordmark |

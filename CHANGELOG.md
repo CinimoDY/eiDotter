@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Upgrade guide: [migrations/0.67.0.md](./migrations/0.67.0.md).
+
+### Added
+
+- `YolkNav` and `YolkPage`: `arms` takes `'letgo'`, `'approach'` and `'stay'`, arms that serve the labels from underneath.
+- `character` (`'quiet'`, `'everyday'`, `'minimum'`) and `values` (`weight`, `hold`, `speed`, `damping`) say how much such arms move, per menu.
+- `back={{ label, onPress }}`: while the menu is open the yolk is an arrow, and a press on it leads back.
+
+### Changed
+
+- `YolkNav`: `arms` is `'letgo'` by default, was `'springy'`. The arms put the labels in their places and draw back into the yolk. The mouse on the yolk, or the keyboard's focus, brings them out again. Set `arms="springy"` to keep the menu as it was.
+- With arms that serve, a horizontal menu's labels stand on the yolk's line, in one row with the `end` slot; the site's name stands above them. Closed, the yolk is three bars.
+
 ## [0.66.0] - 2026-12-30
 
 Visible minor. Upgrade guide: [migrations/0.66.0.md](./migrations/0.66.0.md).

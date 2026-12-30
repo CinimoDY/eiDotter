@@ -22,8 +22,8 @@ describe.each(KINDS)('%s arms', (kind) => {
     const s = stance(kind, down);
     expect(run(arms, s)).toBeLessThan(6);
     arms.forEach((arm, i) => {
-      expect(arrived(arm)).toBe(true);
-      expect(shownOf(arm)).toBe(1);
+      expect(arrived(arm, kind)).toBe(true);
+      expect(shownOf(arm, kind)).toBe(1);
       expect(Math.hypot(offsetOf(arm).x, offsetOf(arm).y)).toBeLessThan(0.5);
       const pts = armPoints(arms, i, s, 1);
       const end = pts[pts.length - 1];
@@ -47,7 +47,7 @@ describe.each(KINDS)('%s arms', (kind) => {
     settleArms(arms, s);
     arms.forEach((arm) => { arm.on = false; });
     expect(run(arms, s)).toBeLessThan(1.5);
-    expect(arms.map(shownOf)).toEqual([0, 0, 0, 0]);
+    expect(arms.map((arm) => shownOf(arm, kind))).toEqual([0, 0, 0, 0]);
   });
 
   it('can turn round on the way, without a jump', () => {
@@ -60,7 +60,7 @@ describe.each(KINDS)('%s arms', (kind) => {
     arms.forEach((arm, i) => expect(Math.hypot(arm.tip.x - before[i].x, arm.tip.y - before[i].y)).toBeLessThan(12));
     arms.forEach((arm) => { arm.on = true; });
     run(arms, s);
-    expect(arms.every(arrived)).toBe(true);
+    expect(arms.every((arm) => arrived(arm, kind))).toBe(true);
   });
 
   it('settled at once, they are where they would have come to rest', () => {

@@ -167,6 +167,11 @@
   stroke: var(--color-semantic-text-on-light);
   stroke-width: 1.1px;
 }
+/* As a sign (three bars, an arrow) it has to be seen on the amber ground too, so there it is ink. */
+:is([data-theme="light"], .theme-light, [data-theme="amber-paper"], .theme-amber-paper, [data-theme="dos-86-light"], .theme-dos-86-light)
+  .eidotter-yolk-nav:is([data-shape='bars'], [data-shape='back']) .eidotter-yolk-nav__body {
+  fill: var(--color-semantic-text-on-light);
+}
 /* Light grounds: the CGA hues are pale there and fall below 4.5:1 as text on the
    ground. So a resting label's text is near-black; the border and the arm keep the
    hue. A filled label (current, opened, hovered, focused) keeps its own text on the fill. */
@@ -353,6 +358,32 @@
   flex-direction: column;
   align-items: flex-start;
   padding-left: 22px;
+}
+
+/* Arms that serve: the labels stand in one row with the yolk and the end slot,
+   as high as the header's own controls, and the arms come from underneath. */
+.eidotter-yolk-nav[data-serves] .eidotter-yolk-nav__label {
+  min-height: 36px;
+  /* It rides on its arm by the middle of its lower edge. */
+  transform-origin: 50% 100%;
+}
+.eidotter-yolk-nav[data-serves][data-menu='vertical'] .eidotter-yolk-nav__label {
+  transform-origin: 0 min(50%, 22px);
+}
+@media (min-width: 720px) {
+  .eidotter-yolk-nav[data-serves][data-menu='horizontal'] .eidotter-yolk-nav__list {
+    padding-top: max(0px, calc((var(--effect-web-yolk-size, 44px) - 36px) / 2));
+  }
+  .eidotter-yolk-nav[data-serves][data-menu='horizontal'] .eidotter-yolk-nav__end {
+    position: relative;
+  }
+  /* The name stands above the row. */
+  .eidotter-yolk-nav--named[data-serves]:not([data-landing]) {
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
+  }
+  .eidotter-yolk-nav--named[data-serves]:not([data-landing]) .eidotter-yolk-nav__site {
+    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
+  }
 }
 
 /* The site's name ------------------------------------------------------- */

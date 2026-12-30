@@ -2,6 +2,17 @@
 
 Working-mode log (deviations from plan, late-discovered unknowns, conservative choices made on Dom's behalf). Feeds the next planning round.
 
+## 2026-12-30 - YolkNav arms that serve (DMNC-1914, PR #751)
+
+Tried out as prototypes first. Dom chose quiet as the standard, as a fallback that each use can replace.
+
+- **No new tokens.** `character` and `values` are props. The three yolk tokens weight, speed and damping keep setting the other arms, Rhizomorph and RestingHand.
+- **Left out on purpose:** hairline arms, the playful character, juggling, other yolk shapes, Search and Display as icons when it is narrow (labels wrap into a second row that has arms too).
+- **Phone:** the page makes room down to the lowest label of the moment. Before, labels stood over the page text while the menu opened.
+- **Under the light themes** the bars and the arrow are ink; amber on amber could not be seen.
+- **A label pressed in the air** counts as pressed, unless the pointer moves more than 10px before it lets go.
+- **Not checked in Safari:** WebKit does not start on this machine.
+
 ## 2026-12-08 - Web DS sets for the six form components (DMNC-1737)
 
 Brief: inline from the orchestrator. Figma work through the figma-console Desktop Bridge in the Web DS only; Pattern Lab and Foundation read only. Branch `dominickennedy/dmnc-1737-web-ds-form-sets` from origin/main at 6a1d470f.

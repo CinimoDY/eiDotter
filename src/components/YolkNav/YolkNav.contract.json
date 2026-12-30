@@ -78,11 +78,30 @@
       "typeText": "(orientation: YolkNavOrientation) => void"
     },
     {
-      "default": "springy",
+      "default": "letgo",
       "name": "arms",
       "required": false,
       "type": "other",
       "typeText": "YolkNavArms"
+    },
+    {
+      "default": "quiet",
+      "name": "character",
+      "required": false,
+      "type": "other",
+      "typeText": "YolkNavCharacter"
+    },
+    {
+      "name": "values",
+      "required": false,
+      "type": "other",
+      "typeText": "Partial<YolkNavValues>"
+    },
+    {
+      "name": "back",
+      "required": false,
+      "type": "other",
+      "typeText": "{ label: string; onPress: () => void }"
     },
     {
       "default": "none",

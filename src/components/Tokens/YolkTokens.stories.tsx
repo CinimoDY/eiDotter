@@ -80,8 +80,8 @@ function Tuning() {
           orientation="horizontal"
           value={arms}
           onChange={(v) => setArms(v as YolkNavArms)}
-          options={['springy', 'loose', 'comb'].map((value) => ({ value, label: value }))}
-          description="A prop, not a token. It shows what the tokens do to each kind; slack counts for loose arms."
+          options={['letgo', 'springy', 'loose', 'comb'].map((value) => ({ value, label: value }))}
+          description="A prop, not a token. It shows what the tokens do to each kind. Slack counts for loose arms; letgo takes its weight, speed and damping from the prop character."
         />
         <div style={{ display: 'grid', gap: '24px 40px', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' }}>
           {TOKENS.map(({ name, text, min, max, step }) => (

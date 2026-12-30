@@ -1529,7 +1529,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     origin: 'eidotter',
     consumers: [],
     since: '0.55.0',
-    originNote: 'A site header with one yolk that is the menu button: arms grow to the labels, the yolk brings in the page title, the yolk\'s arm runs on into a frame around the page. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
+    originNote: 'A site header with one yolk that is the menu button: its arms put the labels in their places and draw back, the yolk brings in the page title, the yolk\'s arm runs on into a frame around the page. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
     variants: {
       'orientation:horizontal': { description: 'A row of labels the lines run through; wraps (default)' },
       'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
@@ -1538,6 +1538,8 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.67.0', type: 'changed', description: 'arms is letgo by default: the arms put the labels in their places, in one row with end, and draw back into the yolk; closed, the yolk is three bars. springy, loose and comb keep the menu before' },
+      { version: '0.67.0', type: 'added', description: 'arms approach and stay; character (quiet, everyday, minimum) and values set how much the arms move; back makes the open menu\'s yolk an arrow that leads back' },
       { version: '0.61.0', type: 'changed', description: 'The title stays clear of the controls in end on narrow phones' },
       { version: '0.61.0', type: 'added', description: 'site: the name of the site above the line, and with up to six items a landing page with the name as its heading and the description of each item' },
       { version: '0.62.1', type: 'changed', description: 'The mini yolk\'s touch area stops 2px before the text and at the screen\'s edge, so a link at the start of the last line can be pressed' },
