@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Search } from 'pixelarticons/react/Search.js';
 import { Button } from '../../Button';
+import { DisplayMenu } from '../../DisplayMenu';
 import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
@@ -261,13 +263,30 @@ export const ServingArms: StoryObj<ServingArgs> = {
   ),
 };
 
+/**
+ * Make the window narrower: where the row is full, the controls at the end
+ * become icons, and only when that is not enough do the labels wrap.
+ */
+export const TightRow: Story = {
+  render: () => (
+    <header style={{ padding: '12px 16px 0' }}>
+      <YolkNav
+        items={ITEMS}
+        linkComponent={StoryLink}
+        activeHref="/principles"
+        end={<div style={{ display: 'flex', gap: 8 }}><HeaderButton icon={<Search />} aria-label="Search" labelDisplay="responsive">Search ⌘K</HeaderButton><DisplayMenu items={[{ id: 'light', label: 'Light', checked: false, onChange: () => {} }]} /></div>}
+      />
+    </header>
+  ),
+};
+
 /** Quiet and everyday side by side, with arms that stay out to compare their thickness. */
 export const Characters: Story = {
   parameters: { noOverflowAt: undefined },
   render: () => (
     <div style={{ display: 'grid', gap: 48, padding: '24px 16px 96px' }}>
       {(['quiet', 'everyday'] as const).map((character) => (
-        <YolkNav key={character} label={character} items={ITEMS} arms="stay" character={character} linkComponent={StoryLink} activeHref="/themes" end={<HeaderButton>{character}</HeaderButton>} />
+        <YolkNav key={character} labels={{ nav: character }} items={ITEMS} arms="stay" character={character} linkComponent={StoryLink} activeHref="/themes" end={<HeaderButton>{character}</HeaderButton>} />
       ))}
     </div>
   ),

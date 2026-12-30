@@ -95,6 +95,20 @@
   }
 }
 
+/* The same in a YolkNav whose labels would not fit in one row beside it. The
+   nav measures that and sets data-tight: how much room there is depends on the
+   labels, not on the viewport. */
+.eidotter-yolk-nav[data-tight] .eidotter-header-button--responsive:not(.eidotter-header-button--text-only) {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.eidotter-yolk-nav[data-tight] .eidotter-header-button--responsive:not(.eidotter-header-button--text-only) .eidotter-header-button__label,
+.eidotter-yolk-nav[data-tight] .eidotter-header-button--responsive:not(.eidotter-header-button--text-only) .eidotter-header-button__chevron {
+  display: none;
+}
+
 /* Phones: 32px tall (and 32px square when icon only), so a header control
    fits beside the brand and MENU at 320px with the Header's 8px phone gaps. */
 @media (max-width: 479px) {

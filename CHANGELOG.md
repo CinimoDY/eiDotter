@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `YolkNav` with arms that serve: where the labels and the controls in `end` do not fit in one row, a `HeaderButton` or `DisplayMenu` with `labelDisplay="responsive"` becomes an icon first; the labels wrap only when that is not enough. The buttons became icons only below 640px, so five labels stood in two or three rows between 720px and about 980px. No change needed in a site that uses these two components; for controls of your own, `YolkNav`'s root has the attribute `data-tight` then (DMNC-1918).
+
 ## [0.67.0] - 2026-12-30
 
 Visible minor. Upgrade guide: [migrations/0.67.0.md](./migrations/0.67.0.md).

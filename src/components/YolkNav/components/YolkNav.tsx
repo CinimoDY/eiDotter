@@ -228,7 +228,7 @@ export interface YolkNavProps {
    * options of a `RestingHand` around the text beside it. Default `true`.
    */
   readingMark?: boolean;
-  /** Trailing slot, for the page's own controls (search, display). In one row with the labels where the arms serve. */
+  /** Trailing slot, for the page's own controls (search, display). In one row with the labels where the arms serve; a `HeaderButton` or `DisplayMenu` with `labelDisplay="responsive"` becomes an icon there before a label goes into a second row. */
   end?: React.ReactNode;
   /** Force the still version regardless of the system setting, which is always honoured. */
   reducedMotion?: boolean;

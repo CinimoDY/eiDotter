@@ -41,7 +41,8 @@ export interface DisplayMenuProps {
    */
   label?: string;
   /**
-   * `'responsive'` (default): icon only below 640px, icon + label above.
+   * `'responsive'` (default): icon only below 640px and where it stands in a tight
+   * `YolkNav` (see `HeaderButton`), icon + label otherwise.
    * `'icon'`: always icon only. `'label'`: always icon + label.
    */
   labelDisplay?: 'responsive' | 'icon' | 'label';

@@ -91,6 +91,34 @@ describe('YolkNav', () => {
     await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], arms: ['home', 'home', 'home'], swinging: false, shape: 'yolk' }), { timeout: 4000 });
   }, 10000);
 
+  it('says when its labels need more than one row, so the controls in end become icons', async () => {
+    // Beside controls with words there is no room for Source; beside icons there is.
+    let fits = false;
+    const rows = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function box(this: HTMLElement) {
+      const nav = this.closest('.eidotter-yolk-nav') as HTMLElement | null;
+      const second = !fits && !!nav && nav.dataset.tight === undefined && this.textContent === 'Source';
+      return new DOMRect(0, second ? 48 : 0, 100, 36);
+    });
+    try {
+      const { rerender } = render(<YolkNav items={ITEMS} />);
+      // At once: the controls are there before the menu comes.
+      expect(root()).toHaveAttribute('data-tight');
+      // The menu before 0.67 has a row of its own.
+      rerender(<YolkNav items={ITEMS} arms="springy" />);
+      expect(root()).not.toHaveAttribute('data-tight');
+      rerender(<YolkNav items={ITEMS} />);
+      expect(root()).toHaveAttribute('data-tight');
+      rerender(<YolkNav items={ITEMS} orientation="vertical" />);
+      await waitFor(() => expect(root()).not.toHaveAttribute('data-tight'));
+      fits = true;
+      rerender(<YolkNav items={ITEMS} orientation="horizontal" />);
+      await waitFor(() => expect(root()).toHaveAttribute('data-menu', 'horizontal'));
+      expect(root()).not.toHaveAttribute('data-tight');
+    } finally {
+      rows.mockRestore();
+    }
+  }, 10000);
+
   it('the menu before 0.67 is one prop away', async () => {
     await show({ arms: 'springy' });
     expect(root()).not.toHaveAttribute('data-serves');
