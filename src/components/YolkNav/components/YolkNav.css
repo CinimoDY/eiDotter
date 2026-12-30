@@ -377,12 +377,12 @@
   .eidotter-yolk-nav[data-serves][data-menu='horizontal'] .eidotter-yolk-nav__end {
     position: relative;
   }
-  /* The name stands above the row. */
+  /* The name stands above the row, 8px from the 36px labels. */
   .eidotter-yolk-nav--named[data-serves]:not([data-landing]) {
-    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
   }
   .eidotter-yolk-nav--named[data-serves]:not([data-landing]) .eidotter-yolk-nav__site {
-    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
+    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 26px);
   }
 }
 

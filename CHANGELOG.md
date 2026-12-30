@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `YolkNav` with arms that serve: from 720px, the site's name (`site`) stands 6px further from the labels below it, 8px instead of 2px from their frames. The header is 6px taller, so the name keeps its place.
+
 ## [0.67.1] - 2026-12-30
 
 Patch. No migration guide; [migrations/0.67.0.md](./migrations/0.67.0.md) mentions the change.
