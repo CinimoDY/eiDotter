@@ -57,7 +57,7 @@ describe('YolkNav', () => {
     expect(onOpenChange.mock.calls).toEqual([[true, 'auto'], [false, 'press'], [true, 'press']]);
   });
 
-  it.each(['springy', 'loose', 'comb'] as const)('with %s arms every label arrives in its place, goes home and comes back', async (arms) => {
+  it.each(['letgo', 'approach', 'stay', 'springy', 'loose', 'comb'] as const)('with %s arms every label arrives in its place, goes home and comes back', async (arms) => {
     render(<YolkNav items={ITEMS} arms={arms} />);
     await waitFor(() => expect(state().swinging || !state().m.includes(0)).toBe(true));
     await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], swinging: false, joinM: 1 }), { timeout: 8000 });
@@ -82,6 +82,114 @@ describe('YolkNav', () => {
     } finally {
       window.innerWidth = before;
     }
+  });
+
+  it('its arms let go by default, and the labels stay', async () => {
+    render(<YolkNav items={ITEMS} />);
+    expect(root()).toHaveAttribute('data-serves');
+    await waitFor(() => expect(state().arms).toContain('holds'), { timeout: 4000 });
+    await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], arms: ['home', 'home', 'home'], swinging: false, shape: 'yolk' }), { timeout: 4000 });
+  }, 10000);
+
+  it('the menu before 0.67 is one prop away', async () => {
+    await show({ arms: 'springy' });
+    expect(root()).not.toHaveAttribute('data-serves');
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().m).toEqual([0, 0, 0]));
+    expect(state().shape).toBe('yolk');
+  });
+
+  it('closed, the yolk is three bars; open, it is itself', async () => {
+    await show();
+    await waitFor(() => expect(state().m).toEqual([1, 1, 1]));
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().shape).toBe('bars'));
+    fireEvent.click(yolk());
+    await waitFor(() => expect(state().shape).toBe('yolk'));
+  });
+
+  it('the keyboard brings an arm to its label, and a key puts what is on its way in its place', async () => {
+    render(<YolkNav items={ITEMS} />);
+    await waitFor(() => expect(state().arms).toContain('out'));
+    fireEvent.keyDown(document.body, { key: 'a' });
+    expect(state().m).toEqual([1, 1, 1]);
+    await waitFor(() => expect(state().arms).toEqual(['home', 'home', 'home']), { timeout: 3000 });
+    const label = screen.getByText('Components');
+    const matches = label.matches.bind(label);
+    jest.spyOn(label, 'matches').mockImplementation((s) => s === ':focus-visible' || matches(s));
+    fireEvent.focusIn(label);
+    await waitFor(() => expect(state().arms).toEqual(['home', 'holds', 'home']), { timeout: 3000 });
+    fireEvent.focusOut(label);
+    await waitFor(() => expect(state().arms).toEqual(['home', 'home', 'home']), { timeout: 3000 });
+  }, 12000);
+
+  it('a label pressed while an arm carries it is chosen, though it jumps to its place', async () => {
+    const onClick = jest.fn((e: Event) => e.preventDefault());
+    render(<YolkNav items={ITEMS} />);
+    await waitFor(() => expect(state().arms[0]).toBe('out'));
+    const label = screen.getByText('Principles');
+    label.addEventListener('click', onClick);
+    document.elementFromPoint = () => document.body;
+    try {
+      fireEvent.pointerDown(label);
+      expect(state().m).toEqual([1, 1, 1]);
+      fireEvent.pointerUp(document.body);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      // In its place, the browser's own click is enough.
+      fireEvent.pointerDown(label);
+      fireEvent.pointerUp(document.body);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+    }
+  });
+
+  it('a label pressed in the air is not chosen when the pointer moves away first', async () => {
+    const onClick = jest.fn((e: Event) => e.preventDefault());
+    render(<YolkNav items={ITEMS} />);
+    await waitFor(() => expect(state().arms[0]).toBe('out'));
+    const label = screen.getByText('Principles');
+    label.addEventListener('click', onClick);
+    document.elementFromPoint = () => document.body;
+    try {
+      const at = (type: string, x: number) => new MouseEvent(type, { bubbles: true, clientX: x, clientY: 0 });
+      fireEvent(label, at('pointerdown', 0));
+      fireEvent(document.body, at('pointerup', 80));
+      expect(onClick).not.toHaveBeenCalled();
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+    }
+  });
+
+  it('the minimum character does not move, and its arms are not there', async () => {
+    render(<YolkNav items={ITEMS} character="minimum" />);
+    await waitFor(() => expect(state()).toMatchObject({ m: [1, 1, 1], arms: ['home', 'home', 'home'], swinging: false }));
+    fireEvent.focus(yolk());
+    expect(state().arms).toEqual(['home', 'home', 'home']);
+  });
+
+  it('character and values can change on a page', async () => {
+    const { rerender } = render(<YolkNav items={ITEMS} character="everyday" values={{ hold: 30 }} />);
+    await waitFor(() => expect(state().arms).toEqual(['holds', 'holds', 'holds']), { timeout: 5000 });
+    rerender(<YolkNav items={ITEMS} character="minimum" />);
+    await waitFor(() => expect(state().arms).toEqual(['home', 'home', 'home']));
+  }, 10000);
+
+  it('with `back` an open menu\'s yolk is an arrow that leads back; closed, and on a phone, it is the menu button', async () => {
+    const back = { label: 'Back to projects', onPress: jest.fn() };
+    const { unmount } = await show({ back });
+    const arrow = await screen.findByRole('button', { name: 'Back to projects' });
+    expect(arrow).not.toHaveAttribute('aria-expanded');
+    await waitFor(() => expect(state().shape).toBe('back'));
+    fireEvent.click(arrow);
+    expect(back.onPress).toHaveBeenCalledTimes(1);
+    expect(state().open).toBe(true);
+    unmount();
+    matching('max-width: 719px');
+    await show({ back });
+    fireEvent.click(yolk());
+    await waitFor(() => expect(yolk()).toHaveAttribute('aria-expanded', 'true'));
+    expect(back.onPress).toHaveBeenCalledTimes(1);
   });
 
   it('the page can change the arms while the menu is open', async () => {
@@ -647,7 +755,7 @@ describe('YolkNav', () => {
     });
 
     it('the opened item gets a heavier arm and its neighbours thinner ones', async () => {
-      await show({ items: DEEP, activeHref: '/button' });
+      await show({ items: DEEP, activeHref: '/button', arms: 'springy' });
       // Principles, Library, Button, Forms, Tabs, Install
       await waitFor(() => expect(state().looks.map((l) => l.weight)).toEqual([0.45, 1.4, 1.4, 0.45, 0.45, 0.45]));
       expect(screen.getByRole('link', { name: 'Install' })).toHaveStyle({ opacity: '0.85' });

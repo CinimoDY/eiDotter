@@ -86,3 +86,4 @@ It is also exported, so tooling can resolve a guide by path:
 | [0.64.0](./0.64.0.md) | The yolk of `YolkNav` offers real options only: Sunglasses, Walk and Sun are gone from them, the layout switch stays |
 | [0.65.0](./0.65.0.md) | Six arm colours instead of four: the fifth and sixth item of `YolkNav` and option of `RestingHand` have colours of their own |
 | [0.66.0](./0.66.0.md) | `YolkNav` draws no line along the content by default; its `end` slot stays at the top right beside a vertical menu in a header |
+| [0.67.0](./0.67.0.md) | `YolkNav`: the arms put the labels in their places, in one row with `end`, and draw back; `arms="springy"` keeps the menu as it was |

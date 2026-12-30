@@ -5,7 +5,9 @@ import { cn } from '../../../utils/cn';
 import { isSafeHref } from '../../../utils/isSafeHref';
 import { resolveActiveHref } from '../../Nav';
 import type { NavLinkComponent } from '../../Nav';
+import { isServing } from './arms';
 import type { YolkNavArms } from './arms';
+import type { YolkNavCharacter, YolkNavValues } from './serve';
 import { createEngine } from './engine';
 import type { YolkAct, YolkEngine, YolkNavFrame, YolkNavNeighbours, YolkNavOrientation, YolkOpenReason, YolkPlace } from './engine';
 import { YOLK_BOX, YOLK_CENTRE, armToken } from '../../../utils/yolkGeometry';
@@ -17,6 +19,7 @@ import './MiniYolk.css';
 import './YolkNav.css';
 
 export type { YolkNavArms } from './arms';
+export type { YolkNavCharacter, YolkNavValues } from './serve';
 export type { YolkAct, YolkNavFrame, YolkNavNeighbours, YolkNavOrientation, YolkOpenReason, YolkPlace, YolkPose } from './engine';
 
 /** One entry of the menu. A `NavItem` fits. */
@@ -157,11 +160,34 @@ export interface YolkNavProps {
   /** The visitor chose the other layout. Store it to keep their choice. */
   onOrientationChange?: (orientation: YolkNavOrientation) => void;
   /**
-   * How the arms from the yolk to the labels move: `'springy'` (default),
-   * `'loose'` (they hang like ropes) or `'comb'` (thrown as ropes, then pulled
-   * straight side by side; the calmest at rest).
+   * How the arms come and go. The first three serve: the labels stand in one row
+   * with `end`, and an arm reaches each from underneath. `'letgo'` (default):
+   * they put the labels in their places and draw back; the mouse on the yolk, or
+   * the keyboard's focus, brings them out again. `'approach'`: the same, and one
+   * also comes to the label the mouse is near. `'stay'`: they stay out.
+   *
+   * The others are the menu before 0.67: the labels hang below the yolk's line
+   * on arms that stay, `'springy'`, `'loose'` (they hang like ropes) or `'comb'`
+   * (thrown as ropes, then pulled straight side by side).
    */
   arms?: YolkNavArms;
+  /**
+   * How much of the yolk's character this menu gets, with arms that serve.
+   * `'quiet'` (default): thin arms, no bounce, gone after 0.6 s. `'everyday'`:
+   * thicker arms that swing a little and hold on for 1.6 s. `'minimum'`: nothing
+   * moves, as under the system's reduced motion. Only the starting point:
+   * choose per page.
+   */
+  character?: YolkNavCharacter;
+  /** Single values in place of the character's: `weight`, `hold` (seconds), `speed` (swings a second), `damping`. */
+  values?: Partial<YolkNavValues>;
+  /**
+   * While the menu is open, a press on the yolk leads back instead of closing the
+   * menu, and with arms that let go the yolk is an arrow. `label` is the button's name then, so say
+   * where it leads ("Back to projects"). On a phone and on the landing page the
+   * yolk stays the menu button.
+   */
+  back?: { label: string; onPress: () => void };
   /**
    * What the yolk's arm becomes around `contentTarget`. `'corner'`: a frame
    * that starts at the yolk, with the menu and the content inside; beside a
@@ -202,7 +228,7 @@ export interface YolkNavProps {
    * options of a `RestingHand` around the text beside it. Default `true`.
    */
   readingMark?: boolean;
-  /** Trailing slot, for the page's one display control. */
+  /** Trailing slot, for the page's own controls (search, display). In one row with the labels where the arms serve. */
   end?: React.ReactNode;
   /** Force the still version regardless of the system setting, which is always honoured. */
   reducedMotion?: boolean;
@@ -231,8 +257,8 @@ const startsWith = (way: string[], path: string[]) => path.every((label, i) => w
 
 /**
  * YolkNav: a site's header with one yolk in it, and the yolk is the menu
- * button. An arm grows out of it to each label, carries it to its place under
- * the yolk's line and becomes its outline. It brings in the page's title, and
+ * button. Its arms bring the labels to their places beside it and draw back
+ * (`arms`); closed, the yolk is three bars. It brings in the page's title, and
  * its arm can run on into the content's edge or a frame around it (`frame`).
  *
  * Keyboard: Enter or Space on the yolk opens and closes the menu, the down
@@ -256,7 +282,10 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     orientation,
     defaultOrientation = 'horizontal',
     onOrientationChange,
-    arms = 'springy',
+    arms = 'letgo',
+    character = 'quiet',
+    values,
+    back,
     frame = 'none',
     neighbours = 'reinforce',
     pulse = true,
@@ -337,9 +366,9 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   };
 
   const heading = useRef<HTMLHeadingElement>(null);
-  const latest = useRef({ landing, titleTarget, contentTarget, onOpenChange, onOrientationChange });
+  const latest = useRef({ landing, titleTarget, contentTarget, onOpenChange, onOrientationChange, back });
   useBrowserLayoutEffect(() => {
-    latest.current = { landing, titleTarget, contentTarget, onOpenChange, onOrientationChange };
+    latest.current = { landing, titleTarget, contentTarget, onOpenChange, onOrientationChange, back };
   });
 
   useBrowserLayoutEffect(() => {
@@ -349,6 +378,10 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       root: root.current!,
       orientation: runs,
       arms,
+      character,
+      values: values ?? {},
+      back: !!back,
+      onBack: () => latest.current.back?.onPress(),
       frame,
       neighbours,
       pulse,
@@ -387,7 +420,14 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     wentHome.current = false;
   }, [landing]);
   useBrowserLayoutEffect(() => engine.current?.setOrientation(runs), [runs]);
+  // By its values: an object written in the markup is a new one every time.
+  const { weight, hold, speed, damping } = values ?? {};
+  useBrowserLayoutEffect(() => {
+    const own = { weight, hold, speed, damping };
+    engine.current?.setCharacter(character, Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined)));
+  }, [character, weight, hold, speed, damping]);
   useBrowserLayoutEffect(() => engine.current?.setArms(arms), [arms]);
+  useBrowserLayoutEffect(() => engine.current?.setBack(!!back), [!!back]);
   useBrowserLayoutEffect(() => engine.current?.setFrame(frame), [frame]);
   useBrowserLayoutEffect(() => engine.current?.setNeighbours(neighbours), [neighbours]);
   useBrowserLayoutEffect(() => engine.current?.setPulse(pulse), [pulse]);
@@ -463,6 +503,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
     );
   };
 
+  const leadsBack = !!back && open && !oneLayout;
   let name: React.ReactNode = null;
   if (site && landing) {
     name = (
@@ -486,6 +527,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
       data-menu={firstRuns}
       data-landing={landing ? '' : undefined}
       data-frame={frame}
+      data-serves={isServing(arms) ? '' : undefined}
       data-wait=""
     >
       <svg data-part="frame" className="eidotter-yolk-nav__frame" aria-hidden="true" focusable="false"><rect /><rect /></svg>
@@ -497,9 +539,9 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
         type="button"
         data-part="button"
         className="eidotter-yolk-nav__button"
-        aria-label={text.menu}
-        aria-expanded={open}
-        aria-controls={`${uid}-menu`}
+        aria-label={leadsBack ? back.label : text.menu}
+        aria-expanded={leadsBack ? undefined : open}
+        aria-controls={leadsBack ? undefined : `${uid}-menu`}
         aria-describedby={options.length ? `${uid}-help` : undefined}
       >
         <span className="eidotter-yolk-nav__away" aria-hidden="true">{text.menu}</span>

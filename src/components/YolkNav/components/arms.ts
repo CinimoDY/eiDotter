@@ -1,5 +1,6 @@
 /**
- * The arms of a YolkNav: one for each label that stands in line with the yolk.
+ * The arms of a YolkNav. Those that serve are in serve.ts. The others stay: one
+ * for each label that stands in line with the yolk.
  * An arm is thrown from the yolk's rim to its label, carries it there and ends
  * as the label's outline. Numbers in, numbers out; engine.ts draws them.
  */
@@ -8,9 +9,12 @@ import {
   cornerPath, curve, inked, newRope, ropePoints, ropeToComb, separate, springOf, springSpeed, stepRope, strandPoints,
 } from '../../../utils/yolkPhysics';
 import type { Corner, Feel, Inked, Point, Rope, Spring } from '../../../utils/yolkPhysics';
+import { servedShare, servingPoints, servingPull, settleServing, stepServing } from './serve';
+import type { ServingArms } from './serve';
 
-/** How the arms move: on springs, as loose ropes, or as ropes that are pulled straight into a comb. */
-export type YolkNavArms = 'springy' | 'loose' | 'comb';
+/** Arms that serve the labels from underneath, or that stay: on springs, as loose ropes, or as ropes that are pulled straight into a comb. */
+export type YolkNavArms = ServingArms | 'springy' | 'loose' | 'comb';
+export const isServing = (kind: YolkNavArms): kind is ServingArms => kind === 'letgo' || kind === 'approach' || kind === 'stay';
 
 type Body = Point & { vx: number; vy: number };
 const still = ({ x, y }: Point): Body => ({ x, y, vx: 0, vy: 0 });
@@ -23,7 +27,7 @@ export interface Arm {
   live: boolean;
   /** Seconds until it starts. */
   wait: number;
-  /** Where it belongs: the middle of the line at its label's top left corner. */
+  /** Where it belongs: the middle of the line at its label's top left corner. One that serves: the middle of the label's lower edge, or of its left one in a column. */
   goal: Point;
   tip: Body;
   /** Its two handles, which trail after the tip. */
@@ -35,9 +39,16 @@ export interface Arm {
   rope: Rope;
   /** How much of the comb's tooth it has become. */
   comb: number;
+  /** For arms that serve (serve.ts): whether the label is in its place, where the arm stands, how long it still holds on, whether it is kept out, and how firmly it holds. */
+  placed: boolean;
+  phase: 'home' | 'out' | 'holds' | 'back';
+  left: number;
+  keep: boolean;
+  grip: number;
 }
 export const newArm = (): Arm => ({
   on: false, live: false, wait: 0, goal: { x: C, y: C }, tip: still({ x: C, y: C }), near: still({ x: C, y: C }), far: still({ x: C, y: C }), a: 0, turn: 0, rope: [], comb: 0,
+  placed: false, phase: 'home', left: 0, keep: false, grip: 0,
 });
 
 /** What the arms share. */
@@ -48,6 +59,8 @@ export interface Stance {
   feel: Feel;
   /** One px of the screen; a yolk is 48 here, whatever its size there. Default 1. */
   pixel?: number;
+  /** Seconds an arm that serves holds on. */
+  hold?: number;
 }
 
 const R = yolkRadius();
@@ -111,6 +124,7 @@ const slackOf = (arm: Arm, { down, feel }: Stance) => {
 /** Moves the arms on by `dt` seconds. Returns how much moves: below about 2 px a second they are at rest. */
 export function stepArms(arms: Arm[], stance: Stance, dt: number): number {
   const { kind, feel } = stance;
+  if (isServing(kind)) return stepServing(arms, stance, dt);
   const want = angles(arms, stance);
   let moves = 0;
   arms.forEach((arm, i) => {
@@ -157,7 +171,11 @@ export function stepArms(arms: Arm[], stance: Stance, dt: number): number {
 
 /** Puts the arms straight where they would come to rest. */
 export function settleArms(arms: Arm[], stance: Stance) {
-  arms.forEach((arm) => Object.assign(arm, { wait: 0, live: arm.on, tip: still(arm.goal) }));
+  if (isServing(stance.kind)) {
+    settleServing(arms, stance);
+    return;
+  }
+  arms.forEach((arm) => Object.assign(arm, { wait: 0, live: arm.on, placed: false, phase: 'home', tip: still(arm.goal) }));
   const want = angles(arms, stance);
   arms.forEach((arm, i) => {
     const root = rim(want[i]);
@@ -169,23 +187,26 @@ export function settleArms(arms: Arm[], stance: Stance) {
 }
 
 /** How far an arm is out, 0 to 1: its label grows with the first 70 px of it. */
-export function shownOf(arm: Arm): number {
+export function shownOf(arm: Arm, kind: YolkNavArms): number {
+  if (isServing(kind)) return servedShare(arm);
   if (!arm.live) return 0;
   const root = rim(arm.a);
   return clamp(apart(arm.tip, root) / clamp(apart(arm.goal, root) * 0.8, 1, 70), 0, 1);
 }
 /** How hard an arm pulls on the yolk's body, 0 to 1. */
-export const pullOf = (arm: Arm) => (arm.live ? clamp(apart(arm.tip, rim(arm.a)) / 30, 0, 1) : 0);
+export const pullOf = (arm: Arm, kind: YolkNavArms) => (isServing(kind) ? servingPull(arm) : arm.live ? clamp(apart(arm.tip, rim(arm.a)) / 30, 0, 1) : 0);
 /** How far a label is from its place: it rides on the tip. */
-export const offsetOf = ({ tip, goal }: Arm): Point => ({ x: tip.x - goal.x, y: tip.y - goal.y });
+export const offsetOf = ({ tip, goal, placed }: Arm): Point => (placed ? { x: 0, y: 0 } : { x: tip.x - goal.x, y: tip.y - goal.y });
 /** Whether an arm has brought its label, though it may still swing. */
-export const arrived = (arm: Arm) => arm.live && apart(arm.tip, arm.goal) < 12;
+export const arrived = (arm: Arm, kind: YolkNavArms) => (isServing(kind) ? arm.placed : arm.live && apart(arm.tip, arm.goal) < 12);
 
 /** The arms' weight: many of them share the room around the yolk. */
 export const weightOf = (n: number, { feel }: Pick<Stance, 'feel'>) => feel.weight * armShare(n);
 
 /** An arm's points, each with half its width. `weight`: from `weightOf`, more for the arm that is pointed at. */
-export function armPoints(arms: Arm[], i: number, { kind, down, feel, pixel = 1 }: Stance, weight: number): Inked[] {
+export function armPoints(arms: Arm[], i: number, stance: Stance, weight: number): Inked[] {
+  const { kind, down, feel, pixel = 1 } = stance;
+  if (isServing(kind)) return servingPoints(arms, i, stance, weight);
   const arm = arms[i];
   const root = rim(arm.a);
   const tip = feel.line / 2;

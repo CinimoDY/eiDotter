@@ -103,6 +103,8 @@ export interface ArmInput {
   page?: Edges | null;
   /** The labels' outline in px, which the lines go on from. Default 2. */
   width?: number;
+  /** The arms serve: every label has one, and no line runs from an opened item to those under it. */
+  serving?: boolean;
 }
 
 export interface ArmLines {
@@ -150,12 +152,12 @@ function freeBelow(boxes: Edges[], parents: number[], current: number, width: nu
 }
 
 /** Every line that does not come from the yolk itself: to the levels below the first, and from the current item to the content. */
-export function armLines({ boxes, parents = [], gone = [], current, vertical, page, width = 2 }: ArmInput): ArmLines {
+export function armLines({ boxes, parents = [], gone = [], current, vertical, page, width = 2, serving = false }: ArmInput): ArmLines {
   const parent = (i: number) => parents[i] ?? -1;
   const top = boxes.map((_, i) => i).filter((i) => parent(i) < 0);
-  const own = vertical ? top : (rowsOf(top.map((i) => boxes[i]))[0] ?? []).map((at) => top[at]);
+  const own = serving ? boxes.map((_, i) => i) : vertical ? top : (rowsOf(top.map((i) => boxes[i]))[0] ?? []).map((at) => top[at]);
   const under: Pt[][] = boxes.map(() => []);
-  boxes.forEach((box, i) => {
+  if (!serving) boxes.forEach((box, i) => {
     const kids = boxes.map((_, j) => j).filter((j) => parent(j) === i && !gone[j]);
     if (kids.length) underArms(box, kids.map((j) => boxes[j]), vertical, width).forEach((pts, at) => { under[kids[at]] = pts; });
   });

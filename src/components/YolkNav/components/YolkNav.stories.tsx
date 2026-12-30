@@ -5,7 +5,7 @@ import { HeaderButton } from '../../HeaderButton';
 import type { NavLinkProps } from '../../Nav';
 import { engines } from './engine';
 import { YolkNav } from './YolkNav';
-import type { YolkAct, YolkNavArms, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavNeighbours, YolkNavOrientation, YolkNavSite } from './YolkNav';
+import type { YolkAct, YolkNavArms, YolkNavCharacter, YolkNavFrame, YolkNavHandle, YolkNavItem, YolkNavNeighbours, YolkNavOrientation, YolkNavProps, YolkNavSite } from './YolkNav';
 import { YolkPage } from './YolkPage';
 
 const ITEMS: YolkNavItem[] = [
@@ -59,8 +59,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, site, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; site?: YolkNavSite; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, character, values, back, frame, neighbours, pulse, site, defaultOrientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; character?: YolkNavCharacter; values?: YolkNavProps['values']; back?: string; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; site?: YolkNavSite; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -80,6 +80,9 @@ function Site({ items = ITEMS, start = '/', arms, frame, neighbours, pulse, site
           title={TITLES[path] ?? path}
           linkComponent={StoryLink}
           arms={arms}
+          character={character}
+          values={values}
+          back={back ? { label: `Back to ${TITLES[back]}`, onPress: () => setPath(back) } : undefined}
           frame={frame}
           neighbours={neighbours}
           pulse={pulse}
@@ -121,7 +124,7 @@ const meta: Meta<typeof YolkNav> = {
     docs: {
       description: {
         component:
-          'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and the menu grows: an arm for each label, which carries it to its place and becomes its outline (`arms`: springy, loose or comb). ' +
+          'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and its arms put the labels in their places, in one row with the page\'s own controls, and draw back (`arms`, `character`). Closed, it is three bars. ' +
           'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The yolk\'s arm runs on and becomes a frame around the page (`frame`: corner, content or line). `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'Up to three levels of items: an item with `children` opens its own below it, and `neighbours` says what the items beside it do meanwhile.',
       },
@@ -226,12 +229,59 @@ export const Frame: StoryObj<FrameArgs> = {
   ),
 };
 
+interface ServingArgs { arms: YolkNavArms; character: YolkNavCharacter; orientation: YolkNavOrientation; weight: number; hold: number; speed: number; damping: number }
+const FROM_CHARACTER = 0;
+/**
+ * Arms that serve. They put the labels in their places and let go (`letgo`, the
+ * default), come to the label the mouse is near as well (`approach`), or stay
+ * out (`stay`). `character` sets how much they move: `quiet` is the default,
+ * `everyday` swings a little, `minimum` does not move. `values` replaces single
+ * numbers; at 0 the character's own counts here.
+ */
+export const ServingArms: StoryObj<ServingArgs> = {
+  args: { arms: 'letgo', character: 'quiet', orientation: 'horizontal', weight: 0, hold: 0, speed: 0, damping: 0 },
+  argTypes: {
+    arms: { control: 'inline-radio', options: ['letgo', 'approach', 'stay'] },
+    character: { control: 'inline-radio', options: ['minimum', 'quiet', 'everyday'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    weight: { control: { type: 'range', min: 0, max: 1.6, step: 0.02 } },
+    hold: { name: 'hold (seconds)', control: { type: 'range', min: 0, max: 5, step: 0.1 } },
+    speed: { name: 'speed (swings a second)', control: { type: 'range', min: 0, max: 6, step: 0.1 } },
+    damping: { control: { type: 'range', min: 0, max: 1.2, step: 0.02 } },
+  },
+  render: ({ arms, character, orientation, ...values }) => (
+    <Site
+      key={orientation}
+      arms={arms}
+      character={character}
+      values={Object.fromEntries(Object.entries(values).filter(([, v]) => v !== FROM_CHARACTER))}
+      defaultOrientation={orientation}
+      start="/components"
+    />
+  ),
+};
+
+/** Quiet and everyday side by side, with arms that stay out to compare their thickness. */
+export const Characters: Story = {
+  parameters: { noOverflowAt: undefined },
+  render: () => (
+    <div style={{ display: 'grid', gap: 48, padding: '24px 16px 96px' }}>
+      {(['quiet', 'everyday'] as const).map((character) => (
+        <YolkNav key={character} label={character} items={ITEMS} arms="stay" character={character} linkComponent={StoryLink} activeHref="/themes" end={<HeaderButton>{character}</HeaderButton>} />
+      ))}
+    </div>
+  ),
+};
+
+/** On a page below another the open menu's yolk is an arrow that leads back. Its button says where. */
+export const Back: Story = { render: () => <Site back="/components" start="/themes" /> };
+
 interface ArmsArgs {
   arms: YolkNavArms; orientation: YolkNavOrientation; weight: number; line: number; speed: number; damping: number; slack: number; flow: number;
 }
 /**
- * The three kinds of arms, and the six tokens behind them. `springy` is the
- * default, `loose` hangs like a rope (`slack` only counts there and while a
+ * The menu before 0.67, on arms that stay, and the six tokens behind it:
+ * `springy` was the default, `loose` hangs like a rope (`slack` only counts there and while a
  * comb is thrown), and `comb` is the calmest at rest. Press the yolk to see
  * them move.
  */

@@ -9,15 +9,19 @@
  */
 import { armLut, clamp, halfWidth, HOLD, lerp, LUT_N, membranePoints, mixOklab, YOLK_BOX, YOLK_CENTRE as C, yolkRadius } from '../../../utils/yolkGeometry';
 import { createRest } from '../../../utils/rest';
-import { createClock, createWobble, inked, readFeel, settled, springOf, sprung, stepSpring, stirWobble } from '../../../utils/yolkPhysics';
+import { createClock, createWobble, inked, PHI, readFeel, settled, springOf, sprung, stepSpring, stirWobble } from '../../../utils/yolkPhysics';
 import type { Inked, Sprung } from '../../../utils/yolkPhysics';
-import { armPoints, arrived, newArm, offsetOf, pullOf, settleArms, shownOf, stepArms, weightOf } from './arms';
+import { armPoints, arrived, isServing, newArm, offsetOf, pullOf, settleArms, shownOf, stepArms, weightOf } from './arms';
 import type { Arm, Stance, YolkNavArms } from './arms';
 import { createMini } from './mini';
 import { armLines, comb, frameOf, INDENT, lengthOf, line, STRAND } from './geometry';
 import { createFrames } from './frames';
 import type { ArmLines, Edges, Frame, Pt } from './geometry';
 import { CALM, dropAt, hitAt, SWELL, swellAt } from './pulse';
+import { CHARACTERS, hurry, letGo, reachFor, staggerOf } from './serve';
+import type { YolkNavCharacter, YolkNavValues } from './serve';
+import { createShapes } from './shapes';
+import type { Shape } from './shapes';
 import { copyOfTitle } from './titleCopy';
 
 export type YolkNavOrientation = 'horizontal' | 'vertical';
@@ -77,6 +81,11 @@ export interface EngineOptions {
   root: HTMLElement;
   orientation: YolkNavOrientation;
   arms: YolkNavArms;
+  character: YolkNavCharacter;
+  values: Partial<YolkNavValues>;
+  /** A press on the yolk leads back, for as long as the menu is open. */
+  back: boolean;
+  onBack: () => void;
   frame: YolkNavFrame;
   neighbours: YolkNavNeighbours;
   pulse: boolean;
@@ -112,6 +121,8 @@ const PROMPT = { w: 66, h: 34 };
 /** Px the walking yolk moves per radian, so the standing foot stays put. */
 const STRIDE = (5.5 * 2) / Math.PI;
 const R = yolkRadius();
+/** How near the mouse comes to a label before an arm of `approach` answers, px. */
+const NEAR = 40;
 /** Set once the yolk has typed a title in this browser tab. */
 const TYPED = 'eidotter:yolk-typed';
 /** Ms between two frames while it only breathes: about 20 a second. Its outline moves less than a pixel a second then, and every frame takes time from the page. */
@@ -173,7 +184,9 @@ export function createEngine(o: EngineOptions) {
   /** Index of the marked label, -1 for none. */
   let current = -1;
   let reduced = o.reducedMotion;
-  const still = () => reduced || motion.matches;
+  let { character, values, back } = o;
+  const serving = () => isServing(kind);
+  const still = () => reduced || motion.matches || character === 'minimum';
   const compact = () => narrow.matches;
   const vertical = () => compact() || landing || orientation === 'vertical';
   const p: Pose = { ...REST };
@@ -193,6 +206,8 @@ export function createEngine(o: EngineOptions) {
   let playing = false;
   let switching = false;
   let walking = false;
+  /** It is doing something, so it is itself. */
+  let acting = false;
   /** The layout asked for last; `orientation` follows once the old menu has closed. */
   let asked = orientation;
   /** A page can place the yolk before it has started. */
@@ -275,12 +290,37 @@ export function createEngine(o: EngineOptions) {
     life = !onScreen || still() ? want : Math.abs(want - life) < 0.01 ? want : life + (want - life) * 0.04;
     swing(now);
     stepBeat(now);
+    reshape(now);
     draw(now);
-    if (running || beat || easing || swinging || life !== want) wake();
+    if (running || beat || easing || swinging || shifting || life !== want) wake();
     else if (life > 0) nap = win.setTimeout(wake, BREATH_GAP);
   }
 
   // ── the yolk ──
+  const shapes = createShapes();
+  const shapeClock = createClock();
+  let shifting = false;
+  const leadsBack = () => back && open && !compact() && !landing;
+  /** While an arm is out it is itself: the arms come out of its body. */
+  function shapeNow(): Shape {
+    const free = serving() && started && !playing && !switching && !walking && !acting && !placed && !hand.open && hand.m === 0 && push.m === 0;
+    if (!free || p.block > 0 || own.some((it) => it.arm.live)) return 'yolk';
+    if (leadsBack()) return 'back';
+    return open || wanted ? 'yolk' : 'bars';
+  }
+  function reshape(now: number) {
+    const next = shapeNow();
+    if (next !== shapes.shape()) {
+      shapes.become(next);
+      root.dataset.shape = next;
+      if (!shifting) shapeClock.start(now);
+      shifting = true;
+    }
+    if (!shifting) return;
+    if (still()) shapes.settle();
+    else shapeClock.run(now, (dt) => shapes.step(dt, feel.damping));
+    shifting = !shapes.rests();
+  }
   const drawn = new WeakMap<Element, Record<string, string>>();
   /** Sets what has changed since the last frame: each attribute set costs the browser work, even with the same value. */
   function set(e: Element, attrs: Record<string, string | number>) {
@@ -302,7 +342,8 @@ export function createEngine(o: EngineOptions) {
     const bumps: { a: number; h: number; sig: number }[] = [];
     if (home) {
       own.forEach((it) => {
-        if (it.arm.live) pulls.push({ a: it.arm.a, k: pullOf(it.arm) * (1 - p.block) });
+        const k = pullOf(it.arm, kind);
+        if (k > 0) pulls.push({ a: it.arm.a, k: k * (1 - p.block) });
         // It reaches out a little towards the label you point at.
         if (it.arm.live && it.e > 0) bumps.push({ a: it.arm.a, h: 4 * it.e, sig: 0.45 });
       });
@@ -312,12 +353,13 @@ export function createEngine(o: EngineOptions) {
     if (hand.m > 0 && home) pulls.push({ a: Math.PI / 2, k: 0.95 * hand.m });
     const pts = membranePoints({ steps: 180, runny: 0.15 * (1 - p.round), wobble: { amp: 0.32 * quiet + wobble.amp * (1 - p.block), ph: s * (lively ? 1.3 : 0.75) + wobble.ph }, flow: feel.flow, pulls, bumps });
     const cx = C + p.block * (PROMPT.w / 2 - 20);
-    const d = pts.map(([x, y]) => {
+    const d = pts.map(([x, y]): [number, number] => {
       const a = Math.atan2(y - C, x - C);
       const r = Math.min(PROMPT.w / 2 / Math.max(1e-6, Math.abs(Math.cos(a))), PROMPT.h / 2 / Math.max(1e-6, Math.abs(Math.sin(a))));
-      return `${lerp(x, cx + r * Math.cos(a), p.block).toFixed(2)} ${lerp(y, C + r * Math.sin(a), p.block).toFixed(2)}`;
+      return [lerp(x, cx + r * Math.cos(a), p.block), lerp(y, C + r * Math.sin(a), p.block)];
     });
-    set(body, { d: `M${d.join('L')}Z` });
+    set(body, { d: shapes.path(d) });
+    const self = shapes.self();
     const hit = beat ? swellAt(beat.t, beat.run) : { swell: 0, tint: 0 };
     const grown = (share: number) => `translate(${C} ${C}) scale(${1 + (SWELL - 1) * share * hit.swell}) translate(${-C} ${-C})`;
     set(body, { transform: grown(0.45) });
@@ -329,7 +371,7 @@ export function createEngine(o: EngineOptions) {
     const foot = 40;
     const Y = -p.leg * 9 - p.leg * Math.abs(Math.sin(p.step)) * 1.4 * (1 - p.moon);
     set(figure, { transform: `translate(${C} ${Y + foot}) rotate(${p.rot}) scale(${p.sx * (1 - breath * 0.5)} ${p.sy * (1 + breath)}) translate(${-C} ${-foot})` });
-    set(face, { opacity: clamp(1 - p.block * 2.2, 0, 1), transform: `translate(${p.lx * 2.6} ${p.ly * 2.2})` });
+    set(face, { opacity: clamp(1 - p.block * 2.2, 0, 1), transform: `translate(${p.lx * 2.6} ${p.ly * 2.2})${self < 1 ? ` translate(${C} ${C}) scale(${self}) translate(${-C} ${-C})` : ''}` });
     set(shineEl, { opacity: 1 - 0.75 * p.eye });
     eyes.forEach((e, i) => set(e, {
       cx: C + (i ? 3.5 : -3.5) + p.lx * 1.5, cy: C - 0.3 + p.ly * 1.3, rx: 1.45, ry: Math.max(0, 2.5 * p.eye), opacity: p.eye > 0.04 ? 1 : 0,
@@ -340,7 +382,7 @@ export function createEngine(o: EngineOptions) {
       const r0 = R * 1.12;
       const r1 = r0 + p.ray * (i % 2 ? 6 : 9);
       // No ray where an arm leaves.
-      const there = [...own.map((it) => ({ a: it.arm.a, k: pullOf(it.arm) })), ...(frame?.roots ?? []).map((r) => ({ a: r.a, k: rootShare() }))];
+      const there = [...own.map((it) => ({ a: it.arm.a, k: pullOf(it.arm, kind) })), ...(frame?.roots ?? []).map((r) => ({ a: r.a, k: rootShare() }))];
       const atArm = home ? Math.max(0, ...there.filter((q) => Math.cos(a - q.a) > 0.9).map((q) => q.k)) : 0;
       set(l, { opacity: 1 - atArm, x1: C + Math.cos(a) * r0, y1: Y + C + Math.sin(a) * r0, x2: C + Math.cos(a) * r1, y2: Y + C + Math.sin(a) * r1 });
     });
@@ -497,7 +539,7 @@ export function createEngine(o: EngineOptions) {
   let items: Item[] = [];
   /** The items with an arm of their own. */
   let own: Item[] = [];
-  const shareOf = (it: Item) => (own.includes(it) ? shownOf(it.arm) : clamp(it.reach.v, 0, 1));
+  const shareOf = (it: Item) => (own.includes(it) ? shownOf(it.arm, kind) : clamp(it.reach.v, 0, 1));
   /** Whether an item belongs in the menu as it stands. */
   const belongs = (it: Item) => open && !it.gone;
   const contrast = win.matchMedia?.('(prefers-contrast: more)');
@@ -505,7 +547,8 @@ export function createEngine(o: EngineOptions) {
   function lookOf(it: Item): Look {
     const here = items[current];
     const passed = !it.opened && items.some((s) => s.opened && s.parent === it.parent);
-    const label = it.hot || contrast?.matches ? 1 : 0.85;
+    // In one row the page's frame runs behind the labels, and would show through.
+    const label = it.hot || contrast?.matches || serving() ? 1 : 0.85;
     if (neighbours === 'fade') return passed ? { label, arm: it.hot ? 1 : 0.35, weight: 1 } : PLAIN;
     if (neighbours !== 'reinforce') return PLAIN;
     // In a level below, the current page is as much a choice as an opened item.
@@ -514,6 +557,8 @@ export function createEngine(o: EngineOptions) {
     return passed || (here && here.parent >= 0 && here.parent === it.parent) ? { label, arm: 1, weight: 0.45 } : PLAIN;
   }
   let boxes: Edges[] = [];
+  /** The top edge of the menu's own box. */
+  let navTop = 0;
   let page: Edges | null = null;
   /** The page's own controls at the end of the header. */
   const endSlot = () => root.querySelector('.eidotter-yolk-nav__end');
@@ -550,12 +595,15 @@ export function createEngine(o: EngineOptions) {
   let unit = 1;
   const readUnit = () => { unit = button.offsetWidth / YOLK_BOX || 1; };
   readUnit();
+  const valuesNow = () => ({ ...CHARACTERS[character], ...values });
   const feelNow = () => {
     const now = readFeel(root);
-    return { ...now, line: now.line / unit };
+    // Arms that serve take their values from the character; the tokens are those of the arms that stay.
+    const { weight, speed, damping } = valuesNow();
+    return { ...now, line: now.line / unit, ...(serving() && { weight, speed, damping }) };
   };
   let feel = feelNow();
-  const stance = (): Stance => ({ kind, down: vertical(), feel, pixel: 1 / unit });
+  const stance = (): Stance => ({ kind, down: vertical(), feel, pixel: 1 / unit, hold: valuesNow().hold });
   const isActive = (i: number) => i === current;
 
   /** The window's width at the last look. */
@@ -582,6 +630,7 @@ export function createEngine(o: EngineOptions) {
       sub.style.paddingLeft = vertical() ? '' : `min(${Math.max(0, x)}px, max(0px, 100% - 280px))`;
     });
     boxes = items.map((i) => rel(i.label));
+    navTop = rel(nav).t;
     const content = o.content();
     page = content && !landing && !(compact() && framing === 'line') ? rel(content) : null;
     const css = win.getComputedStyle(root);
@@ -618,12 +667,17 @@ export function createEngine(o: EngineOptions) {
     }
     mini?.update();
   }
+  /** Where an arm holds a label: below it, beside it in a column, or at its corner where the arm becomes its outline. */
+  function goalOf({ l, r, t, b }: Edges): Pt {
+    if (!serving()) return { x: l + feel.line / 2, y: t + feel.line / 2 };
+    return vertical() ? { x: l, y: Math.min((t + b) / 2, t + 22 / unit) } : { x: (l + r) / 2, y: b };
+  }
   function trace() {
     const parents = items.map((i) => i.parent);
     const gone = items.map((i) => i.gone);
     // An item that left holds nothing.
     const holder = gone[current] ? -1 : current;
-    lines = armLines({ boxes, parents, gone, current: holder, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line });
+    lines = armLines({ boxes, parents, gone, current: holder, vertical: vertical(), page: framing === 'line' ? page : null, width: feel.line, serving: serving() });
     // On the way to the landing page the frame of before closes first.
     if (landing) frame = frameM > 0 ? frame : null;
     else frame = framing === 'line' || framing === 'none' || !page ? null : frameOf({
@@ -635,7 +689,7 @@ export function createEngine(o: EngineOptions) {
     const before = own;
     own = lines.own.map((i) => items[i]);
     own.forEach((it) => {
-      const goal = { x: boxes[items.indexOf(it)].l + feel.line / 2, y: boxes[items.indexOf(it)].t + feel.line / 2 };
+      const goal = goalOf(boxes[items.indexOf(it)]);
       if (goal.x !== it.arm.goal.x || goal.y !== it.arm.goal.y) swinging = true;
       it.arm.goal = goal;
       // It stood in a wrapped row until now: its arm is simply there.
@@ -643,7 +697,7 @@ export function createEngine(o: EngineOptions) {
       it.arm.on = belongs(it);
       settleArms([it.arm], stance());
     });
-    items.filter((it) => !own.includes(it) && before.includes(it)).forEach((it) => { Object.assign(it.reach, sprung(shownOf(it.arm))); });
+    items.filter((it) => !own.includes(it) && before.includes(it)).forEach((it) => { Object.assign(it.reach, sprung(shownOf(it.arm, kind))); });
     if (still()) settleMenu();
     const { edge, join } = lines;
     const bend = lengthOf(join);
@@ -661,6 +715,15 @@ export function createEngine(o: EngineOptions) {
     // One that left takes no focus either.
     label.style.visibility = gone && m < 0.01 ? 'hidden' : '';
   }
+  /** On a phone the page makes room as far down as the lowest label is just now. */
+  function roomNow() {
+    const lowest = Math.max(0, ...own.map((it) => {
+      const m = shareOf(it);
+      const { b } = boxes[items.indexOf(it)];
+      return m > 0 ? it.arm.goal.y + offsetOf(it.arm).y + (b - it.arm.goal.y) * m - navTop : 0;
+    }));
+    return Math.min(lowest * unit, list.offsetHeight);
+  }
   function paintMenu() {
     const top = items.filter((i) => i.parent < 0 && !i.gone);
     armPull = top.length ? top.reduce((s, i) => s + shareOf(i), 0) / top.length : 0;
@@ -677,7 +740,7 @@ export function createEngine(o: EngineOptions) {
       paintLabel(it, m);
       style.transform = m < 1 || Math.hypot(x, y) > 0.05 ? `translate(${(x * unit).toFixed(2)}px, ${(y * unit).toFixed(2)}px) scale(${m.toFixed(3)})` : '';
     });
-    nav.style.height = compact() ? `${armPull * list.offsetHeight}px` : '';
+    nav.style.height = compact() ? `${serving() ? roomNow() : armPull * list.offsetHeight}px` : '';
     dirty = true;
     wake();
   }
@@ -746,12 +809,16 @@ export function createEngine(o: EngineOptions) {
   /** The current page has changed: its label sends a drop home, where there is something to see. */
   function sendHome() {
     const it = items[current];
+    const { hold } = valuesNow();
     const there = it && belongs(it) && shareOf(it) > 0.9 && wanted && !compact();
     const free = !playing && !switching && !hand.open && !away.x && !away.y && Math.abs(p.dx) < 1 && p.block === 0;
     if (!pulses || still() || !onScreen || !there || !free) {
       endBeat();
+      // The arm sets the label of the new page all the same.
+      if (it && there && !still()) reachTo(it, hold / 2);
       return;
     }
+    if (serving()) reachTo(it, hold / 2);
     beat = { it, t: 0, run: Math.max(0.05, (lengthOf(wayTo(it)) * unit) / feel.pulse), last: win.performance.now(), growing: 0, taken: 0 };
     placeFrame();
     wake();
@@ -769,10 +836,12 @@ export function createEngine(o: EngineOptions) {
   }
   function stepBeat(now: number) {
     if (!beat) return;
-    // A page that takes long to draw holds it up; it does not skip ahead.
+    // A page that takes long to draw holds it up; it does not skip ahead. The drop starts once the arm has the label.
+    const waits = serving() && beat.t === 0 && belongs(beat.it) && beat.it.arm.phase !== 'holds';
     const dt = clamp((now - beat.last) / 1000, 0, 0.05);
     beat.last = now;
-    beat.t += dt;
+    if (!waits) beat.t += dt;
+    if (landed()) keepOut();
     if (still() || playing || (!landed() && (!items.includes(beat.it) || !belongs(beat.it)))) {
       endBeat();
       return;
@@ -1001,15 +1070,24 @@ export function createEngine(o: EngineOptions) {
     } else mini?.update(); // the content's drawn edge goes with the menu
     // One after the other: in reading order, and back the other way.
     const gap = want && !quick ? 0.07 : 0.03;
+    const setsOff = items.filter((it) => it.arm.on !== belongs(it));
     items.forEach((it, i) => {
       const { arm } = it;
       const to = belongs(it);
       if (arm.on === to) return;
       arm.on = to;
+      if (serving()) {
+        // The furthest is served first and the nearest fetched first, so none passes over another.
+        const nth = setsOff.indexOf(it);
+        const late = to ? setsOff.length - 1 - nth : nth;
+        arm.wait = (staggerOf(setsOff.length) * late) / (to ? 1 : PHI);
+        return;
+      }
       // Making way, and coming back beside an opened item, is not a menu opening: all together.
       arm.wait = quick && want && armPull > 0.5 ? 0 : gap * (to ? i : items.length - 1 - i);
     });
     swinging = true;
+    keepOut();
     const join = (goal: number, dur: number) => {
       const from = joinM;
       return run('menu', m, dur, (t) => {
@@ -1018,7 +1096,7 @@ export function createEngine(o: EngineOptions) {
       });
     };
     if (want) {
-      await until('menu', m, () => items.every((it) => it.gone || (own.includes(it) ? arrived(it.arm) : it.reach.v > 0.9)));
+      await until('menu', m, () => items.every((it) => it.gone || (own.includes(it) ? arrived(it.arm, kind) : it.reach.v > 0.9)));
       // The line to the content comes after the drop.
       if (beat) await until('menu', m, () => !beat || landed());
       await join(1, quick ? 320 : 460);
@@ -1042,6 +1120,7 @@ export function createEngine(o: EngineOptions) {
     win.clearTimeout(timer);
     placed = null;
     walking = false;
+    acting = false;
     const m = ++tok.pose;
     if (playing) {
       playing = false;
@@ -1210,6 +1289,7 @@ export function createEngine(o: EngineOptions) {
     win.clearTimeout(timer);
     placed = null;
     walking = false;
+    acting = false;
     const m = ++tok.pose;
     ++tok.title;
     dropTitle();
@@ -1336,10 +1416,12 @@ export function createEngine(o: EngineOptions) {
     if (!started || still()) return;
     const m = takeOver(name !== 'walk');
     walking = name === 'walk';
+    acting = true;
     try {
       await home(m);
       await ACTS[name](m);
       walking = false;
+      acting = false;
       await to(REST, 260, m);
       schedule();
     } catch (e) {
@@ -1352,7 +1434,7 @@ export function createEngine(o: EngineOptions) {
     win.clearTimeout(timer);
     if (off.signal.aborted || still() || placed || (alone >= 3 && !lively)) return;
     timer = win.setTimeout(() => {
-      if (doc.hidden || !onScreen || playing || switching || hand.open) {
+      if (doc.hidden || !onScreen || playing || switching || hand.open || shapes.shape() !== 'yolk') {
         schedule();
         return;
       }
@@ -1360,6 +1442,47 @@ export function createEngine(o: EngineOptions) {
       const pool: YolkAct[] = lively ? ['sunglasses', 'sun', 'look'] : ['look'];
       void act(pool[alone % pool.length]);
     }, lively ? 1500 + Math.random() * 1500 : 8000 + Math.random() * 3000);
+  }
+
+  // ── the arms that serve: who asks for one ──
+  /** The mouse or the keyboard is on the yolk: all of them. */
+  let wantsAll = false;
+  /** The label with the keyboard's focus, and the one the mouse is near. */
+  let focused: Item | null = null;
+  let near: Item | null = null;
+  function reachTo(it: Item, hold: number) {
+    if (!serving() || still() || !own.includes(it)) return;
+    reachFor(it.arm, hold);
+    swinging = true;
+    wake();
+  }
+  /** Arms are kept out for as long as someone asks for them. */
+  function keepOut() {
+    if (!serving() || !started) return;
+    const { hold } = valuesNow();
+    const asked = !still() && !hand.open;
+    const all = kind === 'stay' || (asked && wantsAll && !leadsBack());
+    items.forEach((it) => {
+      const keep = belongs(it) && (all || (asked && it === (focused ?? near)) || (it === beat?.it && !landed()));
+      if (keep === it.arm.keep) return;
+      it.arm.keep = keep;
+      if (!still()) {
+        if (keep) reachFor(it.arm, hold);
+        // One lets go as the next takes hold.
+        else letGo(it.arm, focused || near ? 0.15 : hold / 2);
+      } else if (own.includes(it)) settleArms(own.map((i) => i.arm), stance());
+      swinging = true;
+    });
+    dirty = true;
+    wake();
+  }
+  /** What is still being brought is in its place now: the visitor comes first. */
+  function hurryUp() {
+    if (!serving() || !open || playing) return;
+    const brought = own.map((it) => hurry(it.arm));
+    if (!brought.includes(true)) return;
+    swinging = true;
+    paintMenu();
   }
 
   // ── the yolk as a button: a click is the menu, at once. Press and hold for the hand ──
@@ -1418,8 +1541,9 @@ export function createEngine(o: EngineOptions) {
     hand.rested = false;
     handBox.hidden = false;
     root.dataset.hand = '';
-    // The options hang where the arms are, so the menu goes home first and comes back afterwards.
-    if (open) menuTo(false);
+    // Where the options hang among the labels, the menu goes home first and comes back afterwards.
+    if (open && !(serving() && !vertical())) menuTo(false);
+    keepOut();
     home(m, { eye: 1, lx: 0.3, ly: 1 }).catch(ignore);
     handTo(1);
     if (focus) handButtons()[0]?.focus();
@@ -1597,6 +1721,7 @@ export function createEngine(o: EngineOptions) {
   on(button, 'pointercancel', release);
   on(button, 'click', () => {
     if (held) held = false;
+    else if (leadsBack()) o.onBack();
     else toggleMenu();
   });
   on(button, 'contextmenu', (e: MouseEvent) => {
@@ -1632,6 +1757,46 @@ export function createEngine(o: EngineOptions) {
     }
   });
 
+  const reachAll = (next: boolean) => {
+    if (next === wantsAll) return;
+    wantsAll = next;
+    keepOut();
+  };
+  on(button, 'pointerenter', (e: PointerEvent) => { if (e.pointerType === 'mouse') reachAll(true); });
+  on(button, 'pointerleave blur', () => reachAll(false));
+  on(button, 'focus', () => { if (button.matches(':focus-visible')) reachAll(true); });
+  on(win, 'pointermove', (e: PointerEvent) => {
+    if (kind !== 'approach' || e.pointerType !== 'mouse' || !open) return;
+    const away = ({ label }: Item) => {
+      const b = label.getBoundingClientRect();
+      return Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom));
+    };
+    const [first] = own.filter(belongs).map((it) => ({ it, far: away(it) })).filter(({ far }) => far < NEAR).sort((a, b) => a.far - b.far);
+    if ((first?.it ?? null) === near) return;
+    near = first?.it ?? null;
+    keepOut();
+  }, { passive: true });
+  on(doc.documentElement, 'pointerleave', () => {
+    if (!near) return;
+    near = null;
+    keepOut();
+  });
+  on(win, 'wheel keydown', hurryUp, { passive: true });
+  /** A label that is pressed in the air counts as pressed, though it jumps to its place. */
+  let caught: { label: HTMLElement; x: number; y: number } | null = null;
+  on(win, 'pointerdown', (e: PointerEvent) => {
+    const it = e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ? undefined : own.find((i) => i.label.contains(e.target as Node));
+    caught = it && serving() && !it.arm.placed && belongs(it) ? { label: it.label, x: e.clientX, y: e.clientY } : null;
+    if (!button.contains(e.target as Node)) hurryUp();
+  }, { capture: true });
+  on(win, 'pointerup pointercancel', (e: PointerEvent) => {
+    const pressed = caught;
+    caught = null;
+    // Moved away before letting go: they thought better of it.
+    if (!pressed || e.type !== 'pointerup' || Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 10) return;
+    if (!pressed.label.contains(doc.elementFromPoint(e.clientX, e.clientY))) pressed.label.click();
+  });
+
   let last = { x: 0, y: 0 };
   on(win, 'pointerdown', (e: PointerEvent) => {
     last = { x: e.clientX, y: e.clientY };
@@ -1661,8 +1826,12 @@ export function createEngine(o: EngineOptions) {
 
   function bind(it: Item) {
     const busy = () => playing || switching || !!placed || still() || hand.open;
-    const look = () => {
+    const look = (e: Event) => {
       it.hot = true;
+      if (e.type === 'focusin' && it.label.matches(':focus-visible')) {
+        focused = it;
+        keepOut();
+      }
       wake();
       if (busy()) return;
       const b = it.label.getBoundingClientRect();
@@ -1670,8 +1839,12 @@ export function createEngine(o: EngineOptions) {
       const a = Math.atan2((b.top + b.bottom) / 2 - at.top - C * unit, (b.left + b.right) / 2 - at.left - C * unit);
       home(takeOver(), { eye: 1, lx: Math.cos(a), ly: Math.sin(a) }).catch(ignore);
     };
-    const leave = () => {
+    const leave = (e: Event) => {
       it.hot = false;
+      if (e.type === 'focusout' && focused === it) {
+        focused = null;
+        keepOut();
+      }
       wake();
       if (busy()) return;
       const m = takeOver();
@@ -1830,8 +2003,24 @@ export function createEngine(o: EngineOptions) {
       if (next === kind) return;
       kind = next;
       if (!started) return;
+      // Others stand elsewhere and hold elsewhere.
+      measure();
+      keepOut();
       settleArms(own.map((it) => it.arm), stance());
       paintMenu();
+    },
+    setCharacter(next: YolkNavCharacter, own: Partial<YolkNavValues>) {
+      const was = still();
+      character = next;
+      values = own;
+      if (was !== still()) o.onMode(compact(), still());
+      if (!started) return;
+      if (still() && !was) settle();
+      measure();
+    },
+    setBack(next: boolean) {
+      back = next;
+      if (started) wake();
     },
     setFrame(next: YolkNavFrame) {
       if (next === framing) return;
@@ -1904,11 +2093,12 @@ export function createEngine(o: EngineOptions) {
       delete root.dataset.open;
       delete root.dataset.hand;
       delete root.dataset.away;
+      delete root.dataset.shape;
       root.dataset.wait = '';
       handBox.hidden = true;
     },
     /** For tests. */
-    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, beat: beat && { t: beat.t, taken: beat.taken, landed: landed() }, tone: tone(), looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !awake && !nap, resting: !!nap, swinging, kind, orientation, vertical: vertical() }),
+    state: () => ({ p, away, T, push, hand, m: items.map(shareOf), joinM, frame, frameM, beat: beat && { t: beat.t, taken: beat.taken, landed: landed() }, tone: tone(), looks: items.map((i) => i.look), open, wanted, playing, switching, started, placed: !!placed, idle: !awake && !nap, resting: !!nap, swinging, kind, orientation, shape: shapes.shape(), arms: items.map(({ arm }) => arm.phase), vertical: vertical() }),
   };
   engines.set(root, engine);
   return engine;
