@@ -18,7 +18,7 @@ a CRT monitor warming up and shutting down.
 |-------|---------|-------------|
 | `scanlines` | On | Horizontal line pattern scrolling at 9s/cycle via `mix-blend-mode: screen` (still under the long-reading preset) |
 | `glow` | On | Radial vignette darkening edges, simulating phosphor falloff |
-| `flicker` | On | Subtle opacity oscillation at 2Hz (WCAG 2.3.1 compliant, under 3Hz threshold) |
+| `flicker` | On | Subtle opacity oscillation at 2Hz (WCAG 2.3.1 compliant, under 3Hz threshold). None under `dos-86` and `pure-amber` |
 | `bloom` | Off | Soft inner glow simulating CRT halation (opt-in for performance) |
 | `mask` | Off (on under `preset="long-reading"`; drawn by the root under the `dos-86` theme) | Aperture grille: faint vertical red, green and blue stripes. Its strength is `--effect-mask-intensity`, 0 by default, so the layer shows only once a preset or the token raises it |
 
