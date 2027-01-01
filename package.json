@@ -94,7 +94,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/flatten-css-layers.mjs && node scripts/externalize-fonts.mjs && tsc -p tsconfig.build.json && npm run build-components && npm run build-icons && npm run build-terminal",
+    "build": "vite build && node scripts/hoist-loop-declarations.mjs && node scripts/flatten-css-layers.mjs && node scripts/externalize-fonts.mjs && tsc -p tsconfig.build.json && npm run build-components && npm run build-icons && npm run build-terminal",
     "build-components": "tsc -p tsconfig.components.json && node scripts/finalize-component-emit.mjs",
     "build-icons": "node scripts/icons/build-barrels.mjs && tsc -p tsconfig.icons.json",
     "fetch-icons": "node scripts/icons/fetch-svgs.mjs",

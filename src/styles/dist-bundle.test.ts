@@ -471,3 +471,12 @@ if (!hasBuild) {
     });
   });
 }
+
+describeIfBuilt('dist/index.es.js for older bundlers', () => {
+  // esbuild 0.25 (Vite 6) misses names declared there and gives them to locals:
+  // Select crashed in 0.68.0. See scripts/hoist-loop-declarations.mjs.
+  it('declares nothing in the header of a top-level loop', () => {
+    const js = readFileSync(resolve(repoRoot, 'dist', 'index.es.js'), 'utf-8');
+    expect(js.match(/^for ?\((?:var|let|const)\b.{0,80}/gm)).toBeNull();
+  });
+});
