@@ -1,6 +1,6 @@
 /* YolkNav: the yolk, its arms and the menu.
  *
- * `data-menu` (horizontal | vertical), `data-open`, `data-hand` and `data-wait`
+ * `data-menu` (horizontal | vertical), `data-open`, `data-up` and `data-wait`
  * on the root belong to the engine. Coordinates in engine.ts and geometry.ts
  * count from the root's top left corner, where the yolk sits: no padding
  * or border on the root.
@@ -18,6 +18,8 @@
   gap: calc(var(--effect-web-yolk-size, 44px) * 0.6);
   min-height: calc(var(--effect-web-yolk-size, 44px) * 1.33);
   min-width: 0;
+  /* The lower edge of the site's name. */
+  --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 8px);
   font-family: var(--typography-font-family-primary);
   font-size: var(--typography-font-size-text-base);
   line-height: var(--typography-line-height-text-base);
@@ -104,10 +106,7 @@
   background: none;
   font: inherit;
   cursor: pointer;
-  touch-action: none;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+  touch-action: manipulation;
 }
 
 /* The area to press is at least 44px. */
@@ -381,8 +380,8 @@
   .eidotter-yolk-nav--named[data-serves]:not([data-landing]) {
     margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
   }
-  .eidotter-yolk-nav--named[data-serves]:not([data-landing]) .eidotter-yolk-nav__site {
-    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 26px);
+  .eidotter-yolk-nav[data-serves] {
+    --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 26px);
   }
 }
 
@@ -395,7 +394,7 @@
 .eidotter-yolk-nav__site {
   position: absolute;
   left: calc(var(--effect-web-yolk-size, 44px) * 1.6);
-  top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 8px);
+  top: var(--eidotter-yolk-name);
   translate: 0 -100%;
   color: var(--color-semantic-text-brand);
   font-family: var(--typography-font-family-heading);
@@ -423,8 +422,8 @@
   .eidotter-yolk-nav--named:not([data-landing]) {
     margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
   }
-  .eidotter-yolk-nav--named:not([data-landing]) .eidotter-yolk-nav__site {
-    top: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
+  .eidotter-yolk-nav {
+    --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
   }
 }
 
@@ -484,48 +483,78 @@
   background: var(--color-semantic-background-primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  .eidotter-yolk-nav__about {
+  .eidotter-yolk-nav__about,
+  .eidotter-yolk-nav[data-open] .eidotter-yolk-nav__up {
     animation: none;
   }
 }
 
-/* The options ---------------------------------------------------------- */
+/* The way up ------------------------------------------------------------ */
 
-.eidotter-yolk-nav__hand {
+/* Where the site's own name stands; that one makes room. On a phone: the menu's first line, below. */
+.eidotter-yolk-nav__up {
+  position: absolute;
+  left: calc(var(--effect-web-yolk-size, 44px) * 1.6);
+  top: var(--eidotter-yolk-name);
+  translate: 0 -100%;
+  z-index: 1;
+  color: var(--color-semantic-text-brand);
+  font-family: var(--typography-font-family-heading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+.eidotter-yolk-nav[data-up] .eidotter-yolk-nav__up {
+  opacity: 1;
+  pointer-events: auto;
+}
+.eidotter-yolk-nav__site:not(.eidotter-yolk-nav__site--heading) {
+  transition: translate 260ms ease-out;
+}
+.eidotter-yolk-nav[data-up] .eidotter-yolk-nav__site:not(.eidotter-yolk-nav__site--heading) {
+  translate: var(--eidotter-yolk-up, 0px) -100%;
+}
+.eidotter-yolk-nav__stem {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 3;
-  opacity: 0;
+  width: var(--effect-web-yolk-size, 44px);
+  height: var(--effect-web-yolk-size, 44px);
+  overflow: visible;
+  pointer-events: none;
 }
-
-/* Drawn as the menu's labels are. */
-.eidotter-yolk-nav__option {
-  position: absolute;
-  transform: translateY(-50%);
-  box-sizing: border-box;
-  min-height: 32px;
-  padding: 5px 12px;
-  border: max(1px, var(--effect-web-yolk-line, 2px)) solid var(--yolk-nav-item);
-  border-radius: var(--border-radius-sm, 2px);
-  background: var(--color-semantic-background-primary);
-  color: var(--yolk-nav-item);
-  font: inherit;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  touch-action: none;
+/* engine.ts draws it out from the yolk. */
+.eidotter-yolk-nav__stem path {
+  fill: none;
+  stroke: var(--color-semantic-arm-root);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
 }
-/* The hit area is 44px tall, and reaches the comb, so the mouse can travel down it. */
-.eidotter-yolk-nav__option::after {
-  content: '';
-  position: absolute;
-  inset: -7px 0 -7px -44px;
+/* Room above the yolk's line, on the landing page too. */
+@media (min-width: 720px) {
+  .eidotter-yolk-nav--under.eidotter-yolk-nav--under {
+    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
+  }
 }
-.eidotter-yolk-nav__option:is(:hover, [data-over], :focus-visible) {
-  background: var(--yolk-nav-item);
-  color: var(--color-semantic-background-primary);
+@media (scripting: none) {
+  .eidotter-yolk-nav__up {
+    position: static;
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .eidotter-yolk-nav[data-wait] .eidotter-yolk-nav__up {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eidotter-yolk-nav__up,
+  .eidotter-yolk-nav__site:not(.eidotter-yolk-nav__site--heading) {
+    transition: none;
+  }
 }
 
 /* Phones: always the vertical menu, and the page moves down for it. ----- */
@@ -552,6 +581,29 @@
     position: absolute;
     right: 0;
     top: 0;
+  }
+  .eidotter-yolk-nav .eidotter-yolk-nav__up {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    display: block;
+    padding: 20px 0 4px min(27%, calc(var(--effect-web-yolk-size, 44px) * 1.6));
+    pointer-events: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+  }
+  .eidotter-yolk-nav[data-open] .eidotter-yolk-nav__up {
+    visibility: visible;
+    opacity: 1;
+    animation: eidotter-fade-in 260ms ease-out both;
+  }
+  .eidotter-yolk-nav__stem {
+    display: none;
+  }
+  .eidotter-yolk-nav__up .eidotter-yolk-nav__home::after {
+    inset: -11px 0;
   }
   .eidotter-yolk-nav[data-frame='corner'][data-menu] .eidotter-yolk-nav__end {
     right: 16px;

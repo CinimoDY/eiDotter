@@ -7,9 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Upgrade guide: [migrations/0.68.0.md](./migrations/0.68.0.md).
+
+### Added
+
+- `YolkNav` and `YolkPage`: `parentSite={{ title, href }}`, the way back up to the site this one belongs to. The mouse on the yolk, or the keyboard's focus, brings a stem out of it with the parent's name; the site's own name makes room. On a touch screen it is there while the menu is open, on a phone as the menu's first line. The label `up` ("Up to") is read before the name.
+
 ### Changed
 
+- `YolkNav` and `YolkPage` without `orientation`: the room decides. The menu is horizontal where its labels fit in one row beside `end`, and vertical where they do not; before, it was horizontal and the labels wrapped. `orientation` keeps one side.
+- `YolkNav`: the yolk has no options any more (the layout switch on a resting mouse, a right click, the down arrow or a held finger). A right click on it opens the browser's own menu.
 - `YolkNav` with arms that serve: from 720px, the site's name (`site`) stands 6px further from the labels below it, 8px instead of 2px from their frames. The header is 6px taller, so the name keeps its place.
+
+### Deprecated
+
+- `YolkNav`: `defaultOrientation` (now the same as `orientation`), `onOrientationChange` (never called) and the labels `help`, `options`, `horizontal` and `vertical` (not used).
 
 ## [0.67.1] - 2026-12-30
 

@@ -1,6 +1,6 @@
 /**
  * A resting pointer: the mouse lies still on an element for a while. The shared
- * trigger of the resting hand gesture (YolkNav's options, RestingHand).
+ * trigger of the resting hand gesture (RestingHand).
  */
 
 /** How long the mouse lies still before the options come, in ms. */
