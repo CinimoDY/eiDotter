@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Upgrade guide: [migrations/0.68.0.md](./migrations/0.68.0.md).
+## [0.68.0] - 2027-01-01
+
+Visible minor. Upgrade guide: [migrations/0.68.0.md](./migrations/0.68.0.md).
 
 ### Added
 
