@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Select` from the main entry (`import { Select } from 'eidotter'`) no longer leaves the page blank in apps built with Vite 6 (esbuild 0.25; React error 130). Since 0.68.0 a name in `dist/index.es.js` was declared where that esbuild misses it. The per-component entries were not affected.
+- `Header` with `layout="stacked"`, `brand="none"` and no `end` or `items`: the empty brand row no longer adds an 8px gap above the `nav` node, so a `YolkNav` there stands at the same height as on other pages.
+
 ## [0.68.0] - 2027-01-01
 
 Visible minor. Upgrade guide: [migrations/0.68.0.md](./migrations/0.68.0.md).

@@ -167,6 +167,12 @@
   margin-inline: 0;
 }
 
+/* With brand="none" and nothing at the end the brand row is empty; its gap
+   would push what stands under it down. */
+.eidotter-header__main:empty {
+  display: none;
+}
+
 /* layout="stacked": the desktop nav row sits under the brand, left-aligned
    on the brand's edge, and wraps instead of overflowing. */
 .eidotter-header--stacked .eidotter-header__nav-row .eidotter-nav__desktop-list {
