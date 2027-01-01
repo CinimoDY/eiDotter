@@ -913,7 +913,7 @@ CRT monitor visual effects overlay.
 |------|------|---------|-------------|
 | scanlines | `boolean` | `true` | Show horizontal scanlines |
 | glow | `boolean` | `true` | Show edge vignette glow |
-| flicker | `boolean` | `true` | Subtle CRT flicker animation |
+| flicker | `boolean` | `true` | Subtle CRT flicker animation; none under `dos-86` and `pure-amber` |
 | boot | `boolean` | `false` | Play the ~650ms CGA monitor turn-on once on mount (ignition line → raster opens → warm glow). Skipped under reduced motion |
 | intensity | `number` | `1` | Effect intensity (0-1) |
 | preset | `'default' \| 'long-reading'` | `'default'` | Effect value set. `long-reading` is the DOS-86 monitor for long reading: still, faint scanlines, no flicker, faint aperture grille |

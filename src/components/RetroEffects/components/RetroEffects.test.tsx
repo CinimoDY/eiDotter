@@ -906,7 +906,19 @@ describe('RetroEffects presets and aperture grille (DMNC-1643)', () => {
       expect(animationName(layer('scanlines'))).toBe('none');
     });
 
-    it.each(['pure-amber', 'amber-mono', 'cga-amber'])('data-theme="%s" keeps the default animations', (theme) => {
+    it.each(['pure-amber', 'amber-mono'])('data-theme="%s" has no flicker, and keeps its scanlines', (theme) => {
+      render(
+        <div data-theme={theme}>
+          <RetroEffects />
+        </div>,
+      );
+      expect(animationName(layer('flicker'))).toBe('none');
+      expect(animationName(layer('scanlines'))).toContain('retro-scanline');
+      const block = css.match(/\.theme-amber-mono\s*\{([^}]*)\}/)?.[1] ?? '';
+      expect(declarations(block)).toEqual(['--effect-flicker-intensity: 0', '--effect-web-flicker-intensity-static: 0']);
+    });
+
+    it.each(['cga-amber'])('data-theme="%s" keeps the default animations', (theme) => {
       render(
         <div data-theme={theme}>
           <RetroEffects />

@@ -430,3 +430,21 @@
     display: none;
   }
 }
+
+/* Pure Amber has no flicker (Dom, 2027-01-01, DMNC-1628): a real tube repeats
+   its picture too fast to be seen as a pulse. Scanlines and glow stay. */
+:root[data-theme="pure-amber"],
+:root[data-theme="amber-mono"],
+:root.theme-pure-amber,
+:root.theme-amber-mono,
+[data-theme="pure-amber"],
+[data-theme="amber-mono"],
+.theme-pure-amber,
+.theme-amber-mono {
+  --effect-flicker-intensity: 0;
+  --effect-web-flicker-intensity-static: 0;
+}
+
+:is([data-theme="pure-amber"], [data-theme="amber-mono"], .theme-pure-amber, .theme-amber-mono) .eidotter-retro-effects__flicker {
+  animation: none;
+}
