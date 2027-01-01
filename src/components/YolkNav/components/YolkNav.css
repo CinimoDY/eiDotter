@@ -18,6 +18,9 @@
   gap: calc(var(--effect-web-yolk-size, 44px) * 0.6);
   min-height: calc(var(--effect-web-yolk-size, 44px) * 1.33);
   min-width: 0;
+  /* The line for a name (`site`, `parentSite`), kept without one too: the yolk
+     stands at the same height on every page. */
+  margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
   /* The lower edge of the site's name. */
   --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 8px);
   font-family: var(--typography-font-family-primary);
@@ -135,10 +138,13 @@
   font: inherit;
   white-space: nowrap;
   opacity: 0;
+  /* Wider than the yolk, it would take the presses on the first label. */
+  pointer-events: none;
   transition: opacity 200ms ease-out;
 }
 .eidotter-yolk-nav[data-away] .eidotter-yolk-nav__away {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .eidotter-yolk-nav__ink {
@@ -377,9 +383,6 @@
     position: relative;
   }
   /* The name stands above the row, 8px from the 36px labels. */
-  .eidotter-yolk-nav--named[data-serves]:not([data-landing]) {
-    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
-  }
   .eidotter-yolk-nav[data-serves] {
     --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 26px);
   }
@@ -387,10 +390,6 @@
 
 /* The site's name ------------------------------------------------------- */
 
-/* Room above the yolk's line for the name that stands on it. */
-.eidotter-yolk-nav--named {
-  margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.3);
-}
 .eidotter-yolk-nav__site {
   position: absolute;
   left: calc(var(--effect-web-yolk-size, 44px) * 1.6);
@@ -419,9 +418,6 @@
 
 /* On a phone the end slot is close: the name stands above that too. */
 @media (max-width: 719px) {
-  .eidotter-yolk-nav--named:not([data-landing]) {
-    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6);
-  }
   .eidotter-yolk-nav {
     --eidotter-yolk-name: calc(var(--effect-web-yolk-size, 44px) * 0.5 - 20px);
   }
@@ -532,12 +528,6 @@
   stroke: var(--color-semantic-arm-root);
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
-}
-/* Room above the yolk's line, on the landing page too. */
-@media (min-width: 720px) {
-  .eidotter-yolk-nav--under.eidotter-yolk-nav--under {
-    margin-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
-  }
 }
 @media (scripting: none) {
   .eidotter-yolk-nav__up {

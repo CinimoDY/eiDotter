@@ -3,6 +3,11 @@
 .eidotter-yolk-page {
   container: eidotter-yolk-page / inline-size;
   color: var(--color-semantic-text-primary);
+  /* The nav's own space above the yolk, for the content beside a vertical menu too. */
+  padding-top: calc(var(--effect-web-yolk-size, 44px) * 0.6 + 6px);
+}
+.eidotter-yolk-page > .eidotter-yolk-nav {
+  margin-top: 0;
 }
 
 .eidotter-yolk-page__content {
