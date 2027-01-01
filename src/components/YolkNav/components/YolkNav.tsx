@@ -538,7 +538,7 @@ export const YolkNav = forwardRef<YolkNavHandle, YolkNavProps>(function YolkNav(
   return (
     <div
       ref={root}
-      className={cn('eidotter-yolk-nav', site && 'eidotter-yolk-nav--named', up && 'eidotter-yolk-nav--under', className)}
+      className={cn('eidotter-yolk-nav', className)}
       data-menu={firstRuns}
       data-landing={landing ? '' : undefined}
       data-frame={frame}

@@ -1539,6 +1539,7 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
       { version: '0.68.0', type: 'added', description: 'parentSite: the site above this one. The mouse on the yolk, or the focus, brings a stem with its name; on a phone it is the first line of the menu' },
+      { version: '0.68.0', type: 'changed', description: 'The yolk stands at the same height on every page: the line for a name above it is kept without site and on the landing page too' },
       { version: '0.68.0', type: 'changed', description: 'Without orientation the room decides: a row where the labels fit, a column where they do not. The yolk has no options any more; defaultOrientation, onOrientationChange and the labels help, options, horizontal and vertical are deprecated' },
       { version: '0.67.0', type: 'changed', description: 'arms is letgo by default: the arms put the labels in their places, in one row with end, and draw back into the yolk; closed, the yolk is three bars. springy, loose and comb keep the menu before' },
       { version: '0.67.0', type: 'added', description: 'arms approach and stay; character (quiet, everyday, minimum) and values set how much the arms move; back makes the open menu\'s yolk an arrow that leads back' },

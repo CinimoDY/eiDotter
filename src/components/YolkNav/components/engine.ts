@@ -758,12 +758,13 @@ export function createEngine(o: EngineOptions) {
   }
   /** With the way up, which stands above the labels on a phone. */
   const menuHeight = () => list.offsetTop - nav.offsetTop + list.offsetHeight;
-  /** On a phone the page makes room as far down as the lowest label is just now. */
+  /** On a phone the page makes room as far down as the lowest label is just now, with what stands under the last one (a landing page's description). */
   function roomNow() {
+    const under = Math.max(0, menuHeight() / unit - Math.max(...own.map((it) => boxes[items.indexOf(it)].b - navTop)));
     const lowest = Math.max(0, ...own.map((it) => {
       const m = shareOf(it);
       const { b } = boxes[items.indexOf(it)];
-      return m > 0 ? it.arm.goal.y + offsetOf(it.arm).y + (b - it.arm.goal.y) * m - navTop : 0;
+      return m > 0 ? it.arm.goal.y + offsetOf(it.arm).y + (b + under - it.arm.goal.y) * m - navTop : 0;
     }));
     return Math.min(lowest * unit, menuHeight());
   }

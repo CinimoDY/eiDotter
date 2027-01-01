@@ -1013,3 +1013,18 @@ it('YolkPage never dims its content', () => {
   const css = readFileSync(resolve(__dirname, 'YolkPage.css'), 'utf-8');
   expect(css).not.toMatch(/\bopacity\b/);
 });
+
+it('one rule places the yolk, so it stands at the same height on every page', () => {
+  const css = readFileSync(resolve(__dirname, 'YolkNav.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const placing = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector, rules]) => /\bmargin(-top|-block|-block-start)?:/.test(rules)
+      && selector.split(',').some((one) => /^\.eidotter-yolk-nav(?![\w-])[^\s>+~]*$/.test(one.trim())))
+    .map(([, selector]) => selector.trim());
+  expect(placing).toEqual(['.eidotter-yolk-nav']);
+});
+
+it('the word in the yolk\'s place takes presses only while it is shown', () => {
+  const css = readFileSync(resolve(__dirname, 'YolkNav.css'), 'utf-8');
+  expect(css).toMatch(/\n\.eidotter-yolk-nav__away \{[^}]*pointer-events: none;/);
+  expect(css).toMatch(/\[data-away\] \.eidotter-yolk-nav__away \{[^}]*pointer-events: auto;/);
+});

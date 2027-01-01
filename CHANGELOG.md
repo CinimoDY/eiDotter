@@ -18,11 +18,22 @@ Upgrade guide: [migrations/0.68.0.md](./migrations/0.68.0.md).
 - `YolkNav` and `YolkPage` without `orientation`: the room decides. The menu is horizontal where its labels fit in one row beside `end`, and vertical where they do not; before, it was horizontal and the labels wrapped. `orientation` keeps one side.
 - `YolkNav`: the yolk has no options any more (the layout switch on a resting mouse, a right click, the down arrow or a held finger). A right click on it opens the browser's own menu.
 - `RetroEffects` has no flicker under `pure-amber` (and its old name `amber-mono`), as already under `dos-86`. Scanlines and glow stay. The other themes keep the flicker; `flicker={false}` turns it off there.
+- `YolkNav` and `YolkPage`: the yolk stands at the same height on every page. The line for a name above it is kept without `site` too, on the landing page, on a phone and with every kind of `arms`: 32px at the yolk's default size. A header without a name is 32px taller, a landing page 19px, a phone's header with a name 6px.
 - `YolkNav` with arms that serve: from 720px, the site's name (`site`) stands 6px further from the labels below it, 8px instead of 2px from their frames. The header is 6px taller, so the name keeps its place.
 
 ### Deprecated
 
 - `YolkNav`: `defaultOrientation` (now the same as `orientation`), `onOrientationChange` (never called) and the labels `help`, `options`, `horizontal` and `vertical` (not used).
+
+### Fixed
+
+- `YolkPage` with `site` and the vertical menu: the content beside the menu starts at the yolk's height again, and its frame below the `end` slot. It started a line higher.
+- `YolkNav` on a phone: the open menu of the landing page makes room for the last item's `description` too. The page's text ran over its last line.
+- `YolkNav`: the hidden word "Menu" on the yolk takes no presses. Where it was wider than the yolk, it covered the left edge of the first label.
+
+### Removed
+
+- The class `eidotter-yolk-nav--named` on `YolkNav`'s root. No style needs it now.
 
 ## [0.67.1] - 2026-12-30
 
