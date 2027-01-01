@@ -250,50 +250,129 @@ describe('YolkNav', () => {
     expect(screen.getByText('Bad').tagName).toBe('SPAN');
   });
 
-  it('opens its options with the down arrow; arrows move, Escape returns to the yolk', async () => {
-    await show({ reducedMotion: false });
-    const group = document.querySelector<HTMLElement>('[data-part="hand"]')!;
-    expect(group).not.toBeVisible();
-    yolk().focus();
-    fireEvent.keyDown(yolk(), { key: 'ArrowDown' });
-    const options = within(screen.getByRole('group', { name: 'Yolk options' })).getAllByRole('button');
-    // Real options only: no tricks such as sunglasses or a walk (Dom, 2026-12-26).
-    expect(options.map((o) => o.textContent)).toEqual(['Vertical menu']);
-    expect(options[0]).toHaveFocus();
-    fireEvent.keyDown(options[0], { key: 'Escape' });
-    expect(yolk()).toHaveFocus();
-    await waitFor(() => expect(group).not.toBeVisible());
-    // The menu had made room for the options.
-    await waitFor(() => expect(yolk()).toHaveAttribute('aria-expanded', 'true'));
-  });
+  /** Labels of 100px beside an end slot, in a header of `width`; each that does not fit goes into a row below. */
+  const inHeader = (width: () => number) => {
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width());
+    jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function box(this: HTMLElement) {
+      const nav = this.closest<HTMLElement>('.eidotter-yolk-nav');
+      const i = nav ? [...nav.querySelectorAll('.eidotter-yolk-nav__list > li')].indexOf(this.closest('.eidotter-yolk-nav__list > li')!) : -1;
+      if (!nav || i < 0) return new DOMRect(0, 0, 100, 36);
+      const spare = parseFloat(nav.querySelector<HTMLElement>('nav')!.style.marginRight) || 0;
+      const room = width() - spare - (nav.dataset.tight === undefined ? 100 : 40);
+      const mark = this.closest('li')!.querySelector('[aria-expanded="true"]') ? 60 : 0;
+      return new DOMRect(0, nav.dataset.menu === 'vertical' || (i + 1) * 100 + mark > room ? i * 48 : 0, 100, 36);
+    });
+  };
 
-  it('switches the layout, by itself or through the page', async () => {
-    const onOrientationChange = jest.fn();
-    const { rerender } = await show({ onOrientationChange });
-    const choose = () => {
-      fireEvent.contextMenu(yolk());
-      fireEvent.click(screen.getByRole('button', { name: 'Vertical menu' }));
+  it('is a row where the labels fit, first with icons in end, and a column where they do not', async () => {
+    let width = 500;
+    inHeader(() => width);
+    const { rerender } = await show();
+    const at = (next: number) => {
+      width = next;
+      rerender(<YolkNav items={ITEMS} reducedMotion />);
+      return [root().dataset.menu, root().dataset.tight];
     };
-    choose();
-    expect(onOrientationChange).toHaveBeenCalledWith('vertical');
-    await waitFor(() => expect(root().dataset.menu).toBe('vertical'));
-    rerender(<YolkNav items={ITEMS} reducedMotion orientation="horizontal" onOrientationChange={onOrientationChange} />);
-    await waitFor(() => expect(root().dataset.menu).toBe('horizontal'));
-    // Controlled: it asks, and stays until the page answers.
-    choose();
-    expect(onOrientationChange).toHaveBeenCalledTimes(2);
-    expect(state().orientation).toBe('horizontal');
+    expect(at(500)).toEqual(['horizontal', undefined]);
+    expect(at(360)).toEqual(['horizontal', '']);
+    expect(at(330)).toEqual(['vertical', undefined]);
+    // Back to a row only with some room to spare, so a scrollbar that comes and goes cannot turn it back and forth.
+    expect(at(350)).toEqual(['vertical', undefined]);
+    expect(at(370)).toEqual(['horizontal', '']);
+    expect(state().m).toEqual([1, 1, 1]);
   });
 
-  it('a phone has the vertical menu, closed, and no yolk options', async () => {
+  it('a given orientation stays, whatever the room', async () => {
+    inHeader(() => 330);
+    const { rerender } = await show({ orientation: 'horizontal' });
+    expect(root().dataset.menu).toBe('horizontal');
+    rerender(<YolkNav items={ITEMS} reducedMotion defaultOrientation="horizontal" />);
+    expect(root().dataset.menu).toBe('horizontal');
+    rerender(<YolkNav items={ITEMS} reducedMotion />);
+    expect(root().dataset.menu).toBe('vertical');
+    rerender(<YolkNav items={ITEMS} reducedMotion orientation="horizontal" />);
+    await waitFor(() => expect(root().dataset.menu).toBe('horizontal'));
+  });
+
+  it('does not turn when an item is opened', async () => {
+    inHeader(() => 345);
+    const items = [...ITEMS.slice(0, 2), { label: 'More', children: [{ label: 'Themes', href: '/themes' }] }];
+    await show({ items });
+    fireEvent.click(screen.getByRole('button', { name: /More/ }));
+    expect(screen.getByRole('link', { name: 'Themes' })).toBeInTheDocument();
+    expect(root().dataset.menu).toBe('horizontal');
+  });
+
+  describe('the way up', () => {
+    const parentSite = { title: 'example.com', href: 'https://example.com' };
+    const site = { title: 'My site', href: '/' };
+    const over = (el: Element, x: number) => {
+      const e = new MouseEvent('pointerover', { bubbles: true, clientX: x, clientY: 5 });
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' });
+      act(() => { el.dispatchEvent(e); });
+    };
+
+    it('comes with the mouse on the yolk, stays on the way to a name, and goes', async () => {
+      await show({ parentSite, site });
+      const link = screen.getByRole('link', { name: 'Up to example.com' });
+      expect(link).toHaveAttribute('href', 'https://example.com');
+      expect(root()).not.toHaveAttribute('data-up');
+      over(yolk(), 10);
+      await waitFor(() => expect(root()).toHaveAttribute('data-up'));
+      await waitFor(() => expect(state().stem).toBe(1));
+      over(document.body, 40);
+      over(screen.getByRole('link', { name: 'My site' }), 80);
+      await act(() => new Promise((ok) => setTimeout(ok, 500)));
+      expect(root()).toHaveAttribute('data-up');
+      over(document.body, 400);
+      await waitFor(() => expect(root()).not.toHaveAttribute('data-up'));
+      await waitFor(() => expect(state().stem).toBe(0));
+      // Its own name alone does not bring it: it would move away under the mouse.
+      over(screen.getByRole('link', { name: 'My site' }), 80);
+      await act(() => new Promise((ok) => setTimeout(ok, 200)));
+      expect(root()).not.toHaveAttribute('data-up');
+    });
+
+    it('comes with the focus on its link', async () => {
+      await show({ parentSite });
+      const link = screen.getByRole('link', { name: 'Up to example.com' });
+      act(() => link.focus());
+      expect(root()).toHaveAttribute('data-up');
+      act(() => link.blur());
+      expect(root()).not.toHaveAttribute('data-up');
+    });
+
+    it('is there with the menu where there is no mouse, and a line of the menu on a phone', async () => {
+      matching('hover: none');
+      const { unmount } = await show({ parentSite });
+      await waitFor(() => expect(root()).toHaveAttribute('data-up'));
+      fireEvent.click(yolk());
+      await waitFor(() => expect(root()).not.toHaveAttribute('data-up'));
+      unmount();
+      matching('hover: none', 'max-width: 719px');
+      await show({ parentSite });
+      fireEvent.click(yolk());
+      await waitFor(() => expect(root()).toHaveAttribute('data-open'));
+      expect(root()).not.toHaveAttribute('data-up');
+      expect(screen.getByRole('navigation')).toContainElement(screen.getByRole('link', { name: 'Up to example.com' }));
+    });
+
+    it('uses the router only within the site, and leaves out an address that could run a script', async () => {
+      const Link = (p: { href: string; children?: React.ReactNode }) => <a data-router="" {...p} />;
+      const { rerender } = await show({ parentSite, linkComponent: Link });
+      expect(screen.getByRole('link', { name: 'Up to example.com' })).not.toHaveAttribute('data-router');
+      rerender(<YolkNav items={ITEMS} reducedMotion linkComponent={Link} parentSite={{ title: 'All', href: '/all' }} />);
+      expect(screen.getByRole('link', { name: 'Up to All' })).toHaveAttribute('data-router');
+      rerender(<YolkNav items={ITEMS} reducedMotion parentSite={{ title: 'Bad', href: 'javascript:alert(1)' }} />);
+      expect(screen.queryByText('Bad')).toBeNull();
+    });
+  });
+
+  it('a phone has the vertical menu, closed', async () => {
     matching('max-width: 719px');
     await show({ reducedMotion: false });
     expect(root().dataset.menu).toBe('vertical');
     expect(yolk()).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.contextMenu(yolk());
-    expect(screen.queryByRole('button', { name: 'Sun' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Horizontal menu' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /menu$/i, hidden: false })).toBe(yolk());
   });
 
   it('a page can place the yolk and call it home; a press calls it too', async () => {
@@ -374,18 +453,6 @@ describe('YolkNav', () => {
     unmount();
     expect(title).not.toHaveAttribute('data-yolk-ready');
     expect(title.style.transform).toBe('');
-  });
-
-  it('without motion it offers only what still does something', async () => {
-    const { unmount } = await show();
-    fireEvent.contextMenu(yolk());
-    expect(within(screen.getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Vertical menu']);
-    unmount();
-    matching('max-width: 719px');
-    await show();
-    expect(yolk()).not.toHaveAccessibleDescription();
-    fireEvent.contextMenu(yolk());
-    expect(root()).not.toHaveAttribute('data-hand');
   });
 
   it('gives the focus to the yolk when the menu closes around a link', async () => {
@@ -893,12 +960,10 @@ describe('YolkNav', () => {
   });
 
   it('translates every string', async () => {
-    await show({ reducedMotion: false, labels: { menu: 'Menü', nav: 'Hauptnavigation', help: 'Mehr mit Pfeil nach unten.', options: 'Optionen', vertical: 'Senkrecht', sunglasses: 'Sonnenbrille', walk: 'Spaziergang' } });
-    const button = screen.getByRole('button', { name: 'Menü' });
-    expect(button).toHaveAccessibleDescription('Mehr mit Pfeil nach unten.');
+    await show({ parentSite: { title: 'example.com', href: 'https://example.com' }, labels: { menu: 'Menü', nav: 'Hauptnavigation', up: 'Hinauf zu' } });
+    expect(screen.getByRole('button', { name: 'Menü' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
-    fireEvent.contextMenu(button);
-    expect(within(screen.getByRole('group', { name: 'Optionen' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Senkrecht']);
+    expect(screen.getByRole('link', { name: 'Hinauf zu example.com' })).toBeInTheDocument();
   });
 });
 

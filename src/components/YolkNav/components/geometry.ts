@@ -19,16 +19,10 @@ export interface Edges {
   b: number;
 }
 
-/** Width of a strand of the options' comb; they lie side by side, so it is also their pitch. */
+/** Width of an arm that moves the title, or leads up. */
 export const STRAND = 3.2;
 /** How far a level stands in from the item it opened under. */
 export const INDENT = 22;
-
-/** The options hang from the yolk on a comb: one bundle straight down, and a tooth to the left end of each. */
-export const TOOTH = 32;
-const COMB = { first: 58, pitch: 44 };
-/** The left end of option `i`, in the middle of its height, from the yolk's centre. */
-export const optionAt = (i: number): Pt => ({ x: TOOTH, y: COMB.first + i * COMB.pitch });
 
 /** Points about 4px apart, evenly spaced, so a share of the points is the same share of the length. */
 function resample(raw: Pt[]): Pt[] {
@@ -234,11 +228,4 @@ export function frameOf({ boxes, parents = [], current, width = 2, corner, colum
   const x = column || !b || box.t < Math.max(...boxes.map((o) => o.b)) + 6 ? null : freeBelow(boxes, parents, current, width);
   if (x !== null && x > box.l + ROUND && x < box.r - ROUND) return made(x - box.l - ROUND, [], line(x, b.b).to(x, box.t).points());
   return made(atCorner, box.l === C ? [down(box.t + ROUND - C)] : []);
-}
-
-/** The strand to option `i` of `n`, from the yolk's centre at (x, y). The strands lie side by side, so none crosses another. */
-export function comb(i: number, n: number, x = C, y = C) {
-  const at = optionAt(i);
-  const lane = x + ((n - 1) / 2 - i) * STRAND;
-  return line(lane, y).to(lane, y + at.y - 10).turn(lane, y + at.y, lane + 10, y + at.y).to(x + at.x, y + at.y);
 }

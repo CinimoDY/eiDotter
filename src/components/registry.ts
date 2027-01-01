@@ -1531,13 +1531,15 @@ export const componentRegistry: Record<string, ComponentMeta> = {
     since: '0.55.0',
     originNote: 'A site header with one yolk that is the menu button: its arms put the labels in their places and draw back, the yolk brings in the page title, the yolk\'s arm runs on into a frame around the page. YolkPage renders title and content too. One or two levels; Rhizomorph has more',
     variants: {
-      'orientation:horizontal': { description: 'A row of labels the lines run through; wraps (default)' },
-      'orientation:vertical': { description: 'A column beside the page; always on phones (under 720px)' },
+      'orientation:horizontal': { description: 'A row of labels; the default where they fit in one row. Given as a prop it stays a row and wraps' },
+      'orientation:vertical': { description: 'A column beside the page; the default where the labels do not fit in one row, always on phones (under 720px)' },
       'activeMatch:exact': { description: 'Marks the link whose href equals activeHref (default)' },
       'activeMatch:prefix': { description: 'Keeps a section marked on its detail pages' },
     },
     platforms: { react: { path: 'src/components/YolkNav', status: 'canonical' } },
     changelog: [
+      { version: '0.68.0', type: 'added', description: 'parentSite: the site above this one. The mouse on the yolk, or the focus, brings a stem with its name; on a phone it is the first line of the menu' },
+      { version: '0.68.0', type: 'changed', description: 'Without orientation the room decides: a row where the labels fit, a column where they do not. The yolk has no options any more; defaultOrientation, onOrientationChange and the labels help, options, horizontal and vertical are deprecated' },
       { version: '0.67.0', type: 'changed', description: 'arms is letgo by default: the arms put the labels in their places, in one row with end, and draw back into the yolk; closed, the yolk is three bars. springy, loose and comb keep the menu before' },
       { version: '0.67.0', type: 'added', description: 'arms approach and stay; character (quiet, everyday, minimum) and values set how much the arms move; back makes the open menu\'s yolk an arrow that leads back' },
       { version: '0.61.0', type: 'changed', description: 'The title stays clear of the controls in end on narrow phones' },

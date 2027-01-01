@@ -61,8 +61,8 @@ const useProbe = () => useEffect(() => {
 
 const TRICKS: [YolkAct, string][] = [['look', 'Look around'], ['sunglasses', 'Sunglasses'], ['sun', 'Sun'], ['walk', 'Walk']];
 
-function Site({ items = ITEMS, start = '/', arms, character, values, back, frame, neighbours, pulse, site, defaultOrientation, reducedMotion, length = 1 }: {
-  items?: YolkNavItem[]; arms?: YolkNavArms; character?: YolkNavCharacter; values?: YolkNavProps['values']; back?: string; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; site?: YolkNavSite; start?: string; defaultOrientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
+function Site({ items = ITEMS, start = '/', arms, character, values, back, frame, neighbours, pulse, site, parentSite, orientation, reducedMotion, length = 1 }: {
+  items?: YolkNavItem[]; arms?: YolkNavArms; character?: YolkNavCharacter; values?: YolkNavProps['values']; back?: string; frame?: YolkNavFrame; neighbours?: YolkNavNeighbours; pulse?: boolean; site?: YolkNavSite; parentSite?: YolkNavSite; start?: string; orientation?: YolkNavOrientation; reducedMotion?: boolean; length?: number;
 }) {
   const [path, setPath] = useState(start);
   const [lively, setLively] = useState(false);
@@ -89,13 +89,14 @@ function Site({ items = ITEMS, start = '/', arms, character, values, back, frame
           neighbours={neighbours}
           pulse={pulse}
           site={site}
-          defaultOrientation={defaultOrientation}
+          orientation={orientation}
+          parentSite={parentSite}
           reducedMotion={reducedMotion}
           lively={lively}
           end={<HeaderButton aria-pressed={!!light} onPress={() => setLight(!light)}>Light</HeaderButton>}
         >
           <p style={{ maxWidth: '62ch', margin: '0 0 14px' }}>
-            Press the yolk for the menu. Let the mouse rest on it, right-click it, or press the down arrow for more.
+            Press the yolk for the menu.
           </p>
           {Array.from({ length }, (_, i) => (
             <p key={i} style={{ maxWidth: '62ch', margin: '0 0 14px' }}>
@@ -127,7 +128,7 @@ const meta: Meta<typeof YolkNav> = {
       description: {
         component:
           'A site header with one yolk, and the yolk is the menu button. Where a visitor lands it types the page title beside itself, an arm pushes the title to its place, and its arms put the labels in their places, in one row with the page\'s own controls, and draw back (`arms`, `character`). Closed, it is three bars. ' +
-          'On the next page the title comes out of the chosen label. Let the mouse rest on the yolk for its options. The yolk\'s arm runs on and becomes a frame around the page (`frame`: corner, content or line). `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
+          'On the next page the title comes out of the chosen label. The mouse on the yolk brings the name of the site above this one (`parentSite`). The menu is horizontal where its labels fit in one row and vertical where they do not. The yolk\'s arm runs on and becomes a frame around the page (`frame`: corner, content or line). `YolkPage` renders the title and the content too; `YolkNav` alone points at a heading and content the site renders itself. ' +
           'Up to three levels of items: an item with `children` opens its own below it, and `neighbours` says what the items beside it do meanwhile.',
       },
     },
@@ -140,19 +141,19 @@ type Story = StoryObj<typeof YolkNav>;
 export const Page: Story = { render: () => <Site /> };
 
 /** The visitor can choose this in the yolk's options. The site can also start with it. */
-export const Vertical: Story = { render: () => <Site defaultOrientation="vertical" start="/components" /> };
+export const Vertical: Story = { render: () => <Site orientation="vertical" start="/components" /> };
 
 /** Eight items. In a narrow window the horizontal menu wraps, and only the labels of the first row have an arm of their own. */
-export const EightItems: Story = { render: () => <Site items={MANY} start="/components" /> };
+export const EightItems: Story = { render: () => <Site items={MANY} orientation="horizontal" start="/components" /> };
 
 /** Eight items in the vertical menu, beside a long page. */
-export const EightItemsVertical: Story = { render: () => <Site items={MANY} start="/themes" defaultOrientation="vertical" length={40} /> };
+export const EightItemsVertical: Story = { render: () => <Site items={MANY} start="/themes" orientation="vertical" length={40} /> };
 
 /** Two levels: LIBRARY and START open their own pages, one at a time. The menu starts open on the way to the current page. */
 export const TwoLevels: Story = { render: () => <Site items={NESTED} start="/themes" /> };
 
 /** Two levels in the vertical menu, as on a phone: the second stands under its item. */
-export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" defaultOrientation="vertical" length={12} /> };
+export const TwoLevelsVertical: Story = { render: () => <Site items={NESTED} start="/themes" orientation="vertical" length={12} /> };
 
 interface SubmenuArgs { neighbours: YolkNavNeighbours; orientation: YolkNavOrientation; frame: YolkNavFrame }
 /**
@@ -168,7 +169,7 @@ export const Submenus: StoryObj<SubmenuArgs> = {
     frame: { control: 'inline-radio', options: ['corner', 'content', 'line', 'none'] },
   },
   render: ({ neighbours, orientation, frame }) => (
-    <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} defaultOrientation={orientation} frame={frame} length={10} />
+    <Site key={orientation} items={DEEP} start="/input" neighbours={neighbours} orientation={orientation} frame={frame} length={10} />
   ),
 };
 
@@ -203,7 +204,7 @@ export const Pulse: StoryObj<PulseArgs> = {
   },
   render: ({ pulse, orientation, frame, speed }) => (
     <div style={{ '--effect-web-yolk-pulse-speed': speed } as React.CSSProperties}>
-      <Site key={orientation} pulse={pulse} defaultOrientation={orientation} frame={frame} start="/principles" length={8} />
+      <Site key={orientation} pulse={pulse} orientation={orientation} frame={frame} start="/principles" length={8} />
     </div>
   ),
 };
@@ -226,7 +227,7 @@ export const Frame: StoryObj<FrameArgs> = {
   },
   render: ({ frame, orientation, size }) => (
     <div key={`${orientation}${size}`} style={{ '--effect-web-yolk-size': `${size}px` } as React.CSSProperties}>
-      <Site frame={frame} defaultOrientation={orientation} start="/principles" length={12} />
+      <Site frame={frame} orientation={orientation} start="/principles" length={12} />
     </div>
   ),
 };
@@ -257,7 +258,7 @@ export const ServingArms: StoryObj<ServingArgs> = {
       arms={arms}
       character={character}
       values={Object.fromEntries(Object.entries(values).filter(([, v]) => v !== FROM_CHARACTER))}
-      defaultOrientation={orientation}
+      orientation={orientation}
       start="/components"
     />
   ),
@@ -324,7 +325,7 @@ export const Arms: StoryObj<ArmsArgs> = {
         '--effect-web-yolk-spring-damping': feel.damping, '--effect-web-yolk-slack': feel.slack, '--effect-web-yolk-flow': feel.flow,
       } as React.CSSProperties}
     >
-      <Site arms={arms} defaultOrientation={orientation} start="/components" />
+      <Site arms={arms} orientation={orientation} start="/components" />
     </div>
   ),
 };
@@ -335,11 +336,26 @@ export const TwoItems: Story = { render: () => <Site items={ITEMS.slice(0, 2)} s
 /** Reduced motion: everything is in its place from the start, and a press changes the menu at once. */
 export const ReducedMotion: Story = { render: () => <Site reducedMotion start="/principles" /> };
 
+/** A site that belongs to another. Put the mouse on the yolk, or press Tab from it: the name of the site above comes out on a stem, and this site's own name makes room. */
+export const ParentSite: Story = {
+  render: () => <Site site={{ title: 'games.example', href: '/' }} parentSite={{ title: 'example.com', href: 'https://example.com' }} start="/components" />,
+};
+
+/** The same on the landing page, where the site's own name is the heading. */
+export const ParentSiteLanding: Story = {
+  render: () => <Site items={SECTIONS} site={{ title: 'games.example', href: '/' }} parentSite={{ title: 'example.com', href: 'https://example.com' }} />,
+};
+
+/** Make the window narrower: where the labels no longer fit in one row, the menu becomes a column. */
+export const ByTheRoom: Story = {
+  render: () => <Site items={MANY.slice(0, 6)} start="/components" />,
+};
+
 /** The vertical menu in a site's header: the `end` slot stays at the top right. */
 export const HeaderVertical: Story = {
   render: () => (
     <header style={{ padding: '12px 16px 0' }}>
-      <YolkNav items={ITEMS} defaultOrientation="vertical" linkComponent={StoryLink} activeHref="/principles" end={<HeaderButton>Search</HeaderButton>} />
+      <YolkNav items={ITEMS} orientation="vertical" linkComponent={StoryLink} activeHref="/principles" end={<HeaderButton>Search</HeaderButton>} />
     </header>
   ),
 };
