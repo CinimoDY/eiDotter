@@ -340,7 +340,7 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 - **Figma:** UTI Figma library is set up with eiDotter's DOS tokens. eiDotter's Figma file is the source of truth for component design.
 - **License rationale:** eidotter is published under CC-BY-NC-4.0. UTI Pro is a paid commercial license that does not permit sublicensing/redistribution. Bundling UTI Pro assets into `dist/eidotter.css` / `dist/index.es.js` would have been a license violation. Pixelarticons (MIT) avoids this entirely.
 
-## Current Component Status (v0.68.0, January 2027)
+## Current Component Status (v0.68.1, January 2027)
 
 **Components** (87, one per component directory exported from `src/index.ts`; `Tokens` is Storybook-only and not exported): Accordion, ActionBar, ActionMenu, AIText, Alert, Amount, Badge, Bench, Brand (Logo, Mark, Wordmark, BrandLockup), Breadcrumb, Button, CalendarHeatmap, Card, Chat (ChatMessage, ChatHistory, ChatInput, ChatContainer), Checkbox, ChecklistRow, CmdPalette, CodeBlock, CommandPrompt, Connector, CopyButton, DateInput, DateRangeInput, DecayStrip, DisplayMenu, DosDialog, DosFigure, DosWindow, Dropzone, EmptyState, FeedbackForm, FilterBar, Footer, Gauge, Header, HeaderButton, HoldToComplete, Icon, IconButton, InlineExpand, InlineLink, Input, LabeledProgress, LedgerRow, LegalPage, Lightbox, Meter (MeterGroup), Modal, Nav, Notification, NumberInput, PageShell (PageSection), Pager, Progress, ProgressRing, RadioGroup, RangeBar, RestingHand, RetroEffects, Rhizomorph, SectionHeading, Select, Separator, SeriesBars, Skeleton, Slider, Sprite, Stat, Stepper, Switch, Table, Tabs, Tag, Terminal, Textarea, TextScramble, ThemePicker, TimelineContainer, TimelineFeed, TimelineNode, TimelinePage, Tooltip, TrendLine, UploadList, VitalsStrip, Yolk, YolkNav (YolkPage)
 
@@ -351,6 +351,8 @@ eiDotter uses Untitled UI as a **pattern reference**, not a dependency. **No UTI
 **v0.61.2 (2026-12-20):** Patch. While `YolkNav` moves the title it shows a copy in its own layer (`titleCopy.ts`), because a sticky header covers the page's heading; on a phone a page chosen in the menu is typed too. Film such motion in WebKit (`recordVideo`): a screenshot forces a repaint and hides the fault. Also `Input` `defaultValue`, `DisplayMenu` `defaultOpen` focus, `FeedbackForm` centred in `Footer`. In `0.61.0.md`.
 
 **v0.61.1 (2026-12-20):** Patch. `isSafeHref` drops control characters and spaces at either end before it reads the scheme, as browsers do, so a `javascript:` address behind one no longer counts as safe. No migration guide.
+
+**v0.68.1 (2027-01-01):** Patch. `dist/index.es.js` declares nothing in the header of a top-level loop (`scripts/hoist-loop-declarations.mjs`, run by `npm run build`, guarded in `dist-bundle.test.ts`): esbuild 0.25 (Vite 6) misses such names, and `Select` from the main entry crashed. The empty brand row of a stacked `Header` with `brand="none"` adds no gap. No migration guide.
 
 **v0.68.0 (2027-01-01):** Visible minor. `YolkNav`: one `margin-top` rule places the yolk, so it stands at the same height on every page, with or without `site`, and at every width (54px below the nav's top; DMNC-1933); never set another margin at the top of the root. `parentSite` is the way up: a stem out of the yolk with the parent's name (`upEl`, `stem` in `engine.ts`; DMNC-1927). Without `orientation` the room decides between a row and a column (`decide()`), and the yolk has no options any more (DMNC-1928). No flicker under `pure-amber`. Guide `migrations/0.68.0.md`. Consumers: `^0.68.0`.
 
